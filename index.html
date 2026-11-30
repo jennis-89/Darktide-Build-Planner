@@ -1065,7 +1065,7 @@ body[data-cls=hivescum] h2 small,body[data-cls=hivescum] #ptsNote{font-family:va
 <div class="wrap top">
 <header class="mast">
   <h1>Darktide Build Planner</h1>
-  <div class="cls" id="clsLine" hidden><span id="clsName"></span><button type="button" id="changeClass" class="chg">Change class</button>
+  <div class="cls" id="clsLine" hidden><span id="clsName"></span><button type="button" id="changeClass" class="chg">Change class</button><button type="button" id="shareBuild" class="chg" title="Copy a link to this build to send to a friend">Share build</button><span id="shareMsg" hidden style="font:500 13px var(--f-body);color:var(--ink-2);display:inline-flex;gap:8px;align-items:center;flex-wrap:wrap"></span>
     <span class="hdr-diff"><label for="diff">Difficulty</label><select id="diff">
       <option value="1">Uprising</option><option value="2">Malice</option><option value="3">Heresy</option><option value="4">Damnation / Auric</option><option value="h">Havoc</option></select>
     <span id="rankWrap" class="hdr-rank" hidden><label for="rank">Rank <b id="rankLbl"></b></label><input type="range" id="rank" min="1" max="40" value="40"></span></span>
@@ -3822,7 +3822,40 @@ $("changeClass").onclick=()=>{save();showFront();window.scrollTo(0,0)};
 let startCls=null; try{startCls=localStorage.getItem(CLS_KEY)}catch(e){}
 try{if(!startCls&&localStorage.getItem("dt-arbites-bp-v5"))startCls="arbites"}catch(e){}
 /* The bare home address always opens on class selection. A tab hash (e.g. #results, left by a refresh mid-build) resumes the last class. */
-if(CLASSES[startCls]&&(window.__startHash||"").length>1)useClass(startCls); else showFront();
+/* ---- Share links: the whole build (class, talents, both weapons, blessings, perks, curios, buffs, settings)
+   is packed into ?b= on the link. No server: the build lives in the link itself.
+   "z" + deflate-raw + base64url where the browser can compress, else "j" + base64url JSON. ---- */
+const SHARE_DROP=["snaps","gameImport","tab","open"];
+const b64e=u=>{let s="";for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")};
+const b64d=t=>{t=t.replace(/-/g,"+").replace(/_/g,"/");while(t.length%4)t+="=";const s=atob(t),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u};
+async function zipU(u,mode){const cs=mode?new CompressionStream("deflate-raw"):new DecompressionStream("deflate-raw");const w=cs.writable.getWriter();w.write(u).catch(()=>{});w.close().catch(()=>{});return new Uint8Array(await new Response(cs.readable).arrayBuffer())}
+async function makeShareLink(){
+ save(); const s=structuredClone(state); for(const k of SHARE_DROP)delete s[k];
+ const id=Object.keys(CLASSES).find(k=>CLASSES[k]===cls), raw=new TextEncoder().encode(JSON.stringify({c:id,s}));
+ let data; try{data="z"+b64e(await zipU(raw,true))}catch(e){data="j"+b64e(raw)}
+ return location.origin+location.pathname+"?b="+data}
+function shareNote(html,ms){const m=$("shareMsg"); m.innerHTML=html; m.hidden=!html; clearTimeout(shareNote.t); if(ms)shareNote.t=setTimeout(()=>{m.hidden=true},ms)}
+$("shareBuild").onclick=async()=>{
+ let url; try{url=await makeShareLink()}catch(e){shareNote("Couldn't make a link for this build.",4000);return}
+ try{await navigator.clipboard.writeText(url); shareNote("Link copied. Paste it to a friend.",4000)}
+ catch(e){try{window.prompt("Copy this link to share your build:",url)}catch(_){}}};
+async function loadSharedBuild(){
+ const p=new URLSearchParams(location.search).get("b"); if(!p)return false;
+ const clean=()=>{try{history.replaceState(null,"",location.pathname+"#results")}catch(e){}};
+ try{const body=b64d(p.slice(1)), json=new TextDecoder().decode(p[0]==="z"?await zipU(body,false):body);
+  const {c,s}=JSON.parse(json); if(!CLASSES[c]||!s||s.v!==1)throw 0;
+  const key=CLASSES[c].key; let mine=null; try{mine=localStorage.getItem(key)}catch(e){}
+  let keep=null; try{keep=JSON.parse(mine||"null")}catch(e){}
+  if(mine)try{localStorage.setItem(key+"-mine",mine)}catch(e){}
+  const merged={...s,snaps:(keep&&keep.snaps)||{},tab:"results",gameImport:(keep&&keep.gameImport)||(gameExport&&gameExport.exported_at)};
+  localStorage.setItem(key,JSON.stringify(merged)); clean(); useClass(c);
+  shareNote(`Viewing a shared ${esc(CLASSES[c].name||c)} build.${mine?` <button type="button" class="chg" id="restoreMine">Restore my build</button>`:""}`);
+  const r=$("restoreMine"); if(r)r.onclick=()=>{try{localStorage.setItem(key,localStorage.getItem(key+"-mine"));localStorage.removeItem(key+"-mine")}catch(e){} useClass(c); shareNote("Your own build is back.",3000)};
+  return true}
+ catch(e){clean(); return "bad"}}
+loadSharedBuild().then(ok=>{if(ok===true)return;
+ if(CLASSES[startCls]&&(ok==="bad"||(window.__startHash||"").length>1))useClass(startCls); else showFront();
+ if(ok==="bad")shareNote("That share link didn't work. It may have been cut short when it was copied.",6000)});
 </script>
 
 </body></html>
