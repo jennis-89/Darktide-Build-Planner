@@ -1221,6 +1221,8 @@ body[data-cls=hivescum] h2 small,body[data-cls=hivescum] #ptsNote{font-family:va
     <div class="toggles" style="margin-bottom:10px">
       <label class="chip"><input type="checkbox" id="weak"> Weakspot hit</label>
       <label class="chip"><input type="checkbox" id="crit"> Critical hit</label>
+      <label class="chip" id="sfWrap" hidden title="Zealot Shroudfield: the hit lands from Stealth on an enemy's back. Adds +150% backstab damage, Shroudfield's +150% finesse and +100% melee rending, and makes it a critical hit"><input type="checkbox" id="sfb"> Shroudfield backstab</label>
+      <label class="chip" id="fofWrap" hidden title="Zealot Fury of the Faithful: the first melee hit after the dash. Adds +25% damage and +100% rending, and makes it a critical hit"><input type="checkbox" id="fof"> Fury of the Faithful charge</label>
       <label class="chip" id="specWrap" hidden title="Your melee weapon's special (revved, powered or energised) is switched on: every attack that has an activated version uses it"><input type="checkbox" id="spec"> Special active</label>
       <span class="conc-note" id="concNote" hidden></span>
     </div>
@@ -1702,6 +1704,14 @@ function showInfo(i,warn){
 /* ---- picked talents that change damage: active toggle + stacks ---- */
 const applies=f=>!f.w||f.w==="both"||f.w===slot();
 function drawActive(){
+ try{const w=document.getElementById("sfWrap"), b=document.getElementById("sfb"); if(w&&b){w.hidden=!pk("zealot_stealth"); b.checked=!!state.sfb;
+  b.onchange=()=>{state.sfb=b.checked; const c=$("crit");
+   if(b.checked&&c&&!c.checked){c.checked=true;c.dispatchEvent(new Event("input"));c.dispatchEvent(new Event("change"))}
+   try{save()}catch(e){} calc()}}}catch(e){}
+ try{const w=document.getElementById("fofWrap"), b=document.getElementById("fof"); if(w&&b){w.hidden=!pk("zealot_attack_speed_post_ability"); b.checked=!!state.fof;
+  b.onchange=()=>{state.fof=b.checked; const c=$("crit");
+   if(b.checked&&c&&!c.checked){c.checked=true;c.dispatchEvent(new Event("input"));c.dispatchEvent(new Event("change"))}
+   try{save()}catch(e){} calc()}}}catch(e){}
  const list=state.picked.map(i=>NODE[i]).filter(n=>TAL[n.k]&&TAL[n.k].fx);
  if(!list.length){$("tActive").innerHTML=`<p class="hint" style="margin:0">None of your picked talents change hit damage yet. Talents with a dot in the tree do.</p>`;return}
  $("tActive").innerHTML=list.map(n=>{const T=TAL[n.k], a=state.act[n.k]||{}, on=a.on!==false;
@@ -1718,7 +1728,7 @@ function drawActive(){
 /* Combat state: which buffs are assumed to be running.
    0 = always on (cold), 1 = needs a few hits or kills, or a staggered / electrocuted / suppressed target (flowing), 2 = needs your combat ability or blitz (max). */
 const CS_LEVEL={cold:0,flow:1,max:2}, CS_NAME=["Always on","Flowing","Ability"];
-const CS_ABILITY=new Set([...CS_ABILITY_CRYPTIC,"veteran_combat_ability_stance","veteran_combat_ability_elite_and_special_outlines","veteran_invisibility_on_combat_ability","veteran_increased_weakspot_power_after_combat_ability","veteran_increased_close_damage_after_combat_ability","zealot_attack_speed_post_ability","zealot_channel_grants_damage","zealot_stealth","zealot_resist_death_ability","psyker_combat_ability_stance","psyker_overcharge_weakspot_kill_bonuses","psyker_discharge_damage_debuff","ogryn_longer_charge","ogryn_special_ammo","ogryn_special_ammo_armor_pen","ogryn_taunt_damage_taken_increase","ogryn_charge_trample","broker_ability_punk_rage","broker_ability_punk_rage_sub_1","broker_ability_punk_rage_sub_2","broker_ability_focus_sub_2","adamant_stance","adamant_stance_elite_kills_stack_damage","adamant_charge","adamant_forceful_ability_damage","adamant_area_buff_drone_improved","adamant_drone_buff_talent"]);
+const CS_ABILITY=new Set([...CS_ABILITY_CRYPTIC,"veteran_combat_ability_stance","veteran_combat_ability_elite_and_special_outlines","veteran_invisibility_on_combat_ability","veteran_increased_weakspot_power_after_combat_ability","veteran_increased_close_damage_after_combat_ability","zealot_attack_speed_post_ability","zealot_channel_grants_damage","zealot_stealth","zealot_increased_duration","zealot_resist_death_ability","psyker_combat_ability_stance","psyker_overcharge_weakspot_kill_bonuses","psyker_discharge_damage_debuff","ogryn_longer_charge","ogryn_special_ammo","ogryn_special_ammo_armor_pen","ogryn_taunt_damage_taken_increase","ogryn_charge_trample","broker_ability_punk_rage","broker_ability_punk_rage_sub_1","broker_ability_punk_rage_sub_2","broker_ability_focus_sub_2","adamant_stance","adamant_stance_elite_kills_stack_damage","adamant_charge","adamant_forceful_ability_damage","adamant_area_buff_drone_improved","adamant_drone_buff_talent"]);
 const CS_ALWAYS=new Set([...CS_ALWAYS_CRYPTIC,"veteran_increased_weakspot_damage","veteran_increased_melee_crit_chance_and_melee_finesse","veteran_rending_bonus","veteran_attack_speed","veteran_increased_ranged_cleave","veteran_increased_damage_coherency","veteran_increased_damage_based_on_range","veteran_big_game_hunter","veteran_increase_damage_vs_elites","base_melee_damage_node_buff_high_2","zealot_increased_damage_vs_resilient","zealot_attack_speed","zealot_increase_ranged_close_damage","zealot_damage_vs_elites","base_melee_damage_node_buff_medium_1","base_melee_damage_node_buff_medium_4","psyker_aura_damage_vs_elites","psyker_aura_crit_chance_aura","psyker_melee_attack_speed","psyker_damage_vs_ogryns_and_monsters","psyker_increased_warp_damage","ogryn_melee_damage_coherency_improved","ogryn_damage_vs_suppressed_coherency","ogryn_targets_recieve_damage_taken_increase_debuff","ogryn_staggering_increases_damage","ogryn_ogryn_killer","ogryn_crit_damage_increase","ogryn_weakspot_damage","ogryn_fully_charged_attacks_gain_damage_and_stagger","broker_coherency_anarchist","broker_coherency_melee_damage","broker_passive_first_target_damage","broker_passive_crit_grants_damage","broker_passive_close_ranged_damage","broker_passive_damage_vs_elites_monsters","broker_passive_increased_weakspot_damage","base_crit_chance_node_buff_low_1","base_melee_damage_node_buff_medium_1","adamant_disable_companion","adamant_monster_hunter","base_melee_damage_node_buff_medium_1","base_ranged_damage_node_buff_medium_1","adamant_first_melee_hit_increased_damage","adamant_increased_damage_to_high_health","adamant_crits_rend"]);
 const BL_ALWAYS=new Set(["Weakspot hits pierce","Crits cut through","Mercy Killer","Ruthless Backstab","Steady aim: Strength","Agile","Brutal Momentum","Deadly Accurate","Hand-Cannon","Limbsplitter","Opening Salvo","Thrust","Punishing Salvo","Sustained Fire","Pinpointing target"]);
 const csLevel=()=>CS_LEVEL[state.combat]??2;
@@ -1975,17 +1985,22 @@ const synTagHtml=t=>t?`<span class="syn-tag ws" title="Uses weakspot hits, which
 /* "Always on" label for a payoff made reliable by a picked enabler */
 function promoTag(kind,id){const p=PROMOS.find(p=>p[kind].has(id)&&pk(p.by)); if(!p)return "";
  return `<span class="cs-tag syn">Always on for melee ${p.hit==="ws"?"weakspot":"crit"} hits (${esc(TAL[p.by].n)})</span>`}
+/* Zealot Shroudfield backstab toggle (Results tab): stealth buffs plus +150% backstab damage, whatever the combat state */
+function fofOn(){try{return !!(state&&state.fof)&&pk("zealot_attack_speed_post_ability")&&!!TAL["zealot_attack_speed_post_ability"]}catch(e){return false}}
+function sfbOn(){try{return !!(state&&state.sfb)&&pk("zealot_stealth")&&!!(TAL["zealot_stealth"]&&TAL["zealot_stealth"].fx)}catch(e){return false}}
 function activeTalents(ctx){
  const out=[];
  /* a talent on the start node (Veteran: Volley Fire) counts until another combat ability is picked */
  const st=NODE[START], ids=st&&st.k&&TAL[st.k]&&!state.picked.some(i=>NODE[i]&&NODE[i].t==="ability")?[START,...state.picked]:state.picked;
- for(const i of ids){const n=NODE[i], T=TAL[n.k]; if(!T||!T.fx)continue;
+ for(const i of ids){const n=NODE[i], T=TAL[n.k]; if(!T||!T.fx)continue; if(n.k==="zealot_stealth"&&sfbOn())continue; if(n.k==="zealot_attack_speed_post_ability"&&fofOn())continue;
   const a=state.act[n.k]||{}; if(a.on===false)continue;
   if(STAG_TAL.has(n.k)&&!stagOK(ctx))continue;
   if(DOG_DMG.has(n.k)&&pk(LONE))continue;
   if(talTier(n.k)>csLevel()&&!promoHit("tal",n.k,ctx))continue;
   const mult=T.mode==="stack"?(a.s??T.max):1;
   for(const f of T.fx)if(applies(f))out.push({...f,val:f.v*mult+(f.b||0),n:T.n})}
+ if(fofOn())for(const f of [...(TAL["zealot_attack_speed_post_ability"].fx||[]),{t:"dmg",w:"melee",v:25},{t:"rend",w:"melee",v:100}])if(applies(f))out.push({...f,val:f.v,n:"Fury of the Faithful charge"});
+ if(sfbOn())for(const f of [...TAL["zealot_stealth"].fx,{t:"dmg",w:"melee",v:150}])if(applies(f))out.push({...f,val:f.v,n:"Shroudfield backstab"});
  /* class passives that are always on (Veteran: +25% ranged damage) */
  for(const f of (cls&&cls.base)||[])if(applies(f))out.push({...f,val:f.v});
  return out;
@@ -3043,7 +3058,7 @@ const TREE_ZEALOT={"tp":30,"nodes":[{"i":1,"t":"default","k":"zealot_crits_apply
 /* Zealot. Names and text from the game files and Enhanced Descriptions, effects from talent_settings_zealot.lua and zealot_buff_templates.lua (1.13.4). */
 const TAL_ZEALOT={
  zealot_crits_apply_bleed:{"n":"Scourge","d":"Melee Critical Hits apply Bleed, causing Damage over time. Up to 16 Max Bleed Stacks on a target. Melee Hits on Bleeding Enemies grant for 3 seconds: +10% Critical Chance. Stacks 3 times.","fx":[{"t":"cc","v":10}],"mode":"stack","max":3},
- zealot_backstab_damage:{"n":"Backstabber","d":"+25% Damage on Backstab and Flanking Hits."},
+ zealot_backstab_damage:{"n":"Backstabber","d":"+25% Damage on Backstab and Flanking Hits. Counted as on; untick it in your active talents if you're hitting enemies from the front.","fx":[{"t":"dmg","v":25}]},
  zealot_resist_death:{"n":"Until Death","d":"When you would die, you instead become immune to death for 8 seconds. Cooldown 120 seconds."},
  zealot_multi_hits_increase_damage:{"n":"Disdain","d":"+5% Damage for every Second Melee Attack you make for each enemy Hit by your previous Melee Attack. Stacks 5 times.","fx":[{"t":"dmg","w":"melee","v":5}],"mode":"stack","max":5},
  zealot_increased_damage_vs_resilient:{"n":"Purge the Unclean","d":"+20% Damage against Infested and Unyielding Enemies.","fx":[{"t":"dmg","v":20,"cond":"arm:infested,unyielding"}]},
@@ -3070,7 +3085,7 @@ const TAL_ZEALOT={
  zealot_additional_charge_of_ability:{"n":"Redoubled Zeal","d":"Fury of the Faithful now has 2 charges."},
  zealot_damage_boosts_movement:{"n":"Thy Wrath be Swift","d":"+15% Movement Speed for 2 seconds on taking Damage. Enemy Melee Attacks cannot Stun you."},
  zealot_stealth:{"n":"Shroudfield","d":"You enter Stealth for 3 seconds and gain: +20% Movement Speed, +150% Backstab Damage, +150% Finesse Damage, +100% Critical Chance and +100% Melee Rending. Base Cooldown: 30 seconds. Attacking makes you leave Stealth.","fx":[{"t":"fin","v":150},{"t":"cc","v":100},{"t":"rend","w":"melee","v":100}]},
- zealot_increased_duration:{"n":"Master-Crafted Shroudfield","d":"Shroudfield duration increased by 2 seconds. Upon leaving Stealth, gain for 5 seconds: +50% Backstab Damage and -75% Threat."},
+ zealot_increased_duration:{"n":"Master-Crafted Shroudfield","d":"Shroudfield duration increased by 2 seconds. Upon leaving Stealth, gain for 5 seconds: +50% Backstab Damage and -75% Threat. Counted as on; untick it in your active talents if you're hitting enemies from the front.","fx":[{"t":"dmg","v":50}]},
  zealot_stamina_on_block_break:{"n":"Retaliatory Defence","d":"On Block Break, you are no longer Stunned and instead restore 50% Stamina. Cooldown: 12 seconds."},
  zealot_reduced_damage_after_dodge:{"n":"Good Balance","d":"+25% Damage Reduction for 2.5 seconds after a successful Dodge."},
  zealot_toughness_in_melee:{"n":"Enemies Within, Enemies Without","d":"2.5% Toughness replenished per second while within 5 meters range of an Enemy. +1% per addition Enemy. Monstrosities count as 5. Up to +7.5%. Enemies: 1| 2| 3| 4| 5| >5 Toughness(%): 2.5| 3.5| 4.5| 5.5| 6.5| 7.5"},
@@ -3113,7 +3128,7 @@ const TAL_ZEALOT={
  zealot_stealth_cooldown_regeneration:{"n":"Perfectionist","d":"Restore Ability Cooldown on Stealth Kill: 50% - Beast of Nurgle, Chaos Spawn, Daemonhosts, Plague Ogryn, 30% - Bulwark, Crusher, Reaper, 15% - others."},
  zealot_suppress_on_backstab_kill:{"n":"Behind the Lines","d":"Heavy Melee Backstab Kills suppress enemies within 8 meters. Cooldown: 5 seconds."},
  zealot_corruption_resistance_stacking:{"n":"On the Brink","d":"+10% Corruption Resistance per Stack of Martyrdom."},
- zealot_backstab_periodic_damage:{"n":"Time to Kill","d":"+50% Melee Backstab Damage. Cooldown: 8 seconds."},
+ zealot_backstab_periodic_damage:{"n":"Time to Kill","d":"+50% Melee Backstab Damage. Cooldown: 8 seconds. Counted as on, so it shows the first backstab every 8 seconds; untick it in your active talents if you're hitting enemies from the front.","fx":[{"t":"dmg","w":"melee","v":50}]},
  zealot_offensive_vs_many:{"n":"Against the Odds","d":"For every 2 enemies within 5 meters, gain: +2% Damage and +10% Cleave. Stacks 5 times.","fx":[{"t":"dmg","v":2},{"t":"cleave","w":"melee","v":10}],"mode":"stack","max":5},
  zealot_resist_death_ability:{"n":"Unyielding Fury","d":"After Until Death triggers, or after using Chorus of Spiritual Fortitude or Shroudfield, gain +10% Damage and +10% Attack Speed for 4 seconds.","fx":[{"t":"dmg","v":10},{"t":"as","v":10}]},
  zealot_resist_death_fire:{"n":"Martyr's Flame","d":"While Until Death is active, your attacks set enemies on fire, up to 12 Burn stacks."},
