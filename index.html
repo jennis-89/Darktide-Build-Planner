@@ -2,6 +2,7 @@
 <!DOCTYPE html>
 <html lang="en-GB">
 <head>
+<script>window.__startHash=location.hash</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -3789,12 +3790,14 @@ function showFront(){
   LATER.map(n=>`<div class="ccard off"><span class="cc-name">${n}</span><span class="cc-blurb">Not added yet</span></div>`).join("");
  $("classGrid").querySelectorAll("button[data-c]").forEach(b=>b.onclick=()=>{useClass(b.dataset.c);window.scrollTo(0,0)});
  try{localStorage.removeItem(CLS_KEY)}catch(e){}
+ try{if(location.hash)history.replaceState(null,"",location.pathname+location.search)}catch(e){}
 }
 {const _c=calc; calc=function(){const r=_c.apply(this,arguments);try{drawGCards()}catch(e){}return r}}
 $("changeClass").onclick=()=>{save();showFront();window.scrollTo(0,0)};
 let startCls=null; try{startCls=localStorage.getItem(CLS_KEY)}catch(e){}
 try{if(!startCls&&localStorage.getItem("dt-arbites-bp-v5"))startCls="arbites"}catch(e){}
-if(CLASSES[startCls])useClass(startCls); else showFront();
+/* The bare home address always opens on class selection. A tab hash (e.g. #results, left by a refresh mid-build) resumes the last class. */
+if(CLASSES[startCls]&&(window.__startHash||"").length>1)useClass(startCls); else showFront();
 </script>
 
 </body></html>
