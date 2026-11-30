@@ -399,6 +399,13 @@ details>summary{max-width:100%}
 .ccard.c-skitarii .cc-art img{object-position:72% 18%}
 .ccard.c-hivescum .cc-art img{object-position:68% 12%}
 #hero .wc-tag{right:22px;top:26px} /* sits on the wall beside the screenshot instead of over the SMG */
+.ccard.c-veteran .cc-art img{object-position:66% 12%}
+.ccard.c-zealot .cc-art img{object-position:60% 15%}
+.ccard.c-ogryn .cc-art img{object-position:62% 15%}
+#hero .og-quote{right:14px;top:22px;max-width:165px} /* speech bubble beside the Ogryn's head, not over it */
+#hero .og-quote::after{right:auto;left:22px}
+#hero .og-quote::before{right:auto;left:25px}
+#hero .seals{right:auto;left:56%} /* purity seals hang in the gap before the Zealot photo */
 </style>
 <style>
 @font-face{font-family:'Grenze Gotisch';src:url(assets/fonts/grenze.woff2) format('woff2');font-weight:100 900;font-display:swap}
@@ -3590,13 +3597,13 @@ const HERO={
  arbites:c=>({art:`<img src="assets/arbitrator_banner.webp" alt="Tackleberry, Arbitrator, crouched beside his Cyber-Mastiff, both with glowing red eyes (in-game screenshot)">`,
   badge:arbBadge("hb"),name:"Adeptus<br>Arbites",rank:`<b>${esc(c.class||"Arbitrator")}</b>${c.level?`, level ${c.level}`:""}`,
   oath:`<span>Judge.</span> <span>Jury.</span> <span class="ex">Executioner.</span><small>By the Lex Imperialis</small>`}),
- veteran:()=>({art:`<div class="ph">${vetArt("h")}</div><span class="ph-note">Placeholder: your Veteran screenshot goes here</span>`,
+ veteran:()=>({art:`<img src="assets/veteran_banner.webp" alt="Veteran in a Cadian helmet and green tiger-stripe fatigues, lasgun resting on his shoulder (in-game screenshot)">`,
   badge:`<img class="emb" src="${(window.TICON||{})["root:veteran.webp"]||"assets/frames/veteran.webp"}" alt="Veteran class emblem (in-game)">`,name:"Astra<br>Militarum",rank:`<b>Veteran Sharpshooter</b>`,
   oath:`<span>Cadia</span> <span class="ex">Stands</span><small>The Emperor protects</small>`}),
- zealot:()=>({art:`<div class="ph">${zeaArt("h")}</div><span class="ph-note">Placeholder: your Zealot screenshot goes here</span>`,
+ zealot:()=>({art:`<img src="assets/zealot_banner.webp" alt="Zealot in a red executioner's hood marked with the Inquisitorial I, three skulls across the chest, chainsword on his shoulder (in-game screenshot)">`,
   badge:`<img class="emb" src="${(window.TICON||{})["root:zealot.webp"]||"assets/frames/zealot.webp"}" alt="Zealot class emblem (in-game)">`,name:"Adeptus<br>Ministorum",rank:`<b>Zealot Preacher</b>`,
   oath:`<span>Suffer Not</span> <span>the <span class="ex">Heretic</span></span><small>In the Emperor's name</small>`,extra:sealsHtml()}),
- ogryn:()=>({art:`<div class="ph">${ogrArt("h")}</div><span class="ph-note">Placeholder: your Ogryn screenshot goes 'ere</span>`,
+ ogryn:()=>({art:`<img src="assets/ogryn_banner.webp" alt="Ogryn in a red beret with a big moustache, bandolier across his chest and a ripper gun in his hands (in-game screenshot)">`,
   badge:`<img class="emb" src="${(window.TICON||{})["root:ogryn.webp"]||"assets/frames/ogryn.webp"}" alt="Ogryn class emblem (in-game)">`,name:"Militarum<br>Auxilla",rank:`<b>Ogryn Skullbreaker</b><span class="sz">Size XXXXL</span>`,
   oath:`<span>For the</span> <span class="ex">Emprah</span><small>Extra Rashuns Sah</small>`,
   extra:`<button type="button" class="og-quote" data-i="0" onclick="ogQuote(this)" title="Click for another line">“${OG_LINES[0]}”<small>The Brawler. Click for more.</small></button>`}),
@@ -3776,7 +3783,7 @@ function showFront(){
  $("app").hidden=true; $("front").hidden=false; $("clsLine").hidden=true; document.body.dataset.cls="front"; drawHero();
  $("mastSub").textContent="Pick a class to build its talent tree, set a weapon and see breakpoints and the best upgrades.";
  const card=(id,c)=>{const nW=DB.filter(w=>w.c.includes(c.wc)).length, nT=c.tree.nodes.length-1;
-  return `<button type="button" class="ccard c-${id}" data-c="${id}">${id==="arbites"?`<span class="cc-art"><img src="assets/arbitrator_banner.webp" alt=""></span>`:id==="skitarii"?`<span class="cc-art"><img src="assets/skitarii_banner.webp" alt=""></span>`:id==="veteran"?`<span class="cc-art">${vetArt("c")}</span>`:id==="zealot"?`<span class="cc-art">${zeaArt("c")}</span>`:id==="ogryn"?`<span class="cc-art">${ogrArt("c")}</span>`:id==="psyker"?`<span class="cc-art">${psyArt("c")}</span>`:id==="hivescum"?`<span class="cc-art"><img src="assets/hivescum_banner.webp" alt=""></span>`:""}${c.icons?`<img class="cc-emb" alt="" src="${(window.TICON||{})["root:"+c.icons.root]||"assets/frames/"+c.icons.root}">`:""}<span class="cc-name">${c.name}</span><span class="cc-full">${c.full}</span><span class="cc-blurb">${id==="arbites"?`<span class="cc-oath">Judge. Jury. <b>Executioner.</b></span><small>By the Lex Imperialis</small>`:id==="skitarii"?`<span class="cc-oath">The flesh is <b>weak</b></span><small>Praise the Omnissiah</small>`:id==="veteran"?`<span class="cc-oath">Cadia <b>Stands</b></span><small>The Emperor protects</small>`:id==="zealot"?`<span class="cc-oath">Suffer Not the <b>Heretic</b></span><small>In the Emperor's name</small>`:id==="ogryn"?`<span class="cc-oath">For the <b>Emprah</b></span><small>Extra Rashuns Sah</small>`:id==="psyker"?`<span class="cc-oath">My <b>Beloved</b></span><small>Let the Warp Flow</small>`:id==="hivescum"?`<span class="cc-oath">Where's your sense of <b>STYLE?</b></span><small>Water Cartel</small>`:c.blurb}</span><span class="cc-meta">${nT} talents · ${nW} weapons</span></button>`};
+  return `<button type="button" class="ccard c-${id}" data-c="${id}">${id==="arbites"?`<span class="cc-art"><img src="assets/arbitrator_banner.webp" alt=""></span>`:id==="skitarii"?`<span class="cc-art"><img src="assets/skitarii_banner.webp" alt=""></span>`:id==="veteran"?`<span class="cc-art"><img src="assets/veteran_banner.webp" alt=""></span>`:id==="zealot"?`<span class="cc-art"><img src="assets/zealot_banner.webp" alt=""></span>`:id==="ogryn"?`<span class="cc-art"><img src="assets/ogryn_banner.webp" alt=""></span>`:id==="psyker"?`<span class="cc-art">${psyArt("c")}</span>`:id==="hivescum"?`<span class="cc-art"><img src="assets/hivescum_banner.webp" alt=""></span>`:""}${c.icons?`<img class="cc-emb" alt="" src="${(window.TICON||{})["root:"+c.icons.root]||"assets/frames/"+c.icons.root}">`:""}<span class="cc-name">${c.name}</span><span class="cc-full">${c.full}</span><span class="cc-blurb">${id==="arbites"?`<span class="cc-oath">Judge. Jury. <b>Executioner.</b></span><small>By the Lex Imperialis</small>`:id==="skitarii"?`<span class="cc-oath">The flesh is <b>weak</b></span><small>Praise the Omnissiah</small>`:id==="veteran"?`<span class="cc-oath">Cadia <b>Stands</b></span><small>The Emperor protects</small>`:id==="zealot"?`<span class="cc-oath">Suffer Not the <b>Heretic</b></span><small>In the Emperor's name</small>`:id==="ogryn"?`<span class="cc-oath">For the <b>Emprah</b></span><small>Extra Rashuns Sah</small>`:id==="psyker"?`<span class="cc-oath">My <b>Beloved</b></span><small>Let the Warp Flow</small>`:id==="hivescum"?`<span class="cc-oath">Where's your sense of <b>STYLE?</b></span><small>Water Cartel</small>`:c.blurb}</span><span class="cc-meta">${nT} talents · ${nW} weapons</span></button>`};
  $("classGrid").innerHTML=Object.entries(CLASSES).map(([id,c])=>card(id,c)).join("")+
   LATER.map(n=>`<div class="ccard off"><span class="cc-name">${n}</span><span class="cc-blurb">Not added yet</span></div>`).join("");
  $("classGrid").querySelectorAll("button[data-c]").forEach(b=>b.onclick=()=>{useClass(b.dataset.c);window.scrollTo(0,0)});
