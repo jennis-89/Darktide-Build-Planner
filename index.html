@@ -391,6 +391,11 @@ button.ccard:hover{border-color:var(--gold);background:var(--s2)}
   .snaps{grid-template-columns:minmax(0,1fr)}
 }
 @media (max-width:420px){.am-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* responsive fixes 30 Nov: stop long summaries and best-change cards widening the page on phones/tablets */
+details>summary{max-width:100%}
+.bc-main{grid-template-columns:minmax(0,1fr)}
+.bc-top>div{min-width:0}
+.syn-tag{white-space:normal;display:inline-block}
 </style>
 <style>
 @font-face{font-family:'Grenze Gotisch';src:url(assets/fonts/grenze.woff2) format('woff2');font-weight:100 900;font-display:swap}
