@@ -1120,39 +1120,205 @@ body[data-cls=hivescum] h2 small,body[data-cls=hivescum] #ptsNote{font-family:va
 /* 11. weapon cards without artwork don't keep an empty 190px orange band */
 .gcard .gc-top:not(:has(.gc-img)){min-height:0;padding:22px 16px 44px}
 .gcard .gc-top{padding-top:40px}
+
+/* ---- feedback round 1 (Dec 2026): one theme for every class ----
+   Working screens: one font (Barlow), four sizes (13/15/18/28px), two weights (400/600).
+   Class fonts and styling only on the banner and the class name in the top bar.
+   Same background and layout for every class; gold = selected, red = problem, tags neutral.
+   No boxes inside boxes. No animation. */
+:root{--f-ui:'Barlow',system-ui,sans-serif;--fs1:13px;--fs2:15px;--fs3:18px;--fs4:28px}
+body,body[data-cls]{background:#101318!important;--bg:#101318}
+.visor,.dossier .dos-name,body[data-cls] .dossier .dos-name{animation:none!important}
+/* slim top bar that stays put */
+.topbar{position:sticky;top:0;z-index:30;background:#0d1014;border-bottom:1px solid var(--line)}
+.topbar .mast{max-width:1180px;margin:0 auto;padding:calc(8px + env(safe-area-inset-top,0px)) max(28px,env(safe-area-inset-right,0px)) 8px max(28px,env(safe-area-inset-left,0px));display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px}
+.topbar .mast h1{margin:0;font:600 13px var(--f-ui)!important;letter-spacing:.24em!important;text-transform:uppercase}
+.topbar .mast h1 a{color:var(--muted);text-decoration:none}
+.topbar .mast h1 a:hover,.topbar .mast h1 a:focus-visible{color:var(--gold)}
+.topbar .mast .cls{font:600 15px var(--f-ui)!important;letter-spacing:0!important;text-transform:none!important;color:var(--ink);gap:8px 14px;flex:1 1 auto}
+#clsName{font-size:22px;line-height:1;color:var(--gold);letter-spacing:.02em}
+.sumbar{top:var(--toph,52px);backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:#101318!important;margin-bottom:20px}
+.sum-inner{padding-top:8px;padding-bottom:8px}
+.sum-build b{font:600 var(--fs3) var(--f-ui)!important;letter-spacing:0!important}
+.sum-stats .st em{display:none}
+#mastSub{margin:4px 0 18px}
+/* working UI in one font */
+#app h2,#app h3,#app h4,#app summary,.front-h{font-family:var(--f-ui)!important;font-weight:600!important;letter-spacing:0!important;text-transform:none!important;font-style:normal!important}
+#app h2{font-size:var(--fs3)!important}
+#app h3,#app summary{font-size:var(--fs2)!important}
+#app h2 small,#app summary small,#ptsNote,.ph-note{font-family:var(--f-ui)!important;font-size:var(--fs1)!important;letter-spacing:0!important;text-transform:none!important;font-weight:400!important}
+/* banner: same height for every class so nothing below it moves */
+#hero.mini .dossier{height:104px;overflow:hidden}
+#hero.mini .dos-txt{flex-wrap:nowrap;max-width:74%;height:100%;padding-top:0;padding-bottom:0}
+#hero.mini .dos-badge.big{flex:0 0 auto}
+#hero.mini .dos-oath{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:640px){
+  #hero.mini .dossier{height:120px}
+  #hero.mini .dos-txt{flex-wrap:wrap;align-content:center;padding:10px 16px 30px}
+  .topbar .mast{padding-left:16px;padding-right:16px;gap:6px 12px}
+  #clsName{font-size:19px}
+}
+/* same tree background for every class */
+body[data-cls] .tree-box{background:linear-gradient(180deg,#0e1217,#0a0d11)!important}
+/* talent tree fits the screen on laptops and desktops */
+.tree-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin-bottom:8px}
+.tree-head h2{margin:0}
+.tree-head .tree-tools{margin:0}
+.tree-zoom{display:inline-block}
+@media (min-width:901px){
+  .tree-box{display:flex;justify-content:center}
+  .tree-box:not(.big) #treeSvg{height:var(--treeh,680px);width:auto;min-width:0;max-width:100%}
+  .tree-box.big #treeSvg{height:auto;width:100%}
+}
+/* Analysis: collapsible sections, flat rows instead of boxes inside boxes */
+.acc{border-top:1px solid var(--line);padding:4px 0}
+.acc>summary{cursor:pointer;list-style:none;display:flex;align-items:baseline;gap:10px;padding:14px 2px;color:var(--ink)}
+.acc>summary::-webkit-details-marker{display:none}
+.acc>summary::before{content:"+";width:14px;color:var(--gold);font-weight:600}
+.acc[open]>summary::before{content:"\2212"}
+.acc section,.acc .eng,.acc .ehp,.acc .ehp-sub div,.acc .syn-row{border:0!important;background:none!important;border-radius:0!important;box-shadow:none!important}
+.acc .eng-grid{display:block}
+.acc .eng{padding:14px 0!important;border-top:1px solid var(--line-soft,var(--line))!important}
+.acc .ehp{padding:0!important}
+.acc .ehp-sub div{padding:6px 0!important;border-top:1px solid var(--line-soft,var(--line))!important}
+.acc .syn-row{padding:6px 0!important;opacity:1}
+.acc .setbar{margin-bottom:12px}
+.best .bcard{background:none;border-width:0 0 0 2px;border-radius:0;padding:4px 0 4px 14px}
+.best .bcard.first{box-shadow:none;border-color:var(--gold)}
+.rank-wait{margin:8px 0}
+/* share dialog */
+.sheet-bg{position:fixed;inset:0;z-index:60;background:rgba(5,7,10,.72);display:flex;align-items:center;justify-content:center;padding:16px}
+.sheet-bg[hidden]{display:none}
+.sheet{width:min(520px,100%);max-height:calc(100vh - 32px);overflow:auto;background:#151a21;border:1px solid var(--line);border-radius:8px;padding:20px 22px;display:grid;gap:8px;font:400 var(--fs2) var(--f-ui)}
+.sheet h2{margin:0 0 6px;font:600 var(--fs3) var(--f-ui)}
+.sheet label,.sheet legend{font:600 var(--fs1) var(--f-ui);color:var(--ink-2)}
+.sheet input,.sheet textarea{font:400 16px var(--f-ui);width:100%}
+.sheet fieldset{border:0;padding:0;margin:4px 0}
+.sh-tags #shTags{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.sh-out{font-size:var(--fs1);color:var(--ink-2);overflow-wrap:anywhere}
+.sh-out code{font-size:12px}
+.primary{background:var(--gold)!important;color:#1b1505!important;border-color:var(--gold)!important;font-weight:600}
+/* shared build view */
+.viewbar{border-bottom:1px solid var(--line);background:#0d1014}
+.vb-in{max-width:1180px;margin:0 auto;padding:16px max(28px,env(safe-area-inset-right,0px)) 16px max(28px,env(safe-area-inset-left,0px));display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}
+.vb-text h2{margin:2px 0 6px;font:600 var(--fs4)/1.1 var(--f-ui)!important}
+.vb-kicker{margin:0;font-size:var(--fs1);color:var(--muted)}
+.vb-text p{margin:6px 0 0;color:var(--ink-2);max-width:70ch}
+.vb-tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{font:600 12px var(--f-ui);padding:2px 9px;border:1px solid var(--line);border-radius:999px;color:var(--ink-2);background:transparent}
+.vb-act{display:flex;gap:8px}
+body.viewing .tabs,body.viewing .slotbar,body.viewing .tree-tools,body.viewing .btn-add,body.viewing #quickPerk,body.viewing .gc-swap,body.viewing #panel-results,body.viewing .tal-layout .side>section:nth-child(2),body.viewing #shareBuild,body.viewing #panel-gear>.grid{display:none!important}
+body.viewing #panel-talents,body.viewing #panel-gear,body.viewing #panel-curios{display:block!important}
+body.viewing #panel-gear,body.viewing #panel-curios{margin-top:24px}
+body.viewing #treeSvg g.tn{cursor:default}
+
+/* ---- round 1b: banner in the top bar while building ---- */
+.topbar{position:sticky;overflow:hidden}
+.topbar::after{content:"";position:absolute;inset:0 0 0 auto;width:46%;background:var(--cls-art,none) 50% 18%/cover no-repeat;opacity:.42;pointer-events:none;
+ -webkit-mask-image:linear-gradient(90deg,transparent,#000 70%);mask-image:linear-gradient(90deg,transparent,#000 70%)}
+body[data-cls=front] .topbar::after{display:none}
+.topbar .mast{position:relative;z-index:1}
+.cls-name{background:none!important;border:0!important;padding:0!important;font-size:24px;line-height:1;color:var(--gold);cursor:pointer;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:22ch}
+.cls-name::after{content:"\25BE";font:400 12px var(--f-ui);color:var(--muted);margin-left:6px;vertical-align:middle}
+.cls-name[aria-expanded=true]::after{content:"\25B4"}
+.cls-name:hover,.cls-name:focus-visible{color:var(--ink)}
+.topbar .chg,.topbar select,.topbar .seg{background:rgba(13,16,20,.85)}
+/* while building, the banner shows only when opened from the class name */
+body:not([data-cls=front]):not(.hero-open) #hero{display:none}
+#hero .hero-tog{display:none}
+@media (min-width:901px){
+  .topbar .mast{flex-wrap:nowrap;min-height:56px;padding-top:6px;padding-bottom:6px}
+  .topbar .mast .cls{flex-wrap:nowrap;min-width:0}
+  .topbar .mast h1{flex:0 0 auto}
+  .hdr-diff{flex-wrap:nowrap;white-space:nowrap}
+}
+
+/* ---- round 1b: compact figures bar and tree section on laptops, so the tree nodes stay a usable size ---- */
+@media (min-width:901px){
+  .sum-inner{padding-top:6px;padding-bottom:6px;gap:6px 20px}
+  .sum-stats .st{display:flex;flex-direction:row;align-items:baseline;gap:10px;padding:6px 14px!important;min-height:0}
+  .sum-stats .st>*{margin:0!important}
+  .sum-stats .st b,.sum-stats .st strong{font-size:var(--fs3)!important;line-height:1.2}
+  .sumbar{margin-bottom:12px}
+  .tal-layout .tree-sec{position:relative;padding:8px 10px!important}
+  .tal-layout .tree-head{position:absolute;top:14px;left:20px;right:20px;z-index:2;pointer-events:none;align-items:flex-start}
+  .tal-layout .tree-head>*{pointer-events:auto}
+  .tal-layout .tree-head h2{font-size:var(--fs2)!important}
+}
+
+/* share dialog and shared view polish */
+.sheet h2{font:600 18px var(--f-ui)!important;letter-spacing:0!important;text-transform:none!important}
+.sh-tags .chip{white-space:nowrap;width:auto;min-width:0;display:inline-flex;align-items:center;gap:6px;padding:5px 10px;flex:0 0 auto}
+body.viewing #panel-curios .stack>.hint{display:none}
+
+/* phones and tablets: only the slim figures bar stays put */
+@media (max-width:900px){
+  .topbar{position:relative}
+  .sumbar{top:0!important}
+}
+@media (max-width:640px){
+  .sum-inner{gap:6px;padding-top:6px;padding-bottom:6px}
+  .sum-build b{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px!important}
+  #sumMeta{display:none}
+  .sum-stats{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+  .sum-stats>.st:last-child:nth-child(odd){grid-column:auto!important}
+  .sum-stats .st{padding:5px 8px!important;min-width:0}
+  .sum-stats .st small{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sum-stats .st b{font-size:16px!important;white-space:nowrap}
+}
+
+/* every part of the working screens in the one UI font (code samples keep monospace) */
+#app :not(code,pre,.formula,.formula *){font-family:var(--f-ui)!important}
 </style>
 </head>
 <body>
 
-<div class="wrap top">
+<div class="sheet-bg" id="shareDlg" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="shareH">
+    <h2 id="shareH">Share this build</h2>
+    <label for="shTitle">Title</label>
+    <input id="shTitle" maxlength="60" placeholder="e.g. Shock Maul crowd control">
+    <fieldset class="sh-tags"><legend>Tags <small>up to 3</small></legend><div id="shTags"></div></fieldset>
+    <label for="shDesc">Short description <small>optional</small></label>
+    <textarea id="shDesc" maxlength="140" rows="2" placeholder="One line on how to play it"></textarea>
+    <p class="sh-out" id="shOut" hidden></p>
+    <div class="btn-row"><button type="button" class="primary" id="shMake">Copy link</button><button type="button" id="shPreview">Preview</button><button type="button" id="shClose">Close</button></div>
+  </div>
+</div>
+<div class="topbar" id="topbar">
 <header class="mast">
-  <h1>Darktide Build Planner</h1>
-  <div class="cls" id="clsLine" hidden><span id="clsName"></span><button type="button" id="changeClass" class="chg">Change class</button><button type="button" id="shareBuild" class="chg" title="Copy a link to this build to send to a friend">Share build</button><span id="shareMsg" hidden style="font:500 13px var(--f-body);color:var(--ink-2);display:inline-flex;gap:8px;align-items:center;flex-wrap:wrap"></span>
+  <h1><a href="./" id="homeLink" title="Back to the class picker">Darktide Build Planner</a></h1>
+  <div class="cls" id="clsLine" hidden><button type="button" id="clsName" class="cls-name" aria-expanded="false" title="Show or hide the full class banner"></button><button type="button" id="changeClass" class="chg">Change class</button><button type="button" id="shareBuild" class="chg" title="Copy a link to this build to send to a friend">Share build</button><span id="shareMsg" hidden style="font:500 13px var(--f-body);color:var(--ink-2);display:inline-flex;gap:8px;align-items:center;flex-wrap:wrap"></span>
     <span class="hdr-diff"><label for="diff">Difficulty</label><select id="diff">
       <option value="1">Uprising</option><option value="2">Malice</option><option value="3">Heresy</option><option value="4">Damnation / Auric</option><option value="h">Havoc</option></select>
     <span id="rankWrap" class="hdr-rank" hidden><label for="rank">Rank <b id="rankLbl"></b></label><input type="range" id="rank" min="1" max="40" value="40"></span></span>
     <span class="hdr-diff"><label id="csLbl">Combat</label><span class="seg seg-sm" id="combat" role="group" aria-labelledby="csLbl"><button type="button" data-cs="cold" title="Only always-on bonuses">Cold</button><button type="button" data-cs="flow" title="Stacks, keystones and on-hit/on-kill effects running">Flowing</button><button type="button" data-cs="max" title="Everything, including your combat ability">Max</button></span></span></div>
-  <p class="sub" id="mastSub" hidden></p>
 </header>
+</div>
+<div class="wrap top">
 <div id="hero" hidden></div>
 <div id="front" hidden>
   <h2 class="front-h">Choose your class</h2>
+  <p class="sub" id="mastSub" hidden></p>
   <div class="cgrid" id="classGrid"></div>
 </div>
 </div>
 
 <div id="app" hidden>
+<div id="viewBar" class="viewbar" hidden>
+  <div class="vb-in">
+    <div class="vb-text"><p class="vb-kicker" id="vbClass"></p><h2 id="vbTitle"></h2><div class="vb-tags" id="vbTags"></div><p id="vbDesc"></p></div>
+    <div class="vb-act"><button type="button" class="primary" id="copyEdit">Copy and edit</button><button type="button" class="chg" id="viewClose">Close</button></div>
+  </div>
+</div>
 <div class="sumbar" id="sumbar">
   <div class="sum-inner">
     <div class="sum-build"><b id="sumWeapon"></b><span id="sumMeta"></span></div>
     <div class="sum-stats" id="sumStats"></div>
     <nav class="tabs" role="tablist" aria-label="Sections">
       <button type="button" role="tab" id="tab-talents" data-tab="talents">Talents</button>
-      <button type="button" role="tab" id="tab-gear" data-tab="gear">Weapon &amp; gear</button>
-      <button type="button" role="tab" id="tab-curios" data-tab="curios">Curios</button>
-      <button type="button" role="tab" id="tab-stats" data-tab="stats">Stats</button>
-      <button type="button" role="tab" id="tab-synergies" data-tab="synergies">Synergies</button>
-      <button type="button" role="tab" id="tab-results" data-tab="results">Results</button>
+      <button type="button" role="tab" id="tab-gear" data-tab="gear">Gear</button>
+      <button type="button" role="tab" id="tab-analysis" data-tab="analysis">Analysis</button>
     </nav>
   </div>
 </div>
@@ -1161,8 +1327,8 @@ body[data-cls=hivescum] h2 small,body[data-cls=hivescum] #ptsNote{font-family:va
 <div class="panel" id="panel-talents" role="tabpanel" aria-labelledby="tab-talents">
 <div class="tal-layout">
   <section class="tree-sec">
-    <h2>Talent tree <small id="ptsNote"></small></h2>
-    <div class="tree-tools" id="treeTools"></div>
+    <div class="tree-head"><h2>Talent tree <small id="ptsNote"></small></h2>
+    <div class="tree-tools" id="treeTools"></div></div>
     <div class="tree-box"><svg id="treeSvg" viewBox="400 270 1400 2440" role="group" aria-label="Talent tree"></svg></div>
     <div class="tree-key"><span><i class="k-on"></i>Picked</span><span><i class="k-av"></i>Available</span><span><i class="k-lk"></i>Locked</span><span><i class="k-dmg"></i>Changes damage</span></div>
     <div class="tree-key" id="shapeKey"><span><i class="k-c" style="background:#4d7fc4"></i>Passive</span><span><i class="k-c" style="background:#c9a24f"></i>Modifier</span><span><i class="k-c" style="background:#9a5fd0"></i>Keystone</span><span><i class="k-c" style="background:#e0582f"></i>Combat ability</span><span><i class="k-c" style="background:#5fae63"></i>Blitz</span><span><i class="k-c" style="background:#5fb7b0"></i>Aura</span><span><i class="k-c" style="background:#7f8a99"></i>Stat</span></div>
@@ -1238,37 +1404,23 @@ body[data-cls=hivescum] h2 small,body[data-cls=hivescum] #ptsNote{font-family:va
 <div class="stack">
   <section class="syn-intro">
     <h2>Curios <small id="curNote"></small></h2>
-    <p class="lead">Pick up to three curios. Each has one blessing and up to three different perks. Values and stacking come from the game's curio code (gadget_traits_common.lua and gadget_buff_templates.lua): percentage bonuses of the same kind add up, while damage resistance, block and sprint cost and corruption resistance multiply. Curios don't change weapon damage, so they don't affect breakpoints.</p>
+    <p class="lead">Up to three curios: one blessing and up to three perks each.</p>
   </section>
   <div class="cur-grid" id="curSlots"></div>
-  <p class="hint">Your curio totals, together with your class's base stats and talents, are on the Stats tab.</p>
+  <p class="hint">Curio totals are under Stats on the Analysis tab.</p>
 </div>
 </div>
 
-<div class="panel" id="panel-stats" role="tabpanel" aria-labelledby="tab-stats">
+<div class="panel" id="panel-results" role="tabpanel" aria-labelledby="tab-analysis">
 <div class="stack">
-  <section class="syn-intro">
-    <h2>Stats <small id="statNote"></small></h2>
-    <p class="lead">Your class's base stats from the game code, plus your picked talents and curios. The Combat setting at the top applies here too: Cold counts always-on effects only, Flowing adds defensive effects that build up in a fight (on hit, on kill, stacks), and Max adds your combat ability's. Stamina, dodge and sprint use your current weapon at its stat roll.</p>
+  <section class="best">
+    <div class="best-head">
+      <div><h2>Best changes</h2><p class="lead">Real swaps only, ranked by hits removed on the enemies that count most.</p></div>
+    </div>
+    <h3 class="best-slot">Melee</h3><p class="lead" id="bestLeadM"></p><div id="rankListM"></div>
+    <h3 class="best-slot">Ranged</h3><p class="lead" id="bestLeadR"></p><div id="rankListR"></div>
   </section>
-  <section class="ehp" id="ehpOut"></section>
-  <div class="eng-grid" id="statOut"></div>
-</div>
-</div>
-
-<div class="panel" id="panel-synergies" role="tabpanel" aria-labelledby="tab-synergies">
-<div class="stack">
-  <section class="syn-intro">
-    <h2>Synergies <small id="synCount"></small></h2>
-    <p class="lead">Each card is one combo: what makes a condition happen (an electrocuted, poisoned or staggered enemy, a crit, a weakspot hit) and what gets stronger when it does. Where one talent makes a bonus reliable, the damage maths uses it and the card shows the hits it saves. Cards update with your talents, weapon and blessings.</p>
-    <div class="eng-key"><span class="eng-st clash">Clash</span> picks that work against each other <span class="eng-st work">Working</span> both halves in your build <span class="eng-st half">Half built</span> one half only</div>
-  </section>
-  <div class="eng-grid" id="synOut"></div>
-</div>
-</div>
-
-<div class="panel" id="panel-results" role="tabpanel" aria-labelledby="tab-results">
-<div class="stack">
+  <details class="acc" id="accBp" open><summary>Breakpoints <small>tap a row for the damage breakdown</small></summary>
   <div class="setbar">
     <p class="hint" id="diffInfo"></p>
     <details style="flex-basis:100%" class="prio"><summary>Which enemies count most</summary>
@@ -1277,9 +1429,6 @@ body[data-cls=hivescum] h2 small,body[data-cls=hivescum] #ptsNote{font-family:va
     </details>
   </div>
 
-
-  <section>
-    <h2>Breakpoints <small>tap a row for the damage breakdown</small></h2>
     <div class="toggles" style="margin-bottom:10px">
       <label class="chip"><input type="checkbox" id="weak"> Weakspot hit</label>
       <label class="chip"><input type="checkbox" id="crit"> Critical hit</label>
@@ -1296,16 +1445,15 @@ body[data-cls=hivescum] h2 small,body[data-cls=hivescum] #ptsNote{font-family:va
       <tbody id="bpBody"></tbody>
     </table></div>
     <p class="hint">For the hit type ticked above, with your talents, for your melee and ranged weapon at their chosen attacks. Hits land on the torso, or the head with Weakspot hit ticked; the line under each name is that body part's armour. Under the damage: how much more damage you need for one less hit. <span class="gain">Green</span> hits mean your talents remove a hit (↓ shows the count without them). The time is the expected time to kill at your attack speed and crit chance. Tap a row for both weapons' damage breakdown and overkill.</p>
-  </section>
-
-  <section class="best">
-    <div class="best-head">
-      <div><h2>Best changes</h2><p class="lead">Real builds only: swaps stay within two blessings, two perks and your talent points. Ranked by hits removed on the enemies that count most (Monstrosities and Captains aren't counted). Talents can show up in both lists.</p></div>
-    </div>
-    <h3 class="best-slot">Melee</h3><p class="lead" id="bestLeadM"></p><div id="rankListM"></div>
-    <h3 class="best-slot">Ranged</h3><p class="lead" id="bestLeadR"></p><div id="rankListR"></div>
-  </section>
-
+  </details>
+  <details class="acc" id="accStats"><summary>Stats <small id="statNote"></small></summary>
+    <section class="ehp" id="ehpOut"></section>
+    <div class="eng-grid" id="statOut"></div>
+  </details>
+  <details class="acc" id="accSyn"><summary>Synergies <small id="synCount"></small></summary>
+    <div class="eng-key"><span class="eng-st clash">Clash</span> picks that work against each other <span class="eng-st work">Working</span> both halves in your build <span class="eng-st half">Half built</span> one half only</div>
+    <div class="eng-grid" id="synOut"></div>
+  </details>
   <section class="fold">
     <details>
       <summary>Compare two builds</summary>
@@ -1388,7 +1536,7 @@ let cls=null;
 let state=structuredClone(DEFAULT);
 try{const s=JSON.parse(localStorage.getItem("dt-arbites-bp-v5"));if(s&&s.v===1)state=Object.assign(structuredClone(DEFAULT),s)}catch(e){}
 const grpOk=g=>state.grp==="All"||state.grp===g||(state.grp==="ES"&&(g==="Elite"||g==="Specialist"));
-const save=()=>{if(!cls)return;try{syncLo()}catch(e){}try{localStorage.setItem(cls.key,JSON.stringify(state))}catch(e){}};
+const save=()=>{if(!cls||document.body.classList.contains("viewing"))return;try{syncLo()}catch(e){}try{localStorage.setItem(cls.key,JSON.stringify(state))}catch(e){}};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const weapon=()=>{const l=FAM[state.family]||FAM[Object.keys(FAM)[0]];return l.find(w=>w.n===state.mark)||l[0]};
@@ -2163,8 +2311,14 @@ function talentCandidate(n){
  const lost=picked0.filter(i=>!newPicked.includes(i));
  return {newPicked,cost,path,lost:[...new Set(lost)]};
 }
-let rankTimer=null;
-function scheduleRank(){clearTimeout(rankTimer);rankTimer=setTimeout(drawRank,120)}
+let rankTimer=null, rankVer=0, rankDirty=true;
+const RANK_CACHE=new Map(), RANK_ABORT={};
+/* Best changes re-tests every possible swap, which takes seconds. It only runs while the Analysis tab is open,
+   reuses results for builds it has already worked out, and runs in small pieces so the page never locks up.
+   Any change in the meantime cancels the run and starts a fresh one. */
+function scheduleRank(now){rankVer++; rankDirty=true; clearTimeout(rankTimer);
+ if(state.tab!=="analysis"||document.body.classList.contains("viewing"))return;
+ rankTimer=setTimeout(drawRank,now===true?0:150)}
 /* Best changes: every candidate is a build you could really have.
    Blessings and perks beyond the two slots are scored as the best swap; talents over the point budget drop whichever picked talents cost least. */
 const BIG=g=>g==="Monstrosity"||g==="Captain";
@@ -2191,14 +2345,14 @@ function fitBudget(s,protect,base){
   s.picked=best.t.picked}
  return cost(s.picked)<=TREE.tp;
 }
-function rankInto(listId,leadId){
+async function rankInto(listId,leadId,pause){
  rankWS=concPicked()&&slot()==="melee"&&!state.weak;
  const base=evalRank(), cands=[];
  const clone=()=>structuredClone(state);
  const concNode=TREE.nodes.find(n=>n.k===CONC);
  const tname=i=>info(NODE[i]).n;
  /* talents */
- for(const n of TREE.nodes){const T=TAL[n.k], isP=PROMO_BY.has(n.k), isC=n.k===CONC; if(!T||(!T.fx&&!isP)||state.picked.includes(n.i))continue;
+ for(const n of TREE.nodes){await pause(); const T=TAL[n.k], isP=PROMO_BY.has(n.k), isC=n.k===CONC; if(!T||(!T.fx&&!isP)||state.picked.includes(n.i))continue;
   if(T.fx?!T.fx.some(f=>applies(f)):slot()!=="melee")continue;
   const c=talentCandidate(n); if(!c)continue;
   const s=clone(); s.picked=c.newPicked; s.act={...s.act,[n.k]:{on:true,s:T.max}};
@@ -2212,7 +2366,7 @@ function rankInto(listId,leadId){
  /* perks: two slots */
  const wp=weapon().p.filter(p=>p[1]!=="info"), dmgPerks=state.mods.map((m,i)=>i).filter(i=>wp.some(p=>p[0]===state.mods[i].name));
  const perkSlots=Math.max(dmgPerks.length,importedCount("perks"));
- for(const p of wp){ if(state.mods.some(m=>m.name===p[0]))continue;
+ for(const p of wp){await pause(); if(state.mods.some(m=>m.name===p[0]))continue;
   const add={name:p[0],type:p[1],target:p[2],val:p[4]}, nm=`${p[0]} +${p[4]}%`;
   if(perkSlots<2||perkSlots>dmgPerks.length){const s=clone(); s.mods=[...s.mods,add];
    cands.push({kind:"Perk",name:nm,s,notes:perkSlots>=2?["swap out a perk that doesn't change damage"]:[],id:p[1]})}
@@ -2222,7 +2376,7 @@ function rankInto(listId,leadId){
  }
  /* blessings: two slots */
  const onBl=blList().filter(b=>state.bl[b[0]]&&state.bl[b[0]].on);
- for(const b of blList()){ if(b.length<=2||(state.bl[b[0]]&&state.bl[b[0]].on))continue;
+ for(const b of blList()){await pause(); if(b.length<=2||(state.bl[b[0]]&&state.bl[b[0]].on))continue;
   if(onBl.length<2){const s=clone(); s.bl={...s.bl,[b[0]]:{on:true,s:b[5]}}; cands.push({kind:"Blessing",name:b[0],s,notes:[],id:b[0]})}
   else{let best=null; for(const o of onBl){const s=clone(); s.bl={...s.bl,[b[0]]:{on:true,s:b[5]}}; delete s.bl[o[0]];
     const r=netScore(base,withState(s,evalRank)); if(!best||r.bp>best.r.bp)best={s,r,out:o[0]}}
@@ -2230,8 +2384,8 @@ function rankInto(listId,leadId){
  }
  const baseWS=rankWS?base:(cands.some(c=>c.wsEval)?evalRank(true):base);
  const scoreOf=c=>c.wsEval&&!rankWS?netScore(baseWS,withState(c.s,()=>evalRank(true))):netScore(base,withState(c.s,evalRank));
- const res=cands.map(c=>{const sc=scoreOf(c);return {...c,...sc,bpN:new Set(sc.better.map(baseKey)).size}})
-  .filter(c=>c.bpN>0&&c.bp>0.0001).sort((a,b)=>b.bp-a.bp||b.bpN-a.bpN).slice(0,10);
+ const scored=[]; for(const c of cands){await pause(); const sc=scoreOf(c); scored.push({...c,...sc,bpN:new Set(sc.better.map(baseKey)).size})}
+ const res=scored.filter(c=>c.bpN>0&&c.bp>0.0001).sort((a,b)=>b.bp-a.bp||b.bpN-a.bpN).slice(0,10);
  for(const r of res)r.apply=()=>{const snaps=state.snaps;state=r.s;state.snaps=snaps};
  const ENK={}; for(const r of EN.rows)ENK[r.k]=r;
  const GO=Object.fromEntries(GROUPS.map((g,i)=>[g,i])), w=W();
@@ -2281,10 +2435,26 @@ function drawSlotSeg(){syncLo();
  document.querySelectorAll(".slotseg").forEach(el=>{el.innerHTML=["melee","ranged"].map(sl=>{const o=state.lo[sl];
   return `<button type="button" data-sl="${sl}" aria-pressed="${state.slot===sl}">${sl==="melee"?"Melee":"Ranged"}${o?" · "+esc(o.mark):""}</button>`}).join("");
   el.querySelectorAll("button").forEach(b=>b.onclick=()=>{if(b.dataset.sl===state.slot)return;loadSlot(b.dataset.sl);redrawAll()})})}
-function drawRank(){
+const rankKey=(sl,s)=>sl+"|"+Object.keys(CLASSES).find(k=>CLASSES[k]===cls)+"|"+JSON.stringify(s,(k,v)=>k==="snaps"||k==="tab"||k==="open"?undefined:v);
+async function drawRank(){
+ if(!cls||!Array.isArray(state.picked))return;
+ const ver=rankVer; rankDirty=false;
  for(const [sl,L,D] of [["melee","rankListM","bestLeadM"],["ranged","rankListR","bestLeadR"]]){
   const s=slotState(sl); if(!FAM[s.family]){$(L).innerHTML="";$(D).textContent="";continue}
-  withState(s,()=>rankInto(L,D))}}
+  const key=rankKey(sl,s), hit=RANK_CACHE.get(key);
+  if(hit){$(L).innerHTML="";$(L).append(...hit.nodes);$(D).textContent=hit.lead;continue}
+  $(L).innerHTML=`<p class="hint rank-wait">Working out the best changes…</p>`;
+  let real=state, t0=performance.now();
+  const pause=async()=>{if(performance.now()-t0<14)return;
+   const cur=state; state=real; await new Promise(r=>setTimeout(r,0));
+   if(ver!==rankVer)throw RANK_ABORT; real=state; state=cur; t0=performance.now()};
+  state=s;
+  try{await rankInto(L,D,pause)}
+  catch(e){if(e===RANK_ABORT)return; console.error(e)}
+  finally{if(state===s)state=real}
+  if(ver!==rankVer)return;
+  RANK_CACHE.set(key,{nodes:[...$(L).childNodes],lead:$(D).textContent});
+  if(RANK_CACHE.size>40)RANK_CACHE.delete(RANK_CACHE.keys().next().value)}}
 /* ---- A/B builds ---- */
 const snapDesc=s=>{const ks=s.picked.map(i=>NODE[i]).filter(n=>n&&(n.t==="keystone"||n.t==="ability")).map(n=>info(n).n);
  const lo=s.lo||{}, nm=["melee","ranged"].map(sl=>lo[sl]?lo[sl].mark:(FAM[s.family]&&slotOfFam(s.family)===sl?s.mark:"")).filter(Boolean).map(x=>x.replace(/ (and|&) .*/,"")).join(" + ")||s.mark;
@@ -2616,18 +2786,25 @@ function drawStats(){
 
 }
 
-/* ---- tabs (hash routed: #talents, #gear, #results) ---- */
-const TABS=["talents","gear","curios","stats","synergies","results"];
+/* ---- tabs (hash routed: #talents, #gear, #analysis; older #curios/#stats/#synergies/#results map across) ---- */
+const TABS=["talents","gear","analysis"];
+const TAB_OLD={curios:"gear",stats:"analysis",synergies:"analysis",results:"analysis"};
+const TAB_PANELS={talents:["talents"],gear:["gear","curios"],analysis:["results"]};
+function drawOpenAnalysis(){
+ if($("accStats").open)try{drawStats()}catch(e){console.error(e)}
+ if($("accSyn").open)try{drawSynergies()}catch(e){}}
 function showTab(t){
- if(!TABS.includes(t))t="results";
+ t=TAB_OLD[t]||t; if(!TABS.includes(t))t="talents";
  state.tab=t;
- TABS.forEach(x=>{const on=x===t;$("panel-"+x).hidden=!on;const b=$("tab-"+x);b.setAttribute("aria-selected",on);b.classList.toggle("on",on);b.tabIndex=on?0:-1});
- if(t==="synergies")try{drawSynergies()}catch(e){}
- if(t==="curios")try{drawCurios()}catch(e){}
- if(t==="stats")try{drawStats()}catch(e){console.error(e)}
- try{if(location.hash.slice(1)!==t)history.replaceState(null,"","#"+t)}catch(e){}
- save();
+ const show=new Set(TAB_PANELS[t]);
+ for(const p of ["talents","gear","curios","results"])$("panel-"+p).hidden=!show.has(p)&&!document.body.classList.contains("viewing");
+ TABS.forEach(x=>{const on=x===t,b=$("tab-"+x);b.setAttribute("aria-selected",on);b.classList.toggle("on",on);b.tabIndex=on?0:-1});
+ if(t==="gear")try{drawCurios()}catch(e){}
+ if(t==="analysis"&&cls){drawOpenAnalysis(); if(rankDirty)scheduleRank(true)}
+ try{if(!document.body.classList.contains("viewing")&&location.hash.slice(1)!==t)history.replaceState(null,"","#"+t)}catch(e){}
+ save(); fitTree();
 }
+for(const id of ["accStats","accSyn"])$(id).addEventListener("toggle",()=>{if($(id).open)drawOpenAnalysis()});
 document.querySelectorAll(".tabs button").forEach(b=>{b.onclick=()=>{showTab(b.dataset.tab);window.scrollTo({top:Math.min(window.scrollY,document.getElementById("sumbar").offsetTop),behavior:"auto"})};
  b.onkeydown=e=>{const i=TABS.indexOf(b.dataset.tab); if(e.key==="ArrowRight"||e.key==="ArrowLeft"){e.preventDefault();const n=TABS[(i+(e.key==="ArrowRight"?1:TABS.length-1))%TABS.length];showTab(n);$("tab-"+n).focus()}}});
 window.addEventListener("hashchange",()=>showTab(location.hash.slice(1)));
@@ -2974,7 +3151,7 @@ rended AM = AM + rending          (rending + brittleness ≤ 40%, total ≤ 100%
  drawCompare(); scheduleRank(); drawSummary();
  save();
 }
-showTab(location.hash.slice(1)||state.tab||"results");
+showTab(location.hash.slice(1)||state.tab||"talents");
 const GAME_EXPORT={"exported_at":"2026-11-12 21:30:01","character":{"name":"Tackleberry","class":"Arbitrator","archetype":"adamant","level":30},"selected_nodes":{"node_1b027142-867d-492d-a12c-a31f83808c10":1,"node_44740858-05d7-46c6-a2f0-a51c3aadadaf":1,"node_44cf93b1-fbc8-48a4-ba29-40c84aa6051f":1,"node_46db21b8-af36-49bf-a4b3-8a79d303edb2":1,"node_48e362cb-c6b4-4d38-a325-08667444b783":1,"node_49bbfafc-233f-4a23-9a72-0412b4fcf719":1,"node_4bd3e71e-c621-4727-bedc-141b052cbee5":1,"node_4cb10022-552a-4499-84e1-b956aa007511":1,"node_51aaefd1-2772-4d9e-b458-80c449db677e":1,"node_62deceb2-66cd-4494-b96d-27b9fcc8732b":1,"node_65d7f26b-711e-4ef9-ae0e-5bad2ac7a818":1,"node_6857741a-5da7-40c1-871b-4b62f91a52ea":1,"node_6b1ed144-097b-4dd0-9fab-c56e5722ee5f":1,"node_75d31c92-2869-4bbb-8f63-f0f7b9e15bdf":1,"node_7de43e6e-167c-4e17-9975-e23e5ef390ec":1,"node_89e56162-d28d-49d5-a01a-ca818154041f":1,"node_8cd80a54-2e4c-435c-9cdd-2ff7e4715505":1,"node_9964320a-cf72-40d7-ad57-d4e5bc4a7345":1,"node_a9e22eac-7d0d-4567-ae6c-e7be34534eaa":1,"node_b4b7879c-20cc-40d3-ac4f-955b154a16e7":1,"node_b4efa6cf-bc1d-4616-9518-4b9fc363dcf8":1,"node_b6adf64e-bc34-455a-a059-552c4fb0f8a0":1,"node_bdab99db-3a50-4368-a9d7-7dc613f86f2d":1,"node_e8d152e8-495b-4da1-86e8-4c78bd1dd63b":1,"node_edc914ed-dc63-47f0-b8e5-97a051892616":1,"node_eea35a28-d324-4f45-b682-edadc7d4c5ef":1,"node_efb7ef59-9432-462f-b551-91a5e93f0789":1,"node_f1a66593-132e-4464-9c20-c7a7cf79a4b0":1,"node_f74129c0-c6ba-47d0-a058-315793b06763":1,"node_ff7e488d-67b2-4139-a794-6032177b6d56":1},"talents":[{"id":"adamant_stance","name":"Castigator's Stance"},{"id":"adamant_stance_elite_kills_stack_damage","name":"Writ of Execution"},{"id":"adamant_grenade_improved","name":"Arbites Grenade"},{"id":"adamant_damage_vs_staggered_aura","name":"Breaking Dissent"},{"id":"adamant_disable_companion","name":"Lone Wolf"},{"id":"adamant_terminus_warrant","name":"Terminus Warrant"},{"id":"adamant_terminus_warrant_cdr","name":"Obstinate"},{"id":"adamant_terminus_warrant_improved_combined","name":"Writ of Judgement"},{"id":"adamant_ammo_belt","name":"Ammo Belt"},{"id":"adamant_armor","name":"Arbitrator Armour"},{"id":"adamant_cleave_after_push","name":"Drive them Back"},{"id":"adamant_close_kills_restore_toughness","name":"Up Close"},{"id":"adamant_crit_chance_on_kill","name":"Zealous Dedication"},{"id":"adamant_damage_reduction_after_elite_kill","name":"Imposing Force"},{"id":"adamant_dodge_grants_damage","name":"Arbites Revelatum"},{"id":"adamant_dodge_improvement","name":"Street Smarts"},{"id":"adamant_elite_special_kills_offensive_boost","name":"No Escape"},{"id":"adamant_heavy_attacks_increase_damage","name":"Weight of the Lex"},{"id":"adamant_hitting_multiple_gives_tdr","name":"Suppression Protocols"},{"id":"adamant_melee_attacks_on_staggered_rend","name":"Strike Down"},{"id":"adamant_melee_weakspot_hits_count_as_stagger","name":"Concussive"},{"id":"adamant_monster_hunter","name":"Monstrosity Hunter"},{"id":"adamant_plasteel_plates","name":"Plasteel Plates"},{"id":"adamant_stacking_damage","name":"Justified Measures"},{"id":"adamant_stacking_weakspot_strength","name":"Soulguilt Scan"},{"id":"adamant_staggers_reduce_damage_taken","name":"Hold the Line"},{"id":"adamant_staggers_replenish_toughness","name":"Force of Will"},{"id":"adamant_stamina_spent_replenish_toughness","name":"Walk It Off"},{"id":"base_cleave_node_buff_medium_1","name":"Cleave Boost"},{"id":"base_toughness_damage_reduction_node_buff_medium_1","name":"Toughness Damage Reduction Medium"},{"id":"adamant_command_dog_with_tag","name":"Companion"},{"id":"adamant_companion_aura","name":"Part of the Squad"},{"id":"adamant_companion_damage_per_level","name":"Cyber-Mastiff"}],"weapons":[{"slot":"slot_primary","weapon_template":"powermaul_shield_p1_m1","name":"Shock Maul and Suppression Shield Branx Mk VI","mark":"Mk VI","rating":500,"stats":[{"name":"Damage","percent":80},{"name":"Penetration","percent":80},{"name":"Defences","percent":79},{"name":"Crowd Control","percent":80},{"name":"Power Output","percent":61}],"blessings":[{"name":"High Voltage","tier":4,"description":"+25% Damage vs Electrocuted enemies."},{"name":"Opportunist","tier":4,"description":"+25% Melee Rending vs Staggered Enemies.\n• Rending increases your own Damage."}],"perks":[{"description":"+25% Damage vs Carapace Enemies"},{"description":"+25% Damage vs Maniacs"}]},{"slot":"slot_secondary","weapon_template":"boltpistol_p1_m2","name":"Bolt Pistol Godwyn-Branx Mk VI","mark":"Mk VI","rating":500,"stats":[{"name":"Damage","percent":80},{"name":"Stability","percent":80},{"name":"Mobility","percent":60},{"name":"Collateral","percent":80},{"name":"Reload Speed","percent":80}],"blessings":[{"name":"Lethal Proximity","tier":4,"description":"+25% Explosion Radius. Point blank shots cause an Explosion. • This buff is active at all times and also applies to all other explosions."},{"name":"Puncture","tier":4,"description":"4 Stacks of Bleed applied to enemies on Ranged hits. • Up to 16 Stacks. • Refreshes duration on Stack application. • Can't apply through shields."}],"perks":[{"description":"+25% Damage vs Flak Armoured Enemies"},{"description":"+25% Damage vs Unyielding Enemies"}]}]};
 /* ---- Load a build exported from the game (Build Export mod: mods/build_export/current_build.json) ---- */
 let NODE_BY_W=Object.fromEntries(TREE.nodes.filter(n=>n.w).map(n=>[n.w,n.i]));
@@ -3863,10 +4040,10 @@ function useClass(id){
  if(!FAM[state.family]){state.family=cls.def.family;state.mark=cls.def.mark;state.atk=0;state.bl={};state.mods=[]}
  /* First open after a new game export: load the melee setup, and put melee in A and ranged in B for Compare builds. */
  if(cls.game&&state.gameImport!==gameExport.exported_at){seedSnapshots();const r=stateFromGame(gameExport,"slot_primary");
-  if(r.s){const snaps=state.snaps;state={...r.s,snaps,gameImport:gameExport.exported_at,tab:"results"}}
+  if(r.s){const snaps=state.snaps;state={...r.s,picked:[],act:{},snaps,gameImport:gameExport.exported_at,tab:"talents"}}
   const r2=stateFromGame(gameExport,"slot_secondary"); if(r2.s&&FAM[r2.s.family]){syncLo();state.lo[slotOfFam(r2.s.family)]=pickW(r2.s)}}
  if(state.grpV!==2){state.grp="ES";state.grpV=2}
- if(!Array.isArray(state.picked)){if(cls.presets.length)cls.presets[0][1]();else state.picked=[]}else{state.picked=state.picked.filter(i=>NODE[i]);prune()}
+ if(!Array.isArray(state.picked))state.picked=[];else{state.picked=state.picked.filter(i=>NODE[i]);prune()}
  if(!saved&&!cls.game)state.tab="talents";
  try{localStorage.setItem(CLS_KEY,id)}catch(e){}
  $("clsName").textContent=cls.full; $("clsLine").hidden=false;
@@ -3874,7 +4051,7 @@ function useClass(id){
  const xs=TREE.nodes.map(n=>n.x), ys=TREE.nodes.map(n=>n.y);
  $("treeSvg").setAttribute("viewBox",cls.vb||`${Math.min(...xs)-90} ${Math.min(...ys)-90} ${Math.max(...xs)-Math.min(...xs)+180} ${Math.max(...ys)-Math.min(...ys)+180}`);
  $("front").hidden=true; $("app").hidden=false; document.body.dataset.cls=id; drawHero();
- drawPresets(); redrawAll(); drawFilter(); showTab(TABS.includes(state.tab)?state.tab:"results"); save();
+ drawPresets(); redrawAll(); drawFilter(); showTab(state.tab||"talents"); save();
  $("treeInfo").textContent="Tap a node to pick it. Hover or focus a node to read it. Nodes with a red dot change damage, attack speed, crit chance or cleave.";
  loadPack(cls);
 }
@@ -3915,18 +4092,102 @@ $("shareBuild").onclick=async()=>{
   clearTimeout(t); if(r.ok){const j=await r.json(); if(j&&j.url)url=j.url}}catch(e){}
  try{await navigator.clipboard.writeText(url); shareNote("Link copied. Paste it to a friend.",4000)}
  catch(e){try{window.prompt("Copy this link to share your build:",url)}catch(_){}}};
+
+/* ---- feedback round 1: top bar, tree fit, class name font, sharing with title/tags, read-only shared view ---- */
+function stickH(){return $("topbar").offsetHeight+($("app").hidden?0:$("sumbar").offsetHeight)}
+function fitTree(){
+ const root=document.documentElement; root.style.setProperty("--toph",$("topbar").offsetHeight+"px");
+ const box=document.querySelector(".tree-box"); if(!box||$("app").hidden)return;
+ const svg=$("treeSvg"), top=svg.getBoundingClientRect().top+window.scrollY, h=window.innerHeight-top-14;
+ root.style.setProperty("--treeh",Math.max(440,Math.round(h))+"px")}
+window.addEventListener("resize",fitTree);
+try{new ResizeObserver(fitTree).observe($("topbar")); new ResizeObserver(fitTree).observe($("sumbar"))}catch(e){}
+document.addEventListener("click",e=>{const z=e.target.closest(".tree-zoom"); if(!z||!window.matchMedia("(min-width:901px)").matches)return;
+ e.stopImmediatePropagation(); const box=document.querySelector(".tree-box"), on=!box.classList.contains("big");
+ box.classList.toggle("big",on); z.setAttribute("aria-pressed",on); z.textContent=on?"Fit tree":"Larger tree"},true);
+{const _d=drawTree; drawTree=function(){const r=_d.apply(this,arguments);
+ const z=document.querySelector(".tree-zoom"); if(z&&window.matchMedia("(min-width:901px)").matches){const on=document.querySelector(".tree-box").classList.contains("big"); z.textContent=on?"Fit tree":"Larger tree"; z.setAttribute("aria-pressed",on)}
+ return r}}
+/* class name in the top bar uses the class's own banner font */
+{const _h=drawHero; drawHero=function(){const r=_h.apply(this,arguments);
+ try{const n=document.querySelector("#hero .dos-name"); $("clsName").style.fontFamily=n?getComputedStyle(n).fontFamily:""}catch(e){}
+ fitTree(); return r}}
+/* the top bar carries the class art and name; the full banner opens below it on request */
+function syncTopbarArt(){const img=document.querySelector("#hero .dos-art img"), tb=$("topbar");
+ tb.style.setProperty("--cls-art",img?`url("${img.getAttribute("src")}")`:"none");
+ const full=heroFull(); $("clsName").setAttribute("aria-expanded",full); document.body.classList.toggle("hero-open",full)}
+{const _h2=drawHero; drawHero=function(){const r=_h2.apply(this,arguments); try{syncTopbarArt()}catch(e){} return r}}
+$("clsName").onclick=()=>{heroFull(!heroFull()); drawHero(); fitTree()};
+$("homeLink").onclick=e=>{e.preventDefault(); if(document.body.classList.contains("viewing"))leaveView(); else if(cls)save(); showFront(); window.scrollTo(0,0)};
+
+/* ---- sharing: title, up to 3 tags and a one-line description travel with the link ---- */
+const SHARE_TAGS=[["horde","Horde clear"],["elite","Anti-elite"],["special","Anti-special"],["boss","Boss killer"],["support","Support"],["havoc","Havoc"],["beginner","Beginner-friendly"]];
+const tagName=k=>(SHARE_TAGS.find(t=>t[0]===k)||[,""])[1];
+const META_KEY="dbp.shareMeta";
+function readMetaForm(){return {t:$("shTitle").value.trim().slice(0,60),g:[...$("shTags").querySelectorAll("input:checked")].map(x=>x.value).slice(0,3),d:$("shDesc").value.trim().slice(0,140)}}
+function openShare(){
+ let m={}; try{m=JSON.parse(localStorage.getItem(META_KEY)||"{}")[cls.key]||{}}catch(e){}
+ $("shTitle").value=m.t||""; $("shDesc").value=m.d||"";
+ $("shTags").innerHTML=SHARE_TAGS.map(([k,n])=>`<label class="chip"><input type="checkbox" value="${k}"${(m.g||[]).includes(k)?" checked":""}> ${n}</label>`).join("");
+ const lim=()=>{const on=$("shTags").querySelectorAll("input:checked").length; $("shTags").querySelectorAll("input").forEach(x=>x.disabled=!x.checked&&on>=3)};
+ $("shTags").onchange=lim; lim(); $("shOut").hidden=true; $("shareDlg").hidden=false; $("shTitle").focus()}
+function keepMeta(m){try{const all=JSON.parse(localStorage.getItem(META_KEY)||"{}"); all[cls.key]=m; localStorage.setItem(META_KEY,JSON.stringify(all))}catch(e){}}
+function closeShare(){$("shareDlg").hidden=true; $("shareBuild").focus()}
+$("shareBuild").onclick=openShare;
+$("shClose").onclick=closeShare;
+$("shareDlg").addEventListener("keydown",e=>{if(e.key==="Escape")closeShare()});
+$("shareDlg").addEventListener("click",e=>{if(e.target===$("shareDlg"))closeShare()});
+$("shMake").onclick=async()=>{
+ const m=readMetaForm(); keepMeta(m); let url;
+ try{url=await makeShareLink()}catch(e){$("shOut").textContent="Couldn't make a link for this build."; $("shOut").hidden=false; return}
+ const b=new URL(url).searchParams.get("b"), q=new URLSearchParams({b}); if(m.t)q.set("t",m.t); if(m.g.length)q.set("g",m.g.join(",")); if(m.d)q.set("d",m.d);
+ url=location.origin+location.pathname+"?"+q.toString();
+ try{const ac=new AbortController(), t=setTimeout(()=>ac.abort(),5000);
+  const r=await fetch("/api/share",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({b,t:m.t,g:m.g,d:m.d}),signal:ac.signal});
+  clearTimeout(t); if(r.ok){const j=await r.json(); if(j&&j.url)url=j.url}}catch(e){}
+ let copied=false; try{await navigator.clipboard.writeText(url); copied=true}catch(e){}
+ $("shOut").innerHTML=(copied?"Link copied. Paste it to a friend:<br>":"Copy this link:<br>")+`<code>${esc(url)}</code>`; $("shOut").hidden=false};
+$("shPreview").onclick=()=>{const m=readMetaForm(); keepMeta(m); closeShare();
+ const id=Object.keys(CLASSES).find(k=>CLASSES[k]===cls); enterView(id,structuredClone(state),m,true)};
+
+/* ---- read-only view of a shared build: top to bottom, nothing editable, "Copy and edit" to make it yours ---- */
+let VIEW=null;
+const VIEW_OK=".vb-act button,.hero-tog,#homeLink,#changeClass,summary,.also-d summary,details summary,.tree-zoom,.bp-sw button,tr[data-k],.filter button,.filter input";
+function enterView(c,s,meta,preview){
+ const key=CLASSES[c].key; let mine=null; try{mine=localStorage.getItem(key)}catch(e){}
+ const shown={...s,tab:"talents",snaps:{}};
+ try{localStorage.setItem(key,JSON.stringify(shown))}catch(e){}
+ VIEW={c,s:shown,meta,mine,preview,key};
+ document.body.classList.add("viewing");
+ useClass(c);
+ try{if(mine===null)localStorage.removeItem(key); else localStorage.setItem(key,mine)}catch(e){}
+ $("vbClass").textContent=(preview?"Preview of your shared build · ":"Shared build · ")+(CLASSES[c].full||CLASSES[c].name||c);
+ $("vbTitle").textContent=meta.t||`${CLASSES[c].name||c} build`;
+ $("vbTags").innerHTML=(meta.g||[]).map(k=>tagName(k)).filter(Boolean).map(n=>`<span class="tag">${esc(n)}</span>`).join("");
+ $("vbDesc").textContent=meta.d||""; $("vbDesc").hidden=!meta.d;
+ $("copyEdit").textContent=preview?"Back to editing":"Copy and edit";
+ $("viewBar").hidden=false; showTab("talents"); try{drawCurios()}catch(e){} $("treeInfo").textContent="Hover or focus a node to read it."; window.scrollTo(0,0)}
+function leaveView(){if(!VIEW)return; document.body.classList.remove("viewing"); $("viewBar").hidden=true; const v=VIEW; VIEW=null; return v}
+$("copyEdit").onclick=()=>{const v=leaveView(); if(!v)return;
+ if(!v.preview){try{if(v.mine)localStorage.setItem(v.key+"-mine",v.mine); localStorage.setItem(v.key,JSON.stringify({...v.s,tab:"talents"}))}catch(e){}}
+ useClass(v.c); showTab("talents");
+ if(!v.preview&&v.mine){shareNote(`This build is now yours to edit. <button type="button" class="chg" id="restoreMine">Restore my old build</button>`);
+  const r=$("restoreMine"); if(r)r.onclick=()=>{try{localStorage.setItem(v.key,localStorage.getItem(v.key+"-mine"));localStorage.removeItem(v.key+"-mine")}catch(e){} useClass(v.c); shareNote("Your own build is back.",3000)}}};
+$("viewClose").onclick=()=>{const v=leaveView(); if(v&&v.preview){useClass(v.c); showTab("talents")} else {showFront(); window.scrollTo(0,0)}};
+/* nothing in a shared view changes the build, and nothing is saved over the visitor's own build */
+document.addEventListener("click",e=>{if(!document.body.classList.contains("viewing"))return;
+ if(e.target.closest(VIEW_OK))return;
+ if(e.target.closest("#app button,#app input,#app select,#app textarea,#app label,#treeSvg g.tn,#app .gcard,#app .cur-grid")){e.preventDefault();e.stopImmediatePropagation()}},true);
+document.addEventListener("keydown",e=>{if(!document.body.classList.contains("viewing"))return;
+ if((e.key==="Enter"||e.key===" ")&&e.target.closest("#treeSvg g.tn")){e.preventDefault();e.stopImmediatePropagation()}},true);
 async function loadSharedBuild(){
  const p=new URLSearchParams(location.search).get("b"); if(!p)return false;
- const clean=()=>{try{history.replaceState(null,"",location.pathname+"#results")}catch(e){}};
+ const clean=()=>{try{history.replaceState(null,"",location.pathname+"#talents")}catch(e){}};
  try{const body=b64d(p.slice(1)), json=new TextDecoder().decode(p[0]==="z"?await zipU(body,false):body);
   const {c,s}=JSON.parse(json); if(!CLASSES[c]||!s||s.v!==1)throw 0;
-  const key=CLASSES[c].key; let mine=null; try{mine=localStorage.getItem(key)}catch(e){}
-  let keep=null; try{keep=JSON.parse(mine||"null")}catch(e){}
-  if(mine)try{localStorage.setItem(key+"-mine",mine)}catch(e){}
-  const merged={...s,snaps:(keep&&keep.snaps)||{},tab:"results",gameImport:(keep&&keep.gameImport)||(gameExport&&gameExport.exported_at)};
-  localStorage.setItem(key,JSON.stringify(merged)); clean(); useClass(c);
-  shareNote(`Viewing a shared ${esc(CLASSES[c].name||c)} build.${mine?` <button type="button" class="chg" id="restoreMine">Restore my build</button>`:""}`);
-  const r=$("restoreMine"); if(r)r.onclick=()=>{try{localStorage.setItem(key,localStorage.getItem(key+"-mine"));localStorage.removeItem(key+"-mine")}catch(e){} useClass(c); shareNote("Your own build is back.",3000)};
+  const q=new URLSearchParams(location.search), g=(q.get("g")||"").split(",").filter(k=>SHARE_TAGS.some(t=>t[0]===k)).slice(0,3);
+  const meta={t:(q.get("t")||"").slice(0,60),g,d:(q.get("d")||"").slice(0,140)};
+  clean(); enterView(c,{...s,gameImport:gameExport&&gameExport.exported_at},meta,false);
   return true}
  catch(e){clean(); return "bad"}}
 loadSharedBuild().then(ok=>{if(ok===true)return;
@@ -3939,7 +4200,7 @@ document.addEventListener("click",e=>{
  if(sw){const box=$("bpBox"),m=sw.dataset.bps==="m";box.classList.toggle("show-m",m);box.classList.toggle("show-r",!m);
   document.querySelectorAll("[data-bps]").forEach(b=>b.setAttribute("aria-pressed",b===sw));return}
  const z=e.target.closest(".tree-zoom");
- if(z){const box=document.querySelector(".tree-box"),on=!box.classList.contains("zoom");box.classList.toggle("zoom",on);z.setAttribute("aria-pressed",on);
+ if(z&&!window.matchMedia("(min-width:901px)").matches){const box=document.querySelector(".tree-box"),on=!box.classList.contains("zoom");box.classList.toggle("zoom",on);z.setAttribute("aria-pressed",on);
   z.textContent=on?"Fit tree":"Zoom tree";if(on)box.scrollLeft=(box.scrollWidth-box.clientWidth)/2}
 });
 </script>
