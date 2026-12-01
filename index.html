@@ -4377,6 +4377,8 @@ const A="assets/";
 function blIcon(n,fam){const f=GL_ART.bl[n+"|"+fam]||GL_ART.bln[n];return f?`${A}blessings/${f}.webp`:""}
 function wImg(mark){const f=GL_ART.wimg[mark];return f?`${A}weapons/${f}.webp`:""}
 function perkTxt(m){const v=+m.val||0, n=m.name||"Custom bonus", u=m.unit??"%";return /^[+\-\d]/.test(n)?n:`+${v}${u} ${n}`}
+/* weapon cards: the in-game stat order, but the damage stat always comes first (Jordan: damage is the stat that matters most) */
+const dmgFirst=l=>{const k=["Damage","Blast Damage","Melee Damage"].find(n=>l.includes(n)); return k?[k,...l.filter(n=>n!==k)]:l};
 const barsOf=mark=>GL_ART.wbars[mark]||(DB.find(w=>w.n===mark)||{}).sn||["Damage","Mobility"];
 /* per-stat values; the damage maths runs on the Damage stat (state.roll), as the game import always has */
 function statOf(o,name){const s=o.stats||{};return Math.max(0,Math.min(80,s[name]??(o.roll??80)))}
@@ -4437,7 +4439,7 @@ function pickPerk(sl,j){
 function gCard(sl){
  const o=sl===state.slot?pickW(state):(state.lo||{})[sl]; if(!o||!o.mark)return "";
  const img=wImg(o.mark);
- const bars=barsOf(o.mark).map(b=>{const v=Math.round(statOf(o,b));return `<label class="gc-bar"><span>${esc(b)}</span><input type="range" min="0" max="80" step="1" value="${Math.min(80,v)}" data-stat="${esc(b)}" style="--v:${Math.min(100,v/0.8)}%" aria-label="${esc(b)} stat"><em>${v}%</em></label>`}).join("");
+ const bars=dmgFirst(barsOf(o.mark)).map(b=>{const v=Math.round(statOf(o,b));return `<label class="gc-bar"><span>${esc(b)}</span><input type="range" min="0" max="80" step="1" value="${Math.min(80,v)}" data-stat="${esc(b)}" style="--v:${Math.min(100,v/0.8)}%" aria-label="${esc(b)} stat"><em>${v}%</em></label>`}).join("");
  const P=perkMods(o);
  const perks=[0,1].map(j=>{const m=P[j];return `<li><button type="button" data-perk="${j}" class="${m?"":"none"}">${m?esc(perkTxt(m)):"Select a perk"}</button></li>`}).join("");
  const w=DB.find(x=>x.n===o.mark)||{b:[]}, sel=chosenBl(o);
