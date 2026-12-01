@@ -1186,6 +1186,13 @@ body[data-cls] .tree-box{background:linear-gradient(180deg,#0e1217,#0a0d11)!impo
 .best .bcard{background:none;border-width:0 0 0 2px;border-radius:0;padding:4px 0 4px 14px}
 .best .bcard.first{box-shadow:none;border-color:var(--gold)}
 .rank-wait{margin:8px 0}
+.ccard[aria-busy=true]{cursor:progress;opacity:.75}
+/* while Best changes is worked out: three faint cards in the results' own layout, filling the space the results will take */
+.rank-busy{display:flex;flex-direction:column}
+.rank-skel{flex:1;grid-auto-rows:1fr;margin-top:6px}
+.best .rank-skel .bcard{display:flex;flex-direction:column;gap:14px;padding-top:10px;border-left-color:var(--line)}
+.rank-skel i{display:block;height:11px;border-radius:2px;background:var(--line-soft)}
+.rank-skel i:nth-child(1){width:28%}.rank-skel i:nth-child(2){width:62%;height:18px}.rank-skel i:nth-child(3){width:78%}.rank-skel i:nth-child(4){width:50%}
 /* share dialog */
 .sheet-bg{position:fixed;inset:0;z-index:60;background:rgba(5,7,10,.72);display:flex;align-items:center;justify-content:center;padding:16px}
 .sheet-bg[hidden]{display:none}
@@ -1339,6 +1346,8 @@ body{min-height:100vh;min-height:100dvh}
 .cp-row[aria-busy=true]{opacity:.6}
 body.bl-off .cp-tools,body.bl-off .my-btn{display:none}
 .cc-count{position:relative;color:var(--gold-hi);font:600 13px var(--f-ui);margin-top:6px;letter-spacing:.02em}
+/* the community-build count arrives after the cards are drawn; its line is kept free so the cards don't grow */
+.cc-count:empty::before{content:"\a0"}
 .sh-list{border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-top:4px;display:grid;gap:4px}
 .sh-list[hidden]{display:none}
 .sh-chk{display:flex!important;gap:10px;align-items:center;cursor:pointer;color:var(--ink)!important;font:600 15px var(--f-ui)!important}
@@ -1611,8 +1620,14 @@ body:has(.sheet-bg:not([hidden])) .bl-toast{top:calc(12px + env(safe-area-inset-
 <div id="front" hidden>
   <h2 class="front-h">Choose your class</h2>
   <p class="sub" id="mastSub" hidden></p>
-  <div class="cgrid" id="classGrid"></div>
+  <div class="cgrid" id="classGrid"><!-- class cards: the same markup showFront() draws, so the picker can show before the build data loads (tests/r5_picker.py checks they match) --><button type="button" class="ccard c-arbites" data-c="arbites"><span class="cc-art"><img src="assets/arbitrator_banner.webp" srcset="assets/arbitrator_banner-560.webp 560w, assets/arbitrator_banner-800.webp 800w, assets/arbitrator_banner.webp 1108w" sizes="(max-width:640px) calc(100vw - 32px), min(1124px, 100vw - 48px)" alt="" decoding="async" fetchpriority="high" width="1108" height="900"></span><img class="cc-emb" alt="" src="assets/frames/adamant.webp"><span class="cc-name">Arbites</span><span class="cc-full">Adeptus Arbites</span><span class="cc-blurb"><span class="cc-oath">Judge. Jury. <b>Executioner.</b></span><small>By the Lex Imperialis</small></span><span class="cc-meta">86 talents · 39 weapons</span><span class="cc-count"></span></button><button type="button" class="ccard c-skitarii" data-c="skitarii"><span class="cc-art"><img src="assets/skitarii_banner.webp" srcset="assets/skitarii_banner-560.webp 560w, assets/skitarii_banner-800.webp 800w, assets/skitarii_banner.webp 1108w" sizes="(max-width:640px) calc(100vw - 32px), (max-width:1200px) 50vw, 560px" alt="" loading="lazy" decoding="async" width="1108" height="900"></span><img class="cc-emb" alt="" src="assets/frames/cryptic.webp"><span class="cc-name">Skitarii</span><span class="cc-full">Skitarii Alpha Primus</span><span class="cc-blurb"><span class="cc-oath">The flesh is <b>weak</b></span><small>Praise the Omnissiah</small></span><span class="cc-meta">97 talents · 31 weapons</span><span class="cc-count"></span></button><button type="button" class="ccard c-hivescum" data-c="hivescum"><span class="cc-art"><img src="assets/hivescum_banner.webp" srcset="assets/hivescum_banner-560.webp 560w, assets/hivescum_banner-800.webp 800w, assets/hivescum_banner.webp 1108w" sizes="(max-width:640px) calc(100vw - 32px), (max-width:1200px) 50vw, 560px" alt="" loading="lazy" decoding="async" width="1108" height="900"></span><img class="cc-emb" alt="" src="assets/frames/broker.webp"><span class="cc-name">Hive Scum</span><span class="cc-full">Hive Scum</span><span class="cc-blurb"><span class="cc-oath">Where's your sense of <b>STYLE?</b></span><small>Water Cartel</small></span><span class="cc-meta">79 talents · 46 weapons</span><span class="cc-count"></span></button><button type="button" class="ccard c-ogryn" data-c="ogryn"><span class="cc-art"><img src="assets/ogryn_banner.webp" srcset="assets/ogryn_banner-560.webp 560w, assets/ogryn_banner-800.webp 800w, assets/ogryn_banner.webp 1108w" sizes="(max-width:640px) calc(100vw - 32px), (max-width:1200px) 50vw, 560px" alt="" loading="lazy" decoding="async" width="1108" height="900"></span><img class="cc-emb" alt="" src="assets/frames/ogryn.webp"><span class="cc-name">Ogryn</span><span class="cc-full">Ogryn Skullbreaker</span><span class="cc-blurb"><span class="cc-oath">For the <b>Emprah</b></span><small>Extra Rashuns Sah</small></span><span class="cc-meta">86 talents · 29 weapons</span><span class="cc-count"></span></button><button type="button" class="ccard c-veteran" data-c="veteran"><span class="cc-art"><img src="assets/veteran_banner.webp" srcset="assets/veteran_banner-560.webp 560w, assets/veteran_banner-800.webp 800w, assets/veteran_banner.webp 1108w" sizes="(max-width:640px) calc(100vw - 32px), (max-width:1200px) 50vw, 560px" alt="" loading="lazy" decoding="async" width="1108" height="900"></span><img class="cc-emb" alt="" src="assets/frames/veteran.webp"><span class="cc-name">Veteran</span><span class="cc-full">Veteran Sharpshooter</span><span class="cc-blurb"><span class="cc-oath">Cadia <b>Stands</b></span><small>The Emperor protects</small></span><span class="cc-meta">76 talents · 63 weapons</span><span class="cc-count"></span></button><button type="button" class="ccard c-zealot" data-c="zealot"><span class="cc-art"><img src="assets/zealot_banner.webp" srcset="assets/zealot_banner-560.webp 560w, assets/zealot_banner-800.webp 800w, assets/zealot_banner.webp 1108w" sizes="(max-width:640px) calc(100vw - 32px), (max-width:1200px) 50vw, 560px" alt="" loading="lazy" decoding="async" width="1108" height="900"></span><img class="cc-emb" alt="" src="assets/frames/zealot.webp"><span class="cc-name">Zealot</span><span class="cc-full">Zealot Preacher</span><span class="cc-blurb"><span class="cc-oath">Suffer Not the <b>Heretic</b></span><small>In the Emperor's name</small></span><span class="cc-meta">82 talents · 62 weapons</span><span class="cc-count"></span></button><button type="button" class="ccard c-psyker" data-c="psyker"><span class="cc-art"><img src="assets/psyker_banner.webp" srcset="assets/psyker_banner-560.webp 560w, assets/psyker_banner-800.webp 800w, assets/psyker_banner.webp 1108w" sizes="(max-width:640px) calc(100vw - 32px), (max-width:1200px) 50vw, 560px" alt="" loading="lazy" decoding="async" width="1108" height="900"></span><img class="cc-emb" alt="" src="assets/frames/psyker.webp"><span class="cc-name">Psyker</span><span class="cc-full">Psyker Psykinetic</span><span class="cc-blurb"><span class="cc-oath">My <b>Beloved</b></span><small>Let the Warp Flow</small></span><span class="cc-meta">81 talents · 60 weapons</span><span class="cc-count"></span></button></div>
 </div>
+<script>/* The bare home address opens on the class picker. Show it now, before the build data (several MB) has loaded.
+   A card tapped before then is remembered and opened once the planner is ready. */
+(function(){if(location.search||(window.__startHash||"").length>1)return;
+ document.getElementById("front").hidden=false; document.body.dataset.cls="front";
+ document.getElementById("classGrid").addEventListener("click",function(e){var b=e.target.closest("button[data-c]");
+  if(!b||typeof showClassPage==="function")return; window.__pick=b.dataset.c; b.setAttribute("aria-busy","true")})})();</script>
 <div id="clsPage" hidden>
   <h1 class="sr-only" id="cpTitle" tabindex="-1"></h1>
   <div class="cp-actions">
@@ -1650,7 +1665,7 @@ body:has(.sheet-bg:not([hidden])) .bl-toast{top:calc(12px + env(safe-area-inset-
     <h3 id="pfNameH">Name on your builds</h3>
     <div class="pf-opts" role="radiogroup" aria-labelledby="pfNameH">
       <div class="pf-opt"><label class="sh-chk"><input type="radio" name="pfMode" value="custom"> <b>A name you choose</b></label>
-        <div class="pf-name"><input id="pfName" maxlength="24" autocomplete="off" spellcheck="false" aria-label="Your name" aria-describedby="pfNameMsg pfNameRule"><small id="pfNameRule">3 to 24 letters, numbers, spaces, dots, dashes or underscores. Names are unique.</small><small id="pfNameMsg" aria-live="polite"></small></div></div>
+        <div class="pf-name"><input id="pfName" maxlength="24" placeholder="Pick a name" autocomplete="off" spellcheck="false" aria-label="Your name" aria-describedby="pfNameMsg pfNameRule"><small id="pfNameRule">3 to 24 letters, numbers, spaces, dots, dashes or underscores. Names are unique.</small><small id="pfNameMsg" aria-live="polite"></small></div></div>
       <div class="pf-opt"><label class="sh-chk"><input type="radio" name="pfMode" value="discord"> <b>Your Discord name</b></label><small id="pfDiscordName"></small></div>
       <div class="pf-opt"><label class="sh-chk"><input type="radio" name="pfMode" value="anon"> <b>Anonymous</b></label><small>Your builds show as “Anonymous Zealot” and so on, and you don't get a public profile page.</small></div>
     </div>
@@ -2692,6 +2707,13 @@ function talentCandidate(n){
 }
 let rankTimer=null, rankVer=0, rankDirty=true;
 const RANK_CACHE=new Map(), RANK_ABORT={};
+/* the line under Melee/Ranged: known before the ranking runs, so it's filled in straight away */
+const rankLead=()=>`${weapon().n.replace(/ (and|&) .*/,"")} · ${attack().l}${concPicked()&&slot()==="melee"&&!state.weak?" · Concussive picked, so head hits count too":""}`;
+/* While the ranking runs, its list keeps the space the results will need, so the page below doesn't jump when
+   they arrive. RANK_H remembers each slot's last real height; the first time, a typical height is used
+   (three cards in a row, or stacked under 1000px). */
+const RANK_H={};
+const rankReserve=sl=>RANK_H[sl]||(matchMedia("(max-width:1000px)").matches?900:320);
 /* Best changes re-tests every possible swap, which takes seconds. It only runs while the Analysis tab is open,
    reuses results for builds it has already worked out, and runs in small pieces so the page never locks up.
    Any change in the meantime cancels the run and starts a fresh one. */
@@ -2772,8 +2794,7 @@ async function rankInto(listId,leadId,pause){
   r.hits=r.better.map(k=>({r:ENK[baseKey(k)],head:k.includes("|ws"),a:b0[k].n,b:ev[k].n})).filter(x=>x.r)
    .sort((x,y)=>(w[y.r.g]??1)-(w[x.r.g]??1)||GO[y.r.g]-GO[x.r.g]||y.a-x.a);
   const gs={}; for(const h of r.hits)gs[h.r.g]=(gs[h.r.g]||0)+1; r.gs=gs;}
- const lead=`${weapon().n.replace(/ (and|&) .*/,"")} · ${attack().l}${rankWS?" · Concussive picked, so head hits count too":""}`;
- $(leadId).textContent=lead;
+ $(leadId).textContent=rankLead();
  const chip=h=>`<span class="hchip"><span>${esc(h.r.n)}${h.head?" · head":""}</span><b>${h.a}→${h.b}</b></span>`;
  const syn=r=>{const e=engineFor(r.kind,r.id);return e?`<span class="syn-tag" title="${esc(e.how)}">Synergy: ${esc(e.name)}</span>`:""};
  const gsum=r=>GROUPS.filter(g=>r.gs[g]).map(g=>`<span><b>${r.gs[g]}</b> ${g.toLowerCase()}</span>`).join("");
@@ -2815,14 +2836,26 @@ function drawSlotSeg(){syncLo();
   return `<button type="button" data-sl="${sl}" aria-pressed="${state.slot===sl}">${sl==="melee"?"Melee":"Ranged"}${o?" · "+esc(o.mark):""}</button>`}).join("");
   el.querySelectorAll("button").forEach(b=>b.onclick=()=>{if(b.dataset.sl===state.slot)return;loadSlot(b.dataset.sl);redrawAll()})})}
 const rankKey=(sl,s)=>sl+"|"+Object.keys(CLASSES).find(k=>CLASSES[k]===cls)+"|"+JSON.stringify(s,(k,v)=>k==="snaps"||k==="tab"||k==="open"?undefined:v);
+const RANK_SLOTS=[["melee","rankListM","bestLeadM"],["ranged","rankListR","bestLeadR"]];
+/* Put both Best changes lists into their final shape at once: cached results go straight in, anything still to
+   work out gets its weapon line and a placeholder the size of its results. Runs when the tab opens (before the
+   browser paints it) and at the start of each ranking, so nothing on the page jumps when results arrive. */
+function rankHold(){const todo=[];
+ if(!cls||!Array.isArray(state.picked))return todo;
+ for(const [sl,L,D] of RANK_SLOTS){
+  const s=slotState(sl); $(L).classList.remove("rank-busy"); $(L).style.minHeight="";
+  if(!FAM[s.family]){$(L).innerHTML="";$(D).textContent="";continue}
+  const key=rankKey(sl,s), hit=RANK_CACHE.get(key);
+  if(hit){$(L).innerHTML="";$(L).append(...hit.nodes);$(D).textContent=hit.lead;continue}
+  {const keep=state; state=s; try{$(D).textContent=rankLead()}finally{state=keep}}
+  $(L).classList.add("rank-busy"); $(L).style.minHeight=rankReserve(sl)+"px";
+  $(L).innerHTML=`<p class="hint rank-wait" role="status">Working out the best changes…</p><ol class="bcards rank-skel" aria-hidden="true">${'<li class="bcard"><i></i><i></i><i></i><i></i></li>'.repeat(3)}</ol>`;
+  todo.push([sl,L,D,s,key])}
+ return todo}
 async function drawRank(){
  if(!cls||!Array.isArray(state.picked))return;
  const ver=rankVer; rankDirty=false;
- for(const [sl,L,D] of [["melee","rankListM","bestLeadM"],["ranged","rankListR","bestLeadR"]]){
-  const s=slotState(sl); if(!FAM[s.family]){$(L).innerHTML="";$(D).textContent="";continue}
-  const key=rankKey(sl,s), hit=RANK_CACHE.get(key);
-  if(hit){$(L).innerHTML="";$(L).append(...hit.nodes);$(D).textContent=hit.lead;continue}
-  $(L).innerHTML=`<p class="hint rank-wait">Working out the best changes…</p>`;
+ for(const [sl,L,D,s,key] of rankHold()){
   let real=state, t0=performance.now();
   const pause=async()=>{if(performance.now()-t0<14)return;
    const cur=state; state=real; await new Promise(r=>setTimeout(r,0));
@@ -2831,7 +2864,9 @@ async function drawRank(){
   try{await rankInto(L,D,pause)}
   catch(e){if(e===RANK_ABORT)return; console.error(e)}
   finally{if(state===s)state=real}
+  $(L).classList.remove("rank-busy"); $(L).style.minHeight="";
   if(ver!==rankVer)return;
+  if($(L).offsetHeight)RANK_H[sl]=$(L).offsetHeight;
   RANK_CACHE.set(key,{nodes:[...$(L).childNodes],lead:$(D).textContent});
   if(RANK_CACHE.size>40)RANK_CACHE.delete(RANK_CACHE.keys().next().value)}}
 /* ---- A/B builds ---- */
@@ -3179,7 +3214,7 @@ function showTab(t){
  for(const p of ["talents","gear","curios","results"])$("panel-"+p).hidden=!show.has(p)&&!document.body.classList.contains("viewing");
  TABS.forEach(x=>{const on=x===t,b=$("tab-"+x);b.setAttribute("aria-selected",on);b.classList.toggle("on",on);b.tabIndex=on?0:-1});
  if(t==="gear")try{drawCurios()}catch(e){}
- if(t==="analysis"&&cls){drawOpenAnalysis(); if(rankDirty)scheduleRank(true)}
+ if(t==="analysis"&&cls){drawOpenAnalysis(); if(rankDirty){rankHold(); scheduleRank(true)}}
  try{if(!document.body.classList.contains("viewing")&&location.hash.slice(1)!==t)history.replaceState(null,"","#"+t)}catch(e){}
  save(); fitTree();
 }
@@ -4241,26 +4276,26 @@ function hsArt(s){ /* placeholder until Jordan's in-game screenshot arrives: Hiv
   <path d="M296 200 L304 200 L306 380 L294 380Z" fill="#9b3fd6" opacity=".55"/>
  </svg>`}
 const HERO={
- arbites:c=>({art:`<img src="assets/arbitrator_banner.webp" alt="Tackleberry, Arbitrator, crouched beside his Cyber-Mastiff, both with glowing red eyes (in-game screenshot)">`,
+ arbites:c=>({art:`<img src="assets/arbitrator_banner.webp" srcset="assets/arbitrator_banner-560.webp 560w, assets/arbitrator_banner-800.webp 800w, assets/arbitrator_banner.webp 1108w" sizes="(max-width:700px) 300px, 460px" alt="Tackleberry, Arbitrator, crouched beside his Cyber-Mastiff, both with glowing red eyes (in-game screenshot)" width="1108" height="900" loading="lazy" decoding="async">`,
   badge:arbBadge("hb"),name:"Adeptus<br>Arbites",rank:`<b>${esc(c.class||"Arbitrator")}</b>${c.level?`, level ${c.level}`:""}`,
   oath:`<span>Judge.</span> <span>Jury.</span> <span class="ex">Executioner.</span><small>By the Lex Imperialis</small>`}),
- veteran:()=>({art:`<img src="assets/veteran_banner.webp" alt="Veteran in a Cadian helmet and green tiger-stripe fatigues, lasgun resting on his shoulder (in-game screenshot)">`,
+ veteran:()=>({art:`<img src="assets/veteran_banner.webp" srcset="assets/veteran_banner-560.webp 560w, assets/veteran_banner-800.webp 800w, assets/veteran_banner.webp 1108w" sizes="(max-width:700px) 300px, 460px" alt="Veteran in a Cadian helmet and green tiger-stripe fatigues, lasgun resting on his shoulder (in-game screenshot)" width="1108" height="900" loading="lazy" decoding="async">`,
   badge:`<img class="emb" src="${(window.TICON||{})["root:veteran.webp"]||"assets/frames/veteran.webp"}" alt="Veteran class emblem (in-game)">`,name:"Astra<br>Militarum",rank:`<b>Veteran Sharpshooter</b>`,
   oath:`<span>Cadia</span> <span class="ex">Stands</span><small>The Emperor protects</small>`}),
- zealot:()=>({art:`<img src="assets/zealot_banner.webp" alt="Zealot in a red executioner's hood marked with the Inquisitorial I, three skulls across the chest, chainsword on his shoulder (in-game screenshot)">`,
+ zealot:()=>({art:`<img src="assets/zealot_banner.webp" srcset="assets/zealot_banner-560.webp 560w, assets/zealot_banner-800.webp 800w, assets/zealot_banner.webp 1108w" sizes="(max-width:700px) 300px, 460px" alt="Zealot in a red executioner's hood marked with the Inquisitorial I, three skulls across the chest, chainsword on his shoulder (in-game screenshot)" width="1108" height="900" loading="lazy" decoding="async">`,
   badge:`<img class="emb" src="${(window.TICON||{})["root:zealot.webp"]||"assets/frames/zealot.webp"}" alt="Zealot class emblem (in-game)">`,name:"Adeptus<br>Ministorum",rank:`<b>Zealot Preacher</b>`,
   oath:`<span>Suffer Not</span> <span>the <span class="ex">Heretic</span></span><small>In the Emperor's name</small>`,extra:sealsHtml()}),
- ogryn:()=>({art:`<img src="assets/ogryn_banner.webp" alt="Ogryn in a red beret with a big moustache, bandolier across his chest and a ripper gun in his hands (in-game screenshot)">`,
+ ogryn:()=>({art:`<img src="assets/ogryn_banner.webp" srcset="assets/ogryn_banner-560.webp 560w, assets/ogryn_banner-800.webp 800w, assets/ogryn_banner.webp 1108w" sizes="(max-width:700px) 300px, 460px" alt="Ogryn in a red beret with a big moustache, bandolier across his chest and a ripper gun in his hands (in-game screenshot)" width="1108" height="900" loading="lazy" decoding="async">`,
   badge:`<img class="emb" src="${(window.TICON||{})["root:ogryn.webp"]||"assets/frames/ogryn.webp"}" alt="Ogryn class emblem (in-game)">`,name:"Militarum<br>Auxilla",rank:`<b>Ogryn Skullbreaker</b><span class="sz">Size XXXXL</span>`,
   oath:`<span>For the</span> <span class="ex">Emprah</span><small>Extra Rashuns Sah</small>`,
   extra:`<button type="button" class="og-quote" data-i="0" onclick="ogQuote(this)" title="Click for another line">“${OG_LINES[0]}”<small>The Brawler. Click for more.</small></button>`}),
- psyker:()=>({art:`<img src="assets/psyker_banner.webp" alt="FrenchWaifu, Psyker, masked in black psykana armour with the eye sigil, reaching out to smite with an aquila-topped force staff (in-game screenshot)">`,
+ psyker:()=>({art:`<img src="assets/psyker_banner.webp" srcset="assets/psyker_banner-560.webp 560w, assets/psyker_banner-800.webp 800w, assets/psyker_banner.webp 1108w" sizes="(max-width:700px) 300px, 460px" alt="FrenchWaifu, Psyker, masked in black psykana armour with the eye sigil, reaching out to smite with an aquila-topped force staff (in-game screenshot)" width="1108" height="900" loading="lazy" decoding="async">`,
   badge:`<img class="emb" src="${(window.TICON||{})["root:psyker.webp"]||"assets/frames/psyker.webp"}" alt="Psyker class emblem (in-game)">`,name:"Astra<br>Telepathica",rank:`<b>Psyker Psykinetic</b>`,
   oath:`<span>My</span> <span class="ex">Beloved</span><small>Let the Warp Flow</small>`}),
- hivescum:()=>({art:`<img src="assets/hivescum_banner.webp" alt="Nik, Hive Scum, in goggles and a tattooed crop top with Water Cartel purple skull trousers, SMG raised and a pistol at her hip (in-game screenshot)">`,
+ hivescum:()=>({art:`<img src="assets/hivescum_banner.webp" srcset="assets/hivescum_banner-560.webp 560w, assets/hivescum_banner-800.webp 800w, assets/hivescum_banner.webp 1108w" sizes="(max-width:700px) 300px, 460px" alt="Nik, Hive Scum, in goggles and a tattooed crop top with Water Cartel purple skull trousers, SMG raised and a pistol at her hip (in-game screenshot)" width="1108" height="900" loading="lazy" decoding="async">`,
   badge:`<img class="emb" src="${(window.TICON||{})["root:broker.webp"]||"assets/frames/broker.webp"}" alt="Hive Scum class emblem (in-game)">`,name:"Water<br>Cartel",rank:`<b>Hive Scum</b>`,
   oath:`<span>Where's your sense of</span> <span class="ex">STYLE?</span><small>Beneath the Spires</small>`,extra:wcDrip("h")}),
- skitarii:()=>({art:`<img src="assets/skitarii_banner.webp" alt="Grok-XVb, Skitarius, in an oxblood Mechanicus robe with green optics and a blade in each hand (in-game screenshot)">`,
+ skitarii:()=>({art:`<img src="assets/skitarii_banner.webp" srcset="assets/skitarii_banner-560.webp 560w, assets/skitarii_banner-800.webp 800w, assets/skitarii_banner.webp 1108w" sizes="(max-width:700px) 300px, 460px" alt="Grok-XVb, Skitarius, in an oxblood Mechanicus robe with green optics and a blade in each hand (in-game screenshot)" width="1108" height="900" loading="lazy" decoding="async">`,
   badge:`<img class="emb" src="${(window.TICON||{})["root:cryptic.webp"]||"assets/frames/cryptic.webp"}" alt="Skitarii class emblem (in-game)">`,name:"Skitarii",rank:`<b>Alpha Primus</b>`,
   oath:`<span>The flesh</span> <span>is <span class="ex">weak</span></span><small>Praise the Omnissiah</small>`})
 };
@@ -4438,9 +4473,12 @@ function showFront(){
  $("app").hidden=true; $("front").hidden=false; $("clsLine").hidden=true; document.body.dataset.cls="front"; drawHero();
  $("mastSub").textContent="Pick a class to build its talent tree, set a weapon and see breakpoints and the best upgrades.";
  const card=(id,c)=>{const nW=DB.filter(w=>w.c.includes(c.wc)).length, nT=c.tree.nodes.length-1;
-  return `<button type="button" class="ccard c-${id}" data-c="${id}">${id==="arbites"?`<span class="cc-art"><img src="assets/arbitrator_banner.webp" alt=""></span>`:id==="skitarii"?`<span class="cc-art"><img src="assets/skitarii_banner.webp" alt="" loading="lazy" decoding="async" width="1108" height="900"></span>`:id==="veteran"?`<span class="cc-art"><img src="assets/veteran_banner.webp" alt="" loading="lazy" decoding="async" width="1108" height="900"></span>`:id==="zealot"?`<span class="cc-art"><img src="assets/zealot_banner.webp" alt="" loading="lazy" decoding="async" width="1108" height="900"></span>`:id==="ogryn"?`<span class="cc-art"><img src="assets/ogryn_banner.webp" alt="" loading="lazy" decoding="async" width="1108" height="900"></span>`:id==="psyker"?`<span class="cc-art"><img src="assets/psyker_banner.webp" alt="" loading="lazy" decoding="async" width="1108" height="900"></span>`:id==="hivescum"?`<span class="cc-art"><img src="assets/hivescum_banner.webp" alt="" loading="lazy" decoding="async" width="1108" height="900"></span>`:""}${c.icons?`<img class="cc-emb" alt="" src="${(window.TICON||{})["root:"+c.icons.root]||"assets/frames/"+c.icons.root}">`:""}<span class="cc-name">${c.name}</span><span class="cc-full">${c.full}</span><span class="cc-blurb">${id==="arbites"?`<span class="cc-oath">Judge. Jury. <b>Executioner.</b></span><small>By the Lex Imperialis</small>`:id==="skitarii"?`<span class="cc-oath">The flesh is <b>weak</b></span><small>Praise the Omnissiah</small>`:id==="veteran"?`<span class="cc-oath">Cadia <b>Stands</b></span><small>The Emperor protects</small>`:id==="zealot"?`<span class="cc-oath">Suffer Not the <b>Heretic</b></span><small>In the Emperor's name</small>`:id==="ogryn"?`<span class="cc-oath">For the <b>Emprah</b></span><small>Extra Rashuns Sah</small>`:id==="psyker"?`<span class="cc-oath">My <b>Beloved</b></span><small>Let the Warp Flow</small>`:id==="hivescum"?`<span class="cc-oath">Where's your sense of <b>STYLE?</b></span><small>Water Cartel</small>`:c.blurb}</span><span class="cc-meta">${nT} talents · ${nW} weapons</span></button>`};
- $("classGrid").innerHTML=Object.entries(CLASSES).map(([id,c])=>card(id,c)).join("")+
+  return `<button type="button" class="ccard c-${id}" data-c="${id}">${id==="arbites"?`<span class="cc-art"><img src="assets/arbitrator_banner.webp" srcset="assets/arbitrator_banner-560.webp 560w, assets/arbitrator_banner-800.webp 800w, assets/arbitrator_banner.webp 1108w" sizes="(max-width:640px) calc(100vw - 32px), min(1124px, 100vw - 48px)" alt="" decoding="async" fetchpriority="high" width="1108" height="900"></span>`:id==="skitarii"?`<span class="cc-art"><img src="assets/skitarii_banner.webp" srcset="assets/skitarii_banner-560.webp 560w, assets/skitarii_banner-800.webp 800w, assets/skitarii_banner.webp 1108w" sizes="(max-width:640px) calc(100vw - 32px), (max-width:1200px) 50vw, 560px" alt="" loading="lazy" decoding="async" width="1108" height="900"></span>`:id==="veteran"?`<span class="cc-art"><img src="assets/veteran_banner.webp" srcset="assets/veteran_banner-560.webp 560w, assets/veteran_banner-800.webp 800w, assets/veteran_banner.webp 1108w" sizes="(max-width:640px) calc(100vw - 32px), (max-width:1200px) 50vw, 560px" alt="" loading="lazy" decoding="async" width="1108" height="900"></span>`:id==="zealot"?`<span class="cc-art"><img src="assets/zealot_banner.webp" srcset="assets/zealot_banner-560.webp 560w, assets/zealot_banner-800.webp 800w, assets/zealot_banner.webp 1108w" sizes="(max-width:640px) calc(100vw - 32px), (max-width:1200px) 50vw, 560px" alt="" loading="lazy" decoding="async" width="1108" height="900"></span>`:id==="ogryn"?`<span class="cc-art"><img src="assets/ogryn_banner.webp" srcset="assets/ogryn_banner-560.webp 560w, assets/ogryn_banner-800.webp 800w, assets/ogryn_banner.webp 1108w" sizes="(max-width:640px) calc(100vw - 32px), (max-width:1200px) 50vw, 560px" alt="" loading="lazy" decoding="async" width="1108" height="900"></span>`:id==="psyker"?`<span class="cc-art"><img src="assets/psyker_banner.webp" srcset="assets/psyker_banner-560.webp 560w, assets/psyker_banner-800.webp 800w, assets/psyker_banner.webp 1108w" sizes="(max-width:640px) calc(100vw - 32px), (max-width:1200px) 50vw, 560px" alt="" loading="lazy" decoding="async" width="1108" height="900"></span>`:id==="hivescum"?`<span class="cc-art"><img src="assets/hivescum_banner.webp" srcset="assets/hivescum_banner-560.webp 560w, assets/hivescum_banner-800.webp 800w, assets/hivescum_banner.webp 1108w" sizes="(max-width:640px) calc(100vw - 32px), (max-width:1200px) 50vw, 560px" alt="" loading="lazy" decoding="async" width="1108" height="900"></span>`:""}${c.icons?`<img class="cc-emb" alt="" src="${(window.TICON||{})["root:"+c.icons.root]||"assets/frames/"+c.icons.root}">`:""}<span class="cc-name">${c.name}</span><span class="cc-full">${c.full}</span><span class="cc-blurb">${id==="arbites"?`<span class="cc-oath">Judge. Jury. <b>Executioner.</b></span><small>By the Lex Imperialis</small>`:id==="skitarii"?`<span class="cc-oath">The flesh is <b>weak</b></span><small>Praise the Omnissiah</small>`:id==="veteran"?`<span class="cc-oath">Cadia <b>Stands</b></span><small>The Emperor protects</small>`:id==="zealot"?`<span class="cc-oath">Suffer Not the <b>Heretic</b></span><small>In the Emperor's name</small>`:id==="ogryn"?`<span class="cc-oath">For the <b>Emprah</b></span><small>Extra Rashuns Sah</small>`:id==="psyker"?`<span class="cc-oath">My <b>Beloved</b></span><small>Let the Warp Flow</small>`:id==="hivescum"?`<span class="cc-oath">Where's your sense of <b>STYLE?</b></span><small>Water Cartel</small>`:c.blurb}</span><span class="cc-meta">${nT} talents · ${nW} weapons</span><span class="cc-count"></span></button>`};
+ const html=Object.entries(CLASSES).map(([id,c])=>card(id,c)).join("")+
   LATER.map(n=>`<div class="ccard off"><span class="cc-name">${n}</span><span class="cc-blurb">Not added yet</span></div>`).join("");
+ /* the page ships with these cards already drawn (so the picker shows before the data loads); keep them if nothing changed */
+ const t=document.createElement("template"); t.innerHTML=html;
+ if($("classGrid").innerHTML!==t.innerHTML)$("classGrid").innerHTML=html;
  $("classGrid").querySelectorAll("button[data-c]").forEach(b=>b.onclick=()=>{useClass(b.dataset.c);window.scrollTo(0,0)});
  try{localStorage.removeItem(CLS_KEY)}catch(e){}
  try{if(location.hash)history.replaceState(null,"",location.pathname+location.search)}catch(e){}
@@ -4493,7 +4531,9 @@ document.addEventListener("click",e=>{const z=e.target.closest(".tree-zoom"); if
  fitTree(); return r}}
 /* the top bar carries the class art and name; the full banner opens below it on request */
 function syncTopbarArt(){const img=document.querySelector("#hero .dos-art img"), tb=$("topbar");
- tb.style.setProperty("--cls-art",img?`url("${img.getAttribute("src")}")`:"none");
+ /* the top-bar strip is small, so it uses the 560 px copy (800 px on high-density screens), not the full banner */
+ const src=img&&img.getAttribute("src"), sm=w=>src.replace(/\.webp$/,`-${w}.webp`);
+ tb.style.setProperty("--cls-art",!img?"none":/_banner\.webp$/.test(src)?`image-set(url("${sm(560)}") 1x, url("${sm(800)}") 2x)`:`url("${src}")`);
  const full=heroFull(); $("clsName").setAttribute("aria-expanded",full); document.body.classList.toggle("hero-open",full)}
 {const _h2=drawHero; drawHero=function(){const r=_h2.apply(this,arguments); try{syncTopbarArt()}catch(e){} return r}}
 $("clsName").onclick=()=>{heroFull(!heroFull()); drawHero(); fitTree()};
@@ -4741,9 +4781,11 @@ function avatarHtml(a,size){if(!a||!a.uid||!a.avatar)return "";
 const authorName=(a,c)=>!a||!a.uid?`Anonymous ${cname(c)}`:a.name;
 function authorHtml(a,c){if(!a)return ""; if(!a.uid)return `<span class="by">by Anonymous ${esc(cname(c))}</span>`;
  return `<span class="by">by <a href="?u=${a.uid}" data-user="${a.uid}">${avatarHtml(a)}${esc(a.name)}</a></span>`}
+const selfLabel=u=>u.name_mode==="anon"?"Anonymous":u.name_mode==="discord"&&u.discord_name?u.discord_name:u.name;
 function paintAcct(){const u=ME.user; $("acct").classList.remove("wait");
  $("loginBtn").hidden=!!u||!ME.login; $("acctBtn").hidden=!u; $("acct").hidden=!u&&!ME.login;
- if(u){$("acctName").textContent=u.name; $("acctAv").innerHTML=u.show_avatar&&u.has_avatar?avatarHtml({uid:u.uid,name:u.name,avatar:true},24):`<span class="av av-i" aria-hidden="true">${esc(u.name[0].toUpperCase())}</span>`;
+/* the chip shows the name the player chose to go by (custom, Discord or anonymous), the same rule as authorOf */
+ if(u){const nm=selfLabel(u); $("acctName").textContent=nm; $("acctAv").innerHTML=u.show_avatar&&u.has_avatar&&u.name_mode!=="anon"?avatarHtml({uid:u.uid,name:nm,avatar:true},24):`<span class="av av-i" aria-hidden="true">${esc(nm[0].toUpperCase())}</span>`;
   $("modBtn").hidden=!(u.role==="mod"||u.role==="owner")}
  menu(false)}
 /* the top bar clips overflow, so the menu is placed against the window, under the button */
@@ -4776,7 +4818,7 @@ $("fkClose").onclick=closeFake;
 $("fakeDlg").addEventListener("keydown",e=>{if(e.key==="Escape")closeFake()});
 $("fkGo").onclick=async()=>{const r=await api("POST","/api/auth/fake",{name:$("fkName").value.trim()||"Preview Player",role:$("fkRole").value});
  if(!r.ok){$("fkErr").textContent=r.j.error||"Couldn't log in."; $("fkErr").hidden=false; return}
- closeFake(); await loadMe(); await loadMyBuilds(); toast(`Logged in as ${esc(ME.user.name)}.`,4000);
+ closeFake(); await loadMe(); await loadMyBuilds(); toast(`Logged in as ${esc(selfLabel(ME.user))}.`,4000);
  if(FAKE_BACK){const u=new URL(FAKE_BACK,location.href); history.replaceState(null,"",u.pathname+u.search); route()} else refreshPage()};
 
 /* ---- page switching ---- */
@@ -4999,7 +5041,8 @@ async function showProfile(push){const nav=showSub("profilePage","profile",push,
  if(!ME.user){showMyPage(false); return}
  const u=ME.user;
  document.querySelectorAll('input[name="pfMode"]').forEach(x=>x.checked=x.value===u.name_mode);
- $("pfName").value=u.name; $("pfNameMsg").textContent=""; $("pfDiscordName").textContent=u.discord_name?`Shows as “${u.discord_name}”.`:"Your Discord account has no display name.";
+ /* a first-login placeholder ("Reject 4821") isn't a name the player chose, so the box starts empty */
+ $("pfName").value=/^Reject \d+$/.test(u.name)?"":u.name; $("pfNameMsg").textContent=""; $("pfDiscordName").textContent=u.discord_name?`Shows as “${u.discord_name}”.`:"Your Discord account has no display name.";
  $("pfAvatar").checked=!!u.show_avatar; $("pfAvatar").disabled=!u.has_avatar; $("pfAvNote").textContent=u.has_avatar?"Off unless you turn it on. Other players never see your Discord account itself.":"Your Discord account has no avatar.";
  $("pfBanned").hidden=!u.banned; $("pfBanned").textContent=u.banned?"Your account can't save builds."+(u.ban_reason?" Reason: "+u.ban_reason:""):"";
  $("pfId").textContent=`Your Discord user ID (only you see this): ${u.discord_id}`;
@@ -5019,7 +5062,7 @@ $("profilePage").addEventListener("change",e=>{if(e.target.name==="pfMode"||e.ta
  if(!ME.user||v===ME.user.name){$("pfNameMsg").textContent=""; return}
  t=setTimeout(async()=>{const r=await api("GET","/api/names?n="+encodeURIComponent(v)); if($("pfName").value.trim()!==v)return;
   $("pfNameMsg").textContent=r.ok?(r.j.free?"That name is free.":(r.j.error||"That name is taken.")):""; $("pfNameMsg").className=r.ok&&r.j.free?"ok":"bad"},350)})}
-$("pfSave").onclick=async()=>{const body={name_mode:pfMode(),show_avatar:$("pfAvatar").checked}; if(body.name_mode==="custom")body.name=$("pfName").value.trim();
+$("pfSave").onclick=async()=>{const body={name_mode:pfMode(),show_avatar:$("pfAvatar").checked}; if(body.name_mode==="custom"&&$("pfName").value.trim())body.name=$("pfName").value.trim();
  $("pfErr").hidden=true; $("pfOk").hidden=true; $("pfSave").disabled=true; const r=await api("PUT","/api/me",body); $("pfSave").disabled=false;
  if(!r.ok){$("pfErr").textContent=r.j.error||"Couldn't save that."; $("pfErr").hidden=false; if(r.j.field==="name")$("pfName").focus(); return}
  ME.user=r.j.user; paintAcct(); paintPreview(); $("pfNameMsg").textContent=""; $("pfOk").textContent="Saved."; $("pfOk").hidden=false};
@@ -5141,7 +5184,7 @@ $("fkName").addEventListener("keydown",e=>{if(e.key==="Enter")$("fkGo").click()}
 async function route(){const q=new URLSearchParams(location.search);
  const lg=q.get("login");
  if(lg){q.delete("login"); try{history.replaceState(null,"",location.pathname+(q.toString()?"?"+q:"")+location.hash)}catch(e){}
-  if(lg==="ok"){await loadMe(); if(ME.user){loadMyBuilds(); toast(`Logged in as ${esc(ME.user.name)}.`,4000)}}
+  if(lg==="ok"){await loadMe(); if(ME.user){loadMyBuilds(); toast(`Logged in as ${esc(selfLabel(ME.user))}.`,4000)}}
   else toast(esc({off:"Discord login isn't switched on yet.",cancelled:"Login cancelled.",failed:"Couldn't log in with Discord. Try again."}[lg]||"Couldn't log in."),6000)}
  if(q.get("resume")&&CLASSES[q.get("resume")]){const c=q.get("resume"), share=q.get("share"); setUrl("",false); useClass(c); if(share){if(!ME.ready)await loadMe(); openShare()} return}
  if(q.get("l")){if(!await openListed(q.get("l"),false)){setUrl("",false); showFront()} return}
@@ -5159,6 +5202,8 @@ window.addEventListener("popstate",()=>{const q=new URLSearchParams(location.sea
  else if(document.body.classList.contains("cpage")||document.body.classList.contains("mypage")||(VIEW&&VIEW.listed)){if(VIEW)leaveView(); showFront()}});
 apiMode().then(m=>{if(m==="live"||m==="sample")loadMe().then(()=>{if(ME.user)loadMyBuilds().then(()=>{if(!$("clsPage").hidden&&BL.c)paintContinue(BL.c)})})});
 bindCards(); route();
+/* a class card tapped while the build data was still loading (see the script after #front) */
+if(window.__pick&&CLASSES[window.__pick]&&!$("front").hidden&&!document.body.classList.contains("viewing")){const c=window.__pick; window.__pick=null; showClassPage(c,true); window.scrollTo(0,0)}
 {const tb=document.querySelector(".tree-box"), set=LS.get("dbp.treeZoomSet",false);
  if(tb&&!set&&matchMedia("(pointer:coarse) and (max-width:900px)").matches)tb.classList.add("zoom");
  /* touch screens wider than a phone (tablets) start with the larger tree */
