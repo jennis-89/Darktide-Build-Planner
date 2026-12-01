@@ -4508,7 +4508,7 @@ function useClass(id){
  if(!Array.isArray(state.picked))state.picked=[];else{state.picked=state.picked.filter(i=>NODE[i]);prune()}
  if(!saved&&!cls.game)state.tab="talents";
  try{localStorage.setItem(CLS_KEY,id)}catch(e){}
- $("clsName").textContent=cls.full; $("clsLine").hidden=false;
+ $("clsName").textContent=id==="veteran"?cls.name:cls.full; /* Jordan: Veteran's top bar reads just "Veteran" */ $("clsLine").hidden=false;
  $("mastSub").textContent=`Build your ${cls.name} in the talent tree, set your weapon, attack and gear, then see your breakpoints and the best upgrades.`;
  const xs=TREE.nodes.map(n=>n.x), ys=TREE.nodes.map(n=>n.y);
  $("treeSvg").setAttribute("viewBox",cls.vb||`${Math.min(...xs)-90} ${Math.min(...ys)-90} ${Math.max(...xs)-Math.min(...xs)+180} ${Math.max(...ys)-Math.min(...ys)+180}`);
