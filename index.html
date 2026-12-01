@@ -1722,7 +1722,7 @@ body:has(.sheet-bg:not([hidden])) .bl-toast{top:calc(12px + env(safe-area-inset-
 <div id="viewBar" class="viewbar" hidden>
   <div class="vb-in">
     <div class="vb-text"><p class="vb-kicker" id="vbClass"></p><h2 id="vbTitle" tabindex="-1"></h2><div class="vb-tags" id="vbTags"></div><p id="vbDesc"></p></div>
-    <div class="vb-act"><span class="vote vb-vote" id="vbVote" role="group" aria-label="Votes" hidden></span><button type="button" class="vb-edit" id="vbEdit" hidden>Edit your build</button><button type="button" class="vb-link" id="vbLink" hidden>Copy link</button><button type="button" class="vb-report" id="vbReport" hidden>Report</button><button type="button" class="primary" id="copyEdit">Copy and edit</button><button type="button" class="chg" id="viewClose">Close</button></div>
+    <div class="vb-act"><span class="vote vb-vote" id="vbVote" role="group" aria-label="Votes" hidden></span><button type="button" class="vb-edit" id="vbEdit" hidden>Edit your build</button><button type="button" class="vb-link" id="vbLink" hidden>Copy link</button><button type="button" class="vb-report" id="vbReport" hidden>Report</button><button type="button" class="primary" id="copyEdit">Customise</button><button type="button" class="chg" id="viewClose">Close</button></div>
   </div>
 </div>
 <div class="sumbar" id="sumbar">
@@ -4593,7 +4593,7 @@ $("shMake").onclick=async()=>{
 $("shPreview").onclick=()=>{const m=readMetaForm(); keepMeta(m); closeShare();
  const id=Object.keys(CLASSES).find(k=>CLASSES[k]===cls); enterView(id,structuredClone(state),m,true)};
 
-/* ---- read-only view of a shared build: top to bottom, nothing editable, "Copy and edit" to make it yours ---- */
+/* ---- read-only view of a shared build: top to bottom, nothing editable, "Customise" (copies it so you can edit it) ---- */
 let VIEW=null;
 const VIEW_OK=".vb-act button,.hero-tog,#homeLink,#changeClass,summary,.also-d summary,details summary,.tree-zoom,.bp-sw button,tr[data-k],.filter button,.filter input";
 function enterView(c,s,meta,preview){
@@ -4608,7 +4608,7 @@ function enterView(c,s,meta,preview){
  $("vbTitle").textContent=meta.t||`${CLASSES[c].name||c} build`;
  $("vbTags").innerHTML=(meta.g||[]).map(k=>tagName(k)).filter(Boolean).map(n=>`<span class="tag">${esc(n)}</span>`).join("");
  $("vbDesc").textContent=meta.d||""; $("vbDesc").hidden=!meta.d;
- $("copyEdit").textContent=preview?"Back to editing":"Copy and edit";
+ $("copyEdit").textContent=preview?"Back to editing":"Customise";
  $("viewBar").hidden=false; showTab("talents"); try{drawCurios()}catch(e){} $("treeInfo").textContent="Hover or focus a node to read it."; window.scrollTo(0,0)}
 function leaveView(){if(!VIEW)return; document.body.classList.remove("viewing"); $("viewBar").hidden=true; const v=VIEW; VIEW=null; return v}
 $("copyEdit").onclick=()=>{const v=leaveView(); if(!v)return;

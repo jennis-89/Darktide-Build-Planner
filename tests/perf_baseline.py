@@ -32,7 +32,7 @@ async def analysis(b, w, h, mob, thr, full):
     c, pg = await ctx_for(b, w, h, mob, 1, thr)
     if full:
         await pg.goto(U + "?b=" + S["arbites"][0]); await pg.wait_for_timeout(2500)
-        await pg.get_by_role("button", name="Copy and edit").click(); await pg.wait_for_timeout(2500)
+        await pg.get_by_role("button", name="Customise").click(); await pg.wait_for_timeout(2500)
     else:
         await pg.goto(U); await pg.wait_for_load_state("networkidle")
         await pg.locator("#classGrid .ccard").first.click(); await pg.wait_for_timeout(1500)
