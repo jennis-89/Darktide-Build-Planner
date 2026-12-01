@@ -1068,6 +1068,7 @@ body[data-cls=hivescum] h2 small,body[data-cls=hivescum] #ptsNote{font-family:va
 .dos-badge svg{width:62px;height:62px;flex:none;filter:drop-shadow(0 0 12px rgba(176,138,74,.25))}
 .dos-org{font:600 14px var(--f-body);color:var(--gold-hi);letter-spacing:.02em}
 .dos-org small{display:block;font-weight:400;color:var(--muted);font-size:13px}
+.dos-rank:empty{display:none}
 .dos-name{font-family:var(--f-display);font-weight:700;font-size:clamp(38px,5.6vw,64px);line-height:.95;letter-spacing:.04em;color:var(--ink);
   text-shadow:0 2px 0 #000,0 0 30px rgba(91,115,148,.35)}
 .dos-rank{font-size:15px;color:var(--ink-2)}
@@ -4330,7 +4331,7 @@ function hsArt(s){ /* placeholder until Jordan's in-game screenshot arrives: Hiv
  </svg>`}
 const HERO={
  arbites:c=>({art:`<img src="assets/arbitrator_banner.webp" srcset="assets/arbitrator_banner-560.webp 560w, assets/arbitrator_banner-800.webp 800w, assets/arbitrator_banner.webp 1108w" sizes="(max-width:700px) 300px, 460px" alt="Tackleberry, Arbitrator, crouched beside his Cyber-Mastiff, both with glowing red eyes (in-game screenshot)" width="1108" height="900" loading="lazy" decoding="async">`,
-  badge:`<img class="emb" src="${(window.TICON||{})["root:adamant.webp"]||"assets/frames/adamant.webp"}" alt="Arbites class emblem (in-game)">`,name:"Adeptus<br>Arbites",rank:`<b>${esc(c.class||"Arbitrator")}</b>${c.level?`, level ${c.level}`:""}`,
+  badge:`<img class="emb" src="${(window.TICON||{})["root:adamant.webp"]||"assets/frames/adamant.webp"}" alt="Arbites class emblem (in-game)">`,name:"Adeptus<br>Arbites",rank:"" /* Jordan: no "Arbitrator, level 30" line */,
   oath:`<span>Judge.</span> <span>Jury.</span> <span class="ex">Executioner.</span><small>By the Lex Imperialis</small>`}),
  veteran:()=>({art:`<img src="assets/veteran_banner.webp" srcset="assets/veteran_banner-560.webp 560w, assets/veteran_banner-800.webp 800w, assets/veteran_banner.webp 1108w" sizes="(max-width:700px) 300px, 460px" alt="Veteran in a Cadian helmet and green tiger-stripe fatigues, lasgun resting on his shoulder (in-game screenshot)" width="1108" height="900" loading="lazy" decoding="async">`,
   badge:`<img class="emb" src="${(window.TICON||{})["root:veteran.webp"]||"assets/frames/veteran.webp"}" alt="Veteran class emblem (in-game)">`,name:"Astra<br>Militarum",rank:`<b>Veteran Sharpshooter</b>`,
