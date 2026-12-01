@@ -2925,11 +2925,13 @@ function redrawAll(){drawSlotSeg();try{drawGCards()}catch(e){}drawCombat();drawF
    Blessing (innate): Vitality = max_health_modifier 5–25%, Ferrocrete Hide = toughness_bonus 5–20%, Survivor = +1 wound, Endurance = stamina +1/+2/+3.
    Perks: value per rarity tier 1–4. "add" stats are additive_multiplier in buff_settings.lua (summed);
    "mul" stats are multiplicative_multiplier (damage_taken_by_*, block/sprint cost, corruption): totals multiply. */
+/* Shown by stat, not by the game's blessing name (Jordan, 1 Dec): o = dropdown label, d = the stat after the value on the card.
+   n keeps the in-game name for reference only. */
 const CUR_BLESS={
- health:{n:"Vitality",d:"Max health",min:15,max:21,step:1,unit:"%"},
- toughness:{n:"Ferrocrete Hide",d:"Max toughness",min:15,max:17,step:1,unit:"%"},
- wound:{n:"Survivor",d:"Extra wound",min:1,max:1,step:1,unit:""},
- stamina:{n:"Endurance",d:"Max stamina",min:3,max:3,step:1,unit:""}};
+ toughness:{n:"Ferrocrete Hide",o:"+% Max Toughness",d:"Max Toughness",min:15,max:17,step:1,unit:"%"},
+ health:{n:"Vitality",o:"+% Max Health",d:"Max Health",min:15,max:21,step:1,unit:"%"},
+ stamina:{n:"Endurance",o:"+3 Stamina",d:"Stamina",min:3,max:3,step:1,unit:""},
+ wound:{n:"Survivor",o:"+1 Wound",d:"Wound",min:1,max:1,step:1,unit:""}};
 const CUR_PERKS={
  health:{n:"Maximum Health",t:[2,3,4,5],k:"add"},
  toughness:{n:"Toughness",t:[2,3,4,5],k:"add"},
@@ -2972,8 +2974,8 @@ function drawCurios(){
   const perks=c.p.map((p,j)=>`<div class="cur-perk"><select data-cp="${i}.${j}" aria-label="Curio ${i+1} perk ${j+1}">${opt("","No perk",!p.k)}${Object.entries(CUR_PERKS).filter(([k])=>k===p.k||!taken.includes(k)).map(([k,P])=>opt(k,`${P.n} +${P.t[3]}%`,k===p.k)).join("")}</select></div>`).join("");
   const range=B&&B.min!==B.max?`<div class="roll"><span>${B.min}${B.unit}</span><input type="range" data-bv="${i}" min="${B.min}" max="${B.max}" step="${B.step}" value="${bv}"><span>${B.max}${B.unit}</span><b>+${bv}${B.unit}</b></div>`:"";
   const CI=["Blessed Bullet","Gilded Inquisitorial Rosette","Saintly Fragment"][i%3], cimg=GL_ART.cur[CI];
-  return `<section class="cur-card gstyle"><div class="gc-top"><div class="gc-name">${B?esc(B.n):`Curio ${i+1}`}</div><div class="gc-rar">${B?`+${bv}${B.unit} ${esc(B.d)}`:"No blessing"}</div>${cimg?`<img class="gc-img cur" src="assets/curios/curio_${cimg}.webp" alt="">`:""}</div><div class="stack gc-body">
-   <div><label for="cb${i}">Blessing</label><select id="cb${i}" data-cb="${i}">${opt("","None",!c.b)}${Object.entries(CUR_BLESS).map(([k,b])=>opt(k,`${b.n} (${b.d})`,k===c.b)).join("")}</select>${range}</div>
+  return `<section class="cur-card gstyle"><div class="gc-top"><div class="gc-name">${B?`+${bv}${B.unit} ${esc(B.d)}`:`Curio ${i+1}`}</div>${B?"":`<div class="gc-rar">No blessing</div>`}${cimg?`<img class="gc-img cur" src="assets/curios/curio_${cimg}.webp" alt="">`:""}</div><div class="stack gc-body">
+   <div><label for="cb${i}">Blessing</label><select id="cb${i}" data-cb="${i}">${opt("","None",!c.b)}${Object.entries(CUR_BLESS).map(([k,b])=>opt(k,b.o,k===c.b)).join("")}</select>${range}</div>
    <div><label>Perks</label><div class="stack">${perks}</div></div></div></section>`}).join("");
  const T=curTotals(); $("curNote").textContent=T.used?`${T.used} of 3 blessed`:"";
  const hook=(sel,fn)=>$("curSlots").querySelectorAll(sel).forEach(el=>el.oninput=el.onchange=()=>{fn(el);save();drawCurios();try{drawSummary()}catch(e){}});
