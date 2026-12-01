@@ -1269,10 +1269,209 @@ body.viewing #panel-curios .stack>.hint{display:none}
 
 /* every part of the working screens in the one UI font (code samples keep monospace) */
 #app :not(code,pre,.formula,.formula *){font-family:var(--f-ui)!important}
+
+/* ---- build list: class page, community builds, My builds ---- */
+.linkish{background:none!important;border:0!important;padding:4px 0!important;color:var(--muted);font:500 14px var(--f-ui);display:inline-flex;align-items:center;gap:6px}
+.linkish:hover,.linkish:focus-visible{color:var(--gold-hi)}
+.cp-back{padding:14px 0 0}
+.cp-back[hidden],#clsPage[hidden],#myPage[hidden],#profilePage[hidden],#userPage[hidden],#modPage[hidden]{display:none}
+body.cpage #hero{display:block!important;margin-top:10px}
+body.cpage #hero .hero-tog{display:none}
+.my-btn{margin-left:auto}
+body:not([data-cls=front]):not(.cpage) .my-btn{display:none}
+.my-btn{white-space:nowrap}
+body{min-height:100vh;min-height:100dvh}
+/* notes from Share build, New build and Edit float under the top bar instead of squeezing it */
+#shareMsg{position:absolute;top:calc(100% + 10px);left:50%;transform:translateX(-50%);z-index:45;width:max-content;max-width:min(620px,calc(100vw - 32px));
+  padding:10px 14px;background:#151a21;border:1px solid var(--gold);border-radius:8px;box-shadow:0 10px 28px rgba(0,0,0,.5);color:var(--ink)!important;font:500 14px var(--f-ui)!important;white-space:normal}
+#shareMsg[hidden]{display:none!important}
+#shareMsg button{white-space:nowrap}
+@media (max-width:700px){#hero:not(.mini) .dos-name{font-size:clamp(22px,7vw,40px)!important;overflow-wrap:normal;hyphens:none} body[data-cls=ogryn] #hero:not(.mini) .dos-name{font-size:clamp(20px,6.2vw,36px)!important}}
+#clsPage{padding-bottom:72px}
+.cp-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;margin:0 0 30px}
+.cp-actions button{font:600 16px var(--f-ui);padding:11px 20px;min-height:46px}
+.cp-actions .cp-sub{display:block;font:400 13px var(--f-ui);color:var(--muted);margin-top:1px}
+#cpContinue{text-align:left;line-height:1.2}
+.cp-act-note{flex-basis:100%;margin:0;color:var(--muted);font-size:14px}
+.cp-act-note:empty{display:none}
+.cp-head{display:flex;align-items:baseline;gap:12px;margin:0 0 12px;border-bottom:1px solid var(--line);padding-bottom:10px}
+.cp-head h2{margin:0;font:700 22px var(--f-display)!important;letter-spacing:.02em;color:var(--ink)}
+.cp-count{color:var(--muted);font-size:14px}
+.cp-mode{margin:0 0 14px;padding:10px 14px;border:1px solid color-mix(in srgb,var(--gold) 40%,transparent);background:var(--brass-soft);color:var(--ink-2);font-size:14px;border-radius:8px}
+.cp-tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 6px}
+.cp-tools .seg{display:inline-flex}
+.cp-tools .seg button{padding:7px 14px}
+.cp-tools .seg button[aria-pressed=true]{background:var(--brass-soft);border-color:var(--gold);color:var(--ink)}
+#cpTag{width:auto;min-width:150px}
+#cpQ{flex:1 1 180px;width:auto}
+.cp-rows,.my-rows{list-style:none;margin:0;padding:0}
+.cp-row{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:4px 16px;align-items:start;padding:16px 4px;border-bottom:1px solid var(--line-soft)}
+.cp-main{display:grid;gap:4px;color:var(--ink);text-decoration:none;min-width:0}
+.cp-main:focus-visible{outline:2px solid var(--gold);outline-offset:4px;border-radius:4px}
+.cp-main:hover .cp-t,.cp-main:focus-visible .cp-t{color:var(--gold-hi);text-decoration:underline;text-underline-offset:3px}
+.cp-t{font:600 17px var(--f-ui);overflow-wrap:anywhere}
+.cp-d{color:var(--ink-2);font-size:14px;overflow-wrap:anywhere}
+.cp-tags,.vb-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
+.cp-tags .tag{background:var(--s2);color:var(--ink-2);border:1px solid var(--line);font-weight:500}
+.cp-meta{color:var(--muted);font-size:13px;text-align:right;white-space:nowrap;line-height:1.5}
+.vote{display:flex;flex-direction:column;align-items:center;gap:0}
+.vote button{background:none!important;border:0!important;padding:6px!important;color:var(--muted);line-height:0;border-radius:4px}
+.vote button:hover{color:var(--ink)}
+.vote button:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+.vote button[aria-pressed=true].vup{color:var(--gold-hi)}
+.vote button[aria-pressed=true].vdn{color:#d07a6a}
+.vote .vscore{font:700 16px var(--f-ui);color:var(--ink);min-width:2ch;text-align:center;font-variant-numeric:tabular-nums}
+.vb-vote{flex-direction:row;gap:6px;padding:2px 10px;border:1px solid var(--line);border-radius:8px}
+.vb-vote[hidden]{display:none}
+.cp-empty{display:grid;gap:6px;padding:28px 4px;color:var(--ink-2);font-size:15px}
+.cp-empty b{font:600 17px var(--f-ui);color:var(--ink)}
+.cp-empty button{justify-self:start;margin-top:6px}
+.cp-more{margin:16px 0 0}
+.cp-skel{height:74px;border-bottom:1px solid var(--line-soft);background:linear-gradient(90deg,transparent,var(--s1),transparent)}
+.sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.bl-toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:70;width:max-content;max-width:min(560px,calc(100vw - 24px));
+  padding:12px 16px;background:#151a21;border:1px solid var(--gold);border-radius:8px;box-shadow:0 12px 30px rgba(0,0,0,.55);color:var(--ink);font:500 15px var(--f-ui);display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.bl-toast[hidden]{display:none}
+.bl-toast button{white-space:nowrap}
+.cp-restore{flex-basis:100%;margin:0;color:var(--ink-2);font-size:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.cp-restore[hidden]{display:none}
+.cp-w{color:var(--ink-2);font-size:13px}
+.cp-row[aria-busy=true]{opacity:.6}
+body.bl-off .cp-tools,body.bl-off .my-btn{display:none}
+.cc-count{position:relative;color:var(--gold-hi);font:600 13px var(--f-ui);margin-top:6px;letter-spacing:.02em}
+.sh-list{border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-top:4px;display:grid;gap:4px}
+.sh-list[hidden]{display:none}
+.sh-chk{display:flex!important;gap:10px;align-items:center;cursor:pointer;color:var(--ink)!important;font:600 15px var(--f-ui)!important}
+.sh-chk input{width:18px!important;height:18px;margin:0}
+.sh-hint{margin:0 0 0 28px;color:var(--muted);font-size:13px}
+.sh-err{margin:0;color:#e08a78;font-size:14px}
+.sh-err[hidden]{display:none}
+#myPage,#profilePage,#userPage,#modPage{padding:8px 0 72px}
+.my-intro{color:var(--ink-2);max-width:62ch;margin:0 0 18px}
+.my-note{padding:10px 14px;border:1px solid color-mix(in srgb,var(--gold) 40%,transparent);border-radius:8px;background:var(--brass-soft);margin:0 0 16px;font-size:14px}
+.my-note[hidden]{display:none}
+.my-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 16px;align-items:center;padding:14px 4px;border-bottom:1px solid var(--line-soft)}
+.my-row .cp-t{font-size:16px}
+.my-acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.my-acts button{font-size:14px;padding:6px 12px}
+.my-acts .danger{color:#e08a78}
+.my-acts .danger.arm{background:#5a1f17!important;border-color:#b5483a!important;color:#fff}
+body.cpage #front,body.mypage #front{display:none}
+/* title first, then the details line: no small label sitting above the heading */
+.vb-text{display:flex;flex-direction:column}
+.vb-text h2{order:0}
+.vb-text .vb-kicker{order:1;margin:0 0 6px}
+.vb-text .vb-tags{order:2}
+.vb-text #vbDesc{order:3}
+
+/* ---- accounts, profiles, reports, moderation ---- */
+.acct{position:relative;margin-left:auto;display:flex;align-items:center}
+.acct[hidden]{display:none}
+.login-btn{display:inline-flex!important;align-items:center;gap:8px;white-space:nowrap}
+.login-btn[hidden],.acct-btn[hidden]{display:none!important}
+.acct-btn{display:inline-flex!important;align-items:center;gap:8px;max-width:220px}
+.acct-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.acct-menu{position:fixed;z-index:80;min-width:210px;display:grid;padding:6px;background:#151a21;border:1px solid var(--line);border-radius:8px;box-shadow:0 12px 30px rgba(0,0,0,.55)}
+.acct-menu[hidden]{display:none}
+.acct-menu button{background:none!important;border:0!important;text-align:left;padding:10px 12px!important;font:500 15px var(--f-ui);color:var(--ink);border-radius:6px}
+.acct-menu button:hover,.acct-menu button:focus-visible{background:var(--s2)!important;outline:none}
+.acct-menu button[hidden]{display:none}
+.av{width:20px;height:20px;border-radius:50%;vertical-align:-5px;margin-right:6px;object-fit:cover;display:inline-block}
+.av-i{display:inline-grid;place-items:center;background:var(--brass-soft);color:var(--gold-hi);font:700 11px var(--f-ui);border:1px solid color-mix(in srgb,var(--gold) 45%,transparent)}
+.acct-av .av{margin:0;width:24px;height:24px;vertical-align:middle}
+.by{display:block;color:var(--ink-2)}
+.by a,.vb-kicker a,.md-row a{color:var(--gold-hi);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+.cp-meta span:not(.by){display:block}
+.vb-status{color:#e0b05a;font-weight:600}
+.sh-save{border:0;padding:0;margin:0;display:grid;gap:8px}
+.sh-save legend{font:600 15px var(--f-ui);color:var(--ink);margin-bottom:4px;padding:0}
+.sh-save .sh-chk,.rep-why .sh-chk{font-weight:500!important;align-items:flex-start!important}
+.sh-save .sh-chk input,.rep-why .sh-chk input{margin-top:2px}
+.sh-sub{display:block;color:var(--muted);font:400 13px var(--f-ui)}
+.sh-new{margin-left:28px}
+.sh-new.off{opacity:.55}
+.sh-out-login{display:grid;gap:8px;justify-items:start}
+.sh-out-login p{margin:0;color:var(--ink-2);font-size:14px}
+.rep-why{border:0;padding:0;margin:0 0 8px;display:grid;gap:8px}
+.rep-why legend{font:600 15px var(--f-ui);color:var(--ink);margin-bottom:4px;padding:0}
+.rep-what{margin:-4px 0 10px;color:var(--ink-2)}
+.badge{display:inline-block;font:600 12px var(--f-ui);padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--ink-2);margin-right:4px;vertical-align:1px}
+.badge.pub{border-color:color-mix(in srgb,var(--gold) 50%,transparent);color:var(--gold-hi)}
+.badge.bad{border-color:#b5483a;color:#f0a090}
+.pf-sec{padding:20px 24px 18px!important;max-width:680px;margin:0 0 18px}
+[tabindex="-1"]:focus:not(:focus-visible),h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}
+#pfName:disabled{opacity:.45}
+.pf-sec h3{margin:0 0 12px;font:700 18px var(--f-ui);color:var(--ink)}
+.pf-opts{display:grid;gap:14px;margin-bottom:16px}
+.pf-opt{display:grid;gap:4px}
+.pf-opt small,.pf-small{color:var(--muted);font-size:13px;margin-left:28px}
+.pf-small{margin-left:0;display:block;margin-top:8px}
+.pf-av+.pf-small{margin-left:28px;margin-top:2px}
+.pf-name{margin-left:28px;display:grid;gap:4px;max-width:340px}
+.pf-name small{margin-left:0}
+#pfNameMsg.ok{color:#8fc98f}#pfNameMsg.bad{color:#f0a090}
+.pf-preview{margin:14px 0;padding:10px 14px;background:var(--s1);border:1px solid var(--line);border-radius:8px;color:var(--ink-2)}
+.pf-ok{color:#8fc98f;margin:0}.pf-ok[hidden]{display:none}
+.pf-link{align-self:center;color:var(--gold-hi)}
+.pf-link[hidden]{display:none}
+.pf-id{font-variant-numeric:tabular-nums}
+#pfDelete.arm{background:#5a1f17!important;border-color:#b5483a!important;color:#fff}
+.up-head{display:flex;align-items:center;gap:16px;margin:4px 0 18px;flex-wrap:wrap}
+.up-av .av{width:48px;height:48px;margin:0}
+.up-av:empty{display:none}
+.up-text{flex:1;min-width:0}
+.up-text .front-h{margin:0}
+.up-meta{margin:4px 0 0;color:var(--muted);font-size:14px}
+.md-tabs{display:inline-flex;flex-wrap:wrap;margin:6px 0 16px}
+.md-tabs[hidden]{display:none}
+.md-tabs button{padding:8px 14px}
+.md-tabs button[aria-pressed=true]{background:var(--brass-soft);border-color:var(--gold);color:var(--ink)}
+.md-tabs button[hidden]{display:none}
+.md-n:empty{display:none}
+.md-n{display:inline-block;min-width:1.6em;padding:0 5px;margin-left:4px;border-radius:999px;background:var(--s2);font-size:12px;text-align:center}
+.md-rows{list-style:none;margin:0;padding:0}
+.md-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 16px;align-items:center;padding:14px 4px;border-bottom:1px solid var(--line-soft)}
+.md-main{display:grid;gap:4px;min-width:0;overflow-wrap:anywhere}
+.md-sub,.md-why{color:var(--muted);font-size:13px}
+.md-why b{color:var(--ink-2)}
+.md-log .md-row{grid-template-columns:1fr}
+.md-form{grid-column:1/-1;display:grid;gap:8px;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--s1)}
+.md-form p{margin:0;color:var(--ink-2)}
+.md-form label{display:grid;gap:4px;font:500 14px var(--f-ui);color:var(--ink)}
+.md-form .sh-chk{display:flex}
+.md-form .danger.arm{background:#5a1f17!important;border-color:#b5483a!important;color:#fff}
+.md-form .btn-row{display:flex;gap:8px;flex-wrap:wrap}
+@media (max-width:700px){
+  .acct-btn{max-width:170px}
+  .pf-sec{padding:16px!important}
+  .md-row{grid-template-columns:1fr}
+  .md-row .my-acts{justify-content:flex-start}
+  .up-head .chg{min-height:44px}
+  .acct-menu button{min-height:44px}
+  .sh-chk{min-height:44px;align-items:center!important}
+  .sheet .btn-row button,.pf-sec .btn-row button,.vb-act button,.acct-btn,.md-form button{min-height:44px}
+  .by a{display:inline-block;padding:10px 0}
+  .cp-meta .by a{padding:12px 0}
+}
+@media (max-width:700px){
+  .vote button{min-width:44px;min-height:40px;display:grid!important;place-items:center}
+  .my-btn,.linkish,.my-acts button{min-height:44px}
+  .cp-back{padding-top:6px}
+  .cp-tools .seg button,#cpTag,#cpQ{min-height:44px}
+  .vb-act{flex-wrap:wrap}
+  .cp-row{grid-template-columns:44px minmax(0,1fr);padding:14px 0}
+  .cp-meta{grid-column:2;text-align:left;white-space:normal}
+  .cp-actions button{flex:1 1 100%}
+  #cpTag{flex:1 1 140px}
+  .my-row{grid-template-columns:1fr}
+  .my-acts{justify-content:flex-start}
+  .my-btn{margin-left:0}
+}
 </style>
 </head>
 <body>
 
+<div class="bl-toast" id="blToast" role="status" aria-live="polite" hidden></div>
 <div class="sheet-bg" id="shareDlg" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="shareH">
     <h2 id="shareH">Share this build</h2>
@@ -1281,14 +1480,62 @@ body.viewing #panel-curios .stack>.hint{display:none}
     <fieldset class="sh-tags"><legend>Tags <small>up to 3</small></legend><div id="shTags"></div></fieldset>
     <label for="shDesc">Short description <small>optional</small></label>
     <textarea id="shDesc" maxlength="140" rows="2" placeholder="One line on how to play it"></textarea>
-    <p class="sh-out" id="shOut" hidden></p>
+    <div class="sh-list" id="shListRow" hidden>
+      <div class="sh-out-login" id="shLoggedOut" hidden><p>Log in with Discord to save builds to your account, privately or on the class page.</p><button type="button" class="chg login-btn" id="shLogin">Log in with Discord</button></div>
+      <fieldset class="sh-save" id="shSaveSet" hidden><legend>Save to your account</legend>
+        <label class="sh-chk"><input type="radio" name="shSave" value="none" checked> Don't save, just copy a link</label>
+        <label class="sh-chk"><input type="radio" name="shSave" value="private"> <span>Save privately <span class="sh-sub">only you can see it</span></span></label>
+        <label class="sh-chk"><input type="radio" name="shSave" value="public"> <span>Save and list it on the <span id="shClsName"></span> page <span class="sh-sub">anyone can find it and vote</span></span></label>
+        <label class="sh-chk sh-new" id="shNewRow" hidden><input type="checkbox" id="shAsNew"> <span>Save as a new build instead of updating “<span id="shEditName"></span>”</span></label>
+      </fieldset>
+      <p class="sh-hint" id="shBanned" hidden></p>
+    </div>
+    <p class="sh-err" id="shErr" role="alert" hidden></p>
+    <p class="sh-out" id="shOut" role="status" hidden></p>
     <div class="btn-row"><button type="button" class="primary" id="shMake">Copy link</button><button type="button" id="shPreview">Preview</button><button type="button" id="shClose">Close</button></div>
+  </div>
+</div>
+<div class="sheet-bg" id="repDlg" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="repH">
+    <h2 id="repH">Report this build</h2>
+    <p class="rep-what" id="repWhat"></p>
+    <fieldset class="rep-why"><legend>What's wrong?</legend>
+      <label class="sh-chk"><input type="radio" name="repWhy" value="offensive"> Offensive title, description or name</label>
+      <label class="sh-chk"><input type="radio" name="repWhy" value="spam"> Spam or junk</label>
+      <label class="sh-chk"><input type="radio" name="repWhy" value="impersonation"> Pretending to be someone else</label>
+      <label class="sh-chk"><input type="radio" name="repWhy" value="broken"> Broken or misleading build</label>
+      <label class="sh-chk"><input type="radio" name="repWhy" value="other"> Something else</label>
+    </fieldset>
+    <label for="repNote">Anything to add? <small>optional</small></label>
+    <textarea id="repNote" maxlength="300" rows="2"></textarea>
+    <p class="sh-err" id="repErr" role="alert" hidden></p>
+    <div class="btn-row"><button type="button" class="primary" id="repSend">Send report</button><button type="button" id="repClose">Cancel</button></div>
+  </div>
+</div>
+<div class="sheet-bg" id="fakeDlg" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="fkH">
+    <h2 id="fkH">Preview login</h2>
+    <p>This preview copy isn't connected to Discord. Pick a pretend account to try the logged-in pages.</p>
+    <label for="fkName">Discord name</label><input id="fkName" maxlength="24" placeholder="Preview Player">
+    <label for="fkRole">Account type</label><select id="fkRole"><option value="user">Player</option><option value="mod">Moderator</option><option value="owner">Site owner</option></select>
+    <p class="sh-err" id="fkErr" role="alert" hidden></p>
+    <div class="btn-row"><button type="button" class="primary" id="fkGo">Log in</button><button type="button" id="fkClose">Cancel</button></div>
   </div>
 </div>
 <div class="topbar" id="topbar">
 <header class="mast">
   <h1><a href="./" id="homeLink" title="Back to the class picker">Darktide Build Planner</a></h1>
-  <div class="cls" id="clsLine" hidden><button type="button" id="clsName" class="cls-name" aria-expanded="false" title="Show or hide the full class banner"></button><button type="button" id="changeClass" class="chg">Change class</button><button type="button" id="shareBuild" class="chg" title="Copy a link to this build to send to a friend">Share build</button><span id="shareMsg" hidden style="font:500 13px var(--f-body);color:var(--ink-2);display:inline-flex;gap:8px;align-items:center;flex-wrap:wrap"></span>
+  <div class="acct my-btn" id="acct" hidden>
+    <button type="button" id="loginBtn" class="chg login-btn" hidden><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M19.5 5.3A16.6 16.6 0 0 0 15.4 4l-.5 1a15.4 15.4 0 0 0-5.8 0L8.6 4a16.6 16.6 0 0 0-4.1 1.3C1.9 9.2 1.2 13 1.5 16.8a16.8 16.8 0 0 0 5.1 2.6l1.1-1.8a10.8 10.8 0 0 1-1.7-.8l.4-.3a11.9 11.9 0 0 0 11.2 0l.4.3c-.5.3-1.1.6-1.7.8l1.1 1.8a16.7 16.7 0 0 0 5.1-2.6c.4-4.4-.7-8.2-3-11.5ZM8.7 14.5c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2Zm6.6 0c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2Z"/></svg>Log in with Discord</button>
+    <button type="button" id="acctBtn" class="chg acct-btn" aria-haspopup="true" aria-expanded="false" aria-controls="acctMenu" aria-label="Account menu" hidden><span class="acct-av" id="acctAv"></span><span class="acct-name" id="acctName"></span><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button>
+    <div class="acct-menu" id="acctMenu" hidden>
+      <button type="button" id="myBuildsBtn">My builds</button>
+      <button type="button" id="profileBtn">Profile and privacy</button>
+      <button type="button" id="modBtn" hidden>Moderation</button>
+      <button type="button" id="logoutBtn">Log out</button>
+    </div>
+  </div>
+  <div class="cls" id="clsLine" hidden><button type="button" id="clsName" class="cls-name" aria-expanded="false" title="Show or hide the full class banner"></button><button type="button" id="changeClass" class="chg">Change class</button><button type="button" id="shareBuild" class="chg" title="Copy a link to this build, or list it for others to find">Share build</button><span id="shareMsg" hidden style="font:500 13px var(--f-body);color:var(--ink-2);display:inline-flex;gap:8px;align-items:center;flex-wrap:wrap"></span>
     <span class="hdr-diff"><label for="diff">Difficulty</label><select id="diff">
       <option value="1">Uprising</option><option value="2">Malice</option><option value="3">Heresy</option><option value="4">Damnation / Auric</option><option value="h">Havoc</option></select>
     <span id="rankWrap" class="hdr-rank" hidden><label for="rank">Rank <b id="rankLbl"></b></label><input type="range" id="rank" min="1" max="40" value="40"></span></span>
@@ -1296,19 +1543,88 @@ body.viewing #panel-curios .stack>.hint{display:none}
 </header>
 </div>
 <div class="wrap top">
+<nav class="cp-back" id="cpBackRow" hidden><button type="button" class="linkish" id="cpBack"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>All classes</button></nav>
 <div id="hero" hidden></div>
 <div id="front" hidden>
   <h2 class="front-h">Choose your class</h2>
   <p class="sub" id="mastSub" hidden></p>
   <div class="cgrid" id="classGrid"></div>
 </div>
+<div id="clsPage" hidden>
+  <h1 class="sr-only" id="cpTitle" tabindex="-1"></h1>
+  <div class="cp-actions">
+    <button type="button" class="primary" id="cpNew">New build</button>
+    <button type="button" id="cpContinue">Continue your build <span class="cp-sub" id="cpContMeta"></span></button>
+    <p class="cp-act-note" id="cpActNote"></p>
+    <p class="cp-restore" id="cpRestore" hidden>You have a previous build saved. <button type="button" class="chg" id="cpRestoreBtn">Bring it back</button></p>
+  </div>
+  <section class="cp-list" aria-labelledby="cpListH">
+    <div class="cp-head"><h2 id="cpListH">Community builds</h2><span class="cp-count" id="cpCount" aria-live="polite"></span></div>
+    <p class="cp-mode" id="cpMode" hidden></p>
+    <div class="cp-tools">
+      <div class="seg" role="group" aria-label="Sort builds" id="cpSort"><button type="button" data-sort="top" aria-pressed="true">Top</button><button type="button" data-sort="new" aria-pressed="false">New</button><button type="button" data-sort="trending" aria-pressed="false">Trending</button></div>
+      <select id="cpTag" aria-label="Filter by tag"><option value="">All tags</option></select>
+      <input type="search" id="cpQ" placeholder="Search builds" aria-label="Search builds" maxlength="40">
+    </div>
+    <ol class="cp-rows" id="cpRows"></ol>
+    <div class="cp-empty" id="cpEmpty" hidden></div>
+    <button type="button" id="cpMore" class="cp-more" hidden>Show more</button>
+  </section>
+</div>
+<div id="myPage" hidden>
+  <h2 class="front-h" id="myTitle" tabindex="-1">My builds</h2>
+  <p class="my-intro" id="myIntro">Builds saved to your account, public and private. They're on every device you log in on.</p>
+  <div class="cp-empty" id="myOut" hidden><b>Keep your builds on your account</b><span id="myOutText"></span><button type="button" class="chg login-btn" id="myLogin">Log in with Discord</button></div>
+  <p class="my-note" id="myNote" role="status" hidden></p>
+  <ol class="my-rows" id="myRows"></ol>
+  <div class="cp-empty" id="myEmpty" hidden><b>You haven't saved a build yet.</b><span>Open a class, make a build, then choose Share build and save it, privately or on the class page.</span></div>
+</div>
+<div id="profilePage" hidden>
+  <h2 class="front-h" id="pfTitle" tabindex="-1">Profile and privacy</h2>
+  <p class="my-note" id="pfBanned" hidden></p>
+  <p class="my-note" id="pfLocked" hidden>A moderator has locked your name, so it can't be changed right now.</p>
+  <section class="pf-sec" aria-labelledby="pfNameH">
+    <h3 id="pfNameH">Name on your builds</h3>
+    <div class="pf-opts" role="radiogroup" aria-labelledby="pfNameH">
+      <div class="pf-opt"><label class="sh-chk"><input type="radio" name="pfMode" value="custom"> <b>A name you choose</b></label>
+        <div class="pf-name"><input id="pfName" maxlength="24" autocomplete="off" spellcheck="false" aria-label="Your name" aria-describedby="pfNameMsg pfNameRule"><small id="pfNameRule">3 to 24 letters, numbers, spaces, dots, dashes or underscores. Names are unique.</small><small id="pfNameMsg" aria-live="polite"></small></div></div>
+      <div class="pf-opt"><label class="sh-chk"><input type="radio" name="pfMode" value="discord"> <b>Your Discord name</b></label><small id="pfDiscordName"></small></div>
+      <div class="pf-opt"><label class="sh-chk"><input type="radio" name="pfMode" value="anon"> <b>Anonymous</b></label><small>Your builds show as “Anonymous Zealot” and so on, and you don't get a public profile page.</small></div>
+    </div>
+    <label class="sh-chk pf-av"><input type="checkbox" id="pfAvatar"> Show my Discord avatar</label><small class="pf-small" id="pfAvNote"></small>
+    <p class="pf-preview" id="pfPreview"></p>
+    <p class="sh-err" id="pfErr" role="alert" hidden></p><p class="pf-ok" id="pfOk" role="status" hidden></p>
+    <div class="btn-row"><button type="button" class="primary" id="pfSave">Save changes</button><a id="pfPublic" class="pf-link" href="#" hidden>See your public profile</a></div>
+  </section>
+  <section class="pf-sec" aria-labelledby="pfAcctH">
+    <h3 id="pfAcctH">Account</h3>
+    <p class="pf-small">The site only gets your Discord ID, name and avatar from Discord, never your email or servers. Other players never see your Discord account unless you choose to show your Discord name.</p>
+    <div class="btn-row"><button type="button" id="pfLogout">Log out</button><button type="button" id="pfLogoutAll">Log out on every device</button><button type="button" class="danger" id="pfDelete">Delete my account</button></div>
+    <p class="pf-small">Deleting your account removes it and every build saved to it, public and private. Builds in progress in this browser stay. To stop the site using your Discord login entirely, also remove it under Discord's Settings, Authorized Apps.</p>
+    <p class="pf-small pf-id" id="pfId"></p>
+  </section>
+</div>
+<div id="userPage" hidden>
+  <div class="up-head"><span class="up-av" id="upAv"></span><div class="up-text"><h2 class="front-h" id="upName" tabindex="-1"></h2><p class="up-meta" id="upMeta"></p></div><button type="button" class="chg" id="upReport" hidden>Report player</button></div>
+  <ol class="cp-rows" id="upRows"></ol>
+  <div class="cp-empty" id="upEmpty" hidden></div>
+</div>
+<div id="modPage" hidden>
+  <h2 class="front-h" id="mdTitle" tabindex="-1">Moderation</h2>
+  <p class="my-intro" id="mdRole"></p>
+  <div class="seg md-tabs" role="group" aria-label="Moderation sections" id="mdTabs">
+    <button type="button" data-md="reports" aria-pressed="true">Reports <span class="md-n" id="mdNRep"></span></button><button type="button" data-md="hidden" aria-pressed="false">Hidden builds <span class="md-n" id="mdNHid"></span></button><button type="button" data-md="users" class="md-owner" aria-pressed="false">Players</button><button type="button" data-md="log" class="md-owner" aria-pressed="false">Activity log</button>
+  </div>
+  <p class="my-note" id="mdNote" role="status" hidden></p>
+  <div id="mdBody"></div>
+</div>
 </div>
 
 <div id="app" hidden>
 <div id="viewBar" class="viewbar" hidden>
   <div class="vb-in">
-    <div class="vb-text"><p class="vb-kicker" id="vbClass"></p><h2 id="vbTitle"></h2><div class="vb-tags" id="vbTags"></div><p id="vbDesc"></p></div>
-    <div class="vb-act"><button type="button" class="primary" id="copyEdit">Copy and edit</button><button type="button" class="chg" id="viewClose">Close</button></div>
+    <div class="vb-text"><p class="vb-kicker" id="vbClass"></p><h2 id="vbTitle" tabindex="-1"></h2><div class="vb-tags" id="vbTags"></div><p id="vbDesc"></p></div>
+    <div class="vb-act"><span class="vote vb-vote" id="vbVote" role="group" aria-label="Votes" hidden></span><button type="button" class="vb-edit" id="vbEdit" hidden>Edit your build</button><button type="button" class="vb-link" id="vbLink" hidden>Copy link</button><button type="button" class="vb-report" id="vbReport" hidden>Report</button><button type="button" class="primary" id="copyEdit">Copy and edit</button><button type="button" class="chg" id="viewClose">Close</button></div>
   </div>
 </div>
 <div class="sumbar" id="sumbar">
@@ -4118,7 +4434,7 @@ function syncTopbarArt(){const img=document.querySelector("#hero .dos-art img"),
  const full=heroFull(); $("clsName").setAttribute("aria-expanded",full); document.body.classList.toggle("hero-open",full)}
 {const _h2=drawHero; drawHero=function(){const r=_h2.apply(this,arguments); try{syncTopbarArt()}catch(e){} return r}}
 $("clsName").onclick=()=>{heroFull(!heroFull()); drawHero(); fitTree()};
-$("homeLink").onclick=e=>{e.preventDefault(); if(document.body.classList.contains("viewing"))leaveView(); else if(cls)save(); showFront(); window.scrollTo(0,0)};
+$("homeLink").onclick=e=>{e.preventDefault(); if(document.body.classList.contains("viewing"))leaveView(); else if(cls&&!$("app").hidden)save(); showFront(); try{history.replaceState(null,"",location.pathname)}catch(e){} window.scrollTo(0,0)};
 
 /* ---- sharing: title, up to 3 tags and a one-line description travel with the link ---- */
 const SHARE_TAGS=[["horde","Horde clear"],["elite","Anti-elite"],["special","Anti-special"],["boss","Boss killer"],["support","Support"],["havoc","Havoc"],["beginner","Beginner-friendly"]];
@@ -4203,6 +4519,585 @@ document.addEventListener("click",e=>{
  if(z&&!window.matchMedia("(min-width:901px)").matches){const box=document.querySelector(".tree-box"),on=!box.classList.contains("zoom");box.classList.toggle("zoom",on);z.setAttribute("aria-pressed",on);
   z.textContent=on?"Fit tree":"Zoom tree";if(on)box.scrollLeft=(box.scrollWidth-box.clientWidth)/2}
 });
+</script>
+
+<script>
+/* ==== Community builds, phase B: accounts (Discord login), saved builds, profiles, reports, moderation ====
+   Talks to /api/* (Cloudflare Pages Functions + D1). Off the real site (the staging copy, a local file) it runs on
+   a sample world kept in this browser, with a pretend login, and says so on the page. */
+(()=>{
+const SAMPLE_SEED=[{"id":"sarb0xyz","c":"arbites","b":"z7ZRPb-M2EMW_ivBOLTAFLNmOZN52vds_QNM1KjSXwAjG0lgmRJECRcUxAn_3gnY2TbDZNHso2kNvmuFwSL3fG96jggL7jQ4ygDBA3eMWKiVsudPmAIVy56o2ueTRJGzrpBz73sswaGeTcqfF1CB07FsovPds75LLNrn6JXnLNg4t1ITgnTFQxYSwF26htmwGIVReh8dg6KV6DDYmXvRn3eySK2cCNxJjZ6GCH-X0H-mR8KnvnQ-j1UN4Yf1I6Fw9QF3fw3InUPjAHTeSfLdkzz1XkrzznRu91MlHK52W4XsQwqGPtXXXxIB9IwEK1cMWEG7ZQGVzQi9Rlnjkkb4445Kt5uqVjt2p4Cv91oReV63UUNfzOaUFTS8oXdA8p3RORU5pTllK6YyygrIFZVMqKL2gbEbZnIoZZRMq5pTlNKU8p2lOswXNJpRPaLqgNKViuiZwFYU7EjY8yPKEY06Qu-D5XXlG1w9QBWEPZUdjCLXebqEwA8GzbaFmE4JY6aKXqh274cY1_mBv5E6qMTgPQuN7KHwsz59XUFlEXIqBun5O-TnTNWEIHE6uPct6dtFKrATPQUfiMfFBtmIrGaDyBWHp3b5Ols4G7x58t3J78cmnMfRjgLqI5mm4k9K4SGIwLtz0XnfsDziv_ObixKjrNcG4eH4nRk4u_HcG5_-J-EfN8CY3Hk-Wb-JMPrHBe2dCstJDcOYv4D-5en-wPzzl_rzua4R_lbBjk6y8u9OdDocXKa9GW4XRv2SBVxD_aLj9Brxbw-2b0f5hD9G62jZ_33h8rP1G0mXgjTYnUWJ46T5HFxPC0hnDQTw_yPm7GMd1UvYSeRWTp5C_EPmJpOso4XB-F84zT6hGfxJ0AwUQNrefH8P-lG7P6QA1i9K8Eq5j4j_TZX08_gk","t":"Shock maul crowd control","d":"Stagger the horde and keep the team's backline safe.","g":["horde","support"],"age":172800,"opens":214,"up":87,"down":4,"w":"Shock Maul and Suppression Shield"},{"id":"sarb1xyz","c":"arbites","b":"z7ZRPb-M2EMW_ivBOLTAFLEW2ZN52vds_QNM1KjSXwAjG0lgWRJECRcUxAn_3gnI2TbDZNHso2kNvmuFwSL3fG96jhAK7beNlAGGAusctVEzYcdfoIxSKvS3b6JJHHbGpomLseyfD0FgTFftGdAVCx66FwnvH5i66bKOrX6K3bGPfQs0IzmoNlc8IB-EWasd6EELpGv8YDL2Uj8FWh4v-3NT76Mpqz7WE2Boo70aZ_iM-ET71vXV-NM3gX1g_ETpbDVDX9zDcCRQ-cMe1RN-t2HHPpUTvXGdHJ1X00UjXyPA9CP7Yh9qqq0PArhYPhfJhCwi3rKGSOaGXIEs48kRfnHHJpuHylY7dVPCVfhtC35StVFDX8YLmc4ozipeUZxTnlMQUzylO6WJByQUlOeWULClJKZ9TntKS5hklc0oySpeUzOgioyyjbEbpjC6WFM8oXWwIXAbhToQtD7KacMwJcucdvyvO6PoBKiccoMyoNaFqdjsopCA4Ni1UOiOIkS54qdyzHW5s7Y7mRu6kHL11INSuh8LH4vx5BZUExIVoqOvnlJ8z3RAGz35y7VnWs4vWYsQ79k0gHhIfZCemlAEqWxJWzh6qaGWNd_bBd2t7EBd9Gn0_eqhFME_NnRTaBhKDtv6md03H7ojzym82TIy63hC0Ded3omVy4b8zOP9PxD9qhje58TRZvg4z-cQG76320boZvNV_Af_JVoej-eEp9-d1XyP8q_g962jt7F3TNf74IuX1aEo_upcs8AriHzW334B3p7l9M9o_zDFYtzH13zceH2u_kXThedvoSZQQXtrP0WJGWFmt2YvjBzl_F225iopeAq989hTyFyI_kXQTJBzO78J55gnl6CZBt1AAYXv7-THsp3R7TnuoNEjzSrgJif9Ml83p9Cc","t":"Elite breaker","d":"Built to drop maulers and ragers fast.","g":["elite","havoc"],"age":781200,"opens":103,"up":12,"down":0,"w":"Shock Maul and Suppression Shield"},{"id":"sarb2xyz","c":"arbites","b":"z7ZRPb9s4EMW_ivBOu8AUsBQ7knlr3e4foNkaK2wugRGMpbFMiCIFiopjBP7uC9ppNkHTbHpYbA-9aYbDIfV-b3iHCgrs1zrIAMIAdYcbqJSw4U6bPRTKrava5IJHk7Ctk3Lsey_DoJ1Nyq0WU4PQsW-h8M6zvU0u2uTy9-Q12zi0UBOCd8ZAFRPCTriF2rAZhFB5HR6CoZfqIVibeNHfdLNNLp0J3EiMnYUKfpTjf6QHwqe-dz6MVg_hmfUDoXP1AHV1B8udQOE9d9xI8tOCPfdcSfLWd270UicfrHRahp9BCPs-1tZdEwP2jQQoVPdbQLhhA5XNCL1EWeKRB_rijAu2mqsXOnbHgq_0WxF6XbVSQ13NZpQWlKWUzmmWU5FTOqX0nM7OKZtTVlBOaU7ZGWVTSmeUzaiYUZZTMaU5neU0nVOeUjahPKfphNKUijMqshWBqyjcgbDmQRZHHDOC3AbPb8sTun6AKgg7KDsaQ6j1ZgOFKQiebQs1nRDEShe9VG3ZDdeu8Xt7LbdSjcF5EBrfQ-FDefq8hMoi4lIM1NVTyk-ZrghD4HB07UnWk4uWYiV4DjoSj4n3shFbyQCVzwkL73Z1snA2eHfvu6XbiU8-jaEfA9R5NE_DnZTGRRKDceG697pjv8dp5Q8XJ0ZdrQjGxfM7MXJ04f8zOD8m4j81w6vceDhavokz-cgG75wJyVIPwZl_gP_q6t3evnnM_Wnd1wh_lLBlkyy9u9WdDvtnKS9HW4XRP2eBFxD_Yrj9Brwbw-2r0f5l99G62jb_3nh8qP1G0mXgtTZHUWJ44T5H5xPCwhnDQTzfy_mnGMd1UvYSeRWTx5C_EPmRpKso4XB6F04zT6hGfxR0DQUQ1jefH8P-mG5P6QA1jdK8EK5i4rvpsjoc_gY","t":"First Arbitrator run","d":"Forgiving picks while you learn the class.","g":["beginner"],"age":1994400,"opens":75,"up":54,"down":9,"w":"Shock Maul and Suppression Shield"},{"id":"sski0xyz","c":"skitarii","b":"zzZA7b9tAEIT_CjH1FDy-RG6nBClcuLEAN4JgnE5HmeDxgTvKliHwvweUEsdJEaRwkW5nFtjZ-S4wEIS2mbRvGhABcsELRBG17hr3BsHmeTBtdK9PDkSnfQvB-tg30X0b3enot7WeWkhM-ME5SBkTr1a3kFq7YAnjm-ldhNGad7F3kMtMdMMhQLY7YmxMaw-QbRkzSZknLBXzgknMpGKSU5VMFNOYVcl8xaximXJVscqYKuYls5IJVUG1YkGlWKxYKeY504Iq3hHaTLfUvQ726_W3nLDnyev15tZjDJCSeIX0J-eIQ1PXEGQgvO5bSBYTtrfdQso86yE8DUf_1j_ZszWnafAgjn6E4NvmNj5CEsINC-nOOmuX4ZNg_0lxvn55XDB-yFh7Ez00tbO_Ir543Z-vGY_Rx_U_RMxEcMME-dGGMCcP2V6whwDE_uUnvPFqtzd7gmQz_yp3i_HfXNnN83c","t":"Arc line holder","d":"Holds a corridor while the team shoots.","g":["horde","support"],"age":183600,"opens":235,"up":22,"down":1,"w":"Shock Maul"},{"id":"sski1xyz","c":"skitarii","b":"zzZC9bttAEIRfhZh6iuOJFI_bKUEKF24swI0gGKfTSSZ4_MGRsmUIfPeAUuI4KYIULtLtzAI7O98FDoKhrkYbqwrEALngBZISB9tU4Q2C9XPn6uTengKIxsYagtWxrZL7OrmzyW9rO9YQRcQuBIhRxKu3NeRgw-AJF6vxXQy9d-9iFyCXiWi6_QDZbIm-crXfQzZ6wVwzVTSapmBumC6YGpYZl5ql4rKkUcyXLEpqxVwxLagzloalZrlgoVhk1IbGsDBcKGrmxZawbrzF7uzgv16fywl_HqNdrW9F-gFiiFdIewqB2FeHAwQZiGjbGpIpwre-mVG5Z9sNT90xvrVP_uzdaewiiGPsIfi2vo2PEE2Ebkbd-OD9PHwS7T8xTtcvjzPHDxmr6JKH6hD8r4gv0bbna8Zj8nH9DxETMYRuhPxoQ7hThGwu2EEAYvfyE15_teubPUKyiX-V29n4b65sp-k7","t":"Ranged specialist","d":"Picks off specials from range.","g":["special","elite"],"age":792000,"opens":124,"up":4,"down":0,"w":"Shock Maul"},{"id":"sski2xyz","c":"skitarii","b":"zzZC9bttAEIRfhZh6irsTRVLbKUEKF24swI0gGKfTUSZ4_MGRsmUIfPeAUuI4KYIULtLtzAI7O98FDoKhrkYbqwrEALngBaKJ0jZVeINg89y5Orm3pwCisbGGYH1sq-S-Tu5s8tvajjVEEbELAVIo4tXbGlLaMHjCxWp8F0Pv3bvYB8hlIpruMEC2O6KvXO0PkG2haBQXikvFQnOlaTKmzBSzgmZFrakVs4x5zlSzMCxyLjUXhivFPKVe0ORcFsyZG-qC-Yom3RHWjbfUvR381-tvS8Kfx2jXm1uPfoAUxCukPYVAHKqyhCAFEW1bQ1JF-NY3Myn3bLvhqTvGt_bJn707jV0EcYw9BN82t_ERYojQzaQbH7yfh0-C_SfF6frlccb4IWMdXfJQlcH_ivgSbXu-ZjwmH9f_EDERQ-hGyI82hDtFyPaCPQQg9i8_4fVXu77ZIySd-Fe5m43_5spumr4D","t":"Steady starter","d":"A safe set of picks for new players.","g":["beginner"],"age":2005200,"opens":96,"up":18,"down":6,"w":"Shock Maul"},{"id":"svet0xyz","c":"veteran","b":"zzZHNittAEIRfRdS5DvqZke2-hZCDSQIBQwgYE0ZSyxiNJTGS7WyE3z3ITnbZGPaUQ25dRdPV_fWEEoKzjhpcC2KATDhDEqJ2x4N_guBLd9EQbS5dqEAcXWgg2JSurVyIPjfRer2OXve4sYHEROi8hyxj4qKugdTOD0qU4TA-i6HX8lkUHjJdiWNXDZDtjugPZaMVZGty2pg2YZbQrGhoLRdMMma0Oe2SxjBdMVkxNTQxM8s0ozU0CZMlFwumOfOEWU6bcWGZJrSrHeHK8R5auEHf31azhP4Yg3u3uZ_RD5AlcYG0J--J6lDXEBgQwbUNxMSEtnqccQVtde8q_V5o-Kmh0QBiH3oIPmzu5VdISvhuhh1cu58PnF6Ar9vatWN4ij65YX9qX6B_nG2n_kb9W_TY9wj-b6JzqV71VeC_-PBD0JUYfDdCfgcS5SlAthMKCEAU5z88-5vd3O0RYq58U-5m47-ZsrtefwE","t":"Marksman elite hunter","d":"Long-range picks on gunners and elites.","g":["elite","special"],"age":194400,"opens":256,"up":9,"down":3,"w":"Power Sword"},{"id":"svet1xyz","c":"veteran","b":"zzZHBittAEER_RdS5DhppZNl9CyEHkwQChhAwJoyktjEaj8xItrMR_vcgO9llY9hTDrl1FU1X9-sRNQRnHTS6AKKHjDhDDLF1h71_guBLd9GYrC5dbEAcXGwhWNUuNC4mn9tkuVwmr3vc0EJSInbeQ-YpcVHXQrbO90rUcT88i_6o9bOoPGS8Eoeu6SHrDXHc1602kHVuaGcsaS0LQ7ugSWmZ06Y0C1rDLGe2oClYFixnNHMWc2aGecFiRmOYZSxL2jnzGYuUBfN8Q7h6uGdWrtf3t80KQn8M0b1b3a849pA5cYGEk_dEs99uIbAgogstxKaEBj1MtKIG3blGv1caf2psNYLYxSMEH1b38iskI3w3sY4u7Kb7xhfey7B1YYhPySfX707hhfnHyXbqb9C_JY99j9z_BjqV6lVfBf6LBz8EXYnedwPkdyBRnyJkPaKCAER1_sPzeLPbuz1A7JVvys1k_DdTNtfrLw","t":"Squad support","d":"Keeps the team topped up and moving.","g":["support"],"age":802800,"opens":145,"up":31,"down":2,"w":"Power Sword"},{"id":"svet2xyz","c":"veteran","b":"zzZHNittAEIRfRdS5DvoZWXbfQsjBJIGAIQSMCSOpZYzGIzGS7WyE3z3ITnbZGPaUQ25dRdPV_fWECoKzjhqsBzFAJpwhCdHY48E9QfClu2iINpcu1CCONrQQbCrraxuiz220Xq-j1z12bCExETrnIMuYuKhtIY11gxJVOIzPYui1ehalg0xX4tjVA2S7I_pD1WoN2ZoF85hmxaxgntAYZjQ0MfMl8wULpiumhiZhkjHNWORMVswNs4RZzjRhsWCSMF8xS5mmLAqa5Y6w1XgPLe2g72-r5YT-GIN9t7mf0Q-QJXGB-JNzRH1oGggMiGB9CzExoV6PM66gXve21u-lhp8aWg0g9qGH4MPmXn6FpITrZtjB-v184PQCfO0b68fwFH2yw_7kX6B_nG2r7kb9W_TY9wj-b6JzqU71VeC_-PBD0JUYXDdCfgcS1SlAthNKCECU5z88-5vd3u0RYq58U-5m47-ZsrtefwE","t":"Havoc frontliner","d":"Tough enough for high Havoc ranks.","g":["havoc","horde"],"age":2016000,"opens":117,"up":6,"down":1,"w":"Power Sword"},{"id":"szea0xyz","c":"zealot","b":"zzZJLi9RAFIX_Sjjrs8ir8ri7YVDshSCMuGkaqSTVbUjlQSWZ0Qn575KOjowtrly4u-dwuefer2pBCcGz0bafQIyQBY-QgDjrtrbfIPj4Ze4q47x3um2NA9Fq10Bw7-ayHr33jXc4eDdNemogPuF6ayGZTzwZ3UDO2o6GKF09vYhxMOWLKCxkWYm2r0bI8UQMddmYCnKMA0YRQwY-04wxg5BBxkBRMUmoQkYMAyaKUcAgZ5owUgwzJsx8hjnTnCpnmDLJqRRTxdQ_Ebqc9shCj-b-upgizNfJ6buH_YhhhGTEE6SbrSWq-nyGIAbhdNdAYp8wnWk3YM505qIr87kw7tm45srj4gYI3jzs5SdISNh-w-10d9nOW34h_zC7i57qvvPeWv0K-p2bTFvrnfrB-0PjLfjfiW6lsca8ivxXr3wTthLj9rnkRyhRzg5yXFBAAKJ4_El1uNrNbk-QeOVf5Wkz_pspp3X9Dg","t":"Frontline crowd control","d":"Charge in and keep the horde busy.","g":["horde","havoc"],"age":205200,"opens":277,"up":87,"down":4,"w":"Thunder Hammer"},{"id":"szea1xyz","c":"zealot","b":"zzZJPa9tAEMW_injnd9Dqf-cWQkp9KBRSejGmrKSxI7SSzEpK2hh99yK7TUlceuqht3mPYd7Mb_eECoJntW6YQIyQEx4hhtjbrnHfIfj8MPe1-uCD7Tr1IDrrWwhu_Vw1Y_CxDTab4KrJTi0kJPzgHKQIiSe1LWRv3ahE5ZvpRYxHrV5E6SCnheiGeoRsd8SxqVqtIduEiaGJaELmBU3KLGPOmHHMPGVkmKU0BWPDLGf6jnHIPGMRsoiZJoxTRjnTglHIKGZKk9GYHWGr6ZJZ2lFvz5ulhH6bvL25v1xxHCEF8QTpZ-eIutnvIUhAeNu3kCQktNduJea114Ot9Wup_ll9ewZy8EcI7u4v5RdIRLhh5e1tf1jvO_1m_mn2Bzs1Qx-8d_YV9Rs_adfYC_ZN8IfGa_Jvka6lOtVXkf_qma_CFmJcf5f8DCWq2UO2J5QQgCgff1E9nu32Yk-QZOFf5W41_pspu2X5AQ","t":"Boss and elite killer","d":"Big single hits for monstrosities.","g":["boss","elite"],"age":813600,"opens":166,"up":12,"down":0,"w":"Thunder Hammer"},{"id":"szea2xyz","c":"zealot","b":"zzZLNatxAEIRfRdS5DvqX3DdjYrKHQMAhl2UJI6l3LTTSipFkJxZ696BV4uBsyCmH3LqKpqv7m5lRQvCixp5HEANkxhMkII6mre03CD49Tl2lzntv2lYdiNa4BoI7N5X14H1ovN3Ou2oyYwPxCXe2FpL7xLOaBnI0dlCidPX4KoZey1dRWMi8EO25GiD7A9HXZaMVZB8HjCJmOWOmKYOQOSOGzFIGPhNmCYOcQcI8YpgxZZgwCpjdMMkZBkxiZhnThMkN85CRzyw-EKYct8TCDHp32Ssh9OvozO3DdkM_QHLiGdJN1hJVfTxCEINwpmsgsU9op-3Ky2mnJ1Ppl0Ldi7rmguPkegjePWzlZ0hI2PNK25nutF43_yL-cXInM9bnzru35g3zWzdqW5sN-s77Q-M199-BrqVa1TeR_-qRr8IWYlj_lvwIJcrJQfYzCghAFE8_qfYXu9nsERIv_Ks8rMZ_M-WwLN8B","t":"Easy zealot","d":"Forgiving talents for learning the class.","g":["beginner"],"age":2026800,"opens":138,"up":54,"down":9,"w":"Thunder Hammer"},{"id":"sogr0xyz","c":"ogryn","b":"zzZDNa9tQEMT_FTHnOUiy9KTsrQ4l-JCTIRfHlCdpbYSePniSkrpG_3ux3aYflNBLobedYdnZ-Z1RQtAf_akDMULOeIFExMG2tTtBsJ6dOwX3bi5AtNY3EDxj7eduCraDlrV1zwgem2AT_LJqpwYSEr53DpKHxKvaBnKwblSi9PX0JsZByzdROMh5Idq-GiG7PTHUZaMVZJfFTJkxipmmjJnecZXQGBqamHnGbMUVTcQsYpIyN4wipjmTjCZkkjMKGRnmKVNDk9PcMTZ7wpbTLbKwo95fH0sJ_Tx5-2F7KzGMkJx4hXSzc0RVHw4QJCC87RpIEhLaaXtB5rXTo630U6H-i_pGPYijHyD4uL2NT5CYcP0FeKtO9TL8A-a_w1yu_x4vNH_Ke_Da2apWHzzYuZucTj9y186OU9-317jNJvjj7l8EL8To-gnyrS9Rzh6yO6OAAETx8h3ucLWbmz1BkoXvyv3F-G-u7JflKw","t":"Shield wall","d":"Taunt and hold the line for the team.","g":["support","horde"],"age":216000,"opens":298,"up":22,"down":1,"w":"Bully Club"},{"id":"sogr1xyz","c":"ogryn","b":"zzZBLi9tAEIT_iqhzHSR59Ni-xUtYfNiTYS9eE0ZS2wiNHoyk3ThG_z3YTjYPwpJLILeuounq-s4oIeiP_tSBGCFnvEAi4mDb2p0gWM_OnYJ7NxcgWusbCJ6x9nM3BdtBy9q6ZwSPTbAJflm1UwMJCd87B8lD4lVtAzlYNypR-np6E-Og5ZsoHOS8EG1fjZDdnhjqstEKsotixjQhV8xiJkyZMTJcGRqmMdOIaco8YxbRGGYrJhmjiEnMNGQUMk8Z3TFKmRpmIdM75smesOV0SyzsqPfXvxJCP0_eftjeOgwjJCdeId3sHFHVhwMEBoS3XQMxIaGdthdiXjs92ko_Feq_qG_Ugzj6AYKP29v4BIkJ1194t-pUL8M_QP47y-X67_EC86e8B6-drWr1wYOdu8np9CN37ew49X17jdtsgj_u_kXwQoyunyDf-hLl7CG7MwoIQBQv3-EOV7u52RPELHxX7i_Gf3NlvyxfAQ","t":"Big gun, big friend","d":"Ranged damage for clearing specials.","g":["special"],"age":824400,"opens":187,"up":4,"down":0,"w":"Bully Club"},{"id":"sogr2xyz","c":"ogryn","b":"zzZBLi9tAEIT_iqhzHSR5JMt9i5ew-JCTIRevCSOpbYRGD0bSbhyj_x5kJ5sHYcklkFtX0XR1fVcUEHRnf2lBDJArniERcbJN5S4QbCfnLsGDm3IQjfU1BE_Y-qkdg32vRWXdE4IPdbALflm1Yw0JCd85B8lC4kVtDTlZNyhR-Gp8FUOvxavIHeQ6E01XDpDDkeirotYScljHNCENE0Yx10wSplwx2XBlGDONmaZcR0wjmoQmo1kzS5lkjCKmIdMNow03NDHNinHE1BwJW4z3wNwO-nB7KyH08-jtu_29Qj9AMuIF0k7OEWV1OkFgQHjb1hATEtpqswDz2urZlvopV_9Ffa0exNn3ELzf38ePkJhw3YK7Uae6DP-A-O8o59u_54XlT3mPXltbVuqDRzu1o9PxR-7W2WHsuuYWt9sFf9z9i-CZGFw3Qr71JYrJQw5X5BCAyJ-_w-1vdn23R4iZ-aY8LsZ_c-U4z18B","t":"Bonk the boss","d":"Heavy hits to take down monstrosities.","g":["boss","elite"],"age":2037600,"opens":159,"up":18,"down":6,"w":"Bully Club"},{"id":"spsy0xyz","c":"psyker","b":"zzZE7b9tAEIT_ijD1FOLx6e2S2AZSpBKgRhCCI3kUCB4fuaMs2wT_e0DTkZE4SZUi3c5gsbP77YQCgsE_NcaB8JAJD5CAqHRb2ycIPlr9bDb3vSvMZnfpXQmi1a6B4NbUbe83X5rN5_3md316bCBbwvXWQrItcTG6gVTaekMUrh6vwg-muIrcQqaZaPvSQw5HYqiLxpSQQ8yMihGjmCFTBgFVxISBYhIySKhSpinDkCpjGjOMmMRUCdOMoWKSUd0wyJgohgnTLZObI6GLcQ3MtTefXtaKCfM4Ov1ht54weEhGXCDd2VqirKsKggiE010DibaE6Uy7QHOmMyddmq-5cc_GrXRPboDgbreWe4gibL8gd7o7LcdNb9j3fV360dXNlemoq-qN_d23c931j6_w_9j9_gO_ol1KY435Kf3fPv1d5Ex424-Q12iiODvIYUIOAYj84Qfm4cVuVnuERDP_Ko-L8d9MOc7zdw","t":"Crowd lockdown","d":"Control packs so the team can clean up.","g":["horde","support"],"age":226800,"opens":319,"up":9,"down":3,"w":"Blaze Force Sword"},{"id":"spsy1xyz","c":"psyker","b":"zzZE7b9tAEIT_CjH1FBKPr2yX2A6QIpUANYIQHMmjQPD4yB1l2Sb43wOajozETqoU6XYGi53dbycUEAz-sTEOhIdMuIdsiUq3tX2E4JPVTyb43LvCBLtL70oQrXYNBLembnsffG2CL_vgvT49NpAN4XprIdmGuBjdQCptvSEKV49X4QdTXEVuIdNMtH3pIYcjMdRFY0rIQTFlwohRzIxbxZhqy0QxjBmmTFOGGZOUqWIaUymmCZOEaUYVMvxAFTHaMNoyihgyCamSI6GLcQ3MtTc3z2vFhHkYnf64W08YPCQjLpDubC1R1lUFQQTC6a6BRBvCdKZdoDnTmZMuzbfcuCfjVronN0Bwt1vLPSQkbL8gd7o7LcdNr9j3fV360dXNlemoq-qV_d33c931Dy_w_9j99gO_o11KY435Jf3fPv1N5Ex424-Ql2iiODvIYUIOAYj8_ifm4dluVnuERDP_Ko-L8d9MOc7zDw","t":"Special sniper","d":"Deletes specials before they reach you.","g":["special"],"age":835200,"opens":208,"up":31,"down":2,"w":"Blaze Force Sword"},{"id":"spsy2xyz","c":"psyker","b":"zzZE7b9tAEIT_ijD1FOLrjtkusR0gRSoBagQhOJJHgeDxkSNl2Sb43wOajozETqoU6XYGi53dbyfkEPTDY209iAEy4R4SEKVpKvcIwSdnnuzmc-dzu9ldOl-AaIyvIbi1VdMNm6_15st-816fGWvIlvCdc5B0S1ysqSGlcYMlcl-NVzH0Nr-KzEGmmWi6YoAcjkRf5bUtIIeEKeOEMYOIKmKgGDGkjqipGAUMNaOIOqXWDFOGHxjF1IoqYaioFHVCpRmFVCkDTRUeCZOPa2BmBnvzvFZC2IfRm4-79YR-gKTEBdKenSOKqiwhiEF409aQeEvY1jYLNG9bezKF_ZZZ_2T9Svfkewjudmu5h4SE6xbk3rSn5bjpFfu-q4ph9FV9ZTqasnxlf_f9XLXdwwv8P3a__cDvaJfSOmt_Sf-3T38TOROD60bISzSRnz3kMCGDAER2_xNz_2zXqz1C4pl_lcfF-G-mHOf5Bw","t":"Beginner psyker","d":"Simple picks that keep peril in check.","g":["beginner"],"age":2048400,"opens":180,"up":6,"down":1,"w":"Blaze Force Sword"},{"id":"shiv0xyz","c":"hivescum","b":"zzZBPa9tQEMS_iphLL1OQ9CRL3lsSQumhUDDkYkx5ktaO0NMfnmQ7qdF3L7ZbN-2h9NBDbzvDsrPzO6GE4Lk-6FjuWxAj5IQDJCK2tq3dKwT3fafByh5BtNY3EDw8137vd9p378bgUxN8fAreLNmpgYSE752D5CFxVNtAttaNSpS-nm5iHLS8icJBTjPR9tUIWW-IoS4brSDrlAlzmpRLGmaMuWDEKKJZMFoyypktaSKakFHK2DDKuIgZ5zQJjaGJuTDMMqYhk5BxuCFsOV3jCjvqw-WplNCXydu71bXAMEJy4gjp9s4RVb3dQpCA8LZrIElIaKftGZPXTne20i-F-q_qG_Ugdn6A4HF1HZ8gMeH6M-RWnep5-Iecfwc4X_7cnQn-kuOm4HM9Tr37GfWhr46v3ft7b7uXW9Tbvb9Im4nR9RPkezmi3HvI-oQCAhDF4QfJ4WI3V3uCJDP_KDdn47-5spnnbw","t":"Close-range brawler","d":"Fast melee for packs and elites.","g":["elite","horde"],"age":237600,"opens":340,"up":87,"down":4,"w":"Bone Saw"},{"id":"shiv1xyz","c":"hivescum","b":"zzZDNittAEIRfRdQllwpoNLJk9213WUIOgYBhL8aEkTT2Co1-mJHt3Ri9e5CdOJscQg455NZVNF1d3xklBM_10Yby0IIIkDOOEEXsTFu7Vwju-85Ga3MC0RrfQPDwXPuD39u-exeiT0308Sl6s2TGBhITvncOsoyJkzUNZGdcsETp6_EmwmDLmygc5DwRbV8FyGZLDHXZ2Aqy0VxQcUm9YM6EKXXGFVVCtaRWVBl1zIwqpVpR5cwSZorJinnMXFFrZitmmjpnorlQW8KU4zWuMME-XJ5aEPZl9OZufS0wBMiSOEG6g3NEVe92EKQgvOkaSBoTtrPtjMnbzu5NZb8U1n-1vrEexN4PEDyur-MTJCFcP0NurbN2Hv4h598BTpc_9zPBX3LcGH2uw9i7n1Ef-ur02r2_96Z7uUW93fuLtIkIrh8h38sR5cFDNmcUEIAojj9IDhe7udojJJ34R7mdjf_mynaavgE","t":"Havoc runner","d":"Built for higher Havoc ranks.","g":["havoc"],"age":846000,"opens":229,"up":12,"down":0,"w":"Bone Saw"},{"id":"shiv2xyz","c":"hivescum","b":"zzZBLi9tAEIT_iqhLLhWQRpIffdtdlpBDIGDYizFhJLW9QqMHM7K9G6P_HmwnziaHkEMOuXUVTVfXd0IJwXN90FDuWxABcsIBkhBb29buFYL7vtNoZY8gWusbCB6ea7_3O-27dyH61EQfn6I3S3ZsIDHhe-cgi5g4qm0gW-uCEqWvx5sIg5Y3UTjIaSLavgqQ9YYY6rLRCrLOmXLOJGay5HzJZM6EJmUaM0lpmDFNmOZcMp1xltAkTA3nOfOYMxrD3HDBmaGJmWc02Yaw5XiNK2zQh8tTOaEvo7d3q2uBIUAWxBHS7Z0jqnq7hSAD4W3XQLKY0E7bMyavne5spV8K9V_VN-pB7PwAwePqOj5BDOH6M-RWnep5-Iecfwc4Xf7cnQn-kuPG6HMdxt79jPrQV8fX7v29t93LLert3l-kTURw_Qj5Xo4o9x6yPqGAAERx-EFyuNjN1R4h2cQ_ys3Z-G-ubKbpGw","t":"Learning Hive Scum","d":"Easy picks for a first run.","g":["beginner"],"age":2059200,"opens":201,"up":54,"down":9,"w":"Bone Saw"}];
+const LS={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const VOTES="dbp.votes", EDITING="dbp.editing", VOTER="dbp.voter", SAMPLE="dbp.sample.v3", SESS="dbp.sample.session";
+/* Sample data only ever appears off the real site. Add a custom domain here if the site gets one. */
+const PROD_HOSTS=[]; const PROD=/\.pages\.dev$/.test(location.hostname)||PROD_HOSTS.includes(location.hostname);
+const BASE_TITLE=document.title; let NAV=0;
+const rnd=n=>{const a=crypto.getRandomValues(new Uint8Array(n));let s="";for(const x of a)s+="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_"[x&63];return s};
+const rid=()=>{const A="23456789abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ"; return [...crypto.getRandomValues(new Uint8Array(8))].map(x=>A[x%55]).join("")};
+const voter=()=>{let v=LS.get(VOTER,null); if(!v){v=rnd(24); LS.set(VOTER,v)} return v};
+const clsId=()=>Object.keys(CLASSES).find(k=>CLASSES[k]===cls);
+const cname=c=>(CLASSES[c]&&CLASSES[c].name)||c;
+const nowS=()=>Math.floor(Date.now()/1000);
+const ID_OK=/^[A-Za-z0-9]{8}$/;
+function ago(t){const d=nowS()-t; if(d<3600)return "just now"; if(d<86400){const h=Math.round(d/3600);return h+(h===1?" hour ago":" hours ago")}
+ const n=Math.round(d/86400); if(n<14)return n+(n===1?" day ago":" days ago"); if(n<60)return Math.round(n/7)+" weeks ago"; return Math.round(n/30)+" months ago"}
+const dateOf=t=>new Date(t*1000).toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"});
+
+/* ---- API: live server, or the sample world in this browser ---- */
+let MODE=null;
+async function apiMode(){ if(MODE)return MODE;
+ try{const ac=new AbortController(), t=setTimeout(()=>ac.abort(),5000);
+  const r=await fetch("/api/builds/counts",{signal:ac.signal,cache:"no-store"}); clearTimeout(t);
+  const isJ=/json/.test(r.headers.get("content-type")||"");
+  if(r.ok&&isJ){const j=await r.json(); if(j&&j.counts)return MODE="live"}
+  if(r.status===503&&isJ){document.body.classList.add("bl-off"); return MODE="off"}}catch(e){}
+ if(PROD)return "error";
+ document.body.classList.add("bl-sample"); return MODE="sample"}
+async function api(method,path,body){
+ const m=await apiMode();
+ if(m==="sample")return sampleApi(method,path,body);
+ if(m==="off")return {ok:false,status:503,j:{error:"Community builds aren't switched on yet."}};
+ if(m==="error")return {ok:false,status:0,j:{error:"Couldn't reach the site's server. Check your connection and try again."}};
+ try{const ac=new AbortController(), t=setTimeout(()=>ac.abort(),8000);
+  const r=await fetch(path,{method,headers:{"content-type":"application/json"},body:body?JSON.stringify(body):undefined,signal:ac.signal,cache:"no-store",credentials:"same-origin"});
+  clearTimeout(t); let j={}; try{j=await r.json()}catch(e){} return {ok:r.ok,status:r.status,j}}
+ catch(e){return {ok:false,status:0,j:{error:"Couldn't reach the server. Check your connection and try again."}}}}
+
+/* ---- the sample world: same answers as the real server, kept in localStorage ---- */
+const SEED_USERS=[["Kasrkin Kev","custom"],["Gloria","custom"],["Quiet One","anon"],["Hive Ganger","discord"]].map(([n,m],i)=>({uid:"seedUsr"+(i+1),discord_id:"9000"+i,name:n,name_mode:m,discord_name:n+" (Discord)",avatar:"",show_avatar:0,role:"user",banned:0,ban_reason:"",created:nowS()-90*86400}));
+function sampleDb(){let db=LS.get(SAMPLE,null);
+ if(!db){const t=nowS(); db={users:SEED_USERS,builds:SAMPLE_SEED.map((x,i)=>({id:x.id,owner:SEED_USERS[i%4].uid,c:x.c,b:x.b,t:x.t,d:x.d,g:x.g,w:x.w,vis:"public",created:t-x.age,updated:t-x.age,opens:x.opens,up:x.up,down:x.down,hidden:0,delete_at:null})),votes:{},reports:[],log:[],seq:1}; LS.set(SAMPLE,db)}
+ return db}
+const authorOf=u=>!u||u.name_mode==="anon"?{uid:null,name:null,avatar:false}:{uid:u.uid,name:u.name_mode==="discord"&&u.discord_name?u.discord_name:u.name,avatar:!!(u.show_avatar&&u.avatar)};
+const selfOf=u=>({uid:u.uid,name:u.name,name_mode:u.name_mode,discord_name:u.discord_name,discord_id:u.discord_id,has_avatar:!!u.avatar,show_avatar:!!u.show_avatar,role:u.role,banned:!!u.banned,ban_reason:u.ban_reason,name_locked:!!u.name_locked,discord_name_ok:true,created:u.created,public:authorOf(u)});
+const NAME_RE=/^[A-Za-z0-9](?:[A-Za-z0-9 _.\-]{1,22})[A-Za-z0-9]$/, nameKey=n=>n.toLowerCase().replace(/[\s_.\-]+/g,"");
+const RESERVED=["admin","administrator","moderator","mod","mods","owner","staff","official","anonymous","anon","discord","darktide","fatshark","system","support","deleted","nobody"];
+function checkName(n){n=String(n||"").replace(/\s+/g," ").trim(); if(!NAME_RE.test(n))return {error:"Use 3 to 24 letters, numbers, spaces, dots, dashes or underscores, starting and ending with a letter or number."};
+ const k=nameKey(n); if(k.length<3)return {error:"Use at least 3 letters or numbers."}; if(RESERVED.includes(k)||/admin|moderator|official/.test(k))return {error:"That name is reserved. Try another."}; return {name:n,key:k}}
+async function sampleApi(method,path,body){
+ await new Promise(r=>setTimeout(r,120));
+ const db=sampleDb(), u=new URL(path,location.href), P=u.pathname.split("/").filter(Boolean).slice(1), q=u.searchParams;
+ const ok=(j,s=200)=>({ok:s<400,status:s,j}), save=()=>LS.set(SAMPLE,db), t=nowS();
+ const me=db.users.find(x=>x.uid===LS.get(SESS,null))||null, userOf=id=>db.users.find(x=>x.uid===id);
+ const isMod=me&&(me.role==="mod"||me.role==="owner"), isOwner=me&&me.role==="owner";
+ const pub=b=>({id:b.id,c:b.c,t:b.t,d:b.d,g:b.g,w:b.w||"",vis:b.vis,created:b.created,updated:b.updated,opens:b.opens,up:b.up,down:b.down,author:authorOf(userOf(b.owner))});
+ const listed=b=>b.vis==="public"&&!b.hidden, log=(a,target,label,reason)=>{db.log.unshift({id:db.seq++,at:t,actor:me.uid,actor_name:me.name,action:a,target,label,reason:reason||""})};
+ const closeRep=(kind,target)=>db.reports.forEach(r=>{if(r.kind===kind&&r.target===target&&r.status==="open"){r.status="done"}});
+ db.builds=db.builds.filter(b=>!(b.delete_at&&b.delete_at<=t));
+ const [a0,a1,a2]=P;
+ let inside=null; if(body&&body.b){try{inside=await unpack(body.b)}catch(e){return ok({error:"That isn't a build."},400)}}
+ if(a0==="auth"&&a1==="fake"){let x=db.users.find(y=>y.discord_id==="fake-"+body.role);
+  if(!x){const n=checkName(body.name);let name=n.error?"Reject "+(1000+Math.floor(Math.random()*9000)):n.name; if(db.users.some(y=>nameKey(y.name)===nameKey(name)))name+=" "+Math.floor(Math.random()*90+10);
+   const ban=(db.bans||{})["fake-"+body.role];
+   x={uid:rid(),discord_id:"fake-"+body.role,name,name_mode:"custom",discord_name:(body.name||"Player")+" (Discord)",avatar:"fake",show_avatar:0,role:body.role,banned:ban?1:0,ban_reason:ban||"",name_locked:ban?1:0,created:t}; db.users.push(x)}
+  LS.set(SESS,x.uid); save(); return ok({user:selfOf(x)})}
+ if(a0==="auth"&&a1==="logout"){LS.del(SESS); return ok({ok:true})}
+ if(a0==="me"&&!a1){if(method==="GET")return ok({user:me&&selfOf(me),login:true}); if(!me)return ok({error:"You're not logged in."},401);
+  if(method==="DELETE"){db.builds=db.builds.filter(b=>b.owner!==me.uid); db.users=db.users.filter(x=>x!==me); LS.del(SESS); save(); return ok({ok:true})}
+  if(me.name_locked&&((body.name!==undefined&&body.name!==me.name)||(body.name_mode&&body.name_mode!==me.name_mode)))return ok({error:"A moderator has locked your name, so it can't be changed right now.",field:"name"},403);
+  if(body.name!==undefined&&body.name!==me.name){const n=checkName(body.name); if(n.error)return ok({error:n.error,field:"name"},400);
+   if(db.users.some(y=>y!==me&&nameKey(y.name)===n.key))return ok({error:"That name is taken. Try another.",field:"name"},409); me.name=n.name}
+  if(body.name_mode)me.name_mode=body.name_mode; if(body.show_avatar!==undefined)me.show_avatar=body.show_avatar?1:0; save(); return ok({user:selfOf(me)})}
+ if(a0==="me"&&a1==="builds"){if(!me)return ok({error:"You're not logged in.",login:true},401); return ok({builds:db.builds.filter(b=>b.owner===me.uid).sort((a,b)=>b.updated-a.updated).map(b=>({...pub(b),hidden:!!b.hidden,delete_at:b.delete_at}))})}
+ if(a0==="names"){const n=checkName(q.get("n")); if(n.error)return ok({ok:false,free:false,error:n.error}); const free=!db.users.some(y=>y!==me&&nameKey(y.name)===n.key); return ok({ok:true,free,error:free?undefined:"That name is taken. Try another."})}
+ if(a0==="users"){const x=userOf(a1); if(!x||x.name_mode==="anon")return ok({error:"That player isn't here."},404); return ok({user:authorOf(x),joined:x.created,builds:db.builds.filter(b=>b.owner===x.uid&&listed(b)).map(pub)})}
+ if(a0==="reports"){const ex=body.kind==="build"?db.builds.find(b=>b.id===body.target&&b.vis==="public"):db.users.find(x=>x.uid===body.target&&x.name_mode!=="anon"); if(!ex)return ok({error:"That isn't available any more."},404);
+  if(db.reports.some(r=>r.target===body.target&&r.status==="open"&&r.mine))return ok({ok:true,already:true});
+  db.reports.unshift({id:db.seq++,kind:body.kind,target:body.target,reason:body.reason,note:(body.note||"").slice(0,300),at:t,status:"open",mine:1}); save(); return ok({ok:true},201)}
+ if(a0==="mod"){if(!me)return ok({error:"Log in first.",login:true},401); const own=["users","log"].includes(a1);
+  if(own?!isOwner:(!isMod||me.banned))return ok({error:"Only "+(own?"the site owner":"moderators")+" can do that."},403);
+  if(a1==="overview"){const shown=x=>x?(authorOf(x).name||"Anonymous"):null; const reps=db.reports.filter(r=>r.status==="open"&&(r.kind==="build"||isOwner)).map(r=>{const b=r.kind==="build"&&db.builds.find(x=>x.id===r.target), o=b&&userOf(b.owner), x=r.kind==="user"&&userOf(r.target);
+    return {id:r.id,kind:r.kind,target:r.target,reason:r.reason,note:r.note,at:r.at,b_title:b?b.t:null,b_cls:b?b.c:null,b_hidden:b?b.hidden:null,b_owner:isOwner&&o?o.uid:null,b_owner_name:shown(o),b_owner_site:isOwner&&o?o.name:null,u_name:shown(x),u_site:isOwner&&x?x.name:null,u_banned:x?x.banned:null}});
+   return ok({role:me.role,reports:reps,hidden:db.builds.filter(b=>b.hidden&&b.vis==="public").map(b=>({id:b.id,cls:b.c,t:b.t,delete_at:b.delete_at,updated:b.updated,owner:isOwner?b.owner:null,owner_name:shown(userOf(b.owner)),owner_site:isOwner?(userOf(b.owner)||{}).name:null}))})}
+  if(a1==="reports"){const r=db.reports.find(x=>x.id===+a2&&x.status==="open"); if(!r)return ok({error:"That report is already closed."},404); r.status="done"; log("close-report",r.target,r.kind+" · "+r.reason,body&&body.reason); save(); return ok({ok:true})}
+  if(a1==="builds"){const b=db.builds.find(x=>x.id===a2&&x.vis==="public"); if(!b)return ok({error:"That build isn't available any more."},404); const act=body.action, o=userOf(b.owner);
+   if((act==="restore"||act==="cancel")&&!isOwner)return ok({error:"Only the site owner can do that."},403);
+   if(!isOwner&&o&&o.role==="owner")return ok({error:"Moderators can't act on the site owner's builds."},403);
+   let la=act, res={};
+   if(act==="hide"){b.hidden=1; closeRep("build",b.id)} else if(act==="delete"&&isOwner){db.builds=db.builds.filter(x=>x!==b); closeRep("build",b.id); res.deleted=true}
+   else if(act==="delete"){b.hidden=1; b.delete_at=t+7*86400; closeRep("build",b.id); la="delete-pending"; res.delete_at=b.delete_at}
+   else if(act==="restore"){b.hidden=0; b.delete_at=null} else if(act==="cancel"){b.delete_at=null; la="cancel-delete"}
+   log(la+"-build",b.id,b.t,body.reason); save(); return ok({ok:true,...res})}
+  if(a1==="users"&&!a2){const s=(q.get("q")||"").toLowerCase(); const l=db.users.filter(x=>!s||x.name.toLowerCase().includes(s)||x.discord_name.toLowerCase().includes(s));
+   return ok({users:l.map(x=>({uid:x.uid,name:x.name,name_mode:x.name_mode,discord_name:x.discord_name,role:x.role,banned:x.banned,ban_reason:x.ban_reason,name_locked:x.name_locked,created:x.created,seen:x.created,builds:db.builds.filter(b=>b.owner===x.uid).length,public_builds:db.builds.filter(b=>b.owner===x.uid&&listed(b)).length}))})}
+  if(a1==="users"){const x=userOf(a2), act=body.action; if(!x)return ok({error:"That account doesn't exist any more."},404); if(x.role==="owner")return ok({error:"That's the site owner's account."},403);
+   let label=x.name;
+   if(act==="ban"){x.banned=1; x.ban_reason=body.reason||""; x.name_locked=1; x.role="user"; db.bans=db.bans||{}; db.bans[x.discord_id]=x.ban_reason; closeRep("user",x.uid); if(body.hideBuilds)db.builds.forEach(b=>{if(b.owner===x.uid&&b.vis==="public")b.hidden=1})}
+   else if(act==="unban"){x.banned=0; x.ban_reason=""; x.name_locked=0; if(db.bans)delete db.bans[x.discord_id]} else if(act==="unlock-name")x.name_locked=0; else if(act==="reset-name"){x.name_locked=1; const n="Reject "+(1000+Math.floor(Math.random()*9000)); label=x.name+" → "+n; x.name=n; if(x.name_mode==="discord")x.name_mode="custom"; closeRep("user",x.uid)}
+   else if(act==="avatar-off")x.show_avatar=0; else if(act==="make-mod")x.role="mod"; else if(act==="remove-mod")x.role="user";
+   else if(act==="hide-builds")db.builds.forEach(b=>{if(b.owner===x.uid&&b.vis==="public")b.hidden=1});
+   else if(act==="delete"){db.builds=db.builds.filter(b=>b.owner!==x.uid); db.users=db.users.filter(y=>y!==x); closeRep("user",x.uid)}
+   log(act+(act==="ban"&&body.hideBuilds?"+hide":""),x.uid,label,body.reason); save(); return ok({ok:true})}
+  if(a1==="log"){const before=+q.get("before")||1e15, l=db.log.filter(e=>e.id<before); return ok({entries:l.slice(0,100),more:l.length>100})}}
+ if(a0==="builds"&&a1==="counts"){const c={}; db.builds.filter(listed).forEach(b=>c[b.c]=(c[b.c]||0)+1); return ok({counts:c})}
+ if(a0==="builds"&&!a1&&method==="GET"){const c=q.get("c"), tag=q.get("tag"), text=(q.get("q")||"").toLowerCase(), off=+q.get("offset")||0;
+  let l=db.builds.filter(b=>listed(b)&&b.c===c&&(!tag||b.g.includes(tag))&&(!text||(b.t+" "+b.d).toLowerCase().includes(text)));
+  const sc={top:b=>b.up-b.down, new:b=>b.created, trending:b=>(b.up-b.down+1)/((t-b.created)/3600+2)}[q.get("sort")]||(b=>b.up-b.down);
+  l.sort((a,b)=>sc(b)-sc(a)||b.created-a.created); return ok({builds:l.slice(off,off+20).map(pub),more:l.length>off+20})}
+ if(a0==="builds"&&!a1&&method==="POST"){if(!me)return ok({error:"Log in with Discord to save builds.",login:true},401); if(me.banned)return ok({error:"Your account can't save builds."+(me.ban_reason?" Reason: "+me.ban_reason:""),banned:true},403);
+  if(!inside||inside.c!==body.c)return ok({error:"That build is for a different class."},400); if(String(body.t||"").trim().length<3)return ok({error:"Give the build a title to save it."},400);
+  const id=rid(); db.builds.push({id,owner:me.uid,c:body.c,b:body.b,t:body.t.trim().slice(0,60),d:(body.d||"").slice(0,140),g:body.g||[],w:inside.s.family||"",vis:body.vis==="private"?"private":"public",created:t,updated:t,opens:0,up:0,down:0,hidden:0,delete_at:null}); save(); return ok({id,vis:body.vis==="private"?"private":"public"},201)}
+ const b=a0==="builds"&&db.builds.find(x=>x.id===a1); if(!b)return ok({error:"That build isn't available any more."},404);
+ if(a2==="vote"){if(!listed(b))return ok({error:"That build isn't listed any more."},404); const v=body.v, k=body.voter, old=db.votes[b.id+"|"+k]||0;
+  if(old!==v){b.up+=(v===1)-(old===1); b.down+=(v===-1)-(old===-1); if(v)db.votes[b.id+"|"+k]=v; else delete db.votes[b.id+"|"+k]; save()} return ok({up:b.up,down:b.down,mine:v})}
+ const mineB=me&&b.owner===me.uid;
+ if(method==="GET"){if(!listed(b)&&!mineB&&!(b.hidden&&b.vis==="public"&&isMod))return ok({error:b.vis==="private"?"That build is private.":"That build isn't available any more."},404); if(listed(b)){b.opens++; save()} return ok({...pub(b),b:b.b,hidden:!!b.hidden,delete_at:b.delete_at})}
+ if(!me)return ok({error:"Log in with Discord to save builds.",login:true},401); if(!mineB)return ok({error:"That isn't one of your builds."},403);
+ if(method==="DELETE"){db.builds=db.builds.filter(x=>x!==b); save(); return ok({ok:true})}
+ if(me.banned)return ok({error:"Your account can't save builds.",banned:true},403); if(b.hidden)return ok({error:"A moderator has hidden this build, so it can't be changed."},410);
+ if(body.b===undefined){if(b.vis==="private"&&body.vis==="public")b.created=t; b.vis=body.vis; b.updated=t; save(); return ok({ok:true,vis:b.vis})}
+ if(!inside||inside.c!==b.c)return ok({error:"That build is for a different class."},400);
+ Object.assign(b,{b:body.b,t:body.t.trim().slice(0,60),d:(body.d||"").slice(0,140),g:body.g||[],w:inside.s.family||"",vis:body.vis||b.vis,updated:t}); save(); return ok({ok:true})}
+
+async function unpack(p){const body=b64d(p.slice(1)), json=new TextDecoder().decode(p[0]==="z"?await zipU(body,false):body);
+ const {c,s}=JSON.parse(json); if(!CLASSES[c]||!s||s.v!==1)throw 0; return {c,s}}
+
+/* ---- messages ---- */
+function toast(html,ms){const t=$("blToast"); t.innerHTML=html; t.hidden=!html; clearTimeout(toast.t); if(ms)toast.t=setTimeout(()=>{t.hidden=true},ms)}
+function note(t){toast(esc(t),6000)}
+const restoreKey=c=>CLASSES[c].key+"-prev";
+function backupBuild(c){const key=CLASSES[c].key; try{const cur=localStorage.getItem(key); if(!cur)return false;
+ localStorage.setItem(key+"-prev",cur); LS.set(key+"-prevEdit",LS.get(EDITING,{})[c]||null); return true}catch(e){return false}}
+function restoreBuild(c){const key=CLASSES[c].key; try{const p=localStorage.getItem(key+"-prev"); if(!p)return false;
+ const cur=localStorage.getItem(key), curEd=LS.get(EDITING,{})[c]||null, pe=LS.get(key+"-prevEdit",null);
+ localStorage.setItem(key,p); if(cur){localStorage.setItem(key+"-prev",cur); LS.set(key+"-prevEdit",curEd)} else {localStorage.removeItem(key+"-prev"); localStorage.removeItem(key+"-prevEdit")}
+ const ed=LS.get(EDITING,{}); if(pe)ed[c]=pe; else delete ed[c]; LS.set(EDITING,ed); return true}catch(e){return false}}
+function undoToast(c,msg){toast(`${esc(msg)} <button type="button" class="chg" id="blUndo">Undo</button>`,15000);
+ const u=$("blUndo"); if(u)u.onclick=()=>{if(restoreBuild(c)){useClass(c); showTab("talents"); toast("Your previous build is back.",3000)}}}
+const listUrl=id=>location.origin+location.pathname+"?l="+id;
+
+/* ---- who's logged in ---- */
+const ME={ready:false,user:null,login:false,builds:null};
+const myBuild=id=>(ME.builds||[]).find(b=>b.id===id);
+async function loadMe(){const r=await api("GET","/api/me"); ME.ready=true; ME.user=r.ok?r.j.user:null; ME.login=r.ok&&!!r.j.login; if(!ME.user)ME.builds=[]; paintAcct(); return ME}
+async function loadMyBuilds(){if(!ME.user){ME.builds=[]; return ME.builds} const r=await api("GET","/api/me/builds"); if(r.status===401){ME.user=null; paintAcct()} ME.builds=r.ok?r.j.builds:(ME.builds||[]); return ME.builds}
+const DISCORD_SVG=`<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M19.5 5.3A16.6 16.6 0 0 0 15.4 4l-.5 1a15.4 15.4 0 0 0-5.8 0L8.6 4a16.6 16.6 0 0 0-4.1 1.3C1.9 9.2 1.2 13 1.5 16.8a16.8 16.8 0 0 0 5.1 2.6l1.1-1.8a10.8 10.8 0 0 1-1.7-.8l.4-.3a11.9 11.9 0 0 0 11.2 0l.4.3c-.5.3-1.1.6-1.7.8l1.1 1.8a16.7 16.7 0 0 0 5.1-2.6c.4-4.4-.7-8.2-3-11.5ZM8.7 14.5c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2Zm6.6 0c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2Z"/></svg>`;
+function avatarHtml(a,size){if(!a||!a.uid||!a.avatar)return "";
+ if(MODE==="sample")return `<span class="av av-i" aria-hidden="true">${esc((a.name||"?")[0].toUpperCase())}</span>`;
+ return `<img class="av" src="/api/avatar/${a.uid}" alt="" width="${size||20}" height="${size||20}" loading="lazy" decoding="async">`}
+const authorName=(a,c)=>!a||!a.uid?`Anonymous ${cname(c)}`:a.name;
+function authorHtml(a,c){if(!a)return ""; if(!a.uid)return `<span class="by">by Anonymous ${esc(cname(c))}</span>`;
+ return `<span class="by">by <a href="?u=${a.uid}" data-user="${a.uid}">${avatarHtml(a)}${esc(a.name)}</a></span>`}
+function paintAcct(){const u=ME.user;
+ $("loginBtn").hidden=!!u||!ME.login; $("acctBtn").hidden=!u; $("acct").hidden=!u&&!ME.login;
+ if(u){$("acctName").textContent=u.name; $("acctAv").innerHTML=u.show_avatar&&u.has_avatar?avatarHtml({uid:u.uid,name:u.name,avatar:true},24):`<span class="av av-i" aria-hidden="true">${esc(u.name[0].toUpperCase())}</span>`;
+  $("modBtn").hidden=!(u.role==="mod"||u.role==="owner")}
+ menu(false)}
+/* the top bar clips overflow, so the menu is placed against the window, under the button */
+function menu(open){const m=$("acctMenu"); m.hidden=!open; $("acctBtn").setAttribute("aria-expanded",open);
+ if(open){const r=$("acctBtn").getBoundingClientRect(), w=Math.max(210,r.width); m.style.top=Math.round(r.bottom+6)+"px";
+  m.style.left=Math.round(Math.max(8,Math.min(r.right-w,innerWidth-w-8)))+"px"; m.style.minWidth=w+"px"}}
+addEventListener("scroll",()=>{if(!$("acctMenu").hidden)menu(false)},{passive:true}); addEventListener("resize",()=>{if(!$("acctMenu").hidden)menu(false)});
+$("acctBtn").onclick=e=>{e.stopPropagation(); const open=$("acctMenu").hidden; menu(open); if(open)$("acctMenu").querySelector("button:not([hidden])").focus()};
+document.addEventListener("click",e=>{if(!$("acctMenu").hidden&&!e.target.closest("#acct"))menu(false)});
+$("acct").addEventListener("keydown",e=>{const m=$("acctMenu"); if(m.hidden)return;
+ if(e.key==="Escape"){menu(false); $("acctBtn").focus(); return}
+ const items=[...m.querySelectorAll("button:not([hidden])")], i=items.indexOf(document.activeElement);
+ if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault(); items[(i+(e.key==="ArrowDown"?1:-1)+items.length)%items.length].focus()}
+ else if(e.key==="Home"){e.preventDefault(); items[0].focus()} else if(e.key==="End"){e.preventDefault(); items[items.length-1].focus()}});
+$("acct").addEventListener("focusout",e=>{if(!$("acctMenu").hidden&&!$("acct").contains(e.relatedTarget))menu(false)});
+async function logIn(back){
+ if(cls&&!$("app").hidden&&!document.body.classList.contains("viewing"))save();
+ const m=await apiMode();
+ if(m==="sample"){openFake(back); return}
+ location.href="/api/auth/login?back="+encodeURIComponent(back||location.pathname+location.search)}
+$("loginBtn").onclick=()=>logIn();
+async function logOut(everywhere){await api("POST","/api/auth/logout",everywhere?{everywhere:true}:{}); ME.user=null; ME.builds=[]; paintAcct(); showFront(); setUrl("",false); toast(everywhere?"Logged out on every device.":"Logged out.",4000)}
+$("logoutBtn").onclick=()=>logOut(false);
+
+/* pretend login, preview copy only */
+let FAKE_BACK=null;
+function openFake(back){FAKE_BACK=back||null; $("fkErr").hidden=true; $("fakeDlg").hidden=false; $("fkName").focus()}
+function closeFake(){$("fakeDlg").hidden=true}
+$("fkClose").onclick=closeFake;
+$("fakeDlg").addEventListener("keydown",e=>{if(e.key==="Escape")closeFake()});
+$("fkGo").onclick=async()=>{const r=await api("POST","/api/auth/fake",{name:$("fkName").value.trim()||"Preview Player",role:$("fkRole").value});
+ if(!r.ok){$("fkErr").textContent=r.j.error||"Couldn't log in."; $("fkErr").hidden=false; return}
+ closeFake(); await loadMe(); await loadMyBuilds(); toast(`Logged in as ${esc(ME.user.name)}.`,4000);
+ if(FAKE_BACK){const u=new URL(FAKE_BACK,location.href); history.replaceState(null,"",u.pathname+u.search); route()} else refreshPage()};
+
+/* ---- page switching ---- */
+const SUBS=["clsPage","myPage","profilePage","userPage","modPage"];
+const pages=()=>{NAV++; SUBS.forEach(id=>$(id).hidden=true); $("cpBackRow").hidden=true; document.body.classList.remove("cpage","mypage"); document.title=BASE_TITLE; menu(false)};
+{const _uc=useClass; useClass=function(){pages(); const viewing=document.body.classList.contains("viewing");
+ if(!viewing&&/[?&](class|mine|l|u|mod|profile|resume)\b/.test(location.search))setUrl("",false); return _uc.apply(this,arguments)}}
+{const _sf=showFront; showFront=function(){pages(); const r=_sf.apply(this,arguments); bindCards(); drawCounts(); return r}}
+function focusTo(el){try{el.focus({preventScroll:true})}catch(e){}}
+function leaveCurrent(){if(document.body.classList.contains("viewing"))leaveView(); else if(cls&&!$("app").hidden)save()}
+function showSub(id,q,push,title,focusEl){leaveCurrent(); pages();
+ $("app").hidden=true; $("front").hidden=true; $("hero").hidden=true; $("clsLine").hidden=true;
+ document.body.classList.add("mypage"); document.body.dataset.cls="front"; $(id).hidden=false; $("cpBackRow").hidden=false;
+ setUrl(q,push); document.title=`${title} · ${BASE_TITLE}`; focusTo(focusEl); window.scrollTo(0,0); return NAV}
+function refreshPage(){const q=new URLSearchParams(location.search);
+ if(!$("myPage").hidden)showMyPage(false); else if(!$("profilePage").hidden)showProfile(false); else if(!$("modPage").hidden)showMod(false);
+ else if(!$("clsPage").hidden&&BL.c)showClassPage(BL.c,false); else if(!$("userPage").hidden&&q.get("u"))showUser(q.get("u"),false)}
+function bindCards(){$("classGrid").querySelectorAll("button[data-c]").forEach(b=>b.onclick=()=>{showClassPage(b.dataset.c,true);window.scrollTo(0,0)})}
+async function drawCounts(){const r=await api("GET","/api/builds/counts"); if(!r.ok)return;
+ $("classGrid").querySelectorAll("button[data-c]").forEach(b=>{const n=r.j.counts[b.dataset.c]||0; let el=b.querySelector(".cc-count");
+  if(!el){el=document.createElement("span"); el.className="cc-count"; b.appendChild(el)} el.textContent=n?`${n} community build${n===1?"":"s"}`:"No community builds yet"})}
+function setUrl(q,push){try{const u=location.pathname+(q?"?"+q:""); if(push&&location.search!=="?"+q)history.pushState({dbp:q},"",u); else history.replaceState(history.state,"",u+(q||!location.hash?"":location.hash))}catch(e){}}
+
+/* ---- class page ---- */
+const BL={c:null,sort:"top",tag:"",q:"",offset:0,seq:0};
+function savedFor(c){try{const x=JSON.parse(localStorage.getItem(CLASSES[c].key)); return x&&x.v===1&&Array.isArray(x.picked)?x:null}catch(e){return null}}
+function showClassPage(c,push){
+ if(!CLASSES[c])return;
+ /* leaving a shared or community build never saves it over the visitor's own (leaveView hides the editor) */
+ leaveCurrent(); pages(); $("app").hidden=true; $("front").hidden=true; $("clsLine").hidden=true;
+ document.body.classList.add("cpage"); document.body.dataset.cls=c;
+ const prev=cls; cls=CLASSES[c]; try{drawHero()}finally{cls=prev}
+ $("hero").classList.toggle("mini",matchMedia("(max-width:700px)").matches); $("hero").hidden=false; $("cpBackRow").hidden=false; $("clsPage").hidden=false;
+ paintContinue(c);
+ let hasPrev=false; try{hasPrev=!!localStorage.getItem(restoreKey(c))}catch(e){} $("cpRestore").hidden=!hasPrev;
+ $("cpTitle").textContent=`${CLASSES[c].full||cname(c)} builds`; document.title=`${cname(c)} builds · ${BASE_TITLE}`; focusTo($("cpTitle"));
+ if(BL.c!==c){BL.c=c; BL.tag=""; BL.q=""; $("cpQ").value=""}
+ $("cpTag").innerHTML=`<option value="">All tags</option>`+SHARE_TAGS.map(([k,nm])=>`<option value="${k}"${BL.tag===k?" selected":""}>${esc(nm)}</option>`).join("");
+ $("cpSort").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.sort===BL.sort));
+ setUrl("class="+c,push); loadList(false)}
+function paintContinue(c){const sv=savedFor(c), n=sv?sv.picked.length:0, ed=LS.get(EDITING,{})[c], em=ed&&myBuild(ed);
+ $("cpContinue").hidden=!sv; $("cpContMeta").textContent=sv?[em?`Editing “${em.t}”`:"",`${n} talent${n===1?"":"s"}`,sv.family||""].filter(Boolean).join(" · "):"";
+ $("cpNew").textContent=sv?"Start a new build":"New build";
+ $("cpActNote").textContent=sv?"Your current build is kept, so you can bring it back.":""}
+async function loadList(more){
+ const c=BL.c, seq=++BL.seq; if(!more)BL.offset=0;
+ if(!more){$("cpRows").innerHTML=`<li class="cp-skel"></li><li class="cp-skel"></li><li class="cp-skel"></li>`; $("cpEmpty").hidden=true; $("cpMore").hidden=true}
+ const m=await apiMode();
+ $("cpMode").hidden=m!=="sample";
+ $("cpMode").textContent=m==="sample"?"Preview copy: these are sample builds saved in this browser, and logging in uses a pretend Discord account. Nothing here reaches the real site.":"";
+ if(m==="off"){$("cpRows").innerHTML=""; $("cpCount").textContent=""; $("cpEmpty").innerHTML=`<b>Community builds are coming soon.</b><span>You can still make a build and share it with a link.</span>`; $("cpEmpty").hidden=false; return}
+ const q=new URLSearchParams({c,sort:BL.sort,offset:BL.offset}); if(BL.tag)q.set("tag",BL.tag); if(BL.q)q.set("q",BL.q);
+ const r=await api("GET","/api/builds?"+q); if(seq!==BL.seq||BL.c!==c)return;
+ if(!more)$("cpRows").innerHTML="";
+ if(!r.ok){$("cpEmpty").innerHTML=`<b>Couldn't load builds.</b><span>${esc(r.j.error||"Try again in a moment.")}</span><button type="button" id="cpRetry">Try again</button>`; $("cpEmpty").hidden=false; $("cpRetry").onclick=()=>loadList(false); return}
+ $("cpRows").insertAdjacentHTML("beforeend",r.j.builds.map(b=>rowHtml(b)).join(""));
+ BL.offset+=r.j.builds.length; $("cpMore").hidden=!r.j.more;
+ const filtered=BL.tag||BL.q, none=!$("cpRows").children.length;
+ $("cpCount").textContent=none?"No builds":`${BL.offset}${r.j.more?"+":""} build${BL.offset===1&&!r.j.more?"":"s"}${filtered?" found":""}`;
+ if(none){$("cpEmpty").innerHTML=filtered?`<b>No builds match.</b><span>Try another tag or search.</span><button type="button" id="cpClear">Clear filters</button>`:(ME.login?`<b>No ${esc(cname(c))} builds listed yet.</b><span>Make one, then choose Share build and save it publicly to be the first.</span>`:`<b>No ${esc(cname(c))} builds listed yet.</b><span>You can make a build and share it with a link.</span>`)+`<button type="button" id="cpFirst">Start a build</button>`;
+  $("cpEmpty").hidden=false; const cl=$("cpClear"); if(cl)cl.onclick=()=>{BL.tag=""; BL.q=""; $("cpQ").value=""; $("cpTag").value=""; loadList(false)}; const f=$("cpFirst"); if(f)f.onclick=()=>$("cpNew").click()}}
+const ARW=d=>`<svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="${d?"M4 7.5 10 13.5 16 7.5":"M4 12.5 10 6.5 16 12.5"}" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+function voteHtml(b){const v=LS.get(VOTES,{})[b.id]||0, t=esc(b.t), tip=`${b.up} up, ${b.down} down`;
+ return `<button type="button" class="vup" data-vote="1" data-id="${b.id}" aria-pressed="${v===1}" aria-label="Upvote ${t}">${ARW(0)}</button><b class="vscore" title="${tip}" aria-label="Score ${b.up-b.down}: ${tip}">${b.up-b.down}</b><button type="button" class="vdn" data-vote="-1" data-id="${b.id}" aria-pressed="${v===-1}" aria-label="Downvote ${t}">${ARW(1)}</button>`}
+function rowHtml(b,showCls){
+ return `<li class="cp-row" data-id="${b.id}"><span class="vote" role="group" aria-label="Votes">${voteHtml(b)}</span>
+  <a class="cp-main" href="?l=${b.id}" data-open="${b.id}"><span class="cp-t">${esc(b.t)}</span>${b.d?`<span class="cp-d">${esc(b.d)}</span>`:""}<span class="cp-w">${showCls?esc(cname(b.c))+(b.w?" · ":""):""}${esc(b.w||"")}</span>${b.g.length?`<span class="cp-tags">${b.g.map(k=>`<span class="tag">${esc(tagName(k))}</span>`).join("")}</span>`:""}</a>
+  <span class="cp-meta">${showCls?"":authorHtml(b.author,b.c)}<span>${b.updated>b.created+3600?"updated "+ago(b.updated):ago(b.created)} · ${b.opens} view${b.opens===1?"":"s"}</span></span></li>`}
+async function vote(id,v,box){
+ const votes=LS.get(VOTES,{}), old=votes[id]||0, nv=old===v?0:v;
+ const sc=box.querySelector(".vscore"), before=+sc.textContent;
+ const paint=(x,score)=>{box.querySelectorAll("[data-vote]").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.vote===x)); sc.textContent=score};
+ paint(nv,before-old+nv);
+ const r=await api("POST",`/api/builds/${id}/vote`,{voter:voter(),v:nv});
+ if(!r.ok){if(r.j&&typeof r.j.up==="number")paint(r.j.mine||0,r.j.up-r.j.down); else paint(old,before); note(r.j.error||"Couldn't save your vote."); return}
+ votes[id]=nv; if(!nv)delete votes[id]; LS.set(VOTES,votes); paint(nv,r.j.up-r.j.down)}
+document.addEventListener("click",e=>{
+ const vb=e.target.closest("[data-vote]"); if(vb){e.preventDefault(); vote(vb.dataset.id,+vb.dataset.vote,vb.closest(".vote")); return}
+ const plain=!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&e.button===0;
+ const us=e.target.closest("a[data-user]"); if(us&&plain){e.preventDefault(); showUser(us.dataset.user,true); return}
+ const op=e.target.closest("a[data-open]"); if(op&&plain){e.preventDefault(); openListed(op.dataset.open,true)}});
+$("cpSort").onclick=e=>{const b=e.target.closest("button[data-sort]"); if(!b)return; BL.sort=b.dataset.sort; $("cpSort").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b)); loadList(false)};
+$("cpTag").onchange=()=>{BL.tag=$("cpTag").value; loadList(false)};
+{let t; $("cpQ").oninput=()=>{clearTimeout(t); t=setTimeout(()=>{BL.q=$("cpQ").value.trim(); loadList(false)},250)}}
+$("cpMore").onclick=()=>loadList(true);
+$("cpBack").onclick=()=>{showFront(); setUrl("",false); window.scrollTo(0,0)};
+$("cpContinue").onclick=()=>{useClass(BL.c); window.scrollTo(0,0)};
+$("cpNew").onclick=()=>{const c=BL.c, key=CLASSES[c].key, had=backupBuild(c);
+ LS.del(key); const ed=LS.get(EDITING,{}); delete ed[c]; LS.set(EDITING,ed);
+ useClass(c); showTab("talents"); window.scrollTo(0,0);
+ if(had)undoToast(c,"New build started. Your old one is kept on the class page.")};
+$("cpRestoreBtn").onclick=()=>{const c=BL.c; if(restoreBuild(c)){useClass(c); showTab("talents"); window.scrollTo(0,0); undoToast(c,"Your previous build is back.")}};
+
+/* ---- opening a saved build (public, or your own private one) ---- */
+async function openListed(id,push){
+ const nav=NAV, row=document.querySelector(`.cp-row[data-id="${CSS.escape(id)}"]`); if(row)row.setAttribute("aria-busy","true");
+ const r=await api("GET","/api/builds/"+encodeURIComponent(id)); if(row)row.removeAttribute("aria-busy");
+ if(nav!==NAV)return false;
+ if(!r.ok){note(r.status===404?(r.j.error||"That build isn't available any more."):(r.j.error||"Couldn't open that build.")); return false}
+ let u; try{u=await unpack(r.j.b)}catch(e){note("That build couldn't be read."); return false}
+ if(!ME.ready)await loadMe(); if(ME.user&&!ME.builds)await loadMyBuilds();
+ if(nav!==NAV)return false;
+ enterView(u.c,{...u.s,gameImport:typeof gameExport!=="undefined"&&gameExport&&gameExport.exported_at},{t:r.j.t,g:r.j.g,d:r.j.d},false);
+ const B=r.j, listed=B.vis==="public"&&!B.hidden, mine=!!(ME.user&&myBuild(id));
+ VIEW.listed={...B,c:u.c};
+ const status=B.hidden?"hidden by a moderator":B.vis==="private"?"private, only you can see it":"";
+ $("vbClass").innerHTML=[esc(CLASSES[u.c].full||cname(u.c)),authorHtml(B.author,u.c),esc(B.updated>B.created+3600?"updated "+ago(B.updated):"saved "+ago(B.created)),listed?`${B.opens} view${B.opens===1?"":"s"}`:"",status?`<b class="vb-status">${esc(status)}</b>`:""].filter(Boolean).join(" · ");
+ $("vbVote").innerHTML=listed?voteHtml(B):""; $("vbVote").hidden=!listed; $("vbLink").hidden=!listed; $("vbEdit").hidden=!mine||!!B.hidden; $("vbReport").hidden=!listed||mine;
+ setUrl("l="+id,push); document.title=`${B.t} · ${cname(u.c)} build · ${BASE_TITLE}`; focusTo($("vbTitle")); return true}
+/* Leaving a view hides the editor straight away, so nothing on the way out can save the viewed build as the visitor's own. */
+{const _lv=leaveView; leaveView=function(){const v=_lv.apply(this,arguments); if(v)$("app").hidden=true; ["vbVote","vbEdit","vbLink","vbReport"].forEach(id=>$(id).hidden=true); return v}}
+{const _vc=$("viewClose").onclick; $("viewClose").onclick=e=>{if(VIEW&&VIEW.listed){const c=VIEW.listed.c; leaveView(); showClassPage(c,false); window.scrollTo(0,0); return} return _vc(e)}}
+$("vbLink").onclick=async()=>{if(!VIEW||!VIEW.listed)return; const url=listUrl(VIEW.listed.id); let ok=false; try{await navigator.clipboard.writeText(url); ok=true}catch(e){}
+ $("vbLink").textContent=ok?"Link copied":"Copy failed"; setTimeout(()=>$("vbLink").textContent="Copy link",2000)};
+$("vbEdit").onclick=()=>{if(!VIEW||!VIEW.listed)return; const L=VIEW.listed; leaveView(); editSaved(L.id)};
+$("vbReport").onclick=()=>{if(VIEW&&VIEW.listed)openReport("build",VIEW.listed.id,VIEW.listed.t)};
+
+async function editSaved(id){
+ if(!ME.builds)await loadMyBuilds(); const m=myBuild(id); if(!m){note("That isn't one of your builds."); return}
+ if(m.hidden){note("A moderator has hidden this build, so it can't be changed."); return}
+ const ed0=LS.get(EDITING,{});
+ if(ed0[m.c]===id&&savedFor(m.c)){useClass(m.c); showTab("talents"); window.scrollTo(0,0); toast(`Back to editing “${esc(m.t)}”. Choose Share build to save your changes.`,7000); return}
+ const nav=NAV, r=await api("GET","/api/builds/"+encodeURIComponent(id));
+ if(nav!==NAV)return;
+ if(!r.ok){note(r.j.error||"Couldn't open that build."); return}
+ let u; try{u=await unpack(r.j.b)}catch(e){note("That build couldn't be read."); return}
+ const key=CLASSES[u.c].key, had=backupBuild(u.c), ed=LS.get(EDITING,{});
+ try{localStorage.setItem(key,JSON.stringify({...u.s,tab:"talents"}))}catch(e){}
+ try{const all=JSON.parse(localStorage.getItem(META_KEY)||"{}"); all[key]={t:r.j.t,d:r.j.d,g:r.j.g}; localStorage.setItem(META_KEY,JSON.stringify(all))}catch(e){}
+ ed[u.c]=id; LS.set(EDITING,ed);
+ useClass(u.c); showTab("talents"); window.scrollTo(0,0);
+ if(had)undoToast(u.c,`Editing “${r.j.t}”. Your other ${cname(u.c)} build is kept on the class page.`);
+ else toast(`Editing “${esc(r.j.t)}”. Choose Share build to save your changes.`,7000)}
+
+/* ---- share dialog: copy a link, or save to your account (privately or publicly) ---- */
+const SH={edit:""};
+const saveChoice=()=>{const x=document.querySelector('input[name="shSave"]:checked'); return x?x.value:"none"};
+function setChoice(v){document.querySelectorAll('input[name="shSave"]').forEach(x=>x.checked=x.value===v)}
+const _open=openShare;
+openShare=async function(){_open.apply(this,arguments); $("shErr").hidden=true; $("shListRow").hidden=true; setChoice("none"); syncMake();
+ const m=await apiMode(); if(m==="off"||m==="error")return;
+ if(!ME.ready)await loadMe();
+ if(!ME.user&&!ME.login)return;
+ const c=clsId(); $("shListRow").hidden=false; $("shClsName").textContent=cname(c);
+ $("shLoggedOut").hidden=!!ME.user; $("shSaveSet").hidden=!ME.user||ME.user.banned; $("shBanned").hidden=!(ME.user&&ME.user.banned);
+ if(ME.user&&ME.user.banned)$("shBanned").textContent="Your account can't save builds."+(ME.user.ban_reason?" Reason: "+ME.user.ban_reason:"")+" You can still copy a link.";
+ if(!ME.user||ME.user.banned)return syncMake();
+ if(!ME.builds)await loadMyBuilds();
+ const ed=LS.get(EDITING,{})[c], eb=ed&&myBuild(ed);
+ $("shNewRow").hidden=!eb; $("shAsNew").checked=false; SH.edit=eb?ed:"";
+ if(eb){$("shEditName").textContent=eb.t; setChoice(eb.vis==="private"?"private":"public")}
+ syncMake()};
+function syncMake(){const v=saveChoice(), upd=SH.edit&&!$("shAsNew").checked&&v!=="none";
+ $("shMake").textContent=v==="none"?"Copy link":v==="private"?(upd?"Save changes":"Save privately"):(upd?"Save changes and copy link":"Save and copy link");
+ $("shNewRow").classList.toggle("off",v==="none")}
+$("shSaveSet").addEventListener("change",()=>{syncMake(); $("shErr").hidden=true});
+$("shTitle").addEventListener("input",()=>{$("shErr").hidden=true});
+$("shLogin").onclick=()=>{const c=clsId(); logIn(`${location.pathname}?resume=${c}&share=1`)};
+$("shareBuild").onclick=openShare;
+const _make=$("shMake").onclick;
+$("shMake").onclick=async()=>{
+ const v=saveChoice(); if(v==="none"||$("shListRow").hidden||$("shSaveSet").hidden)return _make();
+ const m=readMetaForm(); keepMeta(m); $("shErr").hidden=true; $("shOut").hidden=true;
+ if(m.t.length<3){$("shErr").textContent="Give the build a title (at least 3 letters) to save it."; $("shErr").hidden=false; $("shTitle").focus(); return}
+ const btn=$("shMake"), label=btn.textContent; btn.disabled=true; btn.textContent="Saving…";
+ try{
+  let b; try{b=new URL(await makeShareLink()).searchParams.get("b")}catch(e){throw "Couldn't pack this build."}
+  const c=clsId(), ed=SH.edit, upd=ed&&!$("shAsNew").checked&&myBuild(ed); let id, r;
+  if(upd){r=await api("PUT","/api/builds/"+ed,{b,t:m.t,g:m.g,d:m.d,vis:v}); id=ed}
+  else{r=await api("POST","/api/builds",{c,b,t:m.t,g:m.g,d:m.d,vis:v}); if(r.ok)id=r.j.id}
+  if(r.status===401){ME.user=null; paintAcct(); $("shSaveSet").hidden=true; $("shLoggedOut").hidden=false; throw "You've been logged out. Log in again to save."}
+  if(!r.ok)throw (r.j.error||"Couldn't save the build.");
+  const e=LS.get(EDITING,{}); e[c]=id; LS.set(EDITING,e); await loadMyBuilds();
+  let html;
+  if(v==="public"){const url=listUrl(id); let copied=false; try{await navigator.clipboard.writeText(url); copied=true}catch(x){}
+   html=`${upd?"Saved.":`Saved and listed on the ${esc(cname(c))} page.`} ${copied?"Link copied:":"Copy this link:"}<br><code>${esc(url)}</code>`}
+  else html=`${upd?"Saved.":"Saved privately."} Only you can see it, in My builds on any device you log in on.`;
+  $("shOut").innerHTML=html; $("shOut").hidden=false;
+  SH.edit=id; $("shNewRow").hidden=false; $("shEditName").textContent=m.t; $("shAsNew").checked=false; syncMake()}
+ catch(e){$("shErr").textContent=typeof e==="string"?e:"Couldn't save the build."; $("shErr").hidden=false; btn.textContent=label}
+ finally{btn.disabled=false; if($("shErr").hidden)syncMake()}};
+
+/* ---- My builds ---- */
+async function showMyPage(push){const nav=showSub("myPage","mine",push,"My builds",$("myTitle"));
+ $("myRows").innerHTML=""; $("myEmpty").hidden=true; myNote("");
+ if(!ME.ready)await loadMe(); if(nav!==NAV)return;
+ $("myOut").hidden=!!ME.user; $("myIntro").hidden=!ME.user;
+ if(!ME.user){$("myOutText").textContent=ME.login?"Log in with Discord to keep builds on your account, privately or on the class pages, and get them on any device.":"Saving builds to an account isn't switched on yet. Your builds in progress are kept in this browser."; $("myLogin").hidden=!ME.login; return}
+ $("myRows").innerHTML=`<li class="cp-skel"></li><li class="cp-skel"></li>`;
+ await loadMyBuilds(); if(nav!==NAV)return; drawMine()}
+function drawMine(){const l=ME.builds||[]; $("myEmpty").hidden=!!l.length;
+ if(ME.user&&ME.user.banned)myNote("Your account can't save builds."+(ME.user.ban_reason?" Reason: "+ME.user.ban_reason:"")+" You can still open and delete the builds here.");
+ $("myRows").innerHTML=l.map(x=>{const st=x.delete_at?`<b class="badge bad">A moderator deleted this. ${x.delete_at<=nowS()?"It's being removed.":"It goes on "+esc(dateOf(x.delete_at))+"."}</b>`:x.hidden?`<b class="badge bad">Hidden by a moderator</b>`:x.vis==="private"?`<span class="badge">Private</span>`:`<span class="badge pub">Public</span>`;
+  return `<li class="my-row" data-id="${x.id}"><div class="cp-main"><span class="cp-t">${esc(x.t)}</span><span class="cp-d">${st} ${esc(cname(x.c))} · saved ${ago(x.updated)}${x.vis==="public"&&!x.hidden?` · ${x.up-x.down} score · ${x.opens} views`:""}</span></div>
+  <div class="my-acts"><button type="button" data-my="open">Open</button>${x.hidden?"":`<button type="button" data-my="edit">Edit</button><button type="button" data-my="vis">${x.vis==="public"?"Make private":"Make public"}</button>`}<button type="button" class="danger" data-my="drop">Delete</button></div></li>`}).join("")}
+function myNote(t){$("myNote").textContent=t; $("myNote").hidden=!t}
+$("myRows").onclick=async e=>{const b=e.target.closest("button[data-my]"); if(!b)return; const id=b.closest(".my-row").dataset.id, x=myBuild(id); if(!x)return;
+ const a=b.dataset.my;
+ if(a==="open"){if(await openListed(id,true))BL.c=x.c}
+ else if(a==="edit")editSaved(id);
+ else if(a==="vis"){b.disabled=true; const to=x.vis==="public"?"private":"public", r=await api("PUT","/api/builds/"+id,{vis:to});
+  if(!r.ok){b.disabled=false; myNote(r.j.error||"Couldn't change that."); return} await loadMyBuilds(); drawMine(); myNote(to==="public"?`“${x.t}” is now public on the ${cname(x.c)} page.`:`“${x.t}” is now private.`)}
+ else if(a==="drop"){if(!b.classList.contains("arm")){b.classList.add("arm"); b.textContent="Confirm delete"; b.setAttribute("aria-live","polite"); setTimeout(()=>{if(b.isConnected){b.classList.remove("arm"); b.textContent="Delete"}},5000); return}
+  b.disabled=true; const r=await api("DELETE","/api/builds/"+id);
+  if(r.ok||r.status===404){const ed=LS.get(EDITING,{}); for(const k in ed)if(ed[k]===id)delete ed[k]; LS.set(EDITING,ed); await loadMyBuilds(); drawMine(); myNote(`“${x.t}” is deleted.`)}
+  else {b.disabled=false; myNote(r.j.error||"Couldn't delete it.")}}};
+$("myBuildsBtn").onclick=()=>showMyPage(true);
+$("myLogin").onclick=()=>logIn(location.pathname+"?mine");
+{const _ce=$("copyEdit").onclick; $("copyEdit").onclick=e=>{if(!VIEW||VIEW.preview)return _ce(e);
+ const v=leaveView(), key=CLASSES[v.c].key, had=backupBuild(v.c);
+ try{localStorage.setItem(key,JSON.stringify({...v.s,tab:"talents"})); const all=JSON.parse(localStorage.getItem(META_KEY)||"{}"); all[key]={t:v.meta.t||"",d:v.meta.d||"",g:v.meta.g||[]}; localStorage.setItem(META_KEY,JSON.stringify(all))}catch(x){}
+ const ed=LS.get(EDITING,{}); delete ed[v.c]; LS.set(EDITING,ed); setUrl("",false);
+ useClass(v.c); showTab("talents"); window.scrollTo(0,0);
+ if(had)undoToast(v.c,"This build is now yours to edit. Your old one is kept on the class page."); else toast("This build is now yours to edit.",5000)}}
+
+/* ---- Profile and privacy ---- */
+async function showProfile(push){const nav=showSub("profilePage","profile",push,"Profile and privacy",$("pfTitle"));
+ $("pfErr").hidden=true; $("pfOk").hidden=true;
+ if(!ME.ready)await loadMe(); if(nav!==NAV)return;
+ if(!ME.user){showMyPage(false); return}
+ const u=ME.user;
+ document.querySelectorAll('input[name="pfMode"]').forEach(x=>x.checked=x.value===u.name_mode);
+ $("pfName").value=u.name; $("pfNameMsg").textContent=""; $("pfDiscordName").textContent=u.discord_name?`Shows as “${u.discord_name}”.`:"Your Discord account has no display name.";
+ $("pfAvatar").checked=!!u.show_avatar; $("pfAvatar").disabled=!u.has_avatar; $("pfAvNote").textContent=u.has_avatar?"Off unless you turn it on. Other players never see your Discord account itself.":"Your Discord account has no avatar.";
+ $("pfBanned").hidden=!u.banned; $("pfBanned").textContent=u.banned?"Your account can't save builds."+(u.ban_reason?" Reason: "+u.ban_reason:""):"";
+ $("pfId").textContent=`Your Discord user ID (only you see this): ${u.discord_id}`;
+ $("pfDelete").classList.remove("arm"); $("pfDelete").textContent="Delete my account";
+ const dRadio=document.querySelector('input[name="pfMode"][value="discord"]'); dRadio.disabled=!u.discord_name_ok&&u.name_mode!=="discord";
+ if(dRadio.disabled)$("pfDiscordName").textContent=u.discord_name?`“${u.discord_name}” is already used by another player here, or isn't allowed, so you can't show it.`:"Your Discord account has no display name.";
+ $("pfLocked").hidden=!u.name_locked;
+ document.querySelectorAll('input[name="pfMode"]').forEach(x=>{if(u.name_locked)x.disabled=true});
+ paintPreview()}
+const pfMode=()=>{const x=document.querySelector('input[name="pfMode"]:checked'); return x?x.value:"custom"};
+function paintPreview(){const u=ME.user; if(!u)return; const m=pfMode(), nm=m==="anon"?"Anonymous Zealot":m==="discord"?(u.discord_name||u.name):($("pfName").value.trim()||u.name);
+ $("pfName").disabled=m!=="custom"||u.name_locked; $("pfAvatar").disabled=!u.has_avatar||m==="anon"||(u.name_locked&&!u.show_avatar);
+ $("pfPreview").innerHTML=`Your builds will show: <b>by ${esc(nm)}</b>${m==="anon"?" (with your class), and you won't have a profile page.":"."}`;
+ $("pfPublic").hidden=u.name_mode==="anon"; $("pfPublic").href="?u="+u.uid}
+$("profilePage").addEventListener("change",e=>{if(e.target.name==="pfMode"||e.target.id==="pfAvatar"){paintPreview(); $("pfOk").hidden=true}});
+{let t; $("pfName").addEventListener("input",()=>{paintPreview(); $("pfOk").hidden=true; clearTimeout(t); const v=$("pfName").value.trim();
+ if(!ME.user||v===ME.user.name){$("pfNameMsg").textContent=""; return}
+ t=setTimeout(async()=>{const r=await api("GET","/api/names?n="+encodeURIComponent(v)); if($("pfName").value.trim()!==v)return;
+  $("pfNameMsg").textContent=r.ok?(r.j.free?"That name is free.":(r.j.error||"That name is taken.")):""; $("pfNameMsg").className=r.ok&&r.j.free?"ok":"bad"},350)})}
+$("pfSave").onclick=async()=>{const body={name_mode:pfMode(),show_avatar:$("pfAvatar").checked}; if(body.name_mode==="custom")body.name=$("pfName").value.trim();
+ $("pfErr").hidden=true; $("pfOk").hidden=true; $("pfSave").disabled=true; const r=await api("PUT","/api/me",body); $("pfSave").disabled=false;
+ if(!r.ok){$("pfErr").textContent=r.j.error||"Couldn't save that."; $("pfErr").hidden=false; if(r.j.field==="name")$("pfName").focus(); return}
+ ME.user=r.j.user; paintAcct(); paintPreview(); $("pfNameMsg").textContent=""; $("pfOk").textContent="Saved."; $("pfOk").hidden=false};
+$("pfPublic").onclick=e=>{e.preventDefault(); if(ME.user)showUser(ME.user.uid,true)};
+$("pfLogout").onclick=()=>logOut(false);
+$("pfLogoutAll").onclick=()=>logOut(true);
+$("pfDelete").onclick=async()=>{const b=$("pfDelete"); if(!b.classList.contains("arm")){b.classList.add("arm"); b.textContent="Yes, delete my account and all its builds"; setTimeout(()=>{if(b.classList.contains("arm")){b.classList.remove("arm"); b.textContent="Delete my account"}},6000); return}
+ b.disabled=true; const r=await api("DELETE","/api/me"); b.disabled=false;
+ if(!r.ok){$("pfErr").textContent=r.j.error||"Couldn't delete the account."; $("pfErr").hidden=false; return}
+ LS.set(EDITING,{}); ME.user=null; ME.builds=[]; paintAcct(); showFront(); setUrl("",false); toast("Your account and its builds are deleted.",6000)};
+$("profileBtn").onclick=()=>showProfile(true);
+
+/* ---- a player's public profile ---- */
+async function showUser(uid,push){if(!ID_OK.test(uid||""))return;
+ const nav=showSub("userPage","u="+uid,push,"Player",$("upName"));
+ $("upName").textContent=""; $("upMeta").textContent=""; $("upAv").innerHTML=""; $("upRows").innerHTML=`<li class="cp-skel"></li>`; $("upEmpty").hidden=true; $("upReport").hidden=true;
+ const r=await api("GET","/api/users/"+uid); if(nav!==NAV)return;
+ $("upRows").innerHTML="";
+ if(!r.ok){$("upName").textContent="Player not found"; $("upEmpty").innerHTML=`<b>${esc(r.j.error||"That player isn't here.")}</b><span>They may have deleted their account or chosen to stay anonymous.</span>`; $("upEmpty").hidden=false; return}
+ const U=r.j.user, mine=ME.user&&ME.user.uid===uid; document.title=`${U.name} · ${BASE_TITLE}`;
+ $("upName").textContent=U.name; $("upAv").innerHTML=avatarHtml(U,48); $("upMeta").textContent=`Joined ${dateOf(r.j.joined)} · ${r.j.builds.length} public build${r.j.builds.length===1?"":"s"}`;
+ $("upReport").hidden=!!mine; $("upReport").onclick=()=>openReport("user",uid,U.name);
+ $("upRows").innerHTML=r.j.builds.map(b=>rowHtml(b,true)).join("");
+ if(!r.j.builds.length){$("upEmpty").innerHTML=`<b>No public builds yet.</b>`; $("upEmpty").hidden=false}}
+
+/* ---- reporting ---- */
+let REP=null;
+function openReport(kind,target,label){REP={kind,target}; $("repH").textContent=kind==="build"?"Report this build":"Report this player";
+ $("repWhat").textContent=label?`“${label}”`:""; document.querySelectorAll('input[name="repWhy"]').forEach(x=>x.checked=false); $("repNote").value=""; $("repErr").hidden=true;
+ $("repDlg").hidden=false; document.querySelector('input[name="repWhy"]').focus()}
+function closeReport(){$("repDlg").hidden=true}
+$("repClose").onclick=closeReport;
+$("repDlg").addEventListener("keydown",e=>{if(e.key==="Escape")closeReport()});
+$("repSend").onclick=async()=>{const w=document.querySelector('input[name="repWhy"]:checked');
+ if(!w){$("repErr").textContent="Choose what's wrong first."; $("repErr").hidden=false; return}
+ $("repSend").disabled=true; const r=await api("POST","/api/reports",{kind:REP.kind,target:REP.target,reason:w.value,note:$("repNote").value}); $("repSend").disabled=false;
+ if(!r.ok){$("repErr").textContent=r.j.error||"Couldn't send the report."; $("repErr").hidden=false; return}
+ closeReport(); toast(r.j.already?"You've already reported this. A moderator will look at it.":"Thanks. A moderator will look at it.",5000)};
+
+/* ---- moderation ---- */
+const MD={tab:"reports",data:null,logBefore:null};
+const ACT_TEXT={"hide-build":"hid build","delete-pending-build":"set to delete in 7 days: build","delete-build":"deleted build","restore-build":"restored build","cancel-delete-build":"cancelled deleting build","close-report":"closed a report on",
+ "ban":"banned","ban+hide":"banned and hid the builds of","unban":"unbanned","reset-name":"reset the name of","unlock-name":"unlocked the name of","avatar-off":"turned off the avatar of","make-mod":"made a moderator:","remove-mod":"removed moderator","hide-builds":"hid all builds of","delete":"deleted the account of"};
+const REASON_TEXT={offensive:"Offensive",spam:"Spam",impersonation:"Impersonation",broken:"Broken or misleading",other:"Other"};
+async function showMod(push){const nav=showSub("modPage","mod",push,"Moderation",$("mdTitle"));
+ if(!ME.ready)await loadMe(); if(nav!==NAV)return;
+ const u=ME.user; if(!u||!(u.role==="mod"||u.role==="owner")||u.banned){$("mdRole").textContent=""; $("mdBody").innerHTML=`<div class="cp-empty"><b>Only moderators can see this page.</b>${!u&&ME.login?`<span>If you're a moderator, log in first.</span><button type="button" class="chg login-btn" id="mdLogin">Log in with Discord</button>`:""}</div>`; $("mdTabs").hidden=true; const l=$("mdLogin"); if(l)l.onclick=()=>logIn(location.pathname+"?mod"); return}
+ $("mdTabs").hidden=false; document.querySelectorAll("#mdTabs .md-owner").forEach(b=>b.hidden=u.role!=="owner");
+ $("mdRole").textContent=u.role==="owner"?"You're the site owner.":"You're a moderator. Your deletions wait 7 days so the site owner can review them.";
+ await mdLoad(); mdDraw()}
+async function mdLoad(){const r=await api("GET","/api/mod/overview"); MD.data=r.ok?r.j:null; if(!r.ok)mdNote(r.j.error||"Couldn't load moderation.");
+ $("mdNRep").textContent=MD.data?MD.data.reports.length:""; $("mdNHid").textContent=MD.data?MD.data.hidden.length:""}
+function mdNote(t){$("mdNote").textContent=t; $("mdNote").hidden=!t}
+const owner=()=>ME.user&&ME.user.role==="owner";
+function mdBtn(act,label,data,cls){return `<button type="button" data-md-act="${act}" ${Object.entries(data).map(([k,v])=>`data-${k}="${esc(String(v))}"`).join(" ")}${cls?` class="${cls}"`:""}>${label}</button>`}
+async function mdDraw(){$("mdTabs").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.md===MD.tab));
+ const D=MD.data, body=$("mdBody"); if(!D){body.innerHTML=""; return}
+ if(MD.tab==="reports"){body.innerHTML=D.reports.length?`<ol class="md-rows">${D.reports.map(r=>{
+   const site=(x,shown)=>x&&x!==shown?` (site name ${esc(x)})`:"";
+   const what=r.kind==="build"?(r.b_title!=null?`Build <a href="?l=${r.target}" data-open="${r.target}">“${esc(r.b_title)}”</a> <span class="md-sub">${esc(cname(r.b_cls))} · by ${esc(r.b_owner_name||"?")}${site(r.b_owner_site,r.b_owner_name)}${r.b_hidden?" · already hidden":""}</span>`:`<span class="md-sub">A build that's been deleted</span>`)
+     :(r.u_name!=null?`Player <a href="?u=${r.target}" data-user="${r.target}">${esc(r.u_name)}</a>${site(r.u_site,r.u_name)}${r.u_banned?` <span class="md-sub">· banned</span>`:""}`:`<span class="md-sub">An account that's been deleted</span>`);
+   const acts=r.kind==="build"&&r.b_title!=null?(r.b_hidden?"":mdBtn("hide-build","Hide",{id:r.target,label:r.b_title}))+mdBtn("delete-build","Delete",{id:r.target,label:r.b_title},"danger")
+     :r.kind==="user"&&r.u_name!=null&&owner()?mdBtn("reset-name","Reset name",{uid:r.target,label:r.u_name})+(r.u_banned?"":mdBtn("ban","Ban",{uid:r.target,label:r.u_name},"danger")):"";
+   return `<li class="md-row"><div class="md-main"><span>${what}</span><span class="md-why"><b>${esc(REASON_TEXT[r.reason]||r.reason)}</b>${r.note?` · “${esc(r.note)}”`:""} · ${ago(r.at)}</span></div><div class="my-acts">${acts}${mdBtn("close","Nothing wrong",{rep:r.id})}</div></li>`}).join("")}</ol>`
+   :`<div class="cp-empty"><b>No open reports.</b><span>When players report a build or a name, it shows up here.</span></div>`}
+ else if(MD.tab==="hidden"){body.innerHTML=D.hidden.length?`<ol class="md-rows">${D.hidden.map(b=>`<li class="md-row"><div class="md-main"><span><a href="?l=${b.id}" data-open="${b.id}">“${esc(b.t)}”</a> <span class="md-sub">${esc(cname(b.cls))} · by ${esc(b.owner_name||"?")}</span></span>
+   <span class="md-why">${b.delete_at?`<b>${b.delete_at<=nowS()?"Deleting now":"Deleting on "+esc(dateOf(b.delete_at))}</b>`:"Hidden"}</span></div><div class="my-acts">${owner()?mdBtn("restore","Restore",{id:b.id,label:b.t})+(b.delete_at?mdBtn("cancel","Cancel deletion",{id:b.id,label:b.t}):"")+mdBtn("delete-build","Delete now",{id:b.id,label:b.t},"danger"):(b.delete_at?"":mdBtn("delete-build","Delete",{id:b.id,label:b.t},"danger"))}</div></li>`).join("")}</ol>`
+   :`<div class="cp-empty"><b>No hidden builds.</b></div>`}
+ else if(MD.tab==="users"){body.innerHTML=`<div class="cp-tools"><input type="search" id="mdQ" placeholder="Find a player by site or Discord name" aria-label="Find a player" maxlength="40"></div><ol class="md-rows" id="mdUsers"><li class="cp-skel"></li></ol>`;
+   let t; $("mdQ").oninput=()=>{clearTimeout(t); t=setTimeout(mdUsers,300)}; mdUsers()}
+ else if(MD.tab==="log"){MD.logBefore=null; body.innerHTML=`<ol class="md-rows md-log" id="mdLog"></ol><button type="button" class="cp-more" id="mdLogMore" hidden>Show older</button>`; $("mdLogMore").onclick=mdLog; mdLog()}}
+async function mdUsers(){const q=$("mdQ")?$("mdQ").value.trim():""; const r=await api("GET","/api/mod/users"+(q?"?q="+encodeURIComponent(q):"")); const el=$("mdUsers"); if(!el)return;
+ if(!r.ok){el.innerHTML=""; mdNote(r.j.error||"Couldn't load players."); return}
+ el.innerHTML=r.j.users.length?r.j.users.map(x=>`<li class="md-row"><div class="md-main"><span>${x.name_mode==="anon"?esc(x.name):`<a href="?u=${x.uid}" data-user="${x.uid}">${esc(x.name)}</a>`} <span class="md-sub">Discord: ${esc(x.discord_name||"–")}${x.name_mode==="anon"?" · anonymous":""}</span></span>
+  <span class="md-why">${x.role!=="user"?`<span class="badge pub">${x.role==="owner"?"Site owner":"Moderator"}</span> `:""}${x.banned?`<b class="badge bad">Banned${x.ban_reason?": "+esc(x.ban_reason):""}</b> `:""}${x.name_locked&&!x.banned?`<span class="badge">Name locked</span> `:""}${x.builds} build${x.builds===1?"":"s"} (${x.public_builds} public) · joined ${esc(dateOf(x.created))}</span></div>
+  <div class="my-acts">${x.role==="owner"?"":(x.banned?mdBtn("unban","Unban",{uid:x.uid,label:x.name}):mdBtn("ban","Ban",{uid:x.uid,label:x.name},"danger"))+mdBtn("reset-name","Reset name",{uid:x.uid,label:x.name})+(x.name_locked&&!x.banned?mdBtn("unlock-name","Unlock name",{uid:x.uid,label:x.name}):"")+mdBtn("avatar-off","Avatar off",{uid:x.uid,label:x.name})
+   +(x.role==="mod"?mdBtn("remove-mod","Remove moderator",{uid:x.uid,label:x.name}):x.banned?"":mdBtn("make-mod","Make moderator",{uid:x.uid,label:x.name}))+(x.public_builds?mdBtn("hide-builds","Hide their builds",{uid:x.uid,label:x.name}):"")+mdBtn("delete-user","Delete account",{uid:x.uid,label:x.name},"danger")}</div></li>`).join("")
+  :`<li class="cp-empty"><b>No players match.</b></li>`}
+async function mdLog(){const r=await api("GET","/api/mod/log"+(MD.logBefore?"?before="+MD.logBefore:"")); const el=$("mdLog"); if(!el)return;
+ if(!r.ok){mdNote(r.j.error||"Couldn't load the log."); return}
+ el.insertAdjacentHTML("beforeend",r.j.entries.map(x=>`<li class="md-row"><div class="md-main"><span><b>${esc(x.actor_name)}</b> ${esc(ACT_TEXT[x.action]||x.action)} <b>${esc(x.label)}</b></span><span class="md-why">${esc(new Date(x.at*1000).toLocaleString())}${x.reason?` · Reason: ${esc(x.reason)}`:""}</span></div></li>`).join(""));
+ if(!el.children.length)el.innerHTML=`<li class="cp-empty"><b>Nothing yet.</b><span>Every moderation action is recorded here.</span></li>`;
+ MD.logBefore=r.j.entries.length?r.j.entries[r.j.entries.length-1].id:MD.logBefore; $("mdLogMore").hidden=!r.j.more}
+$("mdTabs").onclick=e=>{const b=e.target.closest("button[data-md]"); if(!b)return; MD.tab=b.dataset.md; mdNote(""); mdDraw()};
+const NEEDS_FORM={"hide-build":"Hide build","delete-build":"Delete build","ban":"Ban player","reset-name":"Reset name","hide-builds":"Hide their builds","delete-user":"Delete account"};
+$("mdBody").addEventListener("click",async e=>{const b=e.target.closest("button[data-md-act]"); if(!b)return; const a=b.dataset.mdAct, row=b.closest(".md-row");
+ if(NEEDS_FORM[a]&&!b.dataset.go){row.querySelectorAll(".md-form").forEach(f=>f.remove());
+  const del=a==="delete-build"?(owner()?"This removes the build for good.":"The build is hidden now and removed for good in 7 days, unless the site owner cancels."):a==="delete-user"?"This removes the account and every build in it for good. If they're banned, the ban stays on their Discord account.":a==="ban"?"They can still browse and use the planner, but can't save builds or change their name. The ban stays even if they delete their account.":a==="reset-name"?"Their name is locked until you unlock it.":"";
+  const seen=a==="ban"?"the player sees this, and it's saved in the activity log":"optional, saved in the activity log";
+  row.insertAdjacentHTML("beforeend",`<div class="md-form"><p>${esc(NEEDS_FORM[a])}: <b>${esc(b.dataset.label||"")}</b>. ${esc(del)}</p><label>Reason <small>${seen}</small><input maxlength="200" class="md-reason"></label>${a==="ban"?`<label class="sh-chk"><input type="checkbox" class="md-hide"> Also hide their public builds</label>`:""}
+   <div class="btn-row"><button type="button" class="${/delete|ban/.test(a)?"danger arm":"primary"}" data-md-go>${esc(NEEDS_FORM[a])}</button><button type="button" data-md-cancel>Cancel</button></div></div>`);
+  const f=row.querySelector(".md-form"); f.querySelector(".md-reason").focus();
+  f.querySelector("[data-md-cancel]").onclick=()=>{f.remove(); b.focus()};
+  f.querySelector("[data-md-go]").onclick=()=>mdRun(a,b.dataset,f.querySelector(".md-reason").value,!!(f.querySelector(".md-hide")||{}).checked,f.querySelector("[data-md-go]"));
+  return}
+ mdRun(a,b.dataset,"",false,b)});
+async function mdRun(a,d,reason,hideBuilds,btn){btn.disabled=true; let r;
+ if(a==="close")r=await api("POST","/api/mod/reports/"+d.rep,{reason});
+ else if(["hide-build","delete-build","restore","cancel"].includes(a))r=await api("POST","/api/mod/builds/"+d.id,{action:{"hide-build":"hide","delete-build":"delete"}[a]||a,reason});
+ else r=await api("POST","/api/mod/users/"+d.uid,{action:a==="delete-user"?"delete":a,reason,hideBuilds});
+ btn.disabled=false;
+ if(!r.ok){mdNote(r.j.error||"That didn't work."); return}
+ const done={"close":"Report closed.","hide-build":"Build hidden.","delete-build":r.j.delete_at?`Build hidden, and deleted for good on ${dateOf(r.j.delete_at)} unless the site owner cancels.`:"Build deleted.","restore":"Build restored.","cancel":"Deletion cancelled. The build stays hidden.",
+  "ban":"Player banned.","unban":"Player unbanned. Builds hidden by the ban stay hidden until you restore them.","reset-name":"Name reset and locked.","unlock-name":"They can change their name again.","avatar-off":"Avatar turned off.","make-mod":"They're a moderator now.","remove-mod":"Moderator removed.","hide-builds":"Their builds are hidden.","delete-user":"Account deleted."}[a];
+ mdNote(done||"Done."); await mdLoad(); if(MD.tab==="users")mdUsers(); else mdDraw()}
+$("modBtn").onclick=()=>showMod(true);
+
+/* ---- dialogs: focus stays inside while open, Escape or a click on the backdrop closes, focus returns to the opener ---- */
+function trapDialog(bgId,close){const bg=$(bgId); let opener=null;
+ new MutationObserver(()=>{if(!bg.hidden){opener=document.activeElement} else if(opener&&opener.isConnected&&document.activeElement&&(document.activeElement===document.body||bg.contains(document.activeElement))){try{opener.focus()}catch(e){}}}).observe(bg,{attributes:true,attributeFilter:["hidden"]});
+ bg.addEventListener("keydown",e=>{if(e.key==="Escape"){e.stopPropagation(); close(); return} if(e.key!=="Tab")return;
+  const f=[...bg.querySelectorAll('button,input,select,textarea,a[href],[tabindex]:not([tabindex="-1"])')].filter(x=>!x.disabled&&x.offsetParent!==null); if(!f.length)return;
+  const first=f[0], last=f[f.length-1]; if(e.shiftKey&&document.activeElement===first){e.preventDefault(); last.focus()} else if(!e.shiftKey&&document.activeElement===last){e.preventDefault(); first.focus()}});
+ bg.addEventListener("mousedown",e=>{if(e.target===bg)close()})}
+trapDialog("shareDlg",()=>closeShare()); trapDialog("repDlg",closeReport); trapDialog("fakeDlg",closeFake);
+$("fkName").addEventListener("keydown",e=>{if(e.key==="Enter")$("fkGo").click()});
+
+/* ---- links: ?l=<id> build, ?class=<id>, ?mine, ?profile, ?u=<uid>, ?mod, ?login=<result>, ?resume=<class>&share=1 ---- */
+async function route(){const q=new URLSearchParams(location.search);
+ const lg=q.get("login");
+ if(lg){q.delete("login"); try{history.replaceState(null,"",location.pathname+(q.toString()?"?"+q:"")+location.hash)}catch(e){}
+  if(lg==="ok"){await loadMe(); if(ME.user){loadMyBuilds(); toast(`Logged in as ${esc(ME.user.name)}.`,4000)}}
+  else toast(esc({off:"Discord login isn't switched on yet.",cancelled:"Login cancelled.",failed:"Couldn't log in with Discord. Try again."}[lg]||"Couldn't log in."),6000)}
+ if(q.get("resume")&&CLASSES[q.get("resume")]){const c=q.get("resume"), share=q.get("share"); setUrl("",false); useClass(c); if(share){if(!ME.ready)await loadMe(); openShare()} return}
+ if(q.get("l")){if(!await openListed(q.get("l"),false)){setUrl("",false); showFront()} return}
+ if(q.get("class")&&CLASSES[q.get("class")]){showClassPage(q.get("class"),false); return}
+ if(q.has("mine"))return showMyPage(false);
+ if(q.has("profile"))return showProfile(false);
+ if(q.has("mod"))return showMod(false);
+ if(q.get("u"))return showUser(q.get("u"),false);
+ if(!document.body.classList.contains("viewing")&&!$("front").hidden){bindCards(); drawCounts()}}
+window.addEventListener("popstate",()=>{const q=new URLSearchParams(location.search);
+ if(q.get("class")&&CLASSES[q.get("class")])showClassPage(q.get("class"),false);
+ else if(q.has("mine"))showMyPage(false); else if(q.has("profile"))showProfile(false); else if(q.has("mod"))showMod(false);
+ else if(q.get("u"))showUser(q.get("u"),false);
+ else if(q.get("l"))openListed(q.get("l"),false);
+ else if(document.body.classList.contains("cpage")||document.body.classList.contains("mypage")||(VIEW&&VIEW.listed)){if(VIEW)leaveView(); showFront()}});
+apiMode().then(m=>{if(m==="live"||m==="sample")loadMe().then(()=>{if(ME.user)loadMyBuilds().then(()=>{if(!$("clsPage").hidden&&BL.c)paintContinue(BL.c)})})});
+bindCards(); route();
+window.__dbpBL={apiMode,api,showClassPage,showMyPage,showProfile,showMod,showUser,openListed,ME};
+})();
 </script>
 
 </body></html>
