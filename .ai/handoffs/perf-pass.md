@@ -1,7 +1,7 @@
 # Handoff: performance pass, PR #5 (2026-12-01)
 
 Repo: `jennis-89/Darktide-Build-Planner`. Live site: Cloudflare Pages (deploys from `main`).
-Work branch: `perf` (made from `main` at `4cb1815`). It holds only this note and `tests/`.
+Work branch: `perf` (made from `main` at `4cb1815`; `main` has since moved to `4e963e1` with Jordan's privacy/terms uploads, so rebase before starting). It holds only this note and `tests/`.
 
 ## Status
 - DONE, merged: PR #3 (Phase B: Discord login, saved public/private builds, votes, profiles, moderation, activity log). Checked on the live site on 2026-12-01: `/api/me` answered with `login:true` and the mode was `live`.
@@ -33,6 +33,15 @@ What the numbers mean:
 - The tab switch is cheap **on an empty build**. Fable flagged the Analysis tab as costly, but that has NOT been re-measured on a full 30-point build with weapons and blessings. Measure that first, before optimising anything. If it's under ~100 ms, the fix is only the layout shift.
 - The picker waits roughly 400 ms after first paint for the data script to parse. On a slow phone or network this gap grows. The probe has no throttling; add CPU throttling (CDP `Emulation.setCPUThrottlingRate` 4) for a realistic number.
 - Phone and desktop download the same 936 KB of images, which is the case for `srcset`.
+
+## Extra fixes in the same PR (added 2026-12-01 19:20, from Jordan)
+4. **Account chip shows the wrong name.** Jordan set Profile → "Your Discord name" (shows as "Nik") and saved, but the top-right account button still says "Reject 92445".
+   - **Root cause (found 2026-12-01 by reading the code, not yet reproduced in a browser):** `paintAcct()` in `index.html` sets `$("acctName").textContent=u.name` (and the letter avatar from `u.name[0]`). `u.name` is the stored site name, which is the first-login placeholder from `placeholderName()` in `functions/_auth.js`. It ignores `name_mode`. Builds and the public profile use `authorOf()`, which does respect it, so only the chip is wrong. Saving the profile already calls `paintAcct()` (around line 5025), so the repaint isn't the problem.
+   - **Fix:** label the chip with the same rule as `authorOf()`: `discord` → `u.discord_name`, `custom` → `u.name`. For `anon`, show "Anonymous" (it's the user's own view, so no class name is needed). Keep `aria-label="Account menu"`. Base the letter avatar on the same label.
+   - **Test:** add a case to `tests/r3test.py`: in sample mode, log in, switch to Discord name, save, then assert `#acctName` equals the Discord name. Repeat for custom and anonymous, and after a reload.
+   - **Also check (same screen):** the "A name you choose" box is empty even though the account still has its placeholder name. Decide whether the box should prefill the current custom name, or stay empty while the name is still a placeholder. Ask Jordan if it's unclear.
+
+Jordan may add more fixes to this list before the session starts. Check the project handover (`claude/build-planner-handover.md`) for the latest list.
 
 ## How each item could be done (suggestions, not decisions)
 1. **Analysis layout shift**
