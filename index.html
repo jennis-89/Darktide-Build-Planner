@@ -1424,6 +1424,11 @@ body.cpage #front,body.mypage #front{display:none}
 
 /* ---- accounts, profiles, reports, moderation ---- */
 .acct{position:relative;margin-left:auto;display:flex;align-items:center}
+/* Roadmap link in the top bar, beside the site name. Cathedral strip from the roadmap art behind Cinzel. */
+.rm-link{display:inline-flex;align-items:center;min-height:36px;padding:0 18px;border:1px solid rgba(184,146,79,.7);border-radius:3px;background:#101318 url(assets/roadmap_strip.webp) center/cover no-repeat;box-shadow:inset 0 0 0 1px rgba(0,0,0,.55);font:700 14px/1 'Cinzel',Georgia,serif;letter-spacing:.1em;color:#e6e2d8;text-decoration:none;text-shadow:0 2px 0 #000}
+.rm-link:hover{border-color:#e1c384;color:#fff}
+.rm-link:focus-visible{outline:2px solid #e1c384;outline-offset:3px}
+@media (max-width:640px){.rm-link{min-height:44px;padding:0 14px;font-size:13px}}
 .acct[hidden]{display:none}
 .login-btn{display:inline-flex!important;align-items:center;gap:8px;white-space:nowrap}
 .login-btn[hidden],.acct-btn[hidden]{display:none!important}
@@ -1646,6 +1651,7 @@ body:has(.sheet-bg:not([hidden])) .bl-toast{top:calc(12px + env(safe-area-inset-
 <div class="topbar" id="topbar">
 <header class="mast">
   <h1><a href="./" id="homeLink" title="Back to the class picker">Darktide Build Planner</a></h1>
+  <a class="rm-link" href="/roadmap">Roadmap</a>
   <div class="acct my-btn wait" id="acct">
     <button type="button" id="loginBtn" class="chg login-btn"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M19.5 5.3A16.6 16.6 0 0 0 15.4 4l-.5 1a15.4 15.4 0 0 0-5.8 0L8.6 4a16.6 16.6 0 0 0-4.1 1.3C1.9 9.2 1.2 13 1.5 16.8a16.8 16.8 0 0 0 5.1 2.6l1.1-1.8a10.8 10.8 0 0 1-1.7-.8l.4-.3a11.9 11.9 0 0 0 11.2 0l.4.3c-.5.3-1.1.6-1.7.8l1.1 1.8a16.7 16.7 0 0 0 5.1-2.6c.4-4.4-.7-8.2-3-11.5ZM8.7 14.5c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2Zm6.6 0c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2Z"/></svg>Log in with Discord</button>
     <button type="button" id="acctBtn" class="chg acct-btn" aria-haspopup="true" aria-expanded="false" aria-controls="acctMenu" aria-label="Account menu" hidden><span class="acct-av" id="acctAv"></span><span class="acct-name" id="acctName"></span><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button>
