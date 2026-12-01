@@ -19,7 +19,7 @@
 
 **Tests added:** `tests/r5_name.py`, `tests/r5_picker.py`; `tests/perf_baseline.py` rewritten (full build, 4x CPU, slow data, 1x/2x/3x images). All suites pass (see Tests below), including the three expected `/api` 404s in `r1test_r2.py`.
 
-**Not done / follow-ups:** Psyker tagline still says "My Beloved" (Jordan to pick a Savant line; it's in two places: the class card in `showFront` and `HERO`, then refresh `#classGrid`). 
+**Psyker tagline:** stays "My Beloved". Jordan decided on 1 Dec to keep it, even though FrenchWaifu is the Savant (`psyker_female_c`) and the line is a Seer (`psyker_female_b`) line. Don't change it.
 
 ---
 
