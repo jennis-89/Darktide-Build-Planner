@@ -4040,10 +4040,10 @@ function useClass(id){
  if(!FAM[state.family]){state.family=cls.def.family;state.mark=cls.def.mark;state.atk=0;state.bl={};state.mods=[]}
  /* First open after a new game export: load the melee setup, and put melee in A and ranged in B for Compare builds. */
  if(cls.game&&state.gameImport!==gameExport.exported_at){seedSnapshots();const r=stateFromGame(gameExport,"slot_primary");
-  if(r.s){const snaps=state.snaps;state={...r.s,snaps,gameImport:gameExport.exported_at,tab:"results"}}
+  if(r.s){const snaps=state.snaps;state={...r.s,picked:[],act:{},snaps,gameImport:gameExport.exported_at,tab:"talents"}}
   const r2=stateFromGame(gameExport,"slot_secondary"); if(r2.s&&FAM[r2.s.family]){syncLo();state.lo[slotOfFam(r2.s.family)]=pickW(r2.s)}}
  if(state.grpV!==2){state.grp="ES";state.grpV=2}
- if(!Array.isArray(state.picked)){if(cls.presets.length)cls.presets[0][1]();else state.picked=[]}else{state.picked=state.picked.filter(i=>NODE[i]);prune()}
+ if(!Array.isArray(state.picked))state.picked=[];else{state.picked=state.picked.filter(i=>NODE[i]);prune()}
  if(!saved&&!cls.game)state.tab="talents";
  try{localStorage.setItem(CLS_KEY,id)}catch(e){}
  $("clsName").textContent=cls.full; $("clsLine").hidden=false;
