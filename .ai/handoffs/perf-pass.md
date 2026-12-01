@@ -1,0 +1,93 @@
+# Handoff: performance pass, PR #5 (2026-12-01)
+
+Repo: `jennis-89/Darktide-Build-Planner`. Live site: Cloudflare Pages (deploys from `main`).
+Work branch: `perf` (made from `main` at `4cb1815`). It holds only this note and `tests/`.
+
+## Status
+- DONE, merged: PR #3 (Phase B: Discord login, saved public/private builds, votes, profiles, moderation, activity log). Checked on the live site on 2026-12-01: `/api/me` answered with `login:true` and the mode was `live`.
+- DONE, merged: PR #4, the responsiveness pass from Fable's review (`4cb1815`).
+  - Build data split out to `assets/db.80ff75e093.js`.
+  - `_headers` caching added.
+  - Fonts switched to woff2.
+  - Lazy class images.
+  - Header fixes at 1024–1440 px.
+  - Touch tablets and short landscape screens: bars no longer stick.
+  - Dialogs fit small screens.
+  - 44 px tap targets.
+  - Verified with the commands under Verification below (all ran on the `responsive` branch before the merge).
+- NOT STARTED, the three items for this PR:
+  1. **Analysis tab layout shift (and cost).**
+  2. **Show the class picker before the build data finishes loading.**
+  3. **Responsive images (`srcset`/`sizes`).**
+
+## Baseline (measured 2026-12-01 on `main` 4cb1815, by `tests/perf_baseline.py`)
+Setup: local server, no network throttling, sample world, empty new build on the first class.
+
+| View | First paint | Class picker visible | Analysis tab switch | Analysis layout shift | Images loaded |
+|---|---|---|---|---|---|
+| 1440x900 | 120 ms | 523 ms | 60 ms | **0.172** | 936 KB |
+| 390x844 phone | 124 ms | 543 ms | 39 ms | **0.359** | 936 KB |
+
+What the numbers mean:
+- Google's "good" layout-shift (CLS) limit is 0.1. The Analysis tab fails it on both sizes, and the phone is worst.
+- The tab switch is cheap **on an empty build**. Fable flagged the Analysis tab as costly, but that has NOT been re-measured on a full 30-point build with weapons and blessings. Measure that first, before optimising anything. If it's under ~100 ms, the fix is only the layout shift.
+- The picker waits roughly 400 ms after first paint for the data script to parse. On a slow phone or network this gap grows. The probe has no throttling; add CPU throttling (CDP `Emulation.setCPUThrottlingRate` 4) for a realistic number.
+- Phone and desktop download the same 936 KB of images, which is the case for `srcset`.
+
+## How each item could be done (suggestions, not decisions)
+1. **Analysis layout shift**
+   - Find what grows after the first paint: run a `PerformanceObserver` for `layout-shift` and log `e.sources[].node`.
+   - Likely fixes: reserve height for charts and tables (`min-height` or `aspect-ratio`), render the skeleton boxes at their final size, and avoid inserting content above what's already visible.
+   - If a full build is slow, compute the results in chunks or once per change, and cache the results per build hash.
+2. **Picker before data**
+   - `index.html` loads `assets/db.80ff75e093.js` as a blocking `<script>` before the main script.
+   - The class cards only need class names and images. Options:
+     - (a) Give the data script `defer` and have the main script render the picker first, then wait for the data before entering a build.
+     - (b) Put a tiny class list inline, and load the rest of the data on demand.
+   - Watch the router: `route()` must not enter a build view before the data exists. Deep links like `?l=…`, `#b=…` and `?class=…` need a "loading" state.
+3. **Images**
+   - Class card banners and the class-page hero are the big files.
+   - Generate 2–3 widths per image (e.g. 480/960/1600 webp) under `assets/`, and add `srcset` + `sizes` to the class cards and the hero.
+   - Keep `width`/`height` on every image so nothing shifts (Arbites currently has none, so check its image ratio).
+   - The `_headers` caching already covers `/assets/*` for one day. Images that get a hash in their filename can be marked immutable.
+
+## Decisions already made (don't reverse these without asking)
+- Single-file vanilla JS app (`index.html`), with no build step. Data lives in a hashed file under `assets/`; **if the data changes, rename the file with a new hash** and update the `<script src>`.
+- On a host that isn't the live site (not `*.pages.dev` and not in `PROD_HOSTS`), the page runs a **sample world** in localStorage with a pretend login. That is how local testing and the staging copy work.
+- Jordan merges PRs himself. Open PRs with `gh api repos/jennis-89/Darktide-Build-Planner/pulls` (REST only; GraphQL is blocked here).
+- Never type or ask for secrets (Discord Client Secret, `SESSION_SECRET`, `IP_SALT`). Jordan enters them in Cloudflare himself.
+- Every visual change gets the impeccable-review self-check, with phone, tablet and desktop screenshots, before handover.
+- Private staging copy: artifact `3b66ce29-c09d-4ba7-8294-3d8b7df67df1` (multi-file; it matches `main` as of PR #4). Publish the changed files with `publish_files` after getting the version from `get_artifact`. The staging copy runs in sample mode.
+
+## Tests (all in `tests/`; run from the repo root with a static server on :8767)
+```
+python3 -m http.server 8767 &            # from repo root
+node tests/test_phaseb.mjs               # server logic on node:sqlite → "all phase B server tests passed"
+(cd tests/d1 && npm i && node phaseb_d1.mjs)   # same on real D1 via Miniflare
+python3 tests/r3test.py                  # accounts/moderation UI → "ALL PASSED []"
+python3 tests/r1test_r2.py; python3 tests/r1phone_r2.py; python3 tests/r1view_r2.py   # earlier regressions
+python3 tests/respcheck.py               # overflow / tap size / sticky cover / name cut per viewport
+python3 tests/perf_baseline.py           # the baseline table above
+```
+- The Python tests need Playwright and Chrome at `/usr/bin/google-chrome`. If it's missing, run `pip install playwright --break-system-packages && playwright install chromium`, then change `executable_path`.
+- `r1test_r2.py` always logs three 404s for `/api/*`, because the static server has no API. They also happen on `main` and are not a bug.
+
+## Verification
+- Ran `node tests/test_phaseb.mjs` and `tests/d1/phaseb_d1.mjs` from their new location on 2026-12-01: both passed.
+- The Python suites passed on 2026-12-01 against the `responsive` branch (now merged), run from their old location. They were copied unchanged except for paths, so they have not been re-run from `tests/`.
+- UNVERIFIED: the Analysis tab cost on a full build. All baseline numbers are unthrottled.
+
+## Blockers
+None.
+
+## Next action
+```
+git fetch && git checkout perf && git rebase origin/main
+python3 -m http.server 8767 & python3 tests/perf_baseline.py
+```
+Then extend `tests/perf_baseline.py` to (a) load a full sample build from `tests/samples.json` before timing the Analysis tab, and (b) apply 4x CPU throttling. Record those numbers here, then start item 1.
+
+## Skills Review (session ending 2026-12-01)
+- ✅ impeccable-review: screenshots checked at 390/1024/1440 before PR #4.
+- ⚠️ tdd-skill: the test scripts only lived in a temp workspace until this branch. Keep them in `tests/` from now on.
+- ⚠️ monitoring: perf claims from Fable's review were carried forward unmeasured; the baseline above is the first real measurement.

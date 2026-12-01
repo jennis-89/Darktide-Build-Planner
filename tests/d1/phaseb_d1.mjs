@@ -1,0 +1,245 @@
+const ROOT = new URL("../../", import.meta.url).pathname;
+// Phase B server tests: accounts, Discord login (faked), saves, privacy, reports, moderation. node:sqlite stands in for D1.
+import { Miniflare } from "miniflare";
+import { readFileSync } from "node:fs";
+import assert from "node:assert/strict";
+const R = ROOT+"functions/";
+const imp = p => import(R + p);
+const [list, one, vote, counts, login, callback, logout, me, myb, names, users, avatar, reports, overview, modRep, modBuild, modUsers, modUser, modLog, auth] = await Promise.all([
+  "api/builds/index.js", "api/builds/[id].js", "api/builds/[id]/vote.js", "api/builds/counts.js", "api/auth/login.js", "api/auth/callback.js", "api/auth/logout.js",
+  "api/me.js", "api/me/builds.js", "api/names.js", "api/users/[uid].js", "api/avatar/[uid].js", "api/reports.js", "api/mod/overview.js", "api/mod/reports/[id].js",
+  "api/mod/builds/[id].js", "api/mod/users/index.js", "api/mod/users/[uid].js", "api/mod/log.js", "_auth.js"].map(imp));
+
+const mf = new Miniflare({ modules: true, script: "export default {fetch(){return new Response('ok')}}", d1Databases: { BUILDS: "00000000-0000-0000-0000-0000000000b4" } });
+const D1 = await mf.getD1Database("BUILDS");
+for (const st of readFileSync(ROOT+"schema.sql", "utf8").replace(/--[^\n]*/g, "").split(";").map(x => x.trim()).filter(Boolean)) await D1.prepare(st).run();
+const env = { BUILDS: D1, DISCORD_CLIENT_ID: "1577257289784623134", DISCORD_CLIENT_SECRET: "test-secret", SESSION_SECRET: "s".repeat(40), OWNER_DISCORD_ID: "111111111111111111", IP_SALT: "salt" };
+const S = JSON.parse(readFileSync(ROOT+"tests/samples.json", "utf8"));
+const host = "https://darktide-build-planner.pages.dev";
+const req = (method, path, data, h = {}) => new Request(host + path, { method, redirect: "manual", body: data ? JSON.stringify(data) : undefined, headers: { "content-type": "application/json", "CF-Connecting-IP": h.ip || "1.1.1.1", ...(h.cookie ? { Cookie: h.cookie } : {}), ...(h.Origin ? { Origin: h.Origin } : {}) } });
+const J = async r => ({ s: r.status, j: r.headers.get("content-type")?.includes("json") ? await r.json() : null, h: r.headers });
+const call = (mod, method, path, data, h, params) => mod["onRequest" + method[0] + method.slice(1).toLowerCase()]({ request: req(method, path, data, h), env, params: params || {} }).then(J);
+
+// --- Discord login with a fake Discord ---
+const realFetch = globalThis.fetch;
+const DISCORD = { "111111111111111111": { id: "111111111111111111", username: "nikpriest", global_name: "Nik", avatar: "a".repeat(32) },
+  "222222222222222222": { id: "222222222222222222", username: "modguy", global_name: "Mod Guy", avatar: null },
+  "333333333333333333": { id: "333333333333333333", username: "player3", global_name: "Player Three", avatar: "b".repeat(32) } };
+globalThis.fetch = async (url, init) => {
+  url = String(url);
+  if (url.startsWith("https://discord.com/api/oauth2/token")) { const p = new URLSearchParams(init.body); assert.equal(p.get("client_secret"), "test-secret"); assert.equal(p.get("redirect_uri"), host + "/api/auth/callback"); return new Response(JSON.stringify({ access_token: "tok-" + p.get("code") }), { headers: { "content-type": "application/json" } }); }
+  if (url === "https://discord.com/api/users/@me") return new Response(JSON.stringify(DISCORD[init.headers.authorization.slice(11)]), { headers: { "content-type": "application/json" } });
+  if (url.startsWith("https://cdn.discordapp.com/avatars/")) return new Response("PNG", { headers: { "content-type": "image/png" } });
+  return realFetch(url, init);
+};
+async function logIn(discordId, back = "/?class=zealot") {
+  const l = await call(login, "GET", "/api/auth/login?back=" + encodeURIComponent(back));
+  assert.equal(l.s, 302); const loc = new URL(l.h.get("Location"));
+  assert.equal(loc.origin + loc.pathname, "https://discord.com/oauth2/authorize"); assert.equal(loc.searchParams.get("scope"), "identify", "only identify scope");
+  assert.equal(loc.searchParams.get("client_id"), env.DISCORD_CLIENT_ID);
+  const state = loc.searchParams.get("state"), stCookie = l.h.get("Set-Cookie").split(";")[0];
+  const cb = await call(callback, "GET", `/api/auth/callback?code=${discordId}&state=${state}`, null, { cookie: stCookie });
+  assert.equal(cb.s, 302); assert.equal(new URL(cb.h.get("Location")).pathname + new URL(cb.h.get("Location")).search, back.split("?")[0] + "?" + [back.split("?")[1], "login=ok"].filter(Boolean).join("&"));
+  const sc = cb.h.getSetCookie().find(c => c.startsWith("__Host-dbp_s=")); assert.ok(/HttpOnly/.test(sc) && /Secure/.test(sc) && /SameSite=Lax/.test(sc));
+  return sc.split(";")[0];
+}
+// bad state refused
+{ const l = await call(login, "GET", "/api/auth/login"); const st = l.h.get("Set-Cookie").split(";")[0];
+  const cb = await call(callback, "GET", "/api/auth/callback?code=111111111111111111&state=WRONG", null, { cookie: st });
+  assert.match(cb.h.get("Location"), /login=failed/, "state mismatch refused"); }
+// open redirect refused
+{ const l = await call(login, "GET", "/api/auth/login?back=" + encodeURIComponent("//evil.com/x")); assert.match(decodeURIComponent(l.h.get("Set-Cookie")), /~\/;/, "back to // replaced with /"); }
+
+const OWNER = await logIn("111111111111111111"), MOD = await logIn("222222222222222222"), P3 = await logIn("333333333333333333");
+let r = await call(me, "GET", "/api/me", null, { cookie: OWNER });
+assert.equal(r.j.user.role, "owner", "owner from OWNER_DISCORD_ID"); assert.equal(r.j.login, true); assert.equal(r.j.user.discord_id, "111111111111111111", "own Discord id shown to self");
+assert.match(r.j.user.name, /^Reject \d{5}$/, "placeholder name");
+const ownerUid = r.j.user.uid;
+r = await call(me, "GET", "/api/me"); assert.equal(r.j.user, null, "logged out");
+// forged cookie
+{ const [body] = P3.slice("__Host-dbp_s=".length).split("."); r = await call(me, "GET", "/api/me", null, { cookie: "__Host-dbp_s=" + body + ".AAAA" }); assert.equal(r.j.user, null, "bad signature refused"); }
+
+// names
+r = await call(names, "GET", "/api/names?n=" + encodeURIComponent("Tackle Berry"), null, { cookie: P3 }); assert.equal(r.j.free, true);
+r = await call(me, "PUT", "/api/me", { name: "Tackle Berry" }, { cookie: P3 }); assert.equal(r.s, 200); assert.equal(r.j.user.name, "Tackle Berry");
+r = await call(me, "PUT", "/api/me", { name: "tackle_berry" }, { cookie: MOD }); assert.equal(r.s, 409, "names unique ignoring case and separators");
+r = await call(me, "PUT", "/api/me", { name: "Admin" }, { cookie: MOD }); assert.equal(r.s, 400, "reserved");
+r = await call(me, "PUT", "/api/me", { name: "ab" }, { cookie: MOD }); assert.equal(r.s, 400, "too short");
+r = await call(me, "PUT", "/api/me", { name: "Mod Guy", show_avatar: true }, { cookie: MOD }); assert.equal(r.s, 200);
+const p3uid = (await call(me, "GET", "/api/me", null, { cookie: P3 })).j.user.uid, modUid = (await call(me, "GET", "/api/me", null, { cookie: MOD })).j.user.uid;
+
+// saving
+assert.equal((await call(list, "POST", "/api/builds", { c: "zealot", b: S.zealot[0], t: "Logged out" })).s, 401, "save needs login");
+r = await call(list, "POST", "/api/builds", { c: "zealot", b: S.zealot[0], t: "Public zealot", g: ["havoc"], vis: "public" }, { cookie: P3 }); assert.equal(r.s, 201); const pub = r.j.id;
+r = await call(list, "POST", "/api/builds", { c: "zealot", b: S.zealot[1], t: "Secret zealot", vis: "private" }, { cookie: P3 }); assert.equal(r.j.vis, "private"); const priv = r.j.id;
+await call(list, "POST", "/api/builds", { c: "zealot", b: S.zealot[2], t: "Owner build" }, { cookie: OWNER });
+assert.equal((await call(list, "POST", "/api/builds", { c: "zealot", b: S.ogryn[0], t: "Wrong" }, { cookie: P3 })).s, 400, "class checked");
+r = await call(list, "GET", "/api/builds?c=zealot&sort=new");
+assert.deepEqual(r.j.builds.map(b => b.t).sort(), ["Owner build", "Public zealot"], "private builds not listed");
+const pb = r.j.builds.find(b => b.id === pub); assert.deepEqual(pb.author, { uid: p3uid, name: "Tackle Berry", avatar: false });
+assert.equal(JSON.stringify(r.j).includes("333333333333333333"), false, "no Discord id in lists");
+r = await call(counts, "GET", "/api/builds/counts"); assert.equal(r.j.counts.zealot, 2);
+assert.equal((await call(one, "GET", "/api/builds/" + priv, null, {}, { id: priv })).s, 404, "private hidden from others");
+assert.equal((await call(one, "GET", "/api/builds/" + priv, null, { cookie: OWNER }, { id: priv })).s, 404, "private hidden even from site owner");
+r = await call(one, "GET", "/api/builds/" + priv, null, { cookie: P3 }, { id: priv }); assert.equal(r.s, 200); assert.equal(r.j.b, S.zealot[1]);
+assert.equal((await call(vote, "POST", `/api/builds/${priv}/vote`, { voter: "v".repeat(20), v: 1 }, {}, { id: priv })).s, 404, "can't vote on private");
+// my builds, privacy toggle, update, ownership
+r = await call(myb, "GET", "/api/me/builds", null, { cookie: P3 }); assert.equal(r.j.builds.length, 2);
+assert.equal((await call(one, "PUT", "/api/builds/" + priv, { vis: "public" }, { cookie: P3 }, { id: priv })).j.vis, "public");
+assert.equal((await call(list, "GET", "/api/builds?c=zealot")).j.builds.length, 3, "made public");
+assert.equal((await call(one, "PUT", "/api/builds/" + priv, { b: S.zealot[2], t: "Edited" }, { cookie: MOD }, { id: priv })).s, 403, "can't edit someone else's");
+assert.equal((await call(one, "PUT", "/api/builds/" + priv, { b: S.zealot[2], t: "Edited", vis: "private" }, { cookie: P3 }, { id: priv })).s, 200);
+assert.equal((await call(one, "DELETE", "/api/builds/" + pub, null, { cookie: MOD }, { id: pub })).s, 403, "can't delete someone else's");
+
+// privacy: discord name, anonymous, avatar via proxy
+r = await call(me, "PUT", "/api/me", { name_mode: "discord" }, { cookie: P3 });
+assert.equal((await call(list, "GET", "/api/builds?c=zealot")).j.builds.find(b => b.id === pub).author.name, "Player Three");
+assert.equal((await call(avatar, "GET", "/api/avatar/" + p3uid, null, {}, { uid: p3uid })).s, 404, "avatar off by default");
+await call(me, "PUT", "/api/me", { show_avatar: true }, { cookie: P3 });
+r = await avatar.onRequestGet({ request: req("GET", "/api/avatar/" + p3uid), env, params: { uid: p3uid } }); assert.equal(r.status, 200); assert.equal(await r.text(), "PNG", "avatar proxied");
+r = await call(users, "GET", "/api/users/" + p3uid, null, {}, { uid: p3uid }); assert.equal(r.j.builds.length, 1, "profile shows public builds only");
+await call(me, "PUT", "/api/me", { name_mode: "anon" }, { cookie: P3 });
+r = await call(list, "GET", "/api/builds?c=zealot"); assert.deepEqual(r.j.builds.find(b => b.id === pub).author, { uid: null, name: null, avatar: false }, "anonymous: no id, name or avatar");
+assert.equal((await call(users, "GET", "/api/users/" + p3uid, null, {}, { uid: p3uid })).s, 404, "anonymous: no profile");
+assert.equal((await avatar.onRequestGet({ request: req("GET", "/a"), env, params: { uid: p3uid } })).status, 404, "anonymous: no avatar");
+await call(me, "PUT", "/api/me", { name_mode: "custom" }, { cookie: P3 });
+
+// votes still work without login
+r = await call(vote, "POST", `/api/builds/${pub}/vote`, { voter: "voter".repeat(4), v: 1 }, {}, { id: pub }); assert.equal(r.j.up, 1);
+
+// reports
+assert.equal((await call(reports, "POST", "/api/reports", { kind: "build", target: pub, reason: "offensive", note: "rude title" })).s, 201);
+assert.equal((await call(reports, "POST", "/api/reports", { kind: "build", target: pub, reason: "offensive" })).j.already, true, "same report once");
+assert.equal((await call(reports, "POST", "/api/reports", { kind: "user", target: p3uid, reason: "impersonation" }, { ip: "2.2.2.2" })).s, 201);
+assert.equal((await call(reports, "POST", "/api/reports", { kind: "build", target: priv, reason: "spam" }, { ip: "2.2.2.2" })).s, 404, "can't report a private build");
+
+// moderation permissions
+assert.equal((await call(overview, "GET", "/api/mod/overview", null, { cookie: P3 })).s, 403, "players can't moderate");
+assert.equal((await call(overview, "GET", "/api/mod/overview")).s, 401);
+await call(modUser, "POST", "/api/mod/users/" + modUid, { action: "make-mod" }, { cookie: OWNER }, { uid: modUid });
+assert.equal((await call(modUser, "POST", "/api/mod/users/" + p3uid, { action: "ban" }, { cookie: MOD }, { uid: p3uid })).s, 403, "moderators can't ban");
+assert.equal((await call(modLog, "GET", "/api/mod/log", null, { cookie: MOD })).s, 403, "moderators can't read the log");
+r = await call(overview, "GET", "/api/mod/overview", null, { cookie: MOD }); assert.equal(r.j.role, "mod"); assert.equal(r.j.reports.length, 1, "moderators see build reports only");
+assert.equal((await call(overview, "GET", "/api/mod/overview", null, { cookie: OWNER })).j.reports.length, 2, "owner sees player reports too");
+assert.equal(JSON.stringify(r.j).includes("ip_hash"), false, "reporters' network hashes not shown");
+const rep = r.j.reports.find(x => x.kind === "build"); assert.equal(rep.b_title, "Public zealot"); assert.equal(rep.b_owner_name, "Tackle Berry");
+// mod hide + delete pending, owner restore/cancel/delete
+assert.equal((await call(modBuild, "POST", "/api/mod/builds/" + pub, { action: "hide", reason: "rude" }, { cookie: MOD }, { id: pub })).s, 200);
+assert.equal((await call(list, "GET", "/api/builds?c=zealot")).j.builds.some(b => b.id === pub), false, "hidden off the list");
+assert.equal((await call(overview, "GET", "/api/mod/overview", null, { cookie: MOD })).j.reports.filter(x => x.kind === "build").length, 0, "hiding closes its reports");
+assert.equal((await call(one, "PUT", "/api/builds/" + pub, { b: S.zealot[0], t: "Sneaky" }, { cookie: P3 }, { id: pub })).s, 410, "author can't edit a hidden build");
+r = await call(myb, "GET", "/api/me/builds", null, { cookie: P3 }); assert.equal(r.j.builds.find(b => b.id === pub).hidden, true, "author sees it's hidden");
+assert.equal((await call(modBuild, "POST", "/api/mod/builds/" + pub, { action: "restore" }, { cookie: MOD }, { id: pub })).s, 403, "moderators can't restore");
+r = await call(modBuild, "POST", "/api/mod/builds/" + pub, { action: "delete", reason: "spam" }, { cookie: MOD }, { id: pub }); assert.ok(r.j.delete_at > Date.now() / 1000 + 6 * 86400, "moderator delete waits 7 days");
+assert.equal((await call(one, "GET", "/api/builds/" + pub, null, { cookie: P3 }, { id: pub })).s, 200, "still there during the wait");
+await call(modBuild, "POST", "/api/mod/builds/" + pub, { action: "cancel" }, { cookie: OWNER }, { id: pub });
+assert.equal((await D1.prepare("SELECT delete_at FROM builds WHERE id=?").bind(pub).first()).delete_at, null, "owner cancels deletion");
+await call(modBuild, "POST", "/api/mod/builds/" + pub, { action: "restore" }, { cookie: OWNER }, { id: pub });
+assert.equal((await call(list, "GET", "/api/builds?c=zealot")).j.builds.some(b => b.id === pub), true, "owner restores");
+const ownerBuild = (await D1.prepare("SELECT id FROM builds WHERE t='Owner build'").bind().first()).id;
+assert.equal((await call(modBuild, "POST", "/api/mod/builds/" + ownerBuild, { action: "hide" }, { cookie: MOD }, { id: ownerBuild })).s, 403, "mods can't touch the owner's builds");
+// pending delete expires
+await call(modBuild, "POST", "/api/mod/builds/" + priv, { action: "delete" }, { cookie: MOD }, { id: priv });
+(await D1.prepare("UPDATE builds SET delete_at = 1 WHERE id = ?").bind(priv).run());
+await call(overview, "GET", "/api/mod/overview", null, { cookie: MOD });
+assert.equal((await D1.prepare("SELECT COUNT(*) n FROM builds WHERE id=?").bind(priv).first()).n, 0, "deleted once the 7 days are up");
+// bans
+r = await call(modUser, "POST", "/api/mod/users/" + p3uid, { action: "ban", reason: "spam", hideBuilds: true }, { cookie: OWNER }, { uid: p3uid }); assert.equal(r.s, 200);
+r = await call(list, "POST", "/api/builds", { c: "zealot", b: S.zealot[0], t: "After ban" }, { cookie: P3 }); assert.equal(r.s, 403); assert.equal(r.j.banned, true, "banned can't save");
+assert.equal((await call(list, "GET", "/api/builds?c=zealot", null, { cookie: P3 })).s, 200, "banned can still browse");
+assert.equal((await call(list, "GET", "/api/builds?c=zealot")).j.builds.some(b => b.id === pub), false, "ban hid their builds");
+assert.equal((await call(me, "GET", "/api/me", null, { cookie: P3 })).j.user.banned, true, "banned user is told");
+assert.equal((await call(modUser, "POST", "/api/mod/users/" + ownerUid, { action: "ban" }, { cookie: OWNER }, { uid: ownerUid })).s, 403, "owner account protected");
+await call(modUser, "POST", "/api/mod/users/" + p3uid, { action: "unban" }, { cookie: OWNER }, { uid: p3uid });
+r = await call(modUser, "POST", "/api/mod/users/" + p3uid, { action: "reset-name", reason: "offensive name" }, { cookie: OWNER }, { uid: p3uid });
+assert.match((await call(me, "GET", "/api/me", null, { cookie: P3 })).j.user.name, /^Reject \d{5}$/);
+r = await call(modUsers, "GET", "/api/mod/users?q=player", null, { cookie: OWNER }); assert.equal(r.j.users.length, 1, "find by Discord name");
+assert.equal((await call(modUsers, "GET", "/api/mod/users", null, { cookie: MOD })).s, 403);
+// log
+r = await call(modLog, "GET", "/api/mod/log", null, { cookie: OWNER });
+const acts = r.j.entries.map(e => e.action);
+for (const a of ["make-mod", "hide-build", "delete-pending-build", "cancel-delete-build", "restore-build", "ban+hide", "unban", "reset-name"]) assert.ok(acts.includes(a), "logged: " + a);
+assert.ok(r.j.entries.find(e => e.action === "hide-build").actor_name === "Mod Guy" && r.j.entries.find(e => e.action === "hide-build").reason === "rude", "log has who and why");
+// a demoted mod loses power at once; promotion can't be self-granted
+await call(modUser, "POST", "/api/mod/users/" + modUid, { action: "remove-mod" }, { cookie: OWNER }, { uid: modUid });
+assert.equal((await call(overview, "GET", "/api/mod/overview", null, { cookie: MOD })).s, 403, "demotion takes effect immediately");
+// log out everywhere, delete account
+await call(logout, "POST", "/api/auth/logout", { everywhere: true }, { cookie: MOD });
+assert.equal((await call(me, "GET", "/api/me", null, { cookie: MOD })).j.user, null, "logged out everywhere");
+assert.equal((await call(me, "DELETE", "/api/me", null, { cookie: P3 })).s, 200);
+assert.equal((await D1.prepare("SELECT COUNT(*) n FROM builds WHERE owner=?").bind(p3uid).first()).n, 0, "account delete removes builds");
+assert.equal((await call(me, "GET", "/api/me", null, { cookie: P3 })).j.user, null);
+// cross-site posts refused
+assert.equal((await call(list, "POST", "/api/builds", { c: "zealot", b: S.zealot[0], t: "x y z" }, { cookie: OWNER, Origin: "https://evil.example" })).s, 403, "cross-site refused");
+// login not set up
+{ const e2 = { BUILDS: D1 }; const l = await login.onRequestGet({ request: req("GET", "/api/auth/login"), env: e2 }); assert.match(l.headers.get("Location"), /login=off/);
+  const m = await me.onRequestGet({ request: req("GET", "/api/me"), env: e2 }); assert.equal((await m.json()).login, false); }
+
+// ---- review fixes ----
+const fresh = async (id, name, avatar) => { DISCORD[id] = { id, username: name.toLowerCase().replace(/ /g, ""), global_name: name, avatar }; return logIn(id); };
+const A = await fresh("444444444444444444", "Alpha Player"), Auid = (await call(me, "GET", "/api/me", null, { cookie: A })).j.user.uid;
+await call(me, "PUT", "/api/me", { name: "Alpha Site" }, { cookie: A });
+// 1. ban survives delete + login again, and the daily save count follows the Discord account
+await call(list, "POST", "/api/builds", { c: "zealot", b: S.zealot[0], t: "Before ban" }, { cookie: A });
+await call(modUser, "POST", "/api/mod/users/" + Auid, { action: "ban", reason: "spam" }, { cookie: OWNER }, { uid: Auid });
+assert.equal((await call(me, "DELETE", "/api/me", null, { cookie: A })).s, 200);
+const A2 = await logIn("444444444444444444");
+r = await call(me, "GET", "/api/me", null, { cookie: A2 }); assert.equal(r.j.user.banned, true, "ban survives deleting the account"); assert.equal(r.j.user.ban_reason, "spam");
+assert.equal((await call(list, "POST", "/api/builds", { c: "zealot", b: S.zealot[0], t: "Dodge" }, { cookie: A2 })).s, 403, "still can't save");
+assert.equal((await call(me, "PUT", "/api/me", { name: "Fatshark Dev" }, { cookie: A2 })).s, 403, "banned players can't rename");
+const A2uid = r.j.user.uid;
+await call(modUser, "POST", "/api/mod/users/" + A2uid, { action: "unban" }, { cookie: OWNER }, { uid: A2uid });
+assert.equal((await call(me, "GET", "/api/me", null, { cookie: A2 })).j.user.banned, false, "unban lifts it");
+assert.equal((await D1.prepare("SELECT COUNT(*) n FROM bans").bind().first()).n, 0, "ban record removed on unban");
+assert.equal((await D1.prepare("SELECT COUNT(*) n FROM saves WHERE who='d:444444444444444444'").bind().first()).n, 1, "save count kept by Discord account");
+// 2. Discord-name mode can't copy someone's name or a reserved one, and is cleaned
+const B = await fresh("555555555555555555", "Mod Guy"); // same as the moderator's site name
+r = await call(me, "PUT", "/api/me", { name_mode: "discord" }, { cookie: B }); assert.equal(r.s, 409, "Discord name that copies another player's name refused");
+const Cx = await fresh("666666666666666666", "Site \u202eOwner"); r = await call(me, "GET", "/api/me", null, { cookie: Cx });
+assert.equal(r.j.user.discord_name, "Site Owner", "direction characters stripped");
+assert.equal((await call(me, "PUT", "/api/me", { name_mode: "discord" }, { cookie: Cx })).s, 200, "an ordinary Discord name is fine");
+assert.equal((await call(me, "PUT", "/api/me", { name: "site owner" }, { cookie: B })).s, 409, "and nobody can then take it as a site name");
+const Dx = await fresh("777777777777777777", "Moderator Team");
+assert.equal((await call(me, "PUT", "/api/me", { name_mode: "discord" }, { cookie: Dx })).s, 409, "reserved Discord name refused");
+// 3. a name reset sticks until the owner unlocks it
+const Duid = (await call(me, "GET", "/api/me", null, { cookie: Dx })).j.user.uid;
+await call(modUser, "POST", "/api/mod/users/" + Duid, { action: "reset-name" }, { cookie: OWNER }, { uid: Duid });
+assert.equal((await call(me, "PUT", "/api/me", { name: "Back Again" }, { cookie: Dx })).s, 403, "locked after reset");
+assert.equal((await call(me, "PUT", "/api/me", { name_mode: "anon" }, { cookie: Dx })).s, 403, "mode locked too");
+await call(modUser, "POST", "/api/mod/users/" + Duid, { action: "unlock-name" }, { cookie: OWNER }, { uid: Duid });
+assert.equal((await call(me, "PUT", "/api/me", { name: "Back Again" }, { cookie: Dx })).s, 200, "unlocked");
+// 4. a banned moderator can't moderate, and the ban demotes them
+await call(modUser, "POST", "/api/mod/users/" + Duid, { action: "make-mod" }, { cookie: OWNER }, { uid: Duid });
+assert.equal((await call(overview, "GET", "/api/mod/overview", null, { cookie: Dx })).s, 200);
+await call(modUser, "POST", "/api/mod/users/" + Duid, { action: "ban" }, { cookie: OWNER }, { uid: Duid });
+assert.equal((await call(overview, "GET", "/api/mod/overview", null, { cookie: Dx })).s, 403, "banned moderator loses moderation");
+assert.equal((await call(me, "GET", "/api/me", null, { cookie: Dx })).j.user.role, "user", "and is demoted");
+// 5. moderators can't act on private builds
+await call(modUser, "POST", "/api/mod/users/" + modUid, { action: "make-mod" }, { cookie: OWNER }, { uid: modUid });
+const MOD2 = await logIn("222222222222222222");
+const pv = (await call(list, "POST", "/api/builds", { c: "zealot", b: S.zealot[1], t: "Private one", vis: "private" }, { cookie: Cx })).j.id;
+assert.equal((await call(modBuild, "POST", "/api/mod/builds/" + pv, { action: "hide" }, { cookie: MOD2 }, { id: pv })).s, 404, "private builds are out of moderation's reach");
+assert.equal((await call(one, "GET", "/api/builds/" + pv, null, { cookie: MOD2 }, { id: pv })).s, 404, "and unreadable to moderators");
+// publishing a private build counts as new
+(await D1.prepare("UPDATE builds SET created = 1 WHERE id = ?").bind(pv).run());
+await call(one, "PUT", "/api/builds/" + pv, { vis: "public" }, { cookie: Cx }, { id: pv });
+assert.ok((await D1.prepare("SELECT created FROM builds WHERE id=?").bind(pv).first()).created > 1000, "made public: counts as new");
+// 6. anonymous authors stay anonymous to moderators
+await call(me, "PUT", "/api/me", { name_mode: "anon" }, { cookie: Cx });
+await call(reports, "POST", "/api/reports", { kind: "build", target: pv, reason: "spam" }, { ip: "8.8.8.8" });
+r = await call(overview, "GET", "/api/mod/overview", null, { cookie: MOD2 });
+const ar = r.j.reports.find(x => x.target === pv); assert.equal(ar.b_owner_name, "Anonymous"); assert.equal(ar.b_owner, null); assert.equal(ar.b_owner_site, null, "moderator can't see the site name");
+r = await call(overview, "GET", "/api/mod/overview", null, { cookie: OWNER }); assert.ok(r.j.reports.find(x => x.target === pv).b_owner_site, "owner can");
+// 8. owner role follows OWNER_DISCORD_ID on every request
+const keep = env.OWNER_DISCORD_ID; env.OWNER_DISCORD_ID = "999";
+assert.equal((await call(modLog, "GET", "/api/mod/log", null, { cookie: OWNER })).s, 403, "ex-owner loses owner powers at once"); env.OWNER_DISCORD_ID = keep;
+// 9. safeBack
+for (const b of ["/..//evil.com", "/.//evil.com", "//evil.com", "/\\evil.com", "/a b"]) assert.equal(auth.safeBack(b), "/", "refused " + b);
+assert.equal(auth.safeBack("/?class=zealot"), "/?class=zealot");
+// 11. array target, Discord down
+assert.equal((await call(reports, "POST", "/api/reports", { kind: "build", target: [pv], reason: "spam" })).s, 400, "array target refused");
+{ const l = await call(login, "GET", "/api/auth/login"); const st = new URL(l.h.get("Location")).searchParams.get("state"), ck = l.h.get("Set-Cookie").split(";")[0];
+  const f = globalThis.fetch; globalThis.fetch = async () => { throw new Error("down"); };
+  const cb = await call(callback, "GET", `/api/auth/callback?code=x&state=${st}`, null, { cookie: ck }); globalThis.fetch = f;
+  assert.equal(cb.s, 302); assert.match(cb.h.get("Location"), /login=failed/, "Discord down: back to the site with a message"); }
+console.log("all phase B server tests passed on real D1"); await mf.dispose();
