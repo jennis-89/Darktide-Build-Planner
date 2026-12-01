@@ -4301,7 +4301,7 @@ function hsArt(s){ /* placeholder until Jordan's in-game screenshot arrives: Hiv
  </svg>`}
 const HERO={
  arbites:c=>({art:`<img src="assets/arbitrator_banner.webp" srcset="assets/arbitrator_banner-560.webp 560w, assets/arbitrator_banner-800.webp 800w, assets/arbitrator_banner.webp 1108w" sizes="(max-width:700px) 300px, 460px" alt="Tackleberry, Arbitrator, crouched beside his Cyber-Mastiff, both with glowing red eyes (in-game screenshot)" width="1108" height="900" loading="lazy" decoding="async">`,
-  badge:arbBadge("hb"),name:"Adeptus<br>Arbites",rank:`<b>${esc(c.class||"Arbitrator")}</b>${c.level?`, level ${c.level}`:""}`,
+  badge:`<img class="emb" src="${(window.TICON||{})["root:adamant.webp"]||"assets/frames/adamant.webp"}" alt="Arbites class emblem (in-game)">`,name:"Adeptus<br>Arbites",rank:`<b>${esc(c.class||"Arbitrator")}</b>${c.level?`, level ${c.level}`:""}`,
   oath:`<span>Judge.</span> <span>Jury.</span> <span class="ex">Executioner.</span><small>By the Lex Imperialis</small>`}),
  veteran:()=>({art:`<img src="assets/veteran_banner.webp" srcset="assets/veteran_banner-560.webp 560w, assets/veteran_banner-800.webp 800w, assets/veteran_banner.webp 1108w" sizes="(max-width:700px) 300px, 460px" alt="Veteran in a Cadian helmet and green tiger-stripe fatigues, lasgun resting on his shoulder (in-game screenshot)" width="1108" height="900" loading="lazy" decoding="async">`,
   badge:`<img class="emb" src="${(window.TICON||{})["root:veteran.webp"]||"assets/frames/veteran.webp"}" alt="Veteran class emblem (in-game)">`,name:"Astra<br>Militarum",rank:`<b>Veteran Sharpshooter</b>`,
