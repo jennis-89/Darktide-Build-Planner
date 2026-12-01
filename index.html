@@ -4354,7 +4354,8 @@ function heroFull(v){try{if(v!==undefined)localStorage.setItem("dbp.heroFull",v?
 function drawHero(){
  const h=$("hero"); if(!h)return;
  const id=Object.keys(CLASSES).find(k=>CLASSES[k]===cls);
- if(!cls||!HERO[id]){h.hidden=true;h.innerHTML="";return}
+ /* the class picker has no class banner (Change class used to leave the last class's banner up, unstyled) */
+ if(!cls||!HERO[id]||document.body.dataset.cls==="front"){h.hidden=true;h.innerHTML="";return}
  const c=(id==="arbites"&&gameExport&&gameExport.character)||{}, x=HERO[id](c);
  h.hidden=false;
  h.innerHTML=`<div class="dossier">${x.extra||""}
