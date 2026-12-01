@@ -3,7 +3,8 @@
    Roles and bans are read from the database on every request, so they take effect at once. */
 import { json, now, newId } from "./_builds.js";
 
-export const COOKIE = "dbp_s", STATE = "dbp_o";
+/* __Host- cookies can only be set by this exact host over https, so a sibling subdomain can't plant one. */
+export const COOKIE = "__Host-dbp_s", STATE = "__Host-dbp_o";
 const DAYS = 30, enc = new TextEncoder();
 const b64u = bytes => btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 const unb64u = s => atob(s.replace(/-/g, "+").replace(/_/g, "/") + "=".repeat((4 - s.length % 4) % 4));
@@ -43,10 +44,15 @@ export async function currentUser(env, request) {
   if (!env.BUILDS) return null;
   const s = await readSession(env, request); if (!s) return null;
   const u = await env.BUILDS.prepare("SELECT * FROM users WHERE uid = ?").bind(s.u).first();
-  return u && u.sess === s.v ? u : null;
+  if (!u || u.sess !== s.v) return null;
+  // the owner is whoever OWNER_DISCORD_ID names right now, checked on every request
+  const ownerNow = isOwnerId(env, u.discord_id);
+  return { ...u, role: ownerNow ? "owner" : u.role === "owner" ? "user" : u.role };
 }
+const isOwnerId = (env, id) => !!env.OWNER_DISCORD_ID && String(env.OWNER_DISCORD_ID).trim() === String(id);
 
-export const isMod = u => !!u && (u.role === "mod" || u.role === "owner");
+/* A banned moderator can't moderate. */
+export const isMod = u => !!u && !u.banned && (u.role === "mod" || u.role === "owner");
 export const isOwner = u => !!u && u.role === "owner";
 
 /* What other players see of an account. Anonymous accounts have no public id, so their builds can't be linked together. */
@@ -59,39 +65,58 @@ export const authorOf = r => author({ uid: r.a_uid, name: r.a_name, name_mode: r
 export const AUTHOR_COLS = "u.uid AS a_uid, u.name AS a_name, u.name_mode AS a_mode, u.discord_name AS a_dname, u.show_avatar AS a_sav, u.avatar AS a_av";
 /* The account as its owner sees it. The Discord id is shown only to the account itself (the site owner needs theirs once for setup). */
 export const selfView = u => ({ uid: u.uid, name: u.name, name_mode: u.name_mode, discord_name: u.discord_name, discord_id: u.discord_id,
-  has_avatar: !!u.avatar, show_avatar: !!u.show_avatar, role: u.role, banned: !!u.banned, ban_reason: u.ban_reason, created: u.created, public: author(u) });
+  has_avatar: !!u.avatar, show_avatar: !!u.show_avatar, role: u.role, banned: !!u.banned, ban_reason: u.ban_reason, name_locked: !!u.name_locked,
+  discord_name_ok: !!u.dname_ok, created: u.created, public: author(u) });
 
 /* Names: 3 to 24 characters, unique ignoring case, spaces, dots, dashes and underscores. */
 const RESERVED = ["admin", "administrator", "moderator", "mod", "mods", "owner", "staff", "official", "anonymous", "anon", "discord", "darktide", "fatshark", "system", "support", "deleted", "nobody"];
 export const nameKey = n => n.toLowerCase().replace(/[\s_.\-]+/g, "");
+/* Discord display names get the same cleaning as titles: no control, zero-width or text-direction characters. */
+export const cleanDisplay = v => String(v || "").replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]/g, "").replace(/\s+/g, " ").trim().slice(0, 40);
+const reservedKey = k => RESERVED.includes(k) || /admin|moderator|official/.test(k);
 export function checkName(n) {
   n = (typeof n === "string" ? n : "").replace(/[\u0000-\u001f\u007f​-‏‪-‮⁠-⁩﻿]/g, "").replace(/\s+/g, " ").trim();
   if (!/^[A-Za-z0-9](?:[A-Za-z0-9 _.\-]{1,22})[A-Za-z0-9]$/.test(n)) return { error: "Use 3 to 24 letters, numbers, spaces, dots, dashes or underscores, starting and ending with a letter or number." };
   const key = nameKey(n);
   if (key.length < 3) return { error: "Use at least 3 letters or numbers." };
-  if (RESERVED.includes(key) || /admin|moderator|official/.test(key)) return { error: "That name is reserved. Try another." };
+  if (reservedKey(key)) return { error: "That name is reserved. Try another." };
   return { name: n, key };
 }
+/* A name is free if no other account uses it as its site name, or shows it as its Discord name. */
 export async function nameFree(env, key, uid) {
-  const r = await env.BUILDS.prepare("SELECT uid FROM users WHERE name_key = ?").bind(key).first();
-  return !r || r.uid === uid;
+  const r = await env.BUILDS.prepare("SELECT uid FROM users WHERE (name_key = ?1 OR (name_mode = 'discord' AND dname_key = ?1)) AND uid <> ?2 LIMIT 1").bind(key, uid || "").first();
+  return !r;
+}
+/* Whether an account may show its Discord name: long enough, not reserved, and not anyone else's name. */
+export async function discordNameOk(env, dkey, uid) {
+  if (dkey.length < 3 || reservedKey(dkey)) return false;
+  return nameFree(env, dkey, uid);
 }
 
 /* First login makes an account with a placeholder name ("Reject 4821"); the player can change it on their profile. */
+export const placeholderName = () => "Reject " + (10000 + (crypto.getRandomValues(new Uint32Array(1))[0] % 90000));
 export async function upsertDiscordUser(env, d) {
-  const DB = env.BUILDS, t = now(), dname = String(d.global_name || d.username || "").slice(0, 40);
-  const isOwnerId = !!env.OWNER_DISCORD_ID && String(env.OWNER_DISCORD_ID).trim() === String(d.id);
-  const had = await DB.prepare("SELECT * FROM users WHERE discord_id = ?").bind(String(d.id)).first();
+  const DB = env.BUILDS, t = now(), id = String(d.id), dname = cleanDisplay(d.global_name || d.username), dkey = nameKey(dname);
+  const role0 = isOwnerId(env, id) ? "owner" : "user";
+  const had = await DB.prepare("SELECT * FROM users WHERE discord_id = ?").bind(id).first();
   if (had) {
-    const role = isOwnerId ? "owner" : had.role === "owner" ? "user" : had.role;
-    await DB.prepare("UPDATE users SET discord_name = ?, avatar = ?, role = ?, seen = ? WHERE uid = ?").bind(dname, d.avatar || "", role, t, had.uid).run();
-    return { ...had, discord_name: dname, avatar: d.avatar || "", role, seen: t };
+    const role = role0 === "owner" ? "owner" : had.role === "owner" ? "user" : had.role;
+    const ok = await discordNameOk(env, dkey, had.uid);
+    // if their Discord name now clashes with someone else's, they go back to their site name
+    const mode = had.name_mode === "discord" && !ok ? "custom" : had.name_mode;
+    await DB.prepare("UPDATE users SET discord_name = ?, dname_key = ?, dname_ok = ?, name_mode = ?, avatar = ?, role = ?, seen = ? WHERE uid = ?")
+      .bind(dname, dkey, ok ? 1 : 0, mode, d.avatar || "", role, t, had.uid).run();
+    return { ...had, discord_name: dname, dname_key: dkey, dname_ok: ok ? 1 : 0, name_mode: mode, avatar: d.avatar || "", role, seen: t };
   }
+  // a ban outlives the account: deleting it and logging in again doesn't lift it
+  const ban = await DB.prepare("SELECT reason FROM bans WHERE discord_id = ?").bind(id).first();
+  const ok = await discordNameOk(env, dkey, "");
   for (let n = 0; n < 8; n++) {
-    const uid = newId(), name = "Reject " + (1000 + (crypto.getRandomValues(new Uint16Array(1))[0] % 9000));
+    const uid = newId(), name = placeholderName();
     try {
-      await DB.prepare("INSERT INTO users (uid, discord_id, name, name_key, discord_name, avatar, role, created, seen) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)")
-        .bind(uid, String(d.id), name, nameKey(name), dname, d.avatar || "", isOwnerId ? "owner" : "user", t, t).run();
+      await DB.prepare(`INSERT INTO users (uid, discord_id, name, name_key, discord_name, dname_key, dname_ok, avatar, role, banned, ban_reason, name_locked, created, seen)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+        .bind(uid, id, name, nameKey(name), dname, dkey, ok ? 1 : 0, d.avatar || "", role0, ban ? 1 : 0, ban ? ban.reason : "", ban ? 1 : 0, t, t).run();
       return await DB.prepare("SELECT * FROM users WHERE uid = ?").bind(uid).first();
     } catch (e) { if (!/UNIQUE|constraint/i.test(String(e))) throw e; }
   }
@@ -112,7 +137,7 @@ export async function purgeDue(env) {
   ]);
 }
 /* Where to send someone after login: only a path on this site. */
-export const safeBack = b => (typeof b === "string" && /^\/(?![\/\\])[^\s]*$/.test(b) && b.length < 300 ? b : "/");
+export const safeBack = b => (typeof b === "string" && b.startsWith("/") && !/\/\/|\\|\.\.|\s/.test(b) && b.length < 300 ? b : "/");
 export const callbackUrl = (env, request) => (env.SITE_ORIGIN || new URL(request.url).origin).replace(/\/$/, "") + "/api/auth/callback";
 export const needLogin = () => json({ error: "Log in with Discord to save builds.", login: true }, 401);
 export { json };

@@ -19,6 +19,7 @@ export const onRequestGet = safe(async ({ request, env }) => {
   if (url.searchParams.get("error")) return fail("cancelled");
   if (!code || !state || !want || state !== want) return fail("failed");
 
+  try {
   const tok = await fetch("https://discord.com/api/oauth2/token", {
     method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" },
     body: new URLSearchParams({ client_id: env.DISCORD_CLIENT_ID, client_secret: env.DISCORD_CLIENT_SECRET, grant_type: "authorization_code", code, redirect_uri: callbackUrl(env, request) }),
@@ -36,4 +37,5 @@ export const onRequestGet = safe(async ({ request, env }) => {
   h.append("Set-Cookie", await makeSession(env, user.uid, user.sess));
   h.append("Set-Cookie", cookie(STATE, "", 0));
   return new Response(null, { status: 302, headers: h });
+  } catch (e) { return fail("failed"); }
 });

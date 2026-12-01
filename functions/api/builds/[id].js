@@ -18,7 +18,7 @@ export const onRequestGet = safe(async ({ request, env, params }) => {
   if (!open) {
     viewer = await currentUser(env, request);
     const mine = viewer && viewer.uid === row.owner;
-    if (!mine && !(row.hidden && isMod(viewer))) return json({ error: row.vis === "private" ? "That build is private." : GONE }, 404);
+    if (!mine && !(row.hidden && row.vis === "public" && isMod(viewer))) return json({ error: row.vis === "private" ? "That build is private." : GONE }, 404);
   } else {
     const day = Math.floor(now() / 86400), ip = await ipHash(request, env);
     const seen = await env.BUILDS.prepare("INSERT OR IGNORE INTO views (build, ip_hash, day) VALUES (?, ?, ?)").bind(id, ip, day).run();
@@ -36,7 +36,7 @@ export const onRequestPut = safe(async ({ request, env, params }) => {
   const user = await currentUser(env, request);
   if (!user) return needLogin();
   if (!ID_RE.test(params.id)) return json({ error: GONE }, 404);
-  const row = await env.BUILDS.prepare("SELECT id, owner, cls, hidden FROM builds WHERE id = ?").bind(params.id).first();
+  const row = await env.BUILDS.prepare("SELECT id, owner, cls, hidden, vis FROM builds WHERE id = ?").bind(params.id).first();
   if (!row || row.owner !== user.uid) return json({ error: "That isn't one of your builds." }, 403);
   if (user.banned) return json({ error: "Your account can't save builds.", banned: true }, 403);
   if (row.hidden) return json({ error: "A moderator has hidden this build, so it can't be changed." }, 410);
@@ -45,13 +45,15 @@ export const onRequestPut = safe(async ({ request, env, params }) => {
   const vis = data.vis === "private" || data.vis === "public" ? data.vis : null;
   if (data.b === undefined) {
     if (!vis) return json({ error: "Bad request." }, 400);
-    await env.BUILDS.prepare("UPDATE builds SET vis = ?, updated = ? WHERE id = ?").bind(vis, now(), row.id).run();
+    // publishing a private build counts as new, so it shows up under New
+    await env.BUILDS.prepare("UPDATE builds SET created = CASE WHEN vis = 'private' AND ?1 = 'public' THEN ?2 ELSE created END, vis = ?1, updated = ?2 WHERE id = ?3").bind(vis, now(), row.id).run();
     return json({ ok: true, vis });
   }
   const r = await readBuild(data, row.cls);
   if (r.error) return json({ error: r.error }, 400);
-  await env.BUILDS.prepare("UPDATE builds SET b = ?, t = ?, d = ?, g = ?, w = ?, vis = COALESCE(?, vis), updated = ? WHERE id = ?")
-    .bind(r.ok.b, r.ok.t, r.ok.d, r.ok.g, r.ok.w, vis, now(), row.id).run();
+  const t = now();
+  await env.BUILDS.prepare("UPDATE builds SET b = ?1, t = ?2, d = ?3, g = ?4, w = ?5, created = CASE WHEN vis = 'private' AND ?6 = 'public' THEN ?7 ELSE created END, vis = COALESCE(?6, vis), updated = ?7 WHERE id = ?8")
+    .bind(r.ok.b, r.ok.t, r.ok.d, r.ok.g, r.ok.w, vis, t, row.id).run();
   return json({ ok: true });
 });
 

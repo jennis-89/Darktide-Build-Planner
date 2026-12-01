@@ -15,10 +15,16 @@ CREATE TABLE IF NOT EXISTS users (
   role         TEXT NOT NULL DEFAULT 'user',-- user | mod | owner (owner comes from OWNER_DISCORD_ID)
   banned       INTEGER NOT NULL DEFAULT 0,  -- 1 = can't save builds; can still browse and use the planner
   ban_reason   TEXT NOT NULL DEFAULT '',
+  name_locked  INTEGER NOT NULL DEFAULT 0,  -- 1 = name, name mode and avatar can't be changed (set by a ban or a name reset)
+  dname_key    TEXT NOT NULL DEFAULT '',    -- Discord name lower-cased without separators, so it can't copy another player's name
+  dname_ok     INTEGER NOT NULL DEFAULT 0,  -- 1 = the Discord name may be shown (not reserved, nobody else's name)
   sess         INTEGER NOT NULL DEFAULT 1,  -- bumped to log out every device
   created      INTEGER NOT NULL,
   seen         INTEGER NOT NULL
 );
+
+-- Bans are also kept against the Discord account, so deleting the account and logging in again doesn't lift them.
+CREATE TABLE IF NOT EXISTS bans (discord_id TEXT PRIMARY KEY, reason TEXT NOT NULL DEFAULT '', at INTEGER NOT NULL);
 
 -- Builds saved to an account. Public ones are listed on the class pages; private ones only their owner sees.
 CREATE TABLE IF NOT EXISTS builds (
@@ -58,7 +64,7 @@ CREATE INDEX IF NOT EXISTS votes_ip ON votes (build, ip_hash);
 CREATE TABLE IF NOT EXISTS views (build TEXT NOT NULL, ip_hash TEXT NOT NULL, day INTEGER NOT NULL, PRIMARY KEY (build, ip_hash, day));
 
 -- Every save, kept after deleting, so daily limits can't be dodged.
-CREATE TABLE IF NOT EXISTS saves (who TEXT NOT NULL, at INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS saves (who TEXT NOT NULL, at INTEGER NOT NULL); -- who = 'd:' + Discord id, so deleting an account doesn't reset it
 CREATE INDEX IF NOT EXISTS saves_who ON saves (who, at);
 
 -- Reports from players (no login needed).

@@ -12,11 +12,12 @@ export const onRequestPost = safe(async ({ request, env, params }) => {
   const c = await modContext(request, env); if (c.res) return c.res;
   const DB = env.BUILDS, id = params.id, action = c.data && c.data.action, reason = reasonOf(c.data), owner = isOwner(c.user);
   if (!ID_RE.test(id)) return json({ error: "That build isn't available any more." }, 404);
-  const b = await DB.prepare("SELECT b.id, b.t, b.hidden, b.delete_at, u.role AS owner_role FROM builds b JOIN users u ON u.uid = b.owner WHERE b.id = ?").bind(id).first();
-  if (!b) return json({ error: "That build isn't available any more." }, 404);
+  const b = await DB.prepare("SELECT b.id, b.t, b.vis, b.hidden, b.delete_at, u.role AS owner_role, u.discord_id AS owner_did FROM builds b JOIN users u ON u.uid = b.owner WHERE b.id = ?").bind(id).first();
+  // private builds are their owner's business: moderation only touches public ones
+  if (!b || b.vis !== "public") return json({ error: "That build isn't available any more." }, 404);
   if (!["hide", "delete", "restore", "cancel"].includes(action)) return json({ error: "Bad request." }, 400);
   if ((action === "restore" || action === "cancel") && !owner) return json({ error: "Only the site owner can do that." }, 403);
-  if (!owner && b.owner_role === "owner") return json({ error: "Moderators can't act on the site owner's builds." }, 403);
+  if (!owner && (b.owner_role === "owner" || (env.OWNER_DISCORD_ID && String(env.OWNER_DISCORD_ID).trim() === b.owner_did))) return json({ error: "Moderators can't act on the site owner's builds." }, 403);
   const closeReports = DB.prepare("UPDATE reports SET status = 'done', handled_by = ?, handled_at = ? WHERE kind = 'build' AND target = ? AND status = 'open'").bind(c.user.uid, now(), id);
   let logAs = action, result = {};
   if (action === "hide") {

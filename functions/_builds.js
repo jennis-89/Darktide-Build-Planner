@@ -92,7 +92,7 @@ export async function body(request) {
 export const safe = fn => async ctx => {
   try { return await fn(ctx); }
   catch (e) {
-    if (/no such table/i.test(String(e && e.message || e))) return json({ error: "The build list isn't set up yet." }, 503);
+    if (/no such (table|column)/i.test(String(e && e.message || e))) return json({ error: "The build list isn't set up yet." }, 503);
     return json({ error: "Something went wrong on the server. Try again." }, 500);
   }
 };

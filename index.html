@@ -1448,6 +1448,10 @@ body.cpage #front,body.mypage #front{display:none}
   .md-row .my-acts{justify-content:flex-start}
   .up-head .chg{min-height:44px}
   .acct-menu button{min-height:44px}
+  .sh-chk{min-height:44px;align-items:center!important}
+  .sheet .btn-row button,.pf-sec .btn-row button,.vb-act button,.acct-btn,.md-form button{min-height:44px}
+  .by a{display:inline-block;padding:10px 0}
+  .cp-meta .by a{padding:12px 0}
 }
 @media (max-width:700px){
   .vote button{min-width:44px;min-height:40px;display:grid!important;place-items:center}
@@ -1523,7 +1527,7 @@ body.cpage #front,body.mypage #front{display:none}
   <h1><a href="./" id="homeLink" title="Back to the class picker">Darktide Build Planner</a></h1>
   <div class="acct my-btn" id="acct" hidden>
     <button type="button" id="loginBtn" class="chg login-btn" hidden><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M19.5 5.3A16.6 16.6 0 0 0 15.4 4l-.5 1a15.4 15.4 0 0 0-5.8 0L8.6 4a16.6 16.6 0 0 0-4.1 1.3C1.9 9.2 1.2 13 1.5 16.8a16.8 16.8 0 0 0 5.1 2.6l1.1-1.8a10.8 10.8 0 0 1-1.7-.8l.4-.3a11.9 11.9 0 0 0 11.2 0l.4.3c-.5.3-1.1.6-1.7.8l1.1 1.8a16.7 16.7 0 0 0 5.1-2.6c.4-4.4-.7-8.2-3-11.5ZM8.7 14.5c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2Zm6.6 0c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2Z"/></svg>Log in with Discord</button>
-    <button type="button" id="acctBtn" class="chg acct-btn" aria-expanded="false" aria-controls="acctMenu" hidden><span class="acct-av" id="acctAv"></span><span class="acct-name" id="acctName"></span><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button>
+    <button type="button" id="acctBtn" class="chg acct-btn" aria-haspopup="true" aria-expanded="false" aria-controls="acctMenu" aria-label="Account menu" hidden><span class="acct-av" id="acctAv"></span><span class="acct-name" id="acctName"></span><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button>
     <div class="acct-menu" id="acctMenu" hidden>
       <button type="button" id="myBuildsBtn">My builds</button>
       <button type="button" id="profileBtn">Profile and privacy</button>
@@ -1578,6 +1582,7 @@ body.cpage #front,body.mypage #front{display:none}
 <div id="profilePage" hidden>
   <h2 class="front-h" id="pfTitle" tabindex="-1">Profile and privacy</h2>
   <p class="my-note" id="pfBanned" hidden></p>
+  <p class="my-note" id="pfLocked" hidden>A moderator has locked your name, so it can't be changed right now.</p>
   <section class="pf-sec" aria-labelledby="pfNameH">
     <h3 id="pfNameH">Name on your builds</h3>
     <div class="pf-opts" role="radiogroup" aria-labelledby="pfNameH">
@@ -1595,7 +1600,7 @@ body.cpage #front,body.mypage #front{display:none}
     <h3 id="pfAcctH">Account</h3>
     <p class="pf-small">The site only gets your Discord ID, name and avatar from Discord, never your email or servers. Other players never see your Discord account unless you choose to show your Discord name.</p>
     <div class="btn-row"><button type="button" id="pfLogout">Log out</button><button type="button" id="pfLogoutAll">Log out on every device</button><button type="button" class="danger" id="pfDelete">Delete my account</button></div>
-    <p class="pf-small">Deleting your account removes it and every build saved to it, public and private. Builds in progress in this browser stay.</p>
+    <p class="pf-small">Deleting your account removes it and every build saved to it, public and private. Builds in progress in this browser stay. To stop the site using your Discord login entirely, also remove it under Discord's Settings, Authorized Apps.</p>
     <p class="pf-small pf-id" id="pfId"></p>
   </section>
 </div>
@@ -4564,7 +4569,7 @@ function sampleDb(){let db=LS.get(SAMPLE,null);
  if(!db){const t=nowS(); db={users:SEED_USERS,builds:SAMPLE_SEED.map((x,i)=>({id:x.id,owner:SEED_USERS[i%4].uid,c:x.c,b:x.b,t:x.t,d:x.d,g:x.g,w:x.w,vis:"public",created:t-x.age,updated:t-x.age,opens:x.opens,up:x.up,down:x.down,hidden:0,delete_at:null})),votes:{},reports:[],log:[],seq:1}; LS.set(SAMPLE,db)}
  return db}
 const authorOf=u=>!u||u.name_mode==="anon"?{uid:null,name:null,avatar:false}:{uid:u.uid,name:u.name_mode==="discord"&&u.discord_name?u.discord_name:u.name,avatar:!!(u.show_avatar&&u.avatar)};
-const selfOf=u=>({uid:u.uid,name:u.name,name_mode:u.name_mode,discord_name:u.discord_name,discord_id:u.discord_id,has_avatar:!!u.avatar,show_avatar:!!u.show_avatar,role:u.role,banned:!!u.banned,ban_reason:u.ban_reason,created:u.created,public:authorOf(u)});
+const selfOf=u=>({uid:u.uid,name:u.name,name_mode:u.name_mode,discord_name:u.discord_name,discord_id:u.discord_id,has_avatar:!!u.avatar,show_avatar:!!u.show_avatar,role:u.role,banned:!!u.banned,ban_reason:u.ban_reason,name_locked:!!u.name_locked,discord_name_ok:true,created:u.created,public:authorOf(u)});
 const NAME_RE=/^[A-Za-z0-9](?:[A-Za-z0-9 _.\-]{1,22})[A-Za-z0-9]$/, nameKey=n=>n.toLowerCase().replace(/[\s_.\-]+/g,"");
 const RESERVED=["admin","administrator","moderator","mod","mods","owner","staff","official","anonymous","anon","discord","darktide","fatshark","system","support","deleted","nobody"];
 function checkName(n){n=String(n||"").replace(/\s+/g," ").trim(); if(!NAME_RE.test(n))return {error:"Use 3 to 24 letters, numbers, spaces, dots, dashes or underscores, starting and ending with a letter or number."};
@@ -4583,11 +4588,13 @@ async function sampleApi(method,path,body){
  let inside=null; if(body&&body.b){try{inside=await unpack(body.b)}catch(e){return ok({error:"That isn't a build."},400)}}
  if(a0==="auth"&&a1==="fake"){let x=db.users.find(y=>y.discord_id==="fake-"+body.role);
   if(!x){const n=checkName(body.name);let name=n.error?"Reject "+(1000+Math.floor(Math.random()*9000)):n.name; if(db.users.some(y=>nameKey(y.name)===nameKey(name)))name+=" "+Math.floor(Math.random()*90+10);
-   x={uid:rid(),discord_id:"fake-"+body.role,name,name_mode:"custom",discord_name:(body.name||"Player")+" (Discord)",avatar:"fake",show_avatar:0,role:body.role,banned:0,ban_reason:"",created:t}; db.users.push(x)}
+   const ban=(db.bans||{})["fake-"+body.role];
+   x={uid:rid(),discord_id:"fake-"+body.role,name,name_mode:"custom",discord_name:(body.name||"Player")+" (Discord)",avatar:"fake",show_avatar:0,role:body.role,banned:ban?1:0,ban_reason:ban||"",name_locked:ban?1:0,created:t}; db.users.push(x)}
   LS.set(SESS,x.uid); save(); return ok({user:selfOf(x)})}
  if(a0==="auth"&&a1==="logout"){LS.del(SESS); return ok({ok:true})}
  if(a0==="me"&&!a1){if(method==="GET")return ok({user:me&&selfOf(me),login:true}); if(!me)return ok({error:"You're not logged in."},401);
   if(method==="DELETE"){db.builds=db.builds.filter(b=>b.owner!==me.uid); db.users=db.users.filter(x=>x!==me); LS.del(SESS); save(); return ok({ok:true})}
+  if(me.name_locked&&((body.name!==undefined&&body.name!==me.name)||(body.name_mode&&body.name_mode!==me.name_mode)))return ok({error:"A moderator has locked your name, so it can't be changed right now.",field:"name"},403);
   if(body.name!==undefined&&body.name!==me.name){const n=checkName(body.name); if(n.error)return ok({error:n.error,field:"name"},400);
    if(db.users.some(y=>y!==me&&nameKey(y.name)===n.key))return ok({error:"That name is taken. Try another.",field:"name"},409); me.name=n.name}
   if(body.name_mode)me.name_mode=body.name_mode; if(body.show_avatar!==undefined)me.show_avatar=body.show_avatar?1:0; save(); return ok({user:selfOf(me)})}
@@ -4598,12 +4605,12 @@ async function sampleApi(method,path,body){
   if(db.reports.some(r=>r.target===body.target&&r.status==="open"&&r.mine))return ok({ok:true,already:true});
   db.reports.unshift({id:db.seq++,kind:body.kind,target:body.target,reason:body.reason,note:(body.note||"").slice(0,300),at:t,status:"open",mine:1}); save(); return ok({ok:true},201)}
  if(a0==="mod"){if(!me)return ok({error:"Log in first.",login:true},401); const own=["users","log"].includes(a1);
-  if(own?!isOwner:!isMod)return ok({error:"Only "+(own?"the site owner":"moderators")+" can do that."},403);
-  if(a1==="overview"){const reps=db.reports.filter(r=>r.status==="open").map(r=>{const b=r.kind==="build"&&db.builds.find(x=>x.id===r.target), o=b&&userOf(b.owner), x=r.kind==="user"&&userOf(r.target);
-    return {id:r.id,kind:r.kind,target:r.target,reason:r.reason,note:r.note,at:r.at,b_title:b?b.t:null,b_cls:b?b.c:null,b_hidden:b?b.hidden:null,b_owner:o?o.uid:null,b_owner_name:o?o.name:null,u_name:x?x.name:null,u_banned:x?x.banned:null}});
-   return ok({role:me.role,reports:reps,hidden:db.builds.filter(b=>b.hidden).map(b=>({id:b.id,cls:b.c,t:b.t,vis:b.vis,delete_at:b.delete_at,updated:b.updated,owner:b.owner,owner_name:(userOf(b.owner)||{}).name}))})}
+  if(own?!isOwner:(!isMod||me.banned))return ok({error:"Only "+(own?"the site owner":"moderators")+" can do that."},403);
+  if(a1==="overview"){const shown=x=>x?(authorOf(x).name||"Anonymous"):null; const reps=db.reports.filter(r=>r.status==="open"&&(r.kind==="build"||isOwner)).map(r=>{const b=r.kind==="build"&&db.builds.find(x=>x.id===r.target), o=b&&userOf(b.owner), x=r.kind==="user"&&userOf(r.target);
+    return {id:r.id,kind:r.kind,target:r.target,reason:r.reason,note:r.note,at:r.at,b_title:b?b.t:null,b_cls:b?b.c:null,b_hidden:b?b.hidden:null,b_owner:isOwner&&o?o.uid:null,b_owner_name:shown(o),b_owner_site:isOwner&&o?o.name:null,u_name:shown(x),u_site:isOwner&&x?x.name:null,u_banned:x?x.banned:null}});
+   return ok({role:me.role,reports:reps,hidden:db.builds.filter(b=>b.hidden&&b.vis==="public").map(b=>({id:b.id,cls:b.c,t:b.t,delete_at:b.delete_at,updated:b.updated,owner:isOwner?b.owner:null,owner_name:shown(userOf(b.owner)),owner_site:isOwner?(userOf(b.owner)||{}).name:null}))})}
   if(a1==="reports"){const r=db.reports.find(x=>x.id===+a2&&x.status==="open"); if(!r)return ok({error:"That report is already closed."},404); r.status="done"; log("close-report",r.target,r.kind+" · "+r.reason,body&&body.reason); save(); return ok({ok:true})}
-  if(a1==="builds"){const b=db.builds.find(x=>x.id===a2); if(!b)return ok({error:"That build isn't available any more."},404); const act=body.action, o=userOf(b.owner);
+  if(a1==="builds"){const b=db.builds.find(x=>x.id===a2&&x.vis==="public"); if(!b)return ok({error:"That build isn't available any more."},404); const act=body.action, o=userOf(b.owner);
    if((act==="restore"||act==="cancel")&&!isOwner)return ok({error:"Only the site owner can do that."},403);
    if(!isOwner&&o&&o.role==="owner")return ok({error:"Moderators can't act on the site owner's builds."},403);
    let la=act, res={};
@@ -4612,11 +4619,11 @@ async function sampleApi(method,path,body){
    else if(act==="restore"){b.hidden=0; b.delete_at=null} else if(act==="cancel"){b.delete_at=null; la="cancel-delete"}
    log(la+"-build",b.id,b.t,body.reason); save(); return ok({ok:true,...res})}
   if(a1==="users"&&!a2){const s=(q.get("q")||"").toLowerCase(); const l=db.users.filter(x=>!s||x.name.toLowerCase().includes(s)||x.discord_name.toLowerCase().includes(s));
-   return ok({users:l.map(x=>({uid:x.uid,name:x.name,name_mode:x.name_mode,discord_name:x.discord_name,role:x.role,banned:x.banned,ban_reason:x.ban_reason,created:x.created,seen:x.created,builds:db.builds.filter(b=>b.owner===x.uid).length,public_builds:db.builds.filter(b=>b.owner===x.uid&&listed(b)).length}))})}
+   return ok({users:l.map(x=>({uid:x.uid,name:x.name,name_mode:x.name_mode,discord_name:x.discord_name,role:x.role,banned:x.banned,ban_reason:x.ban_reason,name_locked:x.name_locked,created:x.created,seen:x.created,builds:db.builds.filter(b=>b.owner===x.uid).length,public_builds:db.builds.filter(b=>b.owner===x.uid&&listed(b)).length}))})}
   if(a1==="users"){const x=userOf(a2), act=body.action; if(!x)return ok({error:"That account doesn't exist any more."},404); if(x.role==="owner")return ok({error:"That's the site owner's account."},403);
    let label=x.name;
-   if(act==="ban"){x.banned=1; x.ban_reason=body.reason||""; closeRep("user",x.uid); if(body.hideBuilds)db.builds.forEach(b=>{if(b.owner===x.uid&&b.vis==="public")b.hidden=1})}
-   else if(act==="unban"){x.banned=0; x.ban_reason=""} else if(act==="reset-name"){const n="Reject "+(1000+Math.floor(Math.random()*9000)); label=x.name+" → "+n; x.name=n; if(x.name_mode==="discord")x.name_mode="custom"; closeRep("user",x.uid)}
+   if(act==="ban"){x.banned=1; x.ban_reason=body.reason||""; x.name_locked=1; x.role="user"; db.bans=db.bans||{}; db.bans[x.discord_id]=x.ban_reason; closeRep("user",x.uid); if(body.hideBuilds)db.builds.forEach(b=>{if(b.owner===x.uid&&b.vis==="public")b.hidden=1})}
+   else if(act==="unban"){x.banned=0; x.ban_reason=""; x.name_locked=0; if(db.bans)delete db.bans[x.discord_id]} else if(act==="unlock-name")x.name_locked=0; else if(act==="reset-name"){x.name_locked=1; const n="Reject "+(1000+Math.floor(Math.random()*9000)); label=x.name+" → "+n; x.name=n; if(x.name_mode==="discord")x.name_mode="custom"; closeRep("user",x.uid)}
    else if(act==="avatar-off")x.show_avatar=0; else if(act==="make-mod")x.role="mod"; else if(act==="remove-mod")x.role="user";
    else if(act==="hide-builds")db.builds.forEach(b=>{if(b.owner===x.uid&&b.vis==="public")b.hidden=1});
    else if(act==="delete"){db.builds=db.builds.filter(b=>b.owner!==x.uid); db.users=db.users.filter(y=>y!==x); closeRep("user",x.uid)}
@@ -4634,11 +4641,11 @@ async function sampleApi(method,path,body){
  if(a2==="vote"){if(!listed(b))return ok({error:"That build isn't listed any more."},404); const v=body.v, k=body.voter, old=db.votes[b.id+"|"+k]||0;
   if(old!==v){b.up+=(v===1)-(old===1); b.down+=(v===-1)-(old===-1); if(v)db.votes[b.id+"|"+k]=v; else delete db.votes[b.id+"|"+k]; save()} return ok({up:b.up,down:b.down,mine:v})}
  const mineB=me&&b.owner===me.uid;
- if(method==="GET"){if(!listed(b)&&!mineB&&!(b.hidden&&isMod))return ok({error:b.vis==="private"?"That build is private.":"That build isn't available any more."},404); if(listed(b)){b.opens++; save()} return ok({...pub(b),b:b.b,hidden:!!b.hidden,delete_at:b.delete_at})}
+ if(method==="GET"){if(!listed(b)&&!mineB&&!(b.hidden&&b.vis==="public"&&isMod))return ok({error:b.vis==="private"?"That build is private.":"That build isn't available any more."},404); if(listed(b)){b.opens++; save()} return ok({...pub(b),b:b.b,hidden:!!b.hidden,delete_at:b.delete_at})}
  if(!me)return ok({error:"Log in with Discord to save builds.",login:true},401); if(!mineB)return ok({error:"That isn't one of your builds."},403);
  if(method==="DELETE"){db.builds=db.builds.filter(x=>x!==b); save(); return ok({ok:true})}
  if(me.banned)return ok({error:"Your account can't save builds.",banned:true},403); if(b.hidden)return ok({error:"A moderator has hidden this build, so it can't be changed."},410);
- if(body.b===undefined){b.vis=body.vis; b.updated=t; save(); return ok({ok:true,vis:b.vis})}
+ if(body.b===undefined){if(b.vis==="private"&&body.vis==="public")b.created=t; b.vis=body.vis; b.updated=t; save(); return ok({ok:true,vis:b.vis})}
  if(!inside||inside.c!==b.c)return ok({error:"That build is for a different class."},400);
  Object.assign(b,{b:body.b,t:body.t.trim().slice(0,60),d:(body.d||"").slice(0,140),g:body.g||[],w:inside.s.family||"",vis:body.vis||b.vis,updated:t}); save(); return ok({ok:true})}
 
@@ -4683,7 +4690,12 @@ function menu(open){const m=$("acctMenu"); m.hidden=!open; $("acctBtn").setAttri
 addEventListener("scroll",()=>{if(!$("acctMenu").hidden)menu(false)},{passive:true}); addEventListener("resize",()=>{if(!$("acctMenu").hidden)menu(false)});
 $("acctBtn").onclick=e=>{e.stopPropagation(); const open=$("acctMenu").hidden; menu(open); if(open)$("acctMenu").querySelector("button:not([hidden])").focus()};
 document.addEventListener("click",e=>{if(!$("acctMenu").hidden&&!e.target.closest("#acct"))menu(false)});
-$("acct").addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("acctMenu").hidden){menu(false); $("acctBtn").focus()}});
+$("acct").addEventListener("keydown",e=>{const m=$("acctMenu"); if(m.hidden)return;
+ if(e.key==="Escape"){menu(false); $("acctBtn").focus(); return}
+ const items=[...m.querySelectorAll("button:not([hidden])")], i=items.indexOf(document.activeElement);
+ if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault(); items[(i+(e.key==="ArrowDown"?1:-1)+items.length)%items.length].focus()}
+ else if(e.key==="Home"){e.preventDefault(); items[0].focus()} else if(e.key==="End"){e.preventDefault(); items[items.length-1].focus()}});
+$("acct").addEventListener("focusout",e=>{if(!$("acctMenu").hidden&&!$("acct").contains(e.relatedTarget))menu(false)});
 async function logIn(back){
  if(cls&&!$("app").hidden&&!document.body.classList.contains("viewing"))save();
  const m=await apiMode();
@@ -4761,7 +4773,7 @@ async function loadList(more){
  BL.offset+=r.j.builds.length; $("cpMore").hidden=!r.j.more;
  const filtered=BL.tag||BL.q, none=!$("cpRows").children.length;
  $("cpCount").textContent=none?"No builds":`${BL.offset}${r.j.more?"+":""} build${BL.offset===1&&!r.j.more?"":"s"}${filtered?" found":""}`;
- if(none){$("cpEmpty").innerHTML=filtered?`<b>No builds match.</b><span>Try another tag or search.</span><button type="button" id="cpClear">Clear filters</button>`:`<b>No ${esc(cname(c))} builds listed yet.</b><span>Make one, then choose Share build and save it publicly to be the first.</span><button type="button" id="cpFirst">Start a build</button>`;
+ if(none){$("cpEmpty").innerHTML=filtered?`<b>No builds match.</b><span>Try another tag or search.</span><button type="button" id="cpClear">Clear filters</button>`:(ME.login?`<b>No ${esc(cname(c))} builds listed yet.</b><span>Make one, then choose Share build and save it publicly to be the first.</span>`:`<b>No ${esc(cname(c))} builds listed yet.</b><span>You can make a build and share it with a link.</span>`)+`<button type="button" id="cpFirst">Start a build</button>`;
   $("cpEmpty").hidden=false; const cl=$("cpClear"); if(cl)cl.onclick=()=>{BL.tag=""; BL.q=""; $("cpQ").value=""; $("cpTag").value=""; loadList(false)}; const f=$("cpFirst"); if(f)f.onclick=()=>$("cpNew").click()}}
 const ARW=d=>`<svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="${d?"M4 7.5 10 13.5 16 7.5":"M4 12.5 10 6.5 16 12.5"}" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 function voteHtml(b){const v=LS.get(VOTES,{})[b.id]||0, t=esc(b.t), tip=`${b.up} up, ${b.down} down`;
@@ -4802,6 +4814,7 @@ async function openListed(id,push){
  if(nav!==NAV)return false;
  if(!r.ok){note(r.status===404?(r.j.error||"That build isn't available any more."):(r.j.error||"Couldn't open that build.")); return false}
  let u; try{u=await unpack(r.j.b)}catch(e){note("That build couldn't be read."); return false}
+ if(!ME.ready)await loadMe(); if(ME.user&&!ME.builds)await loadMyBuilds();
  if(nav!==NAV)return false;
  enterView(u.c,{...u.s,gameImport:typeof gameExport!=="undefined"&&gameExport&&gameExport.exported_at},{t:r.j.t,g:r.j.g,d:r.j.d},false);
  const B=r.j, listed=B.vis==="public"&&!B.hidden, mine=!!(ME.user&&myBuild(id));
@@ -4851,7 +4864,7 @@ openShare=async function(){_open.apply(this,arguments); $("shErr").hidden=true; 
  if(!ME.builds)await loadMyBuilds();
  const ed=LS.get(EDITING,{})[c], eb=ed&&myBuild(ed);
  $("shNewRow").hidden=!eb; $("shAsNew").checked=false; SH.edit=eb?ed:"";
- if(eb){$("shEditName").textContent=eb.t; if(eb.vis==="private")setChoice("private")}
+ if(eb){$("shEditName").textContent=eb.t; setChoice(eb.vis==="private"?"private":"public")}
  syncMake()};
 function syncMake(){const v=saveChoice(), upd=SH.edit&&!$("shAsNew").checked&&v!=="none";
  $("shMake").textContent=v==="none"?"Copy link":v==="private"?(upd?"Save changes":"Save privately"):(upd?"Save changes and copy link":"Save and copy link");
@@ -4893,7 +4906,7 @@ async function showMyPage(push){const nav=showSub("myPage","mine",push,"My build
  await loadMyBuilds(); if(nav!==NAV)return; drawMine()}
 function drawMine(){const l=ME.builds||[]; $("myEmpty").hidden=!!l.length;
  if(ME.user&&ME.user.banned)myNote("Your account can't save builds."+(ME.user.ban_reason?" Reason: "+ME.user.ban_reason:"")+" You can still open and delete the builds here.");
- $("myRows").innerHTML=l.map(x=>{const st=x.delete_at?`<b class="badge bad">A moderator deleted this. It goes on ${esc(dateOf(x.delete_at))}.</b>`:x.hidden?`<b class="badge bad">Hidden by a moderator</b>`:x.vis==="private"?`<span class="badge">Private</span>`:`<span class="badge pub">Public</span>`;
+ $("myRows").innerHTML=l.map(x=>{const st=x.delete_at?`<b class="badge bad">A moderator deleted this. ${x.delete_at<=nowS()?"It's being removed.":"It goes on "+esc(dateOf(x.delete_at))+"."}</b>`:x.hidden?`<b class="badge bad">Hidden by a moderator</b>`:x.vis==="private"?`<span class="badge">Private</span>`:`<span class="badge pub">Public</span>`;
   return `<li class="my-row" data-id="${x.id}"><div class="cp-main"><span class="cp-t">${esc(x.t)}</span><span class="cp-d">${st} ${esc(cname(x.c))} · saved ${ago(x.updated)}${x.vis==="public"&&!x.hidden?` · ${x.up-x.down} score · ${x.opens} views`:""}</span></div>
   <div class="my-acts"><button type="button" data-my="open">Open</button>${x.hidden?"":`<button type="button" data-my="edit">Edit</button><button type="button" data-my="vis">${x.vis==="public"?"Make private":"Make public"}</button>`}<button type="button" class="danger" data-my="drop">Delete</button></div></li>`}).join("")}
 function myNote(t){$("myNote").textContent=t; $("myNote").hidden=!t}
@@ -4909,7 +4922,12 @@ $("myRows").onclick=async e=>{const b=e.target.closest("button[data-my]"); if(!b
   else {b.disabled=false; myNote(r.j.error||"Couldn't delete it.")}}};
 $("myBuildsBtn").onclick=()=>showMyPage(true);
 $("myLogin").onclick=()=>logIn(location.pathname+"?mine");
-{const _ce=$("copyEdit").onclick; $("copyEdit").onclick=e=>{const L=VIEW&&VIEW.listed; if(L){const ed=LS.get(EDITING,{}); delete ed[L.c]; LS.set(EDITING,ed); setUrl("",false)} return _ce(e)}}
+{const _ce=$("copyEdit").onclick; $("copyEdit").onclick=e=>{if(!VIEW||VIEW.preview)return _ce(e);
+ const v=leaveView(), key=CLASSES[v.c].key, had=backupBuild(v.c);
+ try{localStorage.setItem(key,JSON.stringify({...v.s,tab:"talents"})); const all=JSON.parse(localStorage.getItem(META_KEY)||"{}"); all[key]={t:v.meta.t||"",d:v.meta.d||"",g:v.meta.g||[]}; localStorage.setItem(META_KEY,JSON.stringify(all))}catch(x){}
+ const ed=LS.get(EDITING,{}); delete ed[v.c]; LS.set(EDITING,ed); setUrl("",false);
+ useClass(v.c); showTab("talents"); window.scrollTo(0,0);
+ if(had)undoToast(v.c,"This build is now yours to edit. Your old one is kept on the class page."); else toast("This build is now yours to edit.",5000)}}
 
 /* ---- Profile and privacy ---- */
 async function showProfile(push){const nav=showSub("profilePage","profile",push,"Profile and privacy",$("pfTitle"));
@@ -4923,10 +4941,14 @@ async function showProfile(push){const nav=showSub("profilePage","profile",push,
  $("pfBanned").hidden=!u.banned; $("pfBanned").textContent=u.banned?"Your account can't save builds."+(u.ban_reason?" Reason: "+u.ban_reason:""):"";
  $("pfId").textContent=`Your Discord user ID (only you see this): ${u.discord_id}`;
  $("pfDelete").classList.remove("arm"); $("pfDelete").textContent="Delete my account";
+ const dRadio=document.querySelector('input[name="pfMode"][value="discord"]'); dRadio.disabled=!u.discord_name_ok&&u.name_mode!=="discord";
+ if(dRadio.disabled)$("pfDiscordName").textContent=u.discord_name?`“${u.discord_name}” is already used by another player here, or isn't allowed, so you can't show it.`:"Your Discord account has no display name.";
+ $("pfLocked").hidden=!u.name_locked;
+ document.querySelectorAll('input[name="pfMode"]').forEach(x=>{if(u.name_locked)x.disabled=true});
  paintPreview()}
 const pfMode=()=>{const x=document.querySelector('input[name="pfMode"]:checked'); return x?x.value:"custom"};
 function paintPreview(){const u=ME.user; if(!u)return; const m=pfMode(), nm=m==="anon"?"Anonymous Zealot":m==="discord"?(u.discord_name||u.name):($("pfName").value.trim()||u.name);
- $("pfName").disabled=m!=="custom"; $("pfAvatar").disabled=!u.has_avatar||m==="anon";
+ $("pfName").disabled=m!=="custom"||u.name_locked; $("pfAvatar").disabled=!u.has_avatar||m==="anon"||(u.name_locked&&!u.show_avatar);
  $("pfPreview").innerHTML=`Your builds will show: <b>by ${esc(nm)}</b>${m==="anon"?" (with your class), and you won't have a profile page.":"."}`;
  $("pfPublic").hidden=u.name_mode==="anon"; $("pfPublic").href="?u="+u.uid}
 $("profilePage").addEventListener("change",e=>{if(e.target.name==="pfMode"||e.target.id==="pfAvatar"){paintPreview(); $("pfOk").hidden=true}});
@@ -4977,11 +4999,11 @@ $("repSend").onclick=async()=>{const w=document.querySelector('input[name="repWh
 /* ---- moderation ---- */
 const MD={tab:"reports",data:null,logBefore:null};
 const ACT_TEXT={"hide-build":"hid build","delete-pending-build":"set to delete in 7 days: build","delete-build":"deleted build","restore-build":"restored build","cancel-delete-build":"cancelled deleting build","close-report":"closed a report on",
- "ban":"banned","ban+hide":"banned and hid the builds of","unban":"unbanned","reset-name":"reset the name of","avatar-off":"turned off the avatar of","make-mod":"made a moderator:","remove-mod":"removed moderator","hide-builds":"hid all builds of","delete":"deleted the account of"};
+ "ban":"banned","ban+hide":"banned and hid the builds of","unban":"unbanned","reset-name":"reset the name of","unlock-name":"unlocked the name of","avatar-off":"turned off the avatar of","make-mod":"made a moderator:","remove-mod":"removed moderator","hide-builds":"hid all builds of","delete":"deleted the account of"};
 const REASON_TEXT={offensive:"Offensive",spam:"Spam",impersonation:"Impersonation",broken:"Broken or misleading",other:"Other"};
 async function showMod(push){const nav=showSub("modPage","mod",push,"Moderation",$("mdTitle"));
  if(!ME.ready)await loadMe(); if(nav!==NAV)return;
- const u=ME.user; if(!u||!(u.role==="mod"||u.role==="owner")){$("mdBody").innerHTML=`<div class="cp-empty"><b>Only moderators can see this page.</b></div>`; $("mdTabs").hidden=true; return}
+ const u=ME.user; if(!u||!(u.role==="mod"||u.role==="owner")||u.banned){$("mdRole").textContent=""; $("mdBody").innerHTML=`<div class="cp-empty"><b>Only moderators can see this page.</b>${!u&&ME.login?`<span>If you're a moderator, log in first.</span><button type="button" class="chg login-btn" id="mdLogin">Log in with Discord</button>`:""}</div>`; $("mdTabs").hidden=true; const l=$("mdLogin"); if(l)l.onclick=()=>logIn(location.pathname+"?mod"); return}
  $("mdTabs").hidden=false; document.querySelectorAll("#mdTabs .md-owner").forEach(b=>b.hidden=u.role!=="owner");
  $("mdRole").textContent=u.role==="owner"?"You're the site owner.":"You're a moderator. Your deletions wait 7 days so the site owner can review them.";
  await mdLoad(); mdDraw()}
@@ -4993,14 +5015,15 @@ function mdBtn(act,label,data,cls){return `<button type="button" data-md-act="${
 async function mdDraw(){$("mdTabs").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.md===MD.tab));
  const D=MD.data, body=$("mdBody"); if(!D){body.innerHTML=""; return}
  if(MD.tab==="reports"){body.innerHTML=D.reports.length?`<ol class="md-rows">${D.reports.map(r=>{
-   const what=r.kind==="build"?(r.b_title!=null?`Build <a href="?l=${r.target}" data-open="${r.target}">“${esc(r.b_title)}”</a> <span class="md-sub">${esc(cname(r.b_cls))} · by ${esc(r.b_owner_name||"?")}${r.b_hidden?" · already hidden":""}</span>`:`<span class="md-sub">A build that's been deleted</span>`)
-     :(r.u_name!=null?`Player <a href="?u=${r.target}" data-user="${r.target}">${esc(r.u_name)}</a>${r.u_banned?` <span class="md-sub">· banned</span>`:""}`:`<span class="md-sub">An account that's been deleted</span>`);
+   const site=(x,shown)=>x&&x!==shown?` (site name ${esc(x)})`:"";
+   const what=r.kind==="build"?(r.b_title!=null?`Build <a href="?l=${r.target}" data-open="${r.target}">“${esc(r.b_title)}”</a> <span class="md-sub">${esc(cname(r.b_cls))} · by ${esc(r.b_owner_name||"?")}${site(r.b_owner_site,r.b_owner_name)}${r.b_hidden?" · already hidden":""}</span>`:`<span class="md-sub">A build that's been deleted</span>`)
+     :(r.u_name!=null?`Player <a href="?u=${r.target}" data-user="${r.target}">${esc(r.u_name)}</a>${site(r.u_site,r.u_name)}${r.u_banned?` <span class="md-sub">· banned</span>`:""}`:`<span class="md-sub">An account that's been deleted</span>`);
    const acts=r.kind==="build"&&r.b_title!=null?(r.b_hidden?"":mdBtn("hide-build","Hide",{id:r.target,label:r.b_title}))+mdBtn("delete-build","Delete",{id:r.target,label:r.b_title},"danger")
      :r.kind==="user"&&r.u_name!=null&&owner()?mdBtn("reset-name","Reset name",{uid:r.target,label:r.u_name})+(r.u_banned?"":mdBtn("ban","Ban",{uid:r.target,label:r.u_name},"danger")):"";
    return `<li class="md-row"><div class="md-main"><span>${what}</span><span class="md-why"><b>${esc(REASON_TEXT[r.reason]||r.reason)}</b>${r.note?` · “${esc(r.note)}”`:""} · ${ago(r.at)}</span></div><div class="my-acts">${acts}${mdBtn("close","Nothing wrong",{rep:r.id})}</div></li>`}).join("")}</ol>`
    :`<div class="cp-empty"><b>No open reports.</b><span>When players report a build or a name, it shows up here.</span></div>`}
  else if(MD.tab==="hidden"){body.innerHTML=D.hidden.length?`<ol class="md-rows">${D.hidden.map(b=>`<li class="md-row"><div class="md-main"><span><a href="?l=${b.id}" data-open="${b.id}">“${esc(b.t)}”</a> <span class="md-sub">${esc(cname(b.cls))} · by ${esc(b.owner_name||"?")}</span></span>
-   <span class="md-why">${b.delete_at?`<b>Deleting on ${esc(dateOf(b.delete_at))}</b>`:"Hidden"}</span></div><div class="my-acts">${owner()?mdBtn("restore","Restore",{id:b.id,label:b.t})+(b.delete_at?mdBtn("cancel","Cancel deletion",{id:b.id,label:b.t}):"")+mdBtn("delete-build","Delete now",{id:b.id,label:b.t},"danger"):(b.delete_at?"":mdBtn("delete-build","Delete",{id:b.id,label:b.t},"danger"))}</div></li>`).join("")}</ol>`
+   <span class="md-why">${b.delete_at?`<b>${b.delete_at<=nowS()?"Deleting now":"Deleting on "+esc(dateOf(b.delete_at))}</b>`:"Hidden"}</span></div><div class="my-acts">${owner()?mdBtn("restore","Restore",{id:b.id,label:b.t})+(b.delete_at?mdBtn("cancel","Cancel deletion",{id:b.id,label:b.t}):"")+mdBtn("delete-build","Delete now",{id:b.id,label:b.t},"danger"):(b.delete_at?"":mdBtn("delete-build","Delete",{id:b.id,label:b.t},"danger"))}</div></li>`).join("")}</ol>`
    :`<div class="cp-empty"><b>No hidden builds.</b></div>`}
  else if(MD.tab==="users"){body.innerHTML=`<div class="cp-tools"><input type="search" id="mdQ" placeholder="Find a player by site or Discord name" aria-label="Find a player" maxlength="40"></div><ol class="md-rows" id="mdUsers"><li class="cp-skel"></li></ol>`;
    let t; $("mdQ").oninput=()=>{clearTimeout(t); t=setTimeout(mdUsers,300)}; mdUsers()}
@@ -5008,9 +5031,9 @@ async function mdDraw(){$("mdTabs").querySelectorAll("button").forEach(b=>b.setA
 async function mdUsers(){const q=$("mdQ")?$("mdQ").value.trim():""; const r=await api("GET","/api/mod/users"+(q?"?q="+encodeURIComponent(q):"")); const el=$("mdUsers"); if(!el)return;
  if(!r.ok){el.innerHTML=""; mdNote(r.j.error||"Couldn't load players."); return}
  el.innerHTML=r.j.users.length?r.j.users.map(x=>`<li class="md-row"><div class="md-main"><span>${x.name_mode==="anon"?esc(x.name):`<a href="?u=${x.uid}" data-user="${x.uid}">${esc(x.name)}</a>`} <span class="md-sub">Discord: ${esc(x.discord_name||"–")}${x.name_mode==="anon"?" · anonymous":""}</span></span>
-  <span class="md-why">${x.role!=="user"?`<span class="badge pub">${x.role==="owner"?"Site owner":"Moderator"}</span> `:""}${x.banned?`<b class="badge bad">Banned${x.ban_reason?": "+esc(x.ban_reason):""}</b> `:""}${x.builds} build${x.builds===1?"":"s"} (${x.public_builds} public) · joined ${esc(dateOf(x.created))}</span></div>
-  <div class="my-acts">${x.role==="owner"?"":(x.banned?mdBtn("unban","Unban",{uid:x.uid,label:x.name}):mdBtn("ban","Ban",{uid:x.uid,label:x.name},"danger"))+mdBtn("reset-name","Reset name",{uid:x.uid,label:x.name})+mdBtn("avatar-off","Avatar off",{uid:x.uid,label:x.name})
-   +(x.role==="mod"?mdBtn("remove-mod","Remove moderator",{uid:x.uid,label:x.name}):mdBtn("make-mod","Make moderator",{uid:x.uid,label:x.name}))+(x.public_builds?mdBtn("hide-builds","Hide their builds",{uid:x.uid,label:x.name}):"")+mdBtn("delete-user","Delete account",{uid:x.uid,label:x.name},"danger")}</div></li>`).join("")
+  <span class="md-why">${x.role!=="user"?`<span class="badge pub">${x.role==="owner"?"Site owner":"Moderator"}</span> `:""}${x.banned?`<b class="badge bad">Banned${x.ban_reason?": "+esc(x.ban_reason):""}</b> `:""}${x.name_locked&&!x.banned?`<span class="badge">Name locked</span> `:""}${x.builds} build${x.builds===1?"":"s"} (${x.public_builds} public) · joined ${esc(dateOf(x.created))}</span></div>
+  <div class="my-acts">${x.role==="owner"?"":(x.banned?mdBtn("unban","Unban",{uid:x.uid,label:x.name}):mdBtn("ban","Ban",{uid:x.uid,label:x.name},"danger"))+mdBtn("reset-name","Reset name",{uid:x.uid,label:x.name})+(x.name_locked&&!x.banned?mdBtn("unlock-name","Unlock name",{uid:x.uid,label:x.name}):"")+mdBtn("avatar-off","Avatar off",{uid:x.uid,label:x.name})
+   +(x.role==="mod"?mdBtn("remove-mod","Remove moderator",{uid:x.uid,label:x.name}):x.banned?"":mdBtn("make-mod","Make moderator",{uid:x.uid,label:x.name}))+(x.public_builds?mdBtn("hide-builds","Hide their builds",{uid:x.uid,label:x.name}):"")+mdBtn("delete-user","Delete account",{uid:x.uid,label:x.name},"danger")}</div></li>`).join("")
   :`<li class="cp-empty"><b>No players match.</b></li>`}
 async function mdLog(){const r=await api("GET","/api/mod/log"+(MD.logBefore?"?before="+MD.logBefore:"")); const el=$("mdLog"); if(!el)return;
  if(!r.ok){mdNote(r.j.error||"Couldn't load the log."); return}
@@ -5021,8 +5044,9 @@ $("mdTabs").onclick=e=>{const b=e.target.closest("button[data-md]"); if(!b)retur
 const NEEDS_FORM={"hide-build":"Hide build","delete-build":"Delete build","ban":"Ban player","reset-name":"Reset name","hide-builds":"Hide their builds","delete-user":"Delete account"};
 $("mdBody").addEventListener("click",async e=>{const b=e.target.closest("button[data-md-act]"); if(!b)return; const a=b.dataset.mdAct, row=b.closest(".md-row");
  if(NEEDS_FORM[a]&&!b.dataset.go){row.querySelectorAll(".md-form").forEach(f=>f.remove());
-  const del=a==="delete-build"?(owner()?"This removes the build for good.":"The build is hidden now and removed for good in 7 days, unless the site owner cancels."):a==="delete-user"?"This removes the account and every build in it for good.":a==="ban"?"They can still browse and use the planner, but can't save builds.":"";
-  row.insertAdjacentHTML("beforeend",`<div class="md-form"><p>${esc(NEEDS_FORM[a])}: <b>${esc(b.dataset.label||"")}</b>. ${esc(del)}</p><label>Reason <small>optional, saved in the activity log</small><input maxlength="200" class="md-reason"></label>${a==="ban"?`<label class="sh-chk"><input type="checkbox" class="md-hide"> Also hide their public builds</label>`:""}
+  const del=a==="delete-build"?(owner()?"This removes the build for good.":"The build is hidden now and removed for good in 7 days, unless the site owner cancels."):a==="delete-user"?"This removes the account and every build in it for good. If they're banned, the ban stays on their Discord account.":a==="ban"?"They can still browse and use the planner, but can't save builds or change their name. The ban stays even if they delete their account.":a==="reset-name"?"Their name is locked until you unlock it.":"";
+  const seen=a==="ban"?"the player sees this, and it's saved in the activity log":"optional, saved in the activity log";
+  row.insertAdjacentHTML("beforeend",`<div class="md-form"><p>${esc(NEEDS_FORM[a])}: <b>${esc(b.dataset.label||"")}</b>. ${esc(del)}</p><label>Reason <small>${seen}</small><input maxlength="200" class="md-reason"></label>${a==="ban"?`<label class="sh-chk"><input type="checkbox" class="md-hide"> Also hide their public builds</label>`:""}
    <div class="btn-row"><button type="button" class="${/delete|ban/.test(a)?"danger arm":"primary"}" data-md-go>${esc(NEEDS_FORM[a])}</button><button type="button" data-md-cancel>Cancel</button></div></div>`);
   const f=row.querySelector(".md-form"); f.querySelector(".md-reason").focus();
   f.querySelector("[data-md-cancel]").onclick=()=>{f.remove(); b.focus()};
@@ -5036,9 +5060,19 @@ async function mdRun(a,d,reason,hideBuilds,btn){btn.disabled=true; let r;
  btn.disabled=false;
  if(!r.ok){mdNote(r.j.error||"That didn't work."); return}
  const done={"close":"Report closed.","hide-build":"Build hidden.","delete-build":r.j.delete_at?`Build hidden, and deleted for good on ${dateOf(r.j.delete_at)} unless the site owner cancels.`:"Build deleted.","restore":"Build restored.","cancel":"Deletion cancelled. The build stays hidden.",
-  "ban":"Player banned.","unban":"Player unbanned.","reset-name":"Name reset.","avatar-off":"Avatar turned off.","make-mod":"They're a moderator now.","remove-mod":"Moderator removed.","hide-builds":"Their builds are hidden.","delete-user":"Account deleted."}[a];
+  "ban":"Player banned.","unban":"Player unbanned. Builds hidden by the ban stay hidden until you restore them.","reset-name":"Name reset and locked.","unlock-name":"They can change their name again.","avatar-off":"Avatar turned off.","make-mod":"They're a moderator now.","remove-mod":"Moderator removed.","hide-builds":"Their builds are hidden.","delete-user":"Account deleted."}[a];
  mdNote(done||"Done."); await mdLoad(); if(MD.tab==="users")mdUsers(); else mdDraw()}
 $("modBtn").onclick=()=>showMod(true);
+
+/* ---- dialogs: focus stays inside while open, Escape or a click on the backdrop closes, focus returns to the opener ---- */
+function trapDialog(bgId,close){const bg=$(bgId); let opener=null;
+ new MutationObserver(()=>{if(!bg.hidden){opener=document.activeElement} else if(opener&&opener.isConnected&&document.activeElement&&(document.activeElement===document.body||bg.contains(document.activeElement))){try{opener.focus()}catch(e){}}}).observe(bg,{attributes:true,attributeFilter:["hidden"]});
+ bg.addEventListener("keydown",e=>{if(e.key==="Escape"){e.stopPropagation(); close(); return} if(e.key!=="Tab")return;
+  const f=[...bg.querySelectorAll('button,input,select,textarea,a[href],[tabindex]:not([tabindex="-1"])')].filter(x=>!x.disabled&&x.offsetParent!==null); if(!f.length)return;
+  const first=f[0], last=f[f.length-1]; if(e.shiftKey&&document.activeElement===first){e.preventDefault(); last.focus()} else if(!e.shiftKey&&document.activeElement===last){e.preventDefault(); first.focus()}});
+ bg.addEventListener("mousedown",e=>{if(e.target===bg)close()})}
+trapDialog("shareDlg",()=>closeShare()); trapDialog("repDlg",closeReport); trapDialog("fakeDlg",closeFake);
+$("fkName").addEventListener("keydown",e=>{if(e.key==="Enter")$("fkGo").click()});
 
 /* ---- links: ?l=<id> build, ?class=<id>, ?mine, ?profile, ?u=<uid>, ?mod, ?login=<result>, ?resume=<class>&share=1 ---- */
 async function route(){const q=new URLSearchParams(location.search);

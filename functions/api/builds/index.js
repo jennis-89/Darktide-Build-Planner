@@ -45,7 +45,7 @@ export const onRequestPost = safe(async ({ request, env }) => {
   if (r.error) return json({ error: r.error }, 400);
   const vis = data.vis === "private" ? "private" : "public", t = now(), DB = env.BUILDS;
   const [recent, total] = await Promise.all([
-    DB.prepare("SELECT COUNT(*) AS n FROM saves WHERE who = ? AND at > ?").bind(user.uid, t - 86400).first(),
+    DB.prepare("SELECT COUNT(*) AS n FROM saves WHERE who = ? AND at > ?").bind("d:" + user.discord_id, t - 86400).first(),
     DB.prepare("SELECT COUNT(*) AS n FROM builds WHERE owner = ?").bind(user.uid).first(),
   ]);
   if (recent && recent.n >= MAX_PER_DAY) return json({ error: "That's the most builds you can save today. Try again tomorrow." }, 429);
@@ -56,7 +56,7 @@ export const onRequestPost = safe(async ({ request, env }) => {
       await DB.batch([
         DB.prepare("INSERT INTO builds (id, owner, cls, b, t, d, g, w, vis, created, updated) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
           .bind(id, user.uid, r.ok.cls, r.ok.b, r.ok.t, r.ok.d, r.ok.g, r.ok.w, vis, t, t),
-        DB.prepare("INSERT INTO saves (who, at) VALUES (?, ?)").bind(user.uid, t),
+        DB.prepare("INSERT INTO saves (who, at) VALUES (?, ?)").bind("d:" + user.discord_id, t),
       ]);
       return json({ id, vis }, 201);
     } catch (e) { if (!/UNIQUE|constraint/i.test(String(e))) throw e; }
