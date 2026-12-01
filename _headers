@@ -1,0 +1,9 @@
+# Files whose names carry a content hash never change, so browsers can keep them.
+/assets/db.*.js
+  Cache-Control: public, max-age=31536000, immutable
+
+# Fonts, icons and art change rarely.
+/assets/fonts/*
+  Cache-Control: public, max-age=2592000
+/assets/*
+  Cache-Control: public, max-age=86400
