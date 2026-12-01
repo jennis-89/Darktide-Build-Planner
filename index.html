@@ -1260,10 +1260,12 @@ body[data-cls=psyker]{--tree-art:url("assets/tree_psyker.webp");--tree-pos:50% 3
 .vb-tags{display:flex;flex-wrap:wrap;gap:6px}
 .tag{font:600 12px var(--f-ui);padding:2px 9px;border:1px solid var(--line);border-radius:999px;color:var(--ink-2);background:transparent}
 .vb-act{display:flex;gap:8px}
-body.viewing .tabs,body.viewing .slotbar,body.viewing .tree-tools,body.viewing .btn-add,body.viewing #quickPerk,body.viewing .gc-swap,body.viewing #panel-results,body.viewing .tal-layout .side>section:nth-child(2),body.viewing #shareBuild,body.viewing #panel-gear>.grid{display:none!important}
+body.viewing .tabs,body.viewing .slotbar,body.viewing .btn-add,body.viewing #quickPerk,body.viewing .gc-swap,body.viewing #panel-results,body.viewing .tal-layout .side>section:nth-child(2),body.viewing #shareBuild,body.viewing #panel-gear>.grid{display:none!important}
 body.viewing #panel-talents,body.viewing #panel-gear,body.viewing #panel-curios{display:block!important}
 body.viewing #panel-gear,body.viewing #panel-curios{margin-top:24px}
 body.viewing #treeSvg g.tn{cursor:default}
+/* browsing a build: keep Larger tree (Zoom tree on phones), hide the editing tools */
+body.viewing .tree-tools>button:not(.tree-zoom){display:none}
 
 /* ---- round 1b: banner in the top bar while building ---- */
 .topbar{position:sticky;overflow:hidden}
@@ -5271,7 +5273,9 @@ if(window.__pick&&CLASSES[window.__pick]&&!$("front").hidden&&!document.body.cla
 {const tb=document.querySelector(".tree-box"), set=LS.get("dbp.treeZoomSet",false);
  if(tb&&!set&&matchMedia("(pointer:coarse) and (max-width:900px)").matches)tb.classList.add("zoom");
  /* touch screens wider than a phone (tablets) start with the larger tree */
- if(tb&&!set&&matchMedia("(pointer:coarse) and (min-width:901px)").matches)tb.classList.add("big")}
+ if(tb&&!set&&matchMedia("(pointer:coarse) and (min-width:901px)").matches)tb.classList.add("big")
+ /* keep the button label in step with the starting size (it was drawn before the size was set) */
+ const z=document.querySelector(".tree-zoom"); if(tb&&z){const on=tb.classList.contains("zoom")||tb.classList.contains("big"); z.setAttribute("aria-pressed",on); z.textContent=on?"Fit tree":(matchMedia("(min-width:901px)").matches?"Larger tree":"Zoom tree")}}
 document.addEventListener("click",e=>{if(e.target.closest(".tree-zoom"))LS.set("dbp.treeZoomSet",true)});
 window.__dbpBL={apiMode,api,showClassPage,showMyPage,showProfile,showMod,showUser,openListed,ME};
 })();
