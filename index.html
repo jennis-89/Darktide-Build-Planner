@@ -94,6 +94,8 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .roll{display:flex;align-items:center;gap:12px;font-size:13px;color:var(--muted)}
 .roll input{flex:1}
 .roll b{color:var(--ink);font-weight:600;min-width:3ch;text-align:right}
+/* same height as a slider row, so curio cards line up whatever their blessing */
+.roll-fixed{min-height:20px;justify-content:space-between}
 
 /* ---------- blessings, talents, perks ---------- */
 .bl-list,.tal-group{display:flex;flex-direction:column;gap:8px}
@@ -271,7 +273,7 @@ details.prio summary:hover{color:var(--ink)}
 .ehp-sub div{border:1px solid var(--line-soft,var(--line));border-radius:8px;padding:8px 12px}
 .ehp-sub b{display:block;font-size:20px;font-variant-numeric:tabular-nums;color:var(--ink)}
 .ehp-sub span{font-size:12.5px;color:var(--muted)}
-.cur-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;align-items:start}
+.cur-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;align-items:stretch}
 @media (max-width:1000px){.cur-grid{grid-template-columns:minmax(0,1fr)}}
 .cur-card .stack{gap:10px}
 .cur-perk{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:8px}
@@ -658,6 +660,9 @@ body[data-cls=hivescum] .tree-box{background:radial-gradient(600px 420px at 30% 
 .gc-bl.empty b{color:#8fa08a;font-weight:600;font-size:15px}.gc-bl.empty p{color:#7d8c78}
 /* curio card version */
 .cur-card.gstyle{cursor:default;padding:0;margin-top:10px}
+/* all three curio cards the same height on wide screens */
+.cur-grid>.cur-card.gstyle{display:flex;flex-direction:column}
+.cur-grid>.cur-card.gstyle .gc-body{flex:1}
 .cur-card.gstyle .gc-top{min-height:0;padding-bottom:12px}
 .cur-card.gstyle .gc-body{padding:16px 18px 20px;gap:12px}
 .cur-card.gstyle label{color:#a8b8a2}
@@ -2972,9 +2977,11 @@ function drawCurios(){
   const B=CUR_BLESS[c.b], bv=B?Math.max(B.min,Math.min(B.max,c.bv??B.max)):null;
   const taken=c.p.map(p=>p.k);
   const perks=c.p.map((p,j)=>`<div class="cur-perk"><select data-cp="${i}.${j}" aria-label="Curio ${i+1} perk ${j+1}">${opt("","No perk",!p.k)}${Object.entries(CUR_PERKS).filter(([k])=>k===p.k||!taken.includes(k)).map(([k,P])=>opt(k,`${P.n} +${P.t[3]}%`,k===p.k)).join("")}</select></div>`).join("");
-  const range=B&&B.min!==B.max?`<div class="roll"><span>${B.min}${B.unit}</span><input type="range" data-bv="${i}" min="${B.min}" max="${B.max}" step="${B.step}" value="${bv}"><span>${B.max}${B.unit}</span><b>+${bv}${B.unit}</b></div>`:"";
+  const range=B&&B.min!==B.max?`<div class="roll"><span>${B.min}${B.unit}</span><input type="range" data-bv="${i}" min="${B.min}" max="${B.max}" step="${B.step}" value="${bv}"><span>${B.max}${B.unit}</span><b>+${bv}${B.unit}</b></div>`:
+   /* fixed-value blessings (+3 Stamina, +1 Wound) and "None" keep the slider's row, so all three cards line up */
+   `<div class="roll roll-fixed">${B?`<span>Fixed value</span><b>+${bv}${B.unit}</b>`:""}</div>`;
   const CI=["Blessed Bullet","Gilded Inquisitorial Rosette","Saintly Fragment"][i%3], cimg=GL_ART.cur[CI];
-  return `<section class="cur-card gstyle"><div class="gc-top"><div class="gc-name">${B?`+${bv}${B.unit} ${esc(B.d)}`:`Curio ${i+1}`}</div>${B?"":`<div class="gc-rar">No blessing</div>`}${cimg?`<img class="gc-img cur" src="assets/curios/curio_${cimg}.webp" alt="">`:""}</div><div class="stack gc-body">
+  return `<section class="cur-card gstyle"><div class="gc-top"><div class="gc-name">${B?`+${bv}${B.unit} ${esc(B.d)}`:"No blessing"}</div>${cimg?`<img class="gc-img cur" src="assets/curios/curio_${cimg}.webp" alt="">`:""}</div><div class="stack gc-body">
    <div><label for="cb${i}">Blessing</label><select id="cb${i}" data-cb="${i}">${opt("","None",!c.b)}${Object.entries(CUR_BLESS).map(([k,b])=>opt(k,b.o,k===c.b)).join("")}</select>${range}</div>
    <div><label>Perks</label><div class="stack">${perks}</div></div></div></section>`}).join("");
  const T=curTotals(); $("curNote").textContent=T.used?`${T.used} of 3 blessed`:"";
