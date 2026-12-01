@@ -1,5 +1,28 @@
 # Handoff: performance pass, PR #5 (2026-12-01)
 
+> **Status 2026-12-01 ~21:00 AWST: all four items DONE on branch `perf`; PR #5 opened for Jordan to merge.** Results and how each was checked are in "Done in this PR" just below. The original plan follows unchanged for the record.
+
+## Done in this PR (measured with `tests/perf_baseline.py`, `main` 4e963e1 against `perf`)
+| View | Picker visible, slow data*, 4x CPU | Analysis shift, empty build | Analysis shift, full build, 4x CPU | Front-page images 1x / 2x / 3x |
+|---|---|---|---|---|
+| 1440x900 main → perf | 973 → 292 ms | 0.172 → 0.001 | 0.177 → 0.003 | 534 / 534 / 534 → 269 / 534 / 534 KB |
+| 390x844 main → perf | 921 → 276 ms | 0.359 → 0 | 0.339 → 0 | 534 / 534 / 534 → 210 / 312 / 534 KB |
+
+\* data file held back 0.5 s, about 500 KB compressed on a 10 Mbit/s phone connection. Locally it arrives instantly, which hides the difference.
+
+1. **Analysis tab shift.** Cause: Best changes started as a one-line "Working…" message (about 20 px) and grew to 260–370 px (desktop) or 760–1,120 px (phone, stacked) when results arrived, pushing Breakpoints down. A full build was no better (0.18 / 0.34 once the run finishes; earlier note's "full build not measured" is now measured). Fix: `rankHold()` puts both lists into their final shape **in the same step that shows the tab** (before paint): the weapon line (`rankLead()`) straight away and three placeholder cards filling the space the results need (`RANK_H` remembers each slot's real height; 320 / 900 px first time). Cost on a full 30-point build with 4x CPU: 74–143 ms to open the tab, so no speed work was needed.
+2. **Picker before data.** The class cards' markup now ships inside `#classGrid` in `index.html`, and a small script after `#front` shows them on the bare home address before `assets/db.*.js` loads. A card tapped while loading is remembered (`window.__pick`) and opened once the planner is ready. Share links and other URLs don't show it early. `showFront()` keeps the built-in cards when they match. **If the card markup or the talent/weapon counts change, copy the new `#classGrid` markup into `index.html`; `tests/r5_picker.py` fails until you do.** A reserved line for "N community builds" stops cards growing when counts arrive.
+   - Trade-off: on `main` the empty top bar painted at ~100 ms and cards at ~360 ms; now the whole picker paints together at ~250–290 ms.
+   - Front-page shift is 0.020 (main 0.011): class fonts swapping in change how some card text wraps. Left as is; hiding text until fonts load would be worse.
+3. **Images.** 560 and 800 px copies of each banner (`assets/<class>_banner-560.webp`, `-800.webp`) with `srcset`/`sizes` on the class cards and the full banner. The full banner is now lazy (it's hidden by default, so it no longer downloads). The top-bar art used the full 1108 px file as a CSS background; it now uses `image-set()` of the 560/800 copies (builder: 57 KB → 18–30 KB). 3x phones still get the full image, which they need.
+4. **Account chip name.** `paintAcct()` now labels the chip with `selfLabel(u)` (custom name, Discord name, or "Anonymous"), the same rule as `authorOf()`; the "Logged in as" toast too. A first-login placeholder ("Reject 1234") is no longer put in the "A name you choose" box (placeholder text "Pick a name"); saving with that box empty keeps the old name instead of erroring.
+
+**Tests added:** `tests/r5_name.py`, `tests/r5_picker.py`; `tests/perf_baseline.py` rewritten (full build, 4x CPU, slow data, 1x/2x/3x images). All suites pass (see Tests below), including the three expected `/api` 404s in `r1test_r2.py`.
+
+**Not done / follow-ups:** Psyker tagline still says "My Beloved" (Jordan to pick a Savant line; it's in two places: the class card in `showFront` and `HERO`, then refresh `#classGrid`). 
+
+---
+
 Repo: `jennis-89/Darktide-Build-Planner`. Live site: Cloudflare Pages (deploys from `main`).
 Work branch: `perf` (made from `main` at `4cb1815`; `main` has since moved to `4e963e1` with Jordan's privacy/terms uploads, so rebase before starting). It holds only this note and `tests/`.
 
