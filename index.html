@@ -3255,7 +3255,8 @@ function drawSummary(){
    return {g,name:weapon().n}})};
  const M=per("melee"), R=per("ranged"), f=x=>x&&isFinite(x)?x.toFixed(1):"—", ft=x=>x&&isFinite(x)?x.toFixed(1)+"s":"—";
  $("sumWeapon").textContent=M?M.name:"";
- $("sumMeta").textContent=`${R?" + "+R.name:""} · ${spent()}/${TREE.tp} pts · ${$("diff").selectedOptions[0].text}${state.diff==="h"?" "+state.rank:""} · ${({cold:"Cold",flow:"Flowing"})[state.combat]||"Max"}`;
+ /* just the ranged weapon here; points, difficulty and combat state show elsewhere (Jordan, 1 Dec) */
+ $("sumMeta").textContent=R?` + ${R.name}`:"";
  let ehp=null; try{drawStats(); ehp=window.LAST_EHP}catch(e){}
  const cell=g=>`<span class="st"><small>${g==="Elite"?"Elites":"Specialists"} · melee / ranged</small><b>${f(M&&M.g[g].n)} <i>/ ${f(R&&R.g[g].n)}</i></b><em>avg hits · ${ft(M&&M.g[g].t)} / ${ft(R&&R.g[g].t)} to kill</em></span>`;
  $("sumStats").innerHTML=cell("Specialist")+cell("Elite")+(ehp?`<span class="st ehp-st"><small>Effective health</small><b>${Math.round(ehp.v).toLocaleString()}</b><em>${ehp.w} wound${ehp.w>1?"s":""} · ${ehp.t} toughness · ${ehp.h} health</em></span>`:"");
