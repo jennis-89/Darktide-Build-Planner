@@ -2978,8 +2978,8 @@ function drawCurios(){
   const taken=c.p.map(p=>p.k);
   const perks=c.p.map((p,j)=>`<div class="cur-perk"><select data-cp="${i}.${j}" aria-label="Curio ${i+1} perk ${j+1}">${opt("","No perk",!p.k)}${Object.entries(CUR_PERKS).filter(([k])=>k===p.k||!taken.includes(k)).map(([k,P])=>opt(k,`${P.n} +${P.t[3]}%`,k===p.k)).join("")}</select></div>`).join("");
   const range=B&&B.min!==B.max?`<div class="roll"><span>${B.min}${B.unit}</span><input type="range" data-bv="${i}" min="${B.min}" max="${B.max}" step="${B.step}" value="${bv}"><span>${B.max}${B.unit}</span><b>+${bv}${B.unit}</b></div>`:
-   /* fixed-value blessings (+3 Stamina, +1 Wound) and "None" keep the slider's row, so all three cards line up */
-   `<div class="roll roll-fixed">${B?`<span>Fixed value</span><b>+${bv}${B.unit}</b>`:""}</div>`;
+   /* fixed-value blessings (+3 Stamina, +1 Wound) and "None" keep an empty row the slider's height, so all three cards line up */
+   `<div class="roll roll-fixed" aria-hidden="true"></div>`;
   const CI=["Blessed Bullet","Gilded Inquisitorial Rosette","Saintly Fragment"][i%3], cimg=GL_ART.cur[CI];
   return `<section class="cur-card gstyle"><div class="gc-top"><div class="gc-name">${B?`+${bv}${B.unit} ${esc(B.d)}`:"No blessing"}</div>${cimg?`<img class="gc-img cur" src="assets/curios/curio_${cimg}.webp" alt="">`:""}</div><div class="stack gc-body">
    <div><label for="cb${i}">Blessing</label><select id="cb${i}" data-cb="${i}">${opt("","None",!c.b)}${Object.entries(CUR_BLESS).map(([k,b])=>opt(k,b.o,k===c.b)).join("")}</select>${range}</div>
