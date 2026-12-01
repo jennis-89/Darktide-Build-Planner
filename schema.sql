@@ -1,40 +1,91 @@
--- Public build list. Run once against the D1 database bound as BUILDS
+-- Community builds, accounts and moderation. Run once against the D1 database bound as BUILDS
 -- (paste into the database's Console in the Cloudflare dashboard, or:
 --   npx wrangler d1 execute darktide-builds --remote --file=schema.sql)
-CREATE TABLE IF NOT EXISTS builds (
-  id       TEXT PRIMARY KEY,           -- 8-character public code, used in ?l= links
-  cls      TEXT NOT NULL,              -- class id: arbites, skitarii, veteran, zealot, ogryn, psyker, hivescum
-  b        TEXT NOT NULL,              -- packed build, same format as ?b= links
-  t        TEXT NOT NULL,              -- title (required to list)
-  d        TEXT NOT NULL DEFAULT '',   -- one-line description
-  g        TEXT NOT NULL DEFAULT '',   -- tags, comma separated, up to 3
-  w        TEXT NOT NULL DEFAULT '',   -- melee weapon family, read from the build, shown in the list
-  key_hash TEXT NOT NULL,              -- SHA-256 of the edit key; the key itself is only ever on the author's device
-  ip_hash  TEXT NOT NULL DEFAULT '',   -- salted hash of the network, only used to slow down spam
-  created  INTEGER NOT NULL,           -- unix seconds
-  updated  INTEGER NOT NULL,
-  opens    INTEGER NOT NULL DEFAULT 0, -- views: one per network per day
-  up       INTEGER NOT NULL DEFAULT 0, -- always recounted from the votes table
-  down     INTEGER NOT NULL DEFAULT 0,
-  hidden   INTEGER NOT NULL DEFAULT 0  -- 1 = taken down by the site owner
-);
-CREATE INDEX IF NOT EXISTS builds_new ON builds (cls, hidden, created DESC);
-CREATE INDEX IF NOT EXISTS builds_top ON builds (cls, hidden, up, down);
 
--- One vote per browser per build (Phase A). Phase B swaps voter for a Discord account id.
+-- Accounts. Made the first time someone logs in with Discord.
+CREATE TABLE IF NOT EXISTS users (
+  uid          TEXT PRIMARY KEY,            -- public 8-character id, used in profile links
+  discord_id   TEXT NOT NULL UNIQUE,        -- private: never sent to other players
+  name         TEXT NOT NULL,               -- chosen site name, unique
+  name_key     TEXT NOT NULL UNIQUE,        -- name lower-cased without spaces/dots/dashes, for uniqueness
+  name_mode    TEXT NOT NULL DEFAULT 'custom', -- custom | discord | anon : what other players see
+  discord_name TEXT NOT NULL DEFAULT '',    -- Discord display name, refreshed at each login
+  avatar       TEXT NOT NULL DEFAULT '',    -- Discord avatar hash; served through /api/avatar/<uid>
+  show_avatar  INTEGER NOT NULL DEFAULT 0,  -- off by default
+  role         TEXT NOT NULL DEFAULT 'user',-- user | mod | owner (owner comes from OWNER_DISCORD_ID)
+  banned       INTEGER NOT NULL DEFAULT 0,  -- 1 = can't save builds; can still browse and use the planner
+  ban_reason   TEXT NOT NULL DEFAULT '',
+  sess         INTEGER NOT NULL DEFAULT 1,  -- bumped to log out every device
+  created      INTEGER NOT NULL,
+  seen         INTEGER NOT NULL
+);
+
+-- Builds saved to an account. Public ones are listed on the class pages; private ones only their owner sees.
+CREATE TABLE IF NOT EXISTS builds (
+  id        TEXT PRIMARY KEY,              -- 8-character code, used in ?l= links
+  owner     TEXT NOT NULL,                 -- users.uid
+  cls       TEXT NOT NULL,                 -- arbites, skitarii, veteran, zealot, ogryn, psyker, hivescum
+  b         TEXT NOT NULL,                 -- packed build, same format as ?b= links
+  t         TEXT NOT NULL,                 -- title
+  d         TEXT NOT NULL DEFAULT '',      -- one-line description
+  g         TEXT NOT NULL DEFAULT '',      -- tags, comma separated, up to 3
+  w         TEXT NOT NULL DEFAULT '',      -- melee weapon family, read from the build
+  vis       TEXT NOT NULL DEFAULT 'public',-- public | private
+  created   INTEGER NOT NULL,
+  updated   INTEGER NOT NULL,
+  opens     INTEGER NOT NULL DEFAULT 0,    -- views: one per network per day
+  up        INTEGER NOT NULL DEFAULT 0,    -- always recounted from votes
+  down      INTEGER NOT NULL DEFAULT 0,
+  hidden    INTEGER NOT NULL DEFAULT 0,    -- 1 = hidden by a moderator or the owner of the site
+  delete_at INTEGER                        -- set when a moderator deletes: gone for good after this time unless cancelled
+);
+CREATE INDEX IF NOT EXISTS builds_list  ON builds (cls, vis, hidden, created DESC);
+CREATE INDEX IF NOT EXISTS builds_owner ON builds (owner, updated DESC);
+CREATE INDEX IF NOT EXISTS builds_purge ON builds (delete_at);
+
+-- One vote per browser per build; no login needed. A few voters per network are allowed.
 CREATE TABLE IF NOT EXISTS votes (
   build   TEXT NOT NULL,
-  voter   TEXT NOT NULL,                -- random id the browser keeps
+  voter   TEXT NOT NULL,
   ip_hash TEXT NOT NULL DEFAULT '',
-  v       INTEGER NOT NULL,             -- 1 or -1
+  v       INTEGER NOT NULL,
   at      INTEGER NOT NULL,
   PRIMARY KEY (build, voter)
 );
 CREATE INDEX IF NOT EXISTS votes_ip ON votes (build, ip_hash);
 
--- Every listing ever made, kept after unlisting, so the daily limit can't be dodged by deleting.
-CREATE TABLE IF NOT EXISTS listings (ip_hash TEXT NOT NULL, at INTEGER NOT NULL);
-CREATE INDEX IF NOT EXISTS listings_ip ON listings (ip_hash, at);
-
 -- One view per build per network per day.
 CREATE TABLE IF NOT EXISTS views (build TEXT NOT NULL, ip_hash TEXT NOT NULL, day INTEGER NOT NULL, PRIMARY KEY (build, ip_hash, day));
+
+-- Every save, kept after deleting, so daily limits can't be dodged.
+CREATE TABLE IF NOT EXISTS saves (who TEXT NOT NULL, at INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS saves_who ON saves (who, at);
+
+-- Reports from players (no login needed).
+CREATE TABLE IF NOT EXISTS reports (
+  id         INTEGER PRIMARY KEY AUTOINCREMENT,
+  kind       TEXT NOT NULL,               -- build | user
+  target     TEXT NOT NULL,               -- build id or user uid
+  reason     TEXT NOT NULL,               -- offensive | spam | impersonation | broken | other
+  note       TEXT NOT NULL DEFAULT '',
+  ip_hash    TEXT NOT NULL DEFAULT '',
+  at         INTEGER NOT NULL,
+  status     TEXT NOT NULL DEFAULT 'open',-- open | done
+  handled_by TEXT NOT NULL DEFAULT '',
+  handled_at INTEGER
+);
+CREATE INDEX IF NOT EXISTS reports_open ON reports (status, at DESC);
+CREATE INDEX IF NOT EXISTS reports_ip ON reports (ip_hash, at);
+
+-- Every moderation action: who did what, when and why. Nobody can edit or delete entries through the site.
+CREATE TABLE IF NOT EXISTS mod_log (
+  id     INTEGER PRIMARY KEY AUTOINCREMENT,
+  at     INTEGER NOT NULL,
+  actor  TEXT NOT NULL,                   -- users.uid
+  actor_name TEXT NOT NULL,
+  action TEXT NOT NULL,
+  target TEXT NOT NULL,
+  label  TEXT NOT NULL DEFAULT '',        -- build title or user name at the time
+  reason TEXT NOT NULL DEFAULT ''
+);
+CREATE INDEX IF NOT EXISTS mod_log_at ON mod_log (at DESC);

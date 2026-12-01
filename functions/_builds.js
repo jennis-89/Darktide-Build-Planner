@@ -1,15 +1,15 @@
-/* Public build list: shared helpers. Builds live in the D1 database bound as BUILDS (see schema.sql).
-   No accounts yet: whoever publishes a build gets a secret edit key, and the server keeps only its hash. */
+/* Community builds: shared helpers. Builds live in the D1 database bound as BUILDS (see schema.sql)
+   and belong to accounts (see _auth.js). */
 import { BUILD_RE, TAGS, json } from "./_shared.js";
 
 export const CLASS_IDS = ["arbites", "skitarii", "veteran", "zealot", "ogryn", "psyker", "hivescum"];
 export const ID_RE = /^[2-9a-km-zA-HJ-NP-Z]{8}$/;
-export const KEY_RE = /^[A-Za-z0-9_-]{32}$/;
 export const VOTER_RE = /^[A-Za-z0-9_-]{16,40}$/;
 const ALPH = "23456789abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ";
 export const PAGE = 20;
 export const MAX_BODY = 9000;
-export const MAX_PER_DAY = 10;      // new listings per network per day (deleting doesn't give them back)
+export const MAX_PER_DAY = 30;      // saves per account per day (deleting doesn't give them back)
+export const MAX_BUILDS = 200;     // builds kept per account
 export const MAX_VOTERS_PER_IP = 3; // votes on one build from one network
 
 export const now = () => Math.floor(Date.now() / 1000);
@@ -97,15 +97,12 @@ export const safe = fn => async ctx => {
   }
 };
 
-/* Edit key check. The key arrives in a header so it never lands in server logs as part of a URL. */
-export async function owns(env, id, request) {
-  const key = request.headers.get("X-Edit-Key") || "";
-  if (!ID_RE.test(id) || !KEY_RE.test(key)) return null;
-  const row = await env.BUILDS.prepare("SELECT id, cls, t, hidden, key_hash FROM builds WHERE id = ?").bind(id).first();
-  if (!row || row.key_hash !== await sha(key)) return null;
-  return row;
+export const listCols = "b.id, b.cls AS c, b.t, b.d, b.g, b.w, b.vis, b.created, b.updated, b.opens, b.up, b.down";
+/* A build row as the planner gets it. Author columns (a_*) become an author object if present. */
+export function shape(r, authorOf) {
+  const { a_uid, a_name, a_mode, a_dname, a_sav, a_av, ...rest } = r;
+  const out = { ...rest, g: r.g ? r.g.split(",") : [] };
+  if (authorOf && "a_mode" in r) out.author = authorOf(r);
+  return out;
 }
-
-export const listCols = "id, cls AS c, t, d, g, w, created, updated, opens, up, down";
-export const shape = r => ({ ...r, g: r.g ? r.g.split(",") : [] });
 export { json };
