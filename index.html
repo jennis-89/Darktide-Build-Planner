@@ -4564,7 +4564,7 @@ $("clsName").onclick=()=>{heroFull(!heroFull()); drawHero(); fitTree()};
 $("homeLink").onclick=e=>{e.preventDefault(); if(document.body.classList.contains("viewing"))leaveView(); else if(cls&&!$("app").hidden)save(); showFront(); try{history.replaceState(null,"",location.pathname)}catch(e){} window.scrollTo(0,0)};
 
 /* ---- sharing: title, up to 3 tags and a one-line description travel with the link ---- */
-const SHARE_TAGS=[["horde","Horde clear"],["elite","Anti-elite"],["special","Anti-special"],["boss","Boss killer"],["support","Support"],["havoc","Havoc"],["beginner","Beginner-friendly"]];
+const SHARE_TAGS=[["horde","Horde clear"],["elite","Anti-elite"],["special","Anti-special"],["boss","Boss killer"],["support","Support"],["havoc","Havoc"],["beginner","Beginner-friendly"],["frontline","Front liner"],["control","Control"],["solo","Solo"],["team","Team focused"]];
 const tagName=k=>(SHARE_TAGS.find(t=>t[0]===k)||[,""])[1];
 const META_KEY="dbp.shareMeta";
 function readMetaForm(){return {t:$("shTitle").value.trim().slice(0,60),g:[...$("shTags").querySelectorAll("input:checked")].map(x=>x.value).slice(0,3),d:$("shDesc").value.trim().slice(0,140)}}

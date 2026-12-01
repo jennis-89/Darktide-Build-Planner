@@ -6,7 +6,7 @@ const ALPH = "23456789abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ"; // no 0/
 export const CODE_RE = /^[2-9a-km-zA-HJ-NP-Z]{7}$/;
 export const BUILD_RE = /^[zj][A-Za-z0-9_-]{10,7999}$/;
 /* Tags a shared build can carry; the page shows them by name. Keep in step with SHARE_TAGS in index.html. */
-export const TAGS = ["horde", "elite", "special", "boss", "support", "havoc", "beginner"];
+export const TAGS = ["horde", "elite", "special", "boss", "support", "havoc", "beginner", "frontline", "control", "solo", "team"];
 
 export async function codeFor(text) {
   const h = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text)));
