@@ -1498,6 +1498,26 @@ body.testing .atk-pick{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:fle
 .mv-vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
 @media (max-width:640px){#condReset,#condBack,#condCtl select,.atk-pick select,.mv-ctl input{min-height:44px}.cond .bl>input[type=checkbox]{width:24px;height:24px}}
 @media (max-width:400px){.mv-tbl{table-layout:fixed}.mv-tbl th,.mv-tbl td{padding:8px 6px;white-space:normal;overflow-wrap:anywhere}.mv-tbl thead th:first-child,.mv-tbl tbody th{width:34%}.mv-ctl input{min-width:0}}
+
+/* Polish to 19/20 (2 Dec): option C on phones, 44 px targets, tokens, no accent side bar */
+.tst-end{display:none;padding:18px 0 4px;text-align:center}
+.tst-end button{width:100%;min-height:48px}
+.tst-end p{margin:8px 0 0}
+@media (max-width:1099px){
+  .tst-sw{position:sticky;top:var(--condTop,0px);z-index:6;background:var(--s1);margin:0;padding:6px 14px;border-bottom:1px solid var(--line)}
+}
+@media (max-width:640px){
+  .tst-dl{display:none}
+  .tst-delta{font-size:12px;margin-top:4px}
+}
+@media (max-width:640px),(pointer:coarse){
+  #combat button,.seg.seg-sm button,.filter button,button.apply,button.apply.sm{min-height:44px}
+}
+@media (max-width:1099px){.tst-end{display:block}}
+body:not(.tst-res) .tst-end{display:none!important}
+@media (min-width:1100px){.tst-end{display:none!important}}
+.best .bcard.first{border-color:var(--line);background:color-mix(in srgb,var(--gold) 7%,transparent)}
+@media (max-width:400px){.mv-tbl{font-size:13px}.mv-tbl thead th:first-child,.mv-tbl tbody th{width:30%}.mv-tbl th,.mv-tbl td{padding:8px 4px}.mv-w{font-size:12px}}
 /* Moving around: melee vs ranged (Analysis > Stats) */
 .mv-sec{grid-column:1/-1}
 .mv-box{overflow-x:auto}
@@ -1518,11 +1538,11 @@ body.testing .atk-pick{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:fle
 .mv-verdict{margin:12px 0 0;font-size:15px}
 
 /* Roadmap link in the top bar, beside the site name. Cathedral strip from the roadmap art behind Cinzel. */
-.rm-link{display:inline-flex;align-items:center;min-height:36px;padding:0 18px;border:1px solid rgba(184,146,79,.7);border-radius:3px;background:#101318 url(assets/roadmap_strip.webp) center/cover no-repeat;box-shadow:inset 0 0 0 1px rgba(0,0,0,.55);font:700 14px/1 'Cinzel',Georgia,serif;letter-spacing:.1em;color:#e6e2d8;text-decoration:none;text-shadow:0 2px 0 #000}
-.rm-link:hover{border-color:#e1c384;color:#fff}
+.rm-link{display:inline-flex;align-items:center;min-height:36px;padding:0 18px;border:1px solid color-mix(in srgb,var(--gold) 70%,transparent);border-radius:3px;background:var(--bg) url(assets/roadmap_strip.webp) center/cover no-repeat;box-shadow:inset 0 0 0 1px rgba(0,0,0,.55);font:700 14px/1 'Cinzel',Georgia,serif;letter-spacing:.1em;color:var(--ink);text-decoration:none;text-shadow:0 2px 0 #000}
+.rm-link:hover{border-color:var(--gold);color:var(--ink)}
 /* home page (class picker) only, Jordan 2 Dec */
 body:not([data-cls=front]) .rm-link,body.mypage .rm-link{display:none}
-.rm-link:focus-visible{outline:2px solid #e1c384;outline-offset:3px}
+.rm-link:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 @media (max-width:640px){.rm-link{min-height:44px;padding:0 14px;font-size:13px}}
 .acct[hidden]{display:none}
 .login-btn{display:inline-flex!important;align-items:center;gap:8px;white-space:nowrap}
@@ -1884,6 +1904,7 @@ body:has(.sheet-bg:not([hidden])) .bl-toast{top:calc(12px + env(safe-area-inset-
     <section class="cond-box"><h3>Blessings</h3><div class="seg slotseg cond-slot" role="group" aria-label="Weapon"></div><div id="condBl"></div></section>
   </div>
   </div><div class="tst-right" id="tstRight"></div></div>
+  <div class="tst-end"><button type="button" class="primary" id="tstToCond">Change conditions</button><p class="hint">Back to the Conditions side.</p></div>
 </section>
 
 <div class="panel" id="panel-talents" role="tabpanel" aria-labelledby="tab-talents">
@@ -4852,6 +4873,7 @@ function testView(v){document.body.classList.toggle("tst-res",v==="res");
  if(v==="res")try{drawOpenAnalysis()}catch(e){}
  $("condSec").scrollIntoView({block:"start"})}
 document.querySelectorAll(".tst-sw button").forEach(b=>b.onclick=()=>testView(b.dataset.tv));
+$("tstToCond").onclick=()=>testView("cond");
 function buildLine(){const nm=t=>{const n=state.picked.map(i=>NODE[i]).find(n=>n&&n.t===t); return n?((TAL[n.k]&&TAL[n.k].n)||n.k):null};
  const M=(slotState("melee").mark)||"", R=(slotState("ranged").mark)||"";
  const bits=[M&&`<b>${esc(M)}</b>`,R&&`<b>${esc(R)}</b>`,nm("keystone")&&`Keystone ${esc(nm("keystone"))}`,nm("ability")&&`Ability ${esc(nm("ability"))}`,nm("tactical")&&`Blitz ${esc(nm("tactical"))}`].filter(Boolean);
@@ -4876,7 +4898,7 @@ function setTesting(on){
  else {try{drawActive();drawBlessings()}catch(e){} drawDelta(); document.body.classList.remove("tst-res"); window.scrollTo(0,0)}
 }
 /* the conditions bar sticks just under the top bar and the numbers bar */
-function condTop(){const sb=$("sumbar"), t=parseFloat(getComputedStyle(sb).top)||0; document.body.style.setProperty("--condTop",(t+sb.offsetHeight)+"px")}
+function condTop(){const sb=$("sumbar"), cs=getComputedStyle(sb), t=parseFloat(cs.top)||0; document.body.style.setProperty("--condTop",(cs.position==="sticky"?t+sb.offsetHeight:0)+"px")}
 addEventListener("resize",()=>{if(TESTING)condTop()});
 /* − / + beside every stack slider in the Combat conditions panel (thumb-sized on phones) */
 function addSteppers(){if(!TESTING)return;
