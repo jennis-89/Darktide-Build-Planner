@@ -40,9 +40,9 @@ async def main():
         print("edit blocked:",before==await pg2.evaluate("state.picked.length"), "| visitor's own build untouched:", visitor_before==await pg2.evaluate("localStorage.getItem(CLASSES.veteran.key)"))
         await pg2.screenshot(path="/home/claude/shots/r1_view.png")
         await pg2.screenshot(path="/home/claude/shots/r1_view_full.png",full_page=True)
-        # copy and edit
-        await pg2.locator("#copyEdit").click(); await pg2.wait_for_timeout(800)
-        print("after copy:",await pg2.evaluate("({viewing:document.body.classList.contains('viewing'),picked:state.picked.length,saved:JSON.parse(localStorage.getItem(CLASSES.veteran.key)).picked.length,backup:!!localStorage.getItem(CLASSES.veteran.key+'-mine'),note:document.getElementById('shareMsg').textContent.slice(0,50)})"))
+        # Test this build (replaced Customise on 2 Dec): a sandbox, nothing saved over the visitor's own build
+        await pg2.locator("#copyEdit").click(); await pg2.wait_for_timeout(1500)
+        print("test this build:",await pg2.evaluate("({viewing:document.body.classList.contains('viewing'),testing:document.body.classList.contains('testing'),btn:document.getElementById('copyEdit').textContent,cond:!document.getElementById('condSec').hidden,ownUntouched:localStorage.getItem(CLASSES.veteran.key)===%s})" % json.dumps(visitor_before)))
         # preview from share dialog in first page
         await pg.locator("#shareBuild").click(); await pg.locator("#shPreview").click(); await pg.wait_for_timeout(800)
         print("preview:",await pg.evaluate("({viewing:document.body.classList.contains('viewing'),btn:document.getElementById('copyEdit').textContent,kicker:document.getElementById('vbClass').textContent})"))
