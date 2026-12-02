@@ -36,6 +36,11 @@ body{background:var(--bg)}
   .ph ol{margin:0;padding:0;list-style:none;counter-reset:n}
   .ph li{counter-increment:n;display:flex;gap:14px;margin:0;padding:9px 0;font:500 17px/1.35 'Barlow',sans-serif;color:var(--ink)}
   .ph li::before{content:counter(n,decimal-leading-zero);flex:0 0 22px;padding-top:2px;font:600 13px/1.6 'Barlow',sans-serif;color:var(--gold-soft)}
+  .ph li.done{align-items:center;color:#968f84}
+  .ph li.done::before{color:#968058}
+  .ph li.done s{text-decoration:line-through #a8161a 3px;text-decoration-skip-ink:none}
+  .ph li.done::after{content:"\269C";flex:0 0 26px;height:26px;margin-left:auto;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle at 35% 30%,#c4403c,#841014 70%);box-shadow:0 2px 3px rgba(0,0,0,.6),inset 0 0 0 2px #620a0e;color:#de7864;font:15px/1 'DejaVu Sans','Segoe UI Symbol',sans-serif}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%)}
 }
 </style>
 </head>
@@ -45,7 +50,7 @@ body{background:var(--bg)}
   <nav><a href="/">Planner</a><a href="/roadmap" aria-current="page">Roadmap</a></nav>
 </header>
 <main class="rm">
-  <img class="rm-poster" src="/assets/roadmap_poster.webp" srcset="/assets/roadmap_poster-1400.webp 1400w, /assets/roadmap_poster.webp 2304w" sizes="min(1192px, 100vw - 48px)" width="2304" height="1120" alt="" decoding="async" loading="lazy">
+  <img class="rm-poster" src="/assets/roadmap_poster.webp?v=2" srcset="/assets/roadmap_poster-1400.webp?v=2 1400w, /assets/roadmap_poster.webp?v=2 2304w" sizes="min(1192px, 100vw - 48px)" width="2304" height="1120" alt="" decoding="async" loading="lazy">
   <div class="rm-text">
     <div class="rm-head">
       <h1>Roadmap</h1>
@@ -54,7 +59,7 @@ body{background:var(--bg)}
     </div>
     <section class="ph">
       <h2>Phase I</h2><p class="ph-sub">Launch ready</p><p class="ph-when">Now · by 7 December</p>
-      <ol><li>Sisters Novitiate: Coming Soon</li><li>Polish layouts</li><li>Novitiate launch prep</li><li>Patch tag on every build</li><li>Build compare</li></ol>
+      <ol><li class="done"><s>Sisters Novitiate: Coming Soon</s><span class="sr"> (done)</span></li><li>Polish layouts</li><li class="done"><s>Novitiate launch prep</s><span class="sr"> (done)</span></li><li>Patch tag on every build</li><li class="done"><s>Build compare</s><span class="sr"> (done)</span></li></ol>
     </section>
     <section class="ph">
       <h2>Phase II</h2><p class="ph-sub">The simulators</p><p class="ph-when">Next · one shared engine</p>
