@@ -1450,6 +1450,40 @@ body.testing .tst-only{display:block}
 .stp button{min-width:36px;min-height:36px;padding:0;font-size:18px;line-height:1}
 @media (max-width:640px){.cond-strip{position:static;padding:12px 14px}.cond-lists{padding:14px}.stp button{min-width:44px;min-height:44px}.cond .bl-ctl input[type=range]{display:none}}
 
+/* Build | Test views: in Test, the tree, gear and curios step aside; conditions and results sit together */
+body.viewing.testing #panel-talents,body.viewing.testing #panel-gear,body.viewing.testing #panel-curios{display:none!important}
+body.viewing.testing #panel-results{margin-top:0}
+.cond-build{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:14px 18px;border-bottom:1px solid var(--line)}
+.cond-build p{margin:0;flex:1 1 320px;color:var(--muted);font-size:14px}
+.cond-build b{color:var(--ink);font-weight:600}
+.tst-sw{display:none;margin:12px 14px 0}
+.tst-sw button{flex:1 1 0;min-height:44px}
+.tst-right{min-width:0}
+.tst-delta{margin:6px 0 0;font-size:13px;color:var(--muted)}
+.tst-delta b{color:var(--ink);font-weight:600}
+.tst-delta b.up{color:var(--won)} .tst-delta b.down{color:var(--lost)}
+.tst-dl{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);margin-right:4px}
+.cond .bl-kind,.cond .cs-tag{white-space:nowrap}
+.atk-pick{display:none}
+body.testing .atk-pick{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:flex-end;margin:0 0 16px;padding:14px 18px;border:1px solid var(--line);border-radius:8px;background:var(--s1)}
+.atk-pick label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted);font-weight:500}
+.atk-pick select{min-height:40px;min-width:200px}
+.atk-pick .hint{margin:0;flex-basis:100%}
+@media (min-width:1100px){
+  .tst-grid{display:grid;grid-template-columns:minmax(340px,420px) minmax(0,1fr);gap:20px;align-items:start;padding:18px}
+  .tst-left{position:sticky;top:calc(var(--condTop,0px) + 12px);max-height:calc(100vh - var(--condTop,0px) - 24px);overflow:auto;border:1px solid var(--line);border-radius:8px}
+  .tst-left .cond-strip{position:static;border-radius:0}
+  .tst-left .cond-lists{grid-template-columns:1fr;padding:14px}
+  .tst-right #panel-results{display:block!important}
+}
+@media (max-width:1099px){
+  .tst-sw{display:flex}
+  body.testing.tst-res .tst-left{display:none}
+  body.testing:not(.tst-res) .tst-right{display:none}
+  .tst-right{padding:14px}
+  .cond-strip{position:static}
+}
+
 /* Moving around: melee vs ranged (Analysis > Stats) */
 .mv-sec{grid-column:1/-1}
 .mv-box{overflow-x:auto}
@@ -1709,7 +1743,7 @@ body:has(.sheet-bg:not([hidden])) .bl-toast{top:calc(12px + env(safe-area-inset-
   </div>
   <div class="cls" id="clsLine" hidden><button type="button" id="clsName" class="cls-name" aria-expanded="false" title="Show or hide the full class banner"></button><button type="button" id="changeClass" class="chg">Change class</button><button type="button" id="shareBuild" class="chg" title="Copy a link to this build, or list it for others to find">Share build</button><span id="shareMsg" hidden style="font:500 13px var(--f-body);color:var(--ink-2);display:inline-flex;gap:8px;align-items:center;flex-wrap:wrap"></span>
     <span class="hdr-diff"><label for="diff">Difficulty</label><select id="diff" aria-label="Difficulty">
-      <option value="1">Uprising</option><option value="2">Malice</option><option value="3">Heresy</option><option value="4">Damnation / Auric</option><option value="h">Havoc</option></select>
+      <option value="4">Damnation / Auric</option><option value="h">Havoc</option></select>
     <span id="rankWrap" class="hdr-rank" hidden><label for="rank">Rank <b id="rankLbl"></b></label><input type="range" id="rank" min="1" max="40" value="40"></span></span>
     <span class="hdr-diff"><label id="csLbl">Combat</label><span class="seg seg-sm" id="combat" role="group" aria-labelledby="csLbl"><button type="button" data-cs="cold" title="Only always-on bonuses">Cold</button><button type="button" data-cs="flow" title="Stacks, keystones and on-hit/on-kill effects running">Flowing</button><button type="button" data-cs="max" title="Everything, including your combat ability">Max</button></span></span></div>
 </header>
@@ -1809,6 +1843,7 @@ body:has(.sheet-bg:not([hidden])) .bl-toast{top:calc(12px + env(safe-area-inset-
   <div class="sum-inner">
     <div class="sum-build"><b id="sumWeapon"></b><span id="sumMeta"></span></div>
     <div class="sum-stats" id="sumStats"></div>
+    <p class="tst-delta" id="tstDelta" aria-live="polite" hidden></p>
     <nav class="tabs" role="tablist" aria-label="Sections">
       <button type="button" role="tab" id="tab-talents" data-tab="talents">Talents</button>
       <button type="button" role="tab" id="tab-gear" data-tab="gear">Gear</button>
@@ -1819,6 +1854,9 @@ body:has(.sheet-bg:not([hidden])) .bl-toast{top:calc(12px + env(safe-area-inset-
 
 <div class="wrap">
 <section class="cond" id="condSec" aria-labelledby="condH" hidden>
+  <div class="cond-build"><p id="condBuild"></p><button type="button" class="chg sm" id="condBack">View the build</button></div>
+  <div class="seg tst-sw" role="group" aria-label="Show"><button type="button" data-tv="cond" aria-pressed="true">Conditions</button><button type="button" data-tv="res" aria-pressed="false">Results</button></div>
+  <div class="tst-grid"><div class="tst-left">
   <div class="cond-strip">
     <div class="cond-head"><h2 id="condH" tabindex="-1">Combat conditions</h2>
       <p class="cond-note" role="status"><b>Sandbox.</b> Changes reset when you leave. <span id="condWho">The author</span>'s build is unchanged. <span class="cond-msg" id="condMsg"></span></p>
@@ -1829,6 +1867,7 @@ body:has(.sheet-bg:not([hidden])) .bl-toast{top:calc(12px + env(safe-area-inset-
     <section class="cond-box"><h3>Talents</h3><p class="hint">Cold counts <b>Always on</b> only. Flowing adds the ones that need hits, kills or a staggered target. Max adds your ability and blitz. Untick anything you don't keep running; set stacks with − and +.</p><div id="condTal"></div></section>
     <section class="cond-box"><h3>Blessings</h3><div class="seg slotseg cond-slot" role="group" aria-label="Weapon"></div><div id="condBl"></div></section>
   </div>
+  </div><div class="tst-right" id="tstRight"></div></div>
 </section>
 
 <div class="panel" id="panel-talents" role="tabpanel" aria-labelledby="tab-talents">
@@ -1936,6 +1975,7 @@ body:has(.sheet-bg:not([hidden])) .bl-toast{top:calc(12px + env(safe-area-inset-
     </details>
   </div>
 
+    <div class="atk-pick" id="atkPick"></div>
     <div class="toggles" style="margin-bottom:10px">
       <label class="chip"><input type="checkbox" id="weak"> Weakspot hit</label>
       <label class="chip"><input type="checkbox" id="crit"> Critical hit</label>
@@ -3405,6 +3445,8 @@ function drawSummary(){
  $("sumMeta").textContent=R?` + ${R.name}`:"";
  let ehp=null; try{drawStats(); ehp=window.LAST_EHP}catch(e){}
  const cell=g=>`<span class="st"><small>${g==="Elite"?"Elites":"Specialists"} · melee / ranged</small><b>${f(M&&M.g[g].n)} <i>/ ${f(R&&R.g[g].n)}</i></b><em>avg hits · ${ft(M&&M.g[g].t)} / ${ft(R&&R.g[g].t)} to kill</em></span>`;
+ window.LAST_SUM={sm:M&&M.g.Specialist.n,sr:R&&R.g.Specialist.n,em:M&&M.g.Elite.n,er:R&&R.g.Elite.n,ehp:ehp&&ehp.v};
+ try{drawDelta()}catch(e){}
  $("sumStats").innerHTML=cell("Specialist")+cell("Elite")+(ehp?`<span class="st ehp-st"><small>Effective health</small><b>${Math.round(ehp.v).toLocaleString()}</b><em>${ehp.w} wound${ehp.w>1?"s":""} · ${ehp.t} toughness · ${ehp.h} health</em></span>`:"");
 }
 
@@ -3447,7 +3489,9 @@ function drawMods(){
 $("addMod").onclick=()=>{state.mods.push({name:"",type:"dmg",target:"all",val:10});drawMods();calc()};
 
 /* ---- difficulty ---- */
-function drawDiff(){
+/* Auric and Havoc only (Jordan, 2 Dec). Builds and links saved on Uprising, Malice or Heresy open on Auric. */
+const normDiff=()=>{if(state&&state.diff!=="h"&&String(state.diff)!=="4")state.diff="4"};
+function drawDiff(){normDiff();
  $("diff").value=state.diff; $("rankWrap").hidden=state.diff!=="h"; $("rank").value=state.rank; $("rankLbl").textContent=state.rank;
  if(state.diff==="h"){const h=EN.havoc[state.rank-1];
   $("diffInfo").textContent=`Havoc ${state.rank}: ${({3:"Malice",4:"Heresy",5:"Damnation"})[h.challenge]} base health, +${Math.round(h.buff_elites*100)}% elites, +${Math.round(h.buff_specials*100)}% specialists, +${Math.round(h.buff_monsters*100)}% monstrosities, +${Math.round(h.buff_horde*100)}% horde.`}
@@ -3671,7 +3715,7 @@ function concNote(){const el=$("concNote"); if(!el)return;
  for(const [b,st] of Object.entries(m.bl||{}))if(st&&st.on&&p.bl.has(b))names.push(b);
  el.innerHTML=`✓ Concussive synergies applied <small>(melee${names.length?": "+names.map(esc).join(", "):"; no staggered bonuses picked yet"})</small>`;
 }
-function calc(){
+function calc(){normDiff();
   slotNote(); concNote(); specNote(); if(state.tab==="synergies")drawSynergies(); drawPel(); $("rollLbl").textContent=state.roll+"%";
 
  const HITS=["Body","Weakspot","Crit","Weakspot crit"];
@@ -4775,17 +4819,45 @@ $("copyEdit").onclick=()=>{const v=leaveView(); if(!v)return;
    Nothing is saved (save() returns while viewing) and Reset reloads the author's setup. Replaces "Customise" for visitors (2 Dec). ---- */
 let TESTING=false; const MOVED=[];
 function moveInto(node,dest){if(!node)return; const ph=document.createComment("cond"); node.before(ph); MOVED.push([ph,node]); dest.appendChild(node)}
+let BASE_SUM=null;
+/* the before/after line under the numbers: this sandbox vs the author's setup */
+function drawDelta(){const el=$("tstDelta"); if(!el)return;
+ if(!document.body.classList.contains("testing")||!BASE_SUM||!window.LAST_SUM){el.hidden=true;return}
+ const B=BASE_SUM, N=LAST_SUM, ok=x=>x!=null&&isFinite(x), f=x=>ok(x)?x.toFixed(1):"—", same=(a,b)=>!ok(a)||!ok(b)||Math.abs(a-b)<0.05;
+ /* fewer hits is better (green); more effective health is better */
+ const pair=(a,b,lowGood)=>same(a,b)?`<b>${f(b)}</b>`:`<b class="${(b<a)===lowGood?"up":"down"}">${f(a)}→${f(b)}</b>`;
+ const grp=(lab,m0,m1,r0,r1)=>same(m0,m1)&&same(r0,r1)?"":`${lab} ${pair(m0,m1,true)} / ${pair(r0,r1,true)}`;
+ const parts=[grp("Specialists",B.sm,N.sm,B.sr,N.sr),grp("Elites",B.em,N.em,B.er,N.er),
+  B.ehp&&N.ehp&&Math.abs(B.ehp-N.ehp)>=1?`Effective health <b class="${N.ehp>B.ehp?"up":"down"}">${Math.round(B.ehp)}→${Math.round(N.ehp)}</b>`:""].filter(Boolean);
+ el.innerHTML=parts.length?`<span class="tst-dl">Vs the author's setup</span> `+parts.join(" · "):"";
+ el.hidden=!parts.length; try{condTop()}catch(e){}}
+function testView(v){document.body.classList.toggle("tst-res",v==="res");
+ document.querySelectorAll(".tst-sw button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.tv===v)));
+ if(v==="res")try{drawOpenAnalysis()}catch(e){}
+ $("condSec").scrollIntoView({block:"start"})}
+document.querySelectorAll(".tst-sw button").forEach(b=>b.onclick=()=>testView(b.dataset.tv));
+function buildLine(){const nm=t=>{const n=state.picked.map(i=>NODE[i]).find(n=>n&&n.t===t); return n?((TAL[n.k]&&TAL[n.k].n)||n.k):null};
+ const M=(slotState("melee").mark)||"", R=(slotState("ranged").mark)||"";
+ const bits=[M&&`<b>${esc(M)}</b>`,R&&`<b>${esc(R)}</b>`,nm("keystone")&&`Keystone ${esc(nm("keystone"))}`,nm("ability")&&`Ability ${esc(nm("ability"))}`,nm("tactical")&&`Blitz ${esc(nm("tactical"))}`].filter(Boolean);
+ return bits.join(" · ")}
+/* single attack, as if repeated: one menu per weapon, all of its attacks grouped by type */
+function drawAtkPick(){const el=$("atkPick"); if(!el||!document.body.classList.contains("testing"))return; syncLo();
+ el.innerHTML=["melee","ranged"].map(sl=>{const o=sl===state.slot?state:(state.lo||{})[sl]; const w=o&&DB.find(x=>x.n===o.mark); if(!w)return "";
+  const x=w.x, ai=x[o.atk]?o.atk:0, vis=(a,i)=>!a.hid||i===ai, groups=[...new Set(x.filter(vis).map(a=>a.g))];
+  const opts=groups.map(g=>`<optgroup label="${esc(GROUP_LABEL[g]||g)}">${x.map((a,i)=>({a,i})).filter(q=>q.a.g===g&&vis(q.a,q.i)).map(q=>`<option value="${q.i}"${q.i===ai?" selected":""}>${esc(q.a.l)}</option>`).join("")}</optgroup>`).join("");
+  return `<label>${sl==="melee"?"Melee attack":"Ranged attack"}<select data-ap="${sl}">${opts}</select></label>`}).join("")+`<p class="hint">Each attack is counted as if you repeat it. Combos are coming in Phase II.</p>`;
+ el.querySelectorAll("select[data-ap]").forEach(sel=>sel.onchange=()=>{const sl=sel.dataset.ap, i=+sel.value; if(sl===state.slot)state.atk=i; else state.lo[sl]={...state.lo[sl],atk:i}; drawAttack(); calc()})}
+{const _da=drawAttack; drawAttack=function(){const r=_da.apply(this,arguments); try{drawAtkPick()}catch(e){} return r}}
+$("condBack").onclick=()=>setTesting(false);
 function setTesting(on){
  if(on===TESTING)return; TESTING=on; document.body.classList.toggle("testing",on);
- $("diff").querySelectorAll("option").forEach(o=>{o.hidden=on&&o.value!=="4"&&o.value!=="h"; o.disabled=o.hidden});
- if(on&&state.diff!=="h"&&+state.diff!==4){state.diff="4"; $("diff").value="4"; try{drawDiff()}catch(e){}}
- if(on){document.querySelectorAll(".mast .hdr-diff").forEach(n=>moveInto(n,$("condCtl"))); moveInto($("tActive"),$("condTal")); moveInto($("blessings"),$("condBl"))}
+ if(on){document.querySelectorAll(".mast .hdr-diff").forEach(n=>moveInto(n,$("condCtl"))); moveInto($("tActive"),$("condTal")); moveInto($("blessings"),$("condBl")); moveInto($("atkPick"),$("tstRight")); moveInto($("panel-results"),$("tstRight")); testView("cond"); document.body.classList.remove("tst-res")}
  else while(MOVED.length){const [ph,n]=MOVED.pop(); ph.replaceWith(n)}
  $("condSec").hidden=!on; condTop();
- if(VIEW&&!VIEW.preview){$("copyEdit").textContent=on?"Hide the test panel":"Test this build"; $("copyEdit").setAttribute("aria-pressed",String(on))}
- if(on){{const au=document.querySelector("#vbClass .by a,#vbClass .by"); $("condWho").textContent=au&&au.textContent.trim()?au.textContent.replace(/^by\s+/i,"").trim():"The author"} try{drawSlotSeg();drawActive();drawBlessings();addSteppers()}catch(e){console.error(e)} calc(); try{drawOpenAnalysis()}catch(e){} try{rankHold(); scheduleRank(true)}catch(e){}
+ if(VIEW&&!VIEW.preview){$("copyEdit").textContent=on?"Back to the build":"Test this build"; $("copyEdit").setAttribute("aria-pressed",String(on))}
+ if(on){{const au=document.querySelector("#vbClass .by a,#vbClass .by"); $("condWho").textContent=au&&au.textContent.trim()?au.textContent.replace(/^by\s+/i,"").trim():"The author"} $("condBuild").innerHTML=buildLine(); try{drawSlotSeg();drawActive();drawBlessings();addSteppers();drawAtkPick()}catch(e){console.error(e)} calc(); BASE_SUM=window.LAST_SUM?{...LAST_SUM}:null; drawDelta(); try{drawOpenAnalysis()}catch(e){} try{rankHold(); scheduleRank(true)}catch(e){}
   $("condSec").scrollIntoView({block:"start"}); $("condH").focus({preventScroll:true})}
- else {try{drawActive();drawBlessings()}catch(e){}}
+ else {try{drawActive();drawBlessings()}catch(e){} drawDelta(); document.body.classList.remove("tst-res"); window.scrollTo(0,0)}
 }
 /* the conditions bar sticks just under the top bar and the numbers bar */
 function condTop(){const sb=$("sumbar"), t=parseFloat(getComputedStyle(sb).top)||0; document.body.style.setProperty("--condTop",(t+sb.offsetHeight)+"px")}
