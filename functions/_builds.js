@@ -2,7 +2,7 @@
    and belong to accounts (see _auth.js). */
 import { BUILD_RE, TAGS, json } from "./_shared.js";
 
-export const CLASS_IDS = ["arbites", "skitarii", "veteran", "zealot", "ogryn", "psyker", "hivescum"];
+export const CLASS_IDS = ["arbites", "skitarii", "veteran", "zealot", "ogryn", "psyker", "hivescum", "novitiate"]; // novitiate: Sisters Novitiate, ready for launch on 7 Dec (the planner only sends it once the class is in CLASSES)
 export const ID_RE = /^[2-9a-km-zA-HJ-NP-Z]{8}$/;
 export const VOTER_RE = /^[A-Za-z0-9_-]{16,40}$/;
 const ALPH = "23456789abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ";
