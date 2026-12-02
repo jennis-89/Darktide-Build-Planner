@@ -190,7 +190,6 @@ details.prio summary:hover{color:var(--ink)}
 .rk.na{opacity:.6}
 .rk-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .rk-top button{padding:5px 12px;font-size:13px;background:var(--gold);border-color:var(--gold);color:#1b1505;font-weight:600}
-.snaps{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-bottom:14px}
 .snap{border:1px solid var(--line-soft);border-radius:10px;padding:11px 14px;background:var(--bg);font-size:13px;min-width:0;color:var(--ink-2)}
 .snap b{font-family:var(--f-display);font-weight:800;font-size:22px;color:var(--gold);margin-right:6px}
 .snap button{font-size:13px;padding:5px 10px}
@@ -322,7 +321,6 @@ button.apply.sm{padding:5px 12px}
 .empty-best{padding:28px 16px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:12px}
 .best details.prio{margin-top:20px;border-top:1px solid var(--line-soft);padding-top:14px}
 section.fold{padding:16px 22px}
-section.fold .snaps{margin-top:14px}
 @media (max-width:1000px){.bcards{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:900px){.best{padding:18px 16px}.best h2{font-size:32px}}
 
@@ -388,7 +386,6 @@ button.ccard:hover{border-color:var(--gold);background:var(--s2)}
 }
 @media (max-width:520px){
   .mod{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 64px 34px}.mod .m-name{grid-column:1/-1}
-  .snaps{grid-template-columns:minmax(0,1fr)}
 }
 @media (max-width:420px){.am-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* responsive fixes 30 Nov: stop long summaries and best-change cards widening the page on phones/tablets */
@@ -2107,16 +2104,6 @@ body:has(.sheet-bg:not([hidden])) .bl-toast{top:calc(12px + env(safe-area-inset-
   </details>
   <section class="fold">
     <details>
-      <summary>Compare two builds</summary>
-      <div class="snaps">
-        <div class="snap"><b>A</b> <span id="snapA"></span><div class="btn-row"><button type="button" id="saveA">Save current as A</button><button type="button" id="loadA">Load A</button></div></div>
-        <div class="snap"><b>B</b> <span id="snapB"></span><div class="btn-row"><button type="button" id="saveB">Save current as B</button><button type="button" id="loadB">Load B</button></div></div>
-      </div>
-      <div id="cmpOut"></div>
-    </details>
-  </section>
-  <section class="fold">
-    <details>
       <summary>How it's calculated</summary>
       <div class="formula" id="formula"></div>
       <ul>
@@ -3134,23 +3121,6 @@ const snapDesc=s=>{const ks=s.picked.map(i=>NODE[i]).filter(n=>n&&(n.t==="keysto
  const lo=s.lo||{}, nm=["melee","ranged"].map(sl=>lo[sl]?lo[sl].mark:(FAM[s.family]&&slotOfFam(s.family)===sl?s.mark:"")).filter(Boolean).map(x=>x.replace(/ (and|&) .*/,"")).join(" + ")||s.mark;
  return nm+(ks.length?" · "+ks.join(", "):"")};
 function snapshot(){syncLo();const s=structuredClone(state);delete s.snaps;return s}
-function drawCompare(){
- const sn=state.snaps||{};
- $("snapA").textContent=sn.A?snapDesc(sn.A):"Not saved yet"; $("snapB").textContent=sn.B?snapDesc(sn.B):"Not saved yet";
- $("loadA").disabled=!sn.A; $("loadB").disabled=!sn.B;
- if(!sn.A||!sn.B){$("cmpOut").innerHTML=`<p class="hint" style="margin:0">Save two builds to compare them side by side. Each save keeps both weapons with their attacks, blessings and perks, plus your talents.</p>`;return}
- const ctx=sn=>({...sn,diff:state.diff,rank:state.rank,w:state.w,combat:state.combat,weak:state.weak,crit:state.crit});
- const ofSlot=(src,sl)=>{const keep=state, x=structuredClone(src); state=x; try{loadSlot(sl)}finally{state=keep} return FAM[x.family]&&slotOfFam(x.family)===sl?x:null};
- const ev={}; for(const sl of ["melee","ranged"])for(const k of ["A","B"]){const x=ofSlot(ctx(sn[k]),sl); ev[sl+k]=x?withState(x,evalAll):null}
- const cell=(a,b)=>{if(!a||!b)return `<td class="n sep">—</td><td class="n">—</td>`; return `<td class="n sep">${isFinite(a.n)?a.n:"—"}</td><td class="n ${b.n<a.n?"gain":b.n>a.n?"over":""}">${isFinite(b.n)?b.n:"—"}</td>`};
- let rows="";
- for(const g of GROUPS){const rs=EN.rows.filter(r=>r.g===g&&grpOk(g)); if(!rs.length)continue;
-  rows+=`<tr class="grp"><td colspan="5">${g}</td></tr>`;
-  for(const r of rs)rows+=`<tr><td class="en">${esc(r.n)}</td>${cell(ev.meleeA&&ev.meleeA[r.k],ev.meleeB&&ev.meleeB[r.k])}${cell(ev.rangedA&&ev.rangedA[r.k],ev.rangedB&&ev.rangedB[r.k])}</tr>`}
- const vd=(sl,lab)=>{const a=ev[sl+"A"],b=ev[sl+"B"]; if(!a||!b)return ""; const c=compareEval(a,b), bk=compareEval(b,a);
-  return `<p class="cmp-verdict">${lab}: ${c.bpN===0&&bk.bpN===0?"A and B are the same.":`B needs fewer hits on <b>${c.bpN}</b> enemies; A needs fewer on <b>${bk.bpN}</b>.`}</p>`};
- $("cmpOut").innerHTML=`${vd("melee","Melee")}${vd("ranged","Ranged")}<div class="bp-box"><table class="bp bp2"><thead><tr><th rowspan="2">Enemy</th><th colspan="2" class="bp-slot sep">Melee</th><th colspan="2" class="bp-slot sep">Ranged</th></tr><tr><th class="sep">A</th><th>B</th><th class="sep">A</th><th>B</th></tr></thead><tbody>${rows}</tbody></table></div>`;
-}
 function drawWeights(){
  const w=W();
  $("wGrid").innerHTML=GROUPS.map(g=>`<div><label for="w-${g}">${g}</label><input id="w-${g}" type="number" inputmode="decimal" min="0" step="0.5" value="${w[g]}"></div>`).join("");
@@ -3159,10 +3129,6 @@ function drawWeights(){
 function drawSpeed(){
 
 }
-$("saveA").onclick=()=>{state.snaps={...(state.snaps||{}),A:snapshot()};calc()};
-$("saveB").onclick=()=>{state.snaps={...(state.snaps||{}),B:snapshot()};calc()};
-function loadSnap(k){const s=state.snaps&&state.snaps[k]; if(!s)return; const snaps=state.snaps; state={...structuredClone(s),snaps}; redrawAll()}
-$("loadA").onclick=()=>loadSnap("A"); $("loadB").onclick=()=>loadSnap("B");
 function redrawAll(){drawSlotSeg();try{drawGCards()}catch(e){}drawCombat();drawFamily();drawMark();drawAttack();drawBlessings();drawPerks();drawMods();drawTree();drawActive();drawWeights();drawSpeed();drawDiff();drawFilter();drawWeights();drawSpeed();
  ["weak","crit","spec"].forEach(id=>$(id).checked=!!state[id]); $("roll").value=state.roll; calc()}
 
@@ -3883,7 +3849,7 @@ damage = Unarmoured damage for this hit type
 rended AM = AM + rending          (rending + brittleness ≤ 40%, total ≤ 100%)
             any part above 100% counts at 25%
             Maniac, Flak, Unyielding, Carapace only`;
- drawCompare(); scheduleRank(); drawSummary();
+ scheduleRank(); drawSummary();
  save();
 }
 showTab(location.hash.slice(1)||state.tab||"talents");
