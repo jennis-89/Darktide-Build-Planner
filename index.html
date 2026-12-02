@@ -203,16 +203,16 @@ details.prio summary:hover{color:var(--ink)}
 .tree-tools button{font-size:13px;padding:6px 12px}
 .tree-box{overflow-x:auto;overflow-y:hidden;border:1px solid var(--line-soft);border-radius:10px;background:var(--bg);overscroll-behavior:contain}
 #treeSvg{display:block;width:100%;height:auto;min-width:340px}
-#treeSvg .links line{stroke:var(--line);stroke-width:5}
-#treeSvg .links line.lon{stroke:var(--gold);stroke-width:7}
+:is(#treeSvg,.cmp-svg) .links line{stroke:var(--line);stroke-width:5}
+:is(#treeSvg,.cmp-svg) .links line.lon{stroke:var(--gold);stroke-width:7}
 #treeSvg g.tn{cursor:pointer}
-#treeSvg g.tn > :first-child{stroke-width:5}
-#treeSvg g.lk > :first-child{fill:var(--s1);stroke:var(--line)}
-#treeSvg g.av > :first-child{fill:var(--s2);stroke:var(--gold)}
-#treeSvg g.on > :first-child{fill:var(--gold);stroke:var(--gold)}
+:is(#treeSvg,.cmp-svg) g.tn > :first-child{stroke-width:5}
+:is(#treeSvg,.cmp-svg) g.lk > :first-child{fill:var(--s1);stroke:var(--line)}
+:is(#treeSvg,.cmp-svg) g.av > :first-child{fill:var(--s2);stroke:var(--gold)}
+:is(#treeSvg,.cmp-svg) g.on > :first-child{fill:var(--gold);stroke:var(--gold)}
 #treeSvg g.tn:hover > :first-child,#treeSvg g.tn:focus-visible > :first-child{stroke:var(--ink);stroke-width:8}
 #treeSvg g.tn:focus{outline:none}
-#treeSvg .pip{fill:var(--lost);stroke:var(--bg);stroke-width:3}
+:is(#treeSvg,.cmp-svg) .pip{fill:var(--lost);stroke:var(--bg);stroke-width:3}
 .tree-info{font-size:14px;color:var(--ink-2);min-height:58px;border-left:3px solid var(--gold);padding:4px 0 4px 12px}
 .tree-info .muted{color:var(--muted)} .warnTxt{color:var(--lost);font-weight:600}
 .tree-key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--muted);margin-top:10px;align-items:center}
@@ -579,36 +579,36 @@ button{border-radius:2px}
 .tree-box{background:radial-gradient(800px 500px at 50% 0,rgba(255,255,255,.03),transparent),color-mix(in srgb,var(--bg) 70%,black)}
 
 /* ---------- talent tree: Darktide node colour key ---------- */
-#treeSvg .links line{stroke:var(--line);stroke-width:4}
-#treeSvg .links line.lon{stroke:var(--gold-hi);stroke-width:6;filter:drop-shadow(0 0 6px var(--gold))}
-#treeSvg g.tn{--nc:#4d7fc4}
-#treeSvg g.t-stat{--nc:#7f8a99}
-#treeSvg g.t-ability_modifier,#treeSvg g.t-keystone_modifier{--nc:#c9a24f}
-#treeSvg g.t-keystone{--nc:#9a5fd0}
-#treeSvg g.t-ability{--nc:#e0582f}
-#treeSvg g.t-tactical{--nc:#5fae63}
-#treeSvg g.t-aura{--nc:#5fb7b0}
-#treeSvg g.t-start{--nc:var(--gold)}
-#treeSvg g.lk > :first-child{fill:var(--s1);stroke:color-mix(in srgb,var(--nc) 35%,var(--line))}
-#treeSvg g.av > :first-child{fill:color-mix(in srgb,var(--nc) 18%,var(--s1));stroke:var(--nc)}
-#treeSvg g.on > :first-child{fill:var(--nc);stroke:var(--gold-hi);filter:drop-shadow(0 0 10px var(--nc))}
+:is(#treeSvg,.cmp-svg) .links line{stroke:var(--line);stroke-width:4}
+:is(#treeSvg,.cmp-svg) .links line.lon{stroke:var(--gold-hi);stroke-width:6;filter:drop-shadow(0 0 6px var(--gold))}
+:is(#treeSvg,.cmp-svg) g.tn{--nc:#4d7fc4}
+:is(#treeSvg,.cmp-svg) g.t-stat{--nc:#7f8a99}
+:is(#treeSvg,.cmp-svg) g.t-ability_modifier,:is(#treeSvg,.cmp-svg) g.t-keystone_modifier{--nc:#c9a24f}
+:is(#treeSvg,.cmp-svg) g.t-keystone{--nc:#9a5fd0}
+:is(#treeSvg,.cmp-svg) g.t-ability{--nc:#e0582f}
+:is(#treeSvg,.cmp-svg) g.t-tactical{--nc:#5fae63}
+:is(#treeSvg,.cmp-svg) g.t-aura{--nc:#5fb7b0}
+:is(#treeSvg,.cmp-svg) g.t-start{--nc:var(--gold)}
+:is(#treeSvg,.cmp-svg) g.lk > :first-child{fill:var(--s1);stroke:color-mix(in srgb,var(--nc) 35%,var(--line))}
+:is(#treeSvg,.cmp-svg) g.av > :first-child{fill:color-mix(in srgb,var(--nc) 18%,var(--s1));stroke:var(--nc)}
+:is(#treeSvg,.cmp-svg) g.on > :first-child{fill:var(--nc);stroke:var(--gold-hi);filter:drop-shadow(0 0 10px var(--nc))}
 #treeSvg g.tn:hover > :first-child,#treeSvg g.tn:focus-visible > :first-child{stroke:var(--ink)}
 .tree-key i.k-c{border-radius:2px;border:0}
 
 
 /* ---------- talent tree with in-game icons (icons + frames via Games Lantern's export of the game textures) ---------- */
-#treeSvg.icons .links line{stroke:#0f0e0c;stroke-width:5;filter:none}
-#treeSvg.icons .links line.lon{stroke:#e0faff;stroke-width:5;filter:drop-shadow(0 0 4px rgba(224,250,255,.7))}
-#treeSvg.icons g.ti .hit{fill:transparent;stroke:none}
-#treeSvg.icons g.ti > :first-child{fill:transparent!important;stroke:none!important;filter:none!important}
-#treeSvg.icons g.ti.lk .ic{filter:brightness(.3)}
-#treeSvg.icons g.ti.av .ic{filter:brightness(.55) saturate(.8)}
-#treeSvg.icons g.ti.lk .fr{filter:brightness(.7)}
-#treeSvg.icons g.ti.on .fr{filter:drop-shadow(0 0 3px #e0faff)}
-#treeSvg.icons g.ti.av .fr{filter:drop-shadow(0 0 3px rgba(217,184,120,.8))}
+:is(#treeSvg,.cmp-svg).icons .links line{stroke:#0f0e0c;stroke-width:5;filter:none}
+:is(#treeSvg,.cmp-svg).icons .links line.lon{stroke:#e0faff;stroke-width:5;filter:drop-shadow(0 0 4px rgba(224,250,255,.7))}
+:is(#treeSvg,.cmp-svg).icons g.ti .hit{fill:transparent;stroke:none}
+:is(#treeSvg,.cmp-svg).icons g.ti > :first-child{fill:transparent!important;stroke:none!important;filter:none!important}
+:is(#treeSvg,.cmp-svg).icons g.ti.lk .ic{filter:brightness(.3)}
+:is(#treeSvg,.cmp-svg).icons g.ti.av .ic{filter:brightness(.55) saturate(.8)}
+:is(#treeSvg,.cmp-svg).icons g.ti.lk .fr{filter:brightness(.7)}
+:is(#treeSvg,.cmp-svg).icons g.ti.on .fr{filter:drop-shadow(0 0 3px #e0faff)}
+:is(#treeSvg,.cmp-svg).icons g.ti.av .fr{filter:drop-shadow(0 0 3px rgba(217,184,120,.8))}
 #treeSvg.icons g.ti:hover .ic,#treeSvg.icons g.ti:focus-visible .ic{filter:none}
 #treeSvg.icons g.ti:hover .fr,#treeSvg.icons g.ti:focus-visible .fr{filter:drop-shadow(0 0 6px #e0faff)}
-#treeSvg.icons .pip{stroke-width:3}
+:is(#treeSvg,.cmp-svg).icons .pip{stroke-width:3}
 body[data-cls=arbites] .tree-box{background:radial-gradient(700px 600px at 50% 20%,rgba(60,120,140,.18),transparent 70%),linear-gradient(180deg,#0c1218,#070a0e)}
 body[data-cls=skitarii] .tree-box{background:radial-gradient(700px 520px at 50% 45%,rgba(63,216,255,.12),transparent 70%),radial-gradient(900px 300px at 50% 110%,rgba(255,122,40,.10),transparent 70%),linear-gradient(180deg,#140d0c,#0a0707)}
 body[data-cls=veteran] .tree-box{background:radial-gradient(700px 520px at 50% 30%,rgba(110,130,150,.14),transparent 70%),radial-gradient(800px 300px at 50% 110%,rgba(242,166,58,.10),transparent 70%),linear-gradient(180deg,#12140f,#0a0b08)}
@@ -1544,10 +1544,18 @@ body.comparing #copyEdit,body.comparing #vbCmp,body.comparing #vbVote,body.compa
 .cmp-tbl ul{margin:0;padding:0 0 0 16px}
 .cmp-vd{margin:0 0 12px;font-size:15px}
 .cmp-vd b{color:var(--ink)}
-.cmp-tal{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px}
-.cmp-tal h4{margin:0 0 6px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
-.cmp-tal ul{margin:0;padding:0 0 0 18px;font-size:14px}
-.cmp-tal li{margin:3px 0}
+.cmp-trees{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:10px}
+.cmp-trees figure{margin:0;min-width:0}
+.cmp-trees figcaption{display:flex;align-items:center;gap:8px;margin:0 0 6px;font-size:14px;min-width:0}
+.cmp-trees figcaption span.t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cmp-trees .tree-box{overflow:hidden}
+.cmp-svg{display:block;width:100%;height:auto}
+.cmp-svg g.tn{cursor:default}
+.cmp-svg .ring{fill:none;stroke-width:9;stroke-dasharray:18 10}
+.cmp-svg.a .ring{stroke:var(--gold)} .cmp-svg.b .ring{stroke:var(--ink-2,#c7bfad)}
+.cmp-key{display:flex;flex-wrap:wrap;gap:6px 16px;margin:6px 0 0;font-size:13px;color:var(--muted)}
+.cmp-key i{display:inline-block;width:14px;height:14px;border-radius:50%;border:3px dashed var(--gold);vertical-align:-3px;margin-right:6px}
+.cmp-key i.b{border-color:var(--ink-2,#c7bfad)}
 .cmp-links{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
 .cp-cmp{display:inline-flex;align-items:center;justify-content:center;width:max-content;min-height:36px;padding:0 14px;margin-top:8px;font-size:13px}
 .cp-cmp[aria-pressed=true]{background:var(--gold);color:var(--bg);border-color:var(--gold)}
@@ -5411,12 +5419,22 @@ function drawCmp(){
   ${[0,1,2].map(i=>lrow(`Curio ${i+1}`,LA.cur[i],LB.cur[i],ccell)).join("")}</tbody></table></div></section>`;
  /* talents */
  const TA=cmpTalents(SA), TB=cmpTalents(SB);
- const keyRows=Object.keys(TA.key).map(k=>lrow(k,TA.key[k],TB.key[k],v=>v&&v.length?esc(v.join(", ")):"—")).join("");
  const onlyA=[...TA.all].filter(([k])=>!TB.all.has(k)).map(([,n])=>n), onlyB=[...TB.all].filter(([k])=>!TA.all.has(k)).map(([,n])=>n), both=[...TA.all].filter(([k])=>TB.all.has(k)).length;
- const ul=L=>L.length?`<ul>${L.sort().map(n=>`<li>${esc(n)}</li>`).join("")}</ul>`:`<p class="hint" style="margin:0">None</p>`;
- const tal=`<section class="cmp-sec"><h3>Talents</h3><div class="mv-box"><table class="cmp-tbl">${head}<tbody>${keyRows}</tbody></table></div>
-  <p class="hint">${both} talent${both===1?"":"s"} in both builds.</p>
-  <div class="cmp-tal"><div><h4>Only in A (${onlyA.length})</h4>${ul(onlyA)}</div><div><h4>Only in B (${onlyB.length})</h4>${ul(onlyB)}</div></div></section>`;
+ const treeOf=(S,only,tag)=>{const keep=state.picked; let P; state.picked=[...(S.picked||[])];
+  try{P=pickedSet()}finally{state.picked=keep}
+  let lines=""; for(const n of TREE.nodes)for(const ch of n.ch){const c=NODE[ch];lines+=`<line class="${P.has(n.i)&&P.has(ch)?"lon":""}" x1="${n.x}" y1="${n.y}" x2="${c.x}" y2="${c.y}"/>`}
+  const keep2=state.picked; state.picked=[...(S.picked||[])]; let nodes;
+  try{nodes=TREE.nodes.map(n=>nodeSvg(n,P)).join("")}finally{state.picked=keep2}
+  nodes=nodes.replace(/clip-path="url\(#clip-/g,`clip-path="url(#${tag}-clip-`).replace(/tabindex="0" role="button" aria-pressed="(true|false)"/g,'tabindex="-1"').replace(/ role="button"/g,"").replace(/ aria-pressed="(true|false)"/g,"");
+  const dd=$("treeSvg").querySelector("defs"), defs=cls.icons&&dd?dd.outerHTML.replace(/id="clip-/g,`id="${tag}-clip-`):"";
+  const rings=TREE.nodes.filter(n=>only.has(n.k)).map(n=>`<circle class="ring" cx="${n.x}" cy="${n.y}" r="${n.t==="keystone"||n.t==="ability"?78:n.t==="stat"?48:62}"/>`).join("");
+  return `<svg class="cmp-svg${cls.icons?" icons":""} ${tag}" viewBox="${$("treeSvg").getAttribute("viewBox")}" role="img" aria-label="Talent tree of build ${tag.toUpperCase()}">${defs}<g class="links">${lines}</g>${nodes}${rings}</svg>`};
+ const onlyAk=new Set([...TA.all.keys()].filter(k=>!TB.all.has(k))), onlyBk=new Set([...TB.all.keys()].filter(k=>!TA.all.has(k)));
+ const tal=`<section class="cmp-sec"><h3>Talents</h3>
+  <p class="hint" style="margin:0">${both} talent${both===1?"":"s"} in both builds · ${onlyA.length} only in A · ${onlyB.length} only in B.</p>
+  <div class="cmp-trees"><figure><figcaption><span class="cmp-ab a">A</span><span class="t">${nA}</span></figcaption><div class="tree-box">${treeOf(SA,onlyAk,"a")}</div></figure>
+  <figure><figcaption><span class="cmp-ab b">B</span><span class="t">${nB}</span></figcaption><div class="tree-box">${treeOf(SB,onlyBk,"b")}</div></figure></div>
+  <p class="cmp-key"><span><i></i>Only in A</span><span><i class="b"></i>Only in B</span></p></section>`;
  /* breakpoints, per enemy */
  const cell=(a,b)=>{if(!a||!b)return `<td class="n sep">—</td><td class="n">—</td>`; return `<td class="n sep">${isFinite(a.n)?a.n:"—"}</td><td class="n ${b.n<a.n?"gain":b.n>a.n?"over":""}">${isFinite(b.n)?b.n:"—"}</td>`};
  let rows=""; for(const G of GROUPS){const rs=EN.rows.filter(r=>r.g===G&&grpOk(G)); if(!rs.length)continue;
