@@ -1518,6 +1518,55 @@ body:not(.tst-res) .tst-end{display:none!important}
 @media (min-width:1100px){.tst-end{display:none!important}}
 .best .bcard.first{border-color:var(--line);background:color-mix(in srgb,var(--gold) 7%,transparent)}
 @media (max-width:400px){.mv-tbl{font-size:13px}.mv-tbl thead th:first-child,.mv-tbl tbody th{width:30%}.mv-tbl th,.mv-tbl td{padding:8px 4px}.mv-w{font-size:12px}}
+/* Compare two listed builds (roadmap Phase I, 2 Dec) */
+body.comparing #panel-talents,body.comparing #panel-gear,body.comparing #panel-curios,body.comparing #panel-results,body.comparing #condSec,body.comparing .sumbar,body.comparing .tabs{display:none!important}
+body.comparing #copyEdit,body.comparing #vbCmp,body.comparing #vbVote,body.comparing #vbReport,body.comparing #vbEdit{display:none!important}
+.cmp{margin:16px 0 0;background:none;border:0;padding:0;box-shadow:none}
+.cmp::before,.cmp::after,.cmp-sec::before,.cmp-sec::after{display:none}
+.cmp-head{padding:16px 18px;border:1px solid var(--line);border-radius:8px;background:var(--s1)}
+.cmp-head h2{margin:0 0 12px;font-size:18px}
+.cmp-pick{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center}
+.cmp-pick label{display:flex;align-items:center;gap:8px;min-width:0}
+.cmp-pick select{flex:1;min-width:0;min-height:44px}
+.cmp-ab{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;font-weight:700;font-size:14px;flex:0 0 28px}
+.cmp-ab.a{background:var(--gold);color:var(--bg)} .cmp-ab.b{background:var(--ink-2,#c7bfad);color:var(--bg)}
+.cmp-cond{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin-top:14px}
+.cmp-cond label{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+.cmp-cond select{min-height:40px}
+.cmp-cond .hint{flex-basis:100%;margin:0}
+.cmp-sec{margin:18px 0 0;padding:16px 18px;border:1px solid var(--line);border-radius:8px;background:var(--s1)}
+.cmp-sec h3{margin:0 0 10px;font-size:16px}
+.cmp-tbl{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.cmp-tbl th,.cmp-tbl td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.cmp-tbl thead th{font-size:13px;color:var(--muted);font-weight:600}
+.cmp-tbl tbody th{font-weight:500;color:var(--muted);width:24%}
+.cmp-tbl td{width:38%;color:var(--ink)}
+.cmp-tbl td.win{color:var(--won);font-weight:600}
+.cmp-tbl td.diff{background:color-mix(in srgb,var(--gold) 7%,transparent)}
+.cmp-tbl small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.cmp-tbl ul{margin:0;padding:0 0 0 16px}
+.cmp-vd{margin:0 0 12px;font-size:15px}
+.cmp-vd b{color:var(--ink)}
+.cmp-tal{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px}
+.cmp-tal h4{margin:0 0 6px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.cmp-tal ul{margin:0;padding:0 0 0 18px;font-size:14px}
+.cmp-tal li{margin:3px 0}
+.cmp-links{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.cp-cmp{display:inline-flex;align-items:center;justify-content:center;width:max-content;min-height:36px;padding:0 14px;margin-top:8px;font-size:13px}
+.cp-cmp[aria-pressed=true]{background:var(--gold);color:var(--bg);border-color:var(--gold)}
+.cp-cmpbar{position:sticky;bottom:12px;z-index:8;display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:14px 0 0;padding:12px 16px;border:1px solid var(--gold);border-radius:8px;background:var(--s1);box-shadow:0 8px 24px rgba(0,0,0,.45)}
+.cp-cmpbar span{flex:1 1 220px;font-size:14px}
+.cp-cmpbar button{min-height:44px}
+@media (max-width:640px){
+ .cmp-pick{grid-template-columns:1fr}
+ .cmp-pick #cmpSwap{justify-self:start}
+ .cmp-head,.cmp-sec{padding:14px}
+ .cmp-tbl th,.cmp-tbl td{padding:8px 6px;font-size:13px}
+ .cmp-tbl tbody th{width:28%}
+ .cp-cmp{min-height:44px}
+ #cmpCombat button{min-height:44px}
+}
+
 /* Moving around: melee vs ranged (Analysis > Stats) */
 .mv-sec{grid-column:1/-1}
 .mv-box{overflow-x:auto}
@@ -1815,6 +1864,7 @@ body:has(.sheet-bg:not([hidden])) .bl-toast{top:calc(12px + env(safe-area-inset-
       <input type="search" id="cpQ" placeholder="Search builds" aria-label="Search builds" maxlength="40">
     </div>
     <ol class="cp-rows" id="cpRows"></ol>
+    <div class="cp-cmpbar" id="cpCmpBar" role="region" aria-label="Compare" hidden><span id="cpCmpTxt"></span><button type="button" class="primary" id="cpCmpGo">Compare</button><button type="button" class="chg sm" id="cpCmpClear">Clear</button></div>
     <div class="cp-empty" id="cpEmpty" hidden></div>
     <button type="button" id="cpMore" class="cp-more" hidden>Show more</button>
   </section>
@@ -1872,7 +1922,7 @@ body:has(.sheet-bg:not([hidden])) .bl-toast{top:calc(12px + env(safe-area-inset-
 <div id="viewBar" class="viewbar" hidden>
   <div class="vb-in">
     <div class="vb-text"><p class="vb-kicker" id="vbClass"></p><h2 id="vbTitle" tabindex="-1"></h2><div class="vb-tags" id="vbTags"></div><p id="vbDesc"></p></div>
-    <div class="vb-act"><span class="vote vb-vote" id="vbVote" role="group" aria-label="Votes" hidden></span><button type="button" class="vb-edit" id="vbEdit" hidden>Edit your build</button><button type="button" class="vb-link" id="vbLink" hidden>Copy link</button><button type="button" class="vb-report" id="vbReport" hidden>Report</button><button type="button" class="primary" id="copyEdit">Customise</button><button type="button" class="chg" id="viewClose">Close</button></div>
+    <div class="vb-act"><span class="vote vb-vote" id="vbVote" role="group" aria-label="Votes" hidden></span><button type="button" class="vb-edit" id="vbEdit" hidden>Edit your build</button><button type="button" class="vb-link" id="vbLink" hidden>Copy link</button><button type="button" class="vb-cmp chg" id="vbCmp" hidden>Compare with…</button><button type="button" class="vb-report" id="vbReport" hidden>Report</button><button type="button" class="primary" id="copyEdit">Customise</button><button type="button" class="chg" id="viewClose">Close</button></div>
   </div>
 </div>
 <div class="sumbar" id="sumbar">
@@ -1905,6 +1955,23 @@ body:has(.sheet-bg:not([hidden])) .bl-toast{top:calc(12px + env(safe-area-inset-
   </div>
   </div><div class="tst-right" id="tstRight"></div></div>
   <div class="tst-end"><button type="button" class="primary" id="tstToCond">Change conditions</button><p class="hint">Back to the Conditions side.</p></div>
+</section>
+
+<section class="cmp" id="cmpSec" aria-labelledby="cmpH" hidden>
+  <div class="cmp-head">
+    <h2 id="cmpH">Compare two builds</h2>
+    <div class="cmp-pick">
+      <label><span class="cmp-ab a">A</span><select id="cmpSelA" aria-label="Build A"></select></label>
+      <button type="button" class="chg sm" id="cmpSwap" aria-label="Swap A and B">⇄ Swap</button>
+      <label><span class="cmp-ab b">B</span><select id="cmpSelB" aria-label="Build B"></select></label>
+    </div>
+    <div class="cmp-cond" role="group" aria-label="Conditions for both builds">
+      <label>Difficulty <select id="cmpDiff"><option value="4">Damnation / Auric</option><option value="h">Havoc</option></select></label>
+      <span class="seg" id="cmpCombat" role="group" aria-label="Combat"><button type="button" data-cs="cold" aria-pressed="false">Cold</button><button type="button" data-cs="flow" aria-pressed="true">Flowing</button><button type="button" data-cs="max" aria-pressed="false">Max</button></span>
+      <p class="hint">Both builds use the same conditions. Each keeps its own weapons, blessings, perks, curios and talents.</p>
+    </div>
+  </div>
+  <div id="cmpOut2" aria-live="polite"></div>
 </section>
 
 <div class="panel" id="panel-talents" role="tabpanel" aria-labelledby="tab-talents">
@@ -4920,6 +4987,7 @@ $("viewClose").onclick=()=>{const v=leaveView(); if(v&&v.preview){useClass(v.c);
 document.addEventListener("click",e=>{if(!document.body.classList.contains("viewing"))return;
  if(e.target.closest(VIEW_OK))return;
  if(TESTING&&e.target.closest("#condSec,#panel-results"))return;
+ if(document.body.classList.contains("comparing")&&e.target.closest("#cmpSec"))return; /* build compare controls */
  if(e.target.closest("#app button,#app input,#app select,#app textarea,#app label,#treeSvg g.tn,#app .gcard,#app .cur-grid")){e.preventDefault();e.stopImmediatePropagation()}},true);
 document.addEventListener("keydown",e=>{if(!document.body.classList.contains("viewing"))return;
  if((e.key==="Enter"||e.key===" ")&&e.target.closest("#treeSvg g.tn")){e.preventDefault();e.stopImmediatePropagation()}},true);
@@ -5217,7 +5285,7 @@ function voteHtml(b){const v=LS.get(VOTES,{})[b.id]||0, t=esc(b.t), tip=`${b.up}
 function rowHtml(b,showCls){
  return `<li class="cp-row" data-id="${b.id}"><span class="vote" role="group" aria-label="Votes">${voteHtml(b)}</span>
   <a class="cp-main" href="?l=${b.id}" data-open="${b.id}"><span class="cp-t">${esc(b.t)}</span>${b.d?`<span class="cp-d">${esc(b.d)}</span>`:""}<span class="cp-w">${showCls?esc(cname(b.c))+(b.w?" · ":""):""}${esc(b.w||"")}</span>${b.g.length?`<span class="cp-tags">${b.g.map(k=>`<span class="tag">${esc(tagName(k))}</span>`).join("")}</span>`:""}</a>
-  <span class="cp-meta">${showCls?"":authorHtml(b.author,b.c)}<span>${b.updated>b.created+3600?"updated "+ago(b.updated):ago(b.created)} · ${b.opens} view${b.opens===1?"":"s"}</span></span></li>`}
+  <span class="cp-meta">${showCls?"":authorHtml(b.author,b.c)}<span>${b.updated>b.created+3600?"updated "+ago(b.updated):ago(b.created)} · ${b.opens} view${b.opens===1?"":"s"}</span>${showCls?"":`<button type="button" class="cp-cmp chg" data-cmp="${b.id}" data-t="${esc(b.t)}" aria-pressed="${(BL.cmp||[]).some(x=>x.id===b.id)}" aria-label="Compare ${esc(b.t)}">Compare</button>`}</span></li>`}
 async function vote(id,v,box){
  const votes=LS.get(VOTES,{}), old=votes[id]||0, nv=old===v?0:v;
  const sc=box.querySelector(".vscore"), before=+sc.textContent;
@@ -5267,6 +5335,133 @@ $("vbLink").onclick=async()=>{if(!VIEW||!VIEW.listed)return; const url=listUrl(V
 $("vbEdit").onclick=()=>{if(!VIEW||!VIEW.listed)return; const L=VIEW.listed; leaveView(); editSaved(L.id)};
 $("vbReport").onclick=()=>{if(VIEW&&VIEW.listed)openReport("build",VIEW.listed.id,VIEW.listed.t)};
 
+/* ---- Compare two listed builds (roadmap Phase I "Build compare", 2 Dec) ----
+   Opens build A as a view (so the class context is loaded and nothing is saved), hides the build panels, and scores A and B
+   under the same conditions with the planner's own maths: avg hits on specialists and elites, time to kill, effective health,
+   the breakpoint table, loadout and talent differences. Same class only. ?cmp=A,B links can be shared. */
+const CMP={a:null,b:null,list:[],diff:"4",combat:"flow"};
+BL.cmp=BL.cmp||[];
+function paintCmpBar(){const bar=$("cpCmpBar"); if(!bar)return; const L=BL.cmp;
+ bar.hidden=!L.length;
+ $("cpCmpTxt").innerHTML=L.length===1?`<b>${esc(L[0].t)}</b> picked. Pick one more build to compare.`:L.length===2?`<b>${esc(L[0].t)}</b> vs <b>${esc(L[1].t)}</b>`:"";
+ $("cpCmpGo").disabled=L.length<2;
+ document.querySelectorAll(".cp-cmp").forEach(b=>b.setAttribute("aria-pressed",String(L.some(x=>x.id===b.dataset.cmp))))}
+document.addEventListener("click",e=>{const b=e.target.closest(".cp-cmp"); if(!b)return; e.preventDefault();
+ const id=b.dataset.cmp, L=BL.cmp, i=L.findIndex(x=>x.id===id);
+ if(i>=0)L.splice(i,1); else {L.push({id,t:b.dataset.t}); if(L.length>2)L.shift()}
+ paintCmpBar()});
+$("cpCmpClear").onclick=()=>{BL.cmp=[]; paintCmpBar()};
+$("cpCmpGo").onclick=()=>{if(BL.cmp.length===2)openCompare(BL.cmp[0].id,BL.cmp[1].id,true)};
+{const _sc=showClassPage; showClassPage=function(c){if(BL.c!==c)BL.cmp=[]; const r=_sc.apply(this,arguments); try{paintCmpBar()}catch(e){} return r}}
+{const _ll=loadList; loadList=async function(){const r=await _ll.apply(this,arguments); try{paintCmpBar()}catch(e){} return r}}
+
+async function fetchBuild(id){const r=await api("GET","/api/builds/"+encodeURIComponent(id)); if(!r.ok)return null;
+ try{const u=await unpack(r.j.b); return {id,c:u.c,s:u.s,t:r.j.t,g:r.j.g,d:r.j.d,author:r.j.author,B:r.j}}catch(e){return null}}
+async function openCompare(idA,idB,push){
+ const nav=NAV;
+ const [A,B]=await Promise.all([fetchBuild(idA),fetchBuild(idB)]);
+ if(nav!==NAV)return false;
+ if(!A||!B){note("One of those builds isn't available any more."); return false}
+ if(A.c!==B.c){note("Builds can only be compared within the same class."); return false}
+ if(!ME.ready)await loadMe();
+ enterView(A.c,{...A.s},{t:`${A.t} vs ${B.t}`,g:[],d:""},false);
+ VIEW.listed={...A.B,c:A.c}; VIEW.cmp=true;
+ CMP.a=A; CMP.b=B;
+ document.body.classList.add("comparing"); $("cmpSec").hidden=false;
+ $("vbClass").innerHTML=[esc(CLASSES[A.c].full||cname(A.c)),"Build compare"].join(" · ");
+ ["vbVote","vbEdit","vbLink","vbReport","vbCmp"].forEach(id=>$(id).hidden=true);
+ setUrl("cmp="+idA+","+idB,push); document.title=`${A.t} vs ${B.t} · ${cname(A.c)} · ${BASE_TITLE}`;
+ await cmpList(A.c); drawCmp(); focusTo($("cmpH")); window.scrollTo(0,0); return true}
+async function cmpList(c){const r=await api("GET","/api/builds?"+new URLSearchParams({c,sort:"top",offset:0}));
+ const L=(r.ok?r.j.builds:[]).map(b=>({id:b.id,t:b.t,by:b.author&&b.author.name}));
+ for(const X of [CMP.a,CMP.b])if(X&&!L.some(x=>x.id===X.id))L.unshift({id:X.id,t:X.t,by:X.author&&X.author.name});
+ CMP.list=L;
+ const opts=sel=>L.map(x=>`<option value="${x.id}"${x.id===sel?" selected":""}>${esc(x.t)}${x.by?" · "+esc(x.by):""}</option>`).join("");
+ $("cmpSelA").innerHTML=opts(CMP.a.id); $("cmpSelB").innerHTML=opts(CMP.b.id)}
+$("cmpSelA").onchange=()=>{const v=$("cmpSelA").value; if(v===CMP.b.id){openCompare(v,CMP.a.id,false)} else openCompare(v,CMP.b.id,false)};
+$("cmpSelB").onchange=()=>{const v=$("cmpSelB").value; if(v===CMP.a.id){openCompare(CMP.b.id,v,false)} else openCompare(CMP.a.id,v,false)};
+$("cmpSwap").onclick=()=>openCompare(CMP.b.id,CMP.a.id,false);
+$("cmpDiff").onchange=()=>{CMP.diff=$("cmpDiff").value; drawCmp()};
+$("cmpCombat").onclick=e=>{const b=e.target.closest("button[data-cs]"); if(!b)return; CMP.combat=b.dataset.cs;
+ $("cmpCombat").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x===b))); drawCmp()};
+$("vbCmp").onclick=async()=>{if(!VIEW||!VIEW.listed)return; const c=VIEW.listed.c, me=VIEW.listed.id;
+ const r=await api("GET","/api/builds?"+new URLSearchParams({c,sort:"top",offset:0})); const other=r.ok&&r.j.builds.find(b=>b.id!==me);
+ if(!other){note(`There's no other public ${cname(c)} build to compare with yet.`); return}
+ openCompare(me,other.id,true)};
+{const _lv=leaveView; leaveView=function(){document.body.classList.remove("comparing"); $("cmpSec").hidden=true; return _lv.apply(this,arguments)}}
+{const _ol=openListed; openListed=async function(){const ok=await _ol.apply(this,arguments); if(ok&&VIEW&&VIEW.listed&&!VIEW.cmp){$("vbCmp").hidden=!(VIEW.listed.vis==="public"&&!VIEW.listed.hidden)} return ok}}
+
+function cmpState(X){const s=structuredClone(X.s); s.diff=CMP.diff; s.combat=CMP.combat; s.weak=false; s.crit=false; s.w=state.w;
+ if(s.diff==="h"&&!s.rank)s.rank=state.rank||40; return s}
+function cmpSlot(src,sl){const keep=state, x=structuredClone(src); state=x; try{loadSlot(sl)}finally{state=keep} return FAM[x.family]&&slotOfFam(x.family)===sl?x:null}
+function cmpScore(S){const out={};
+ for(const sl of ["melee","ranged"]){const x=cmpSlot(S,sl); if(!x){out[sl]=null;continue}
+  out[sl]=withState(x,()=>{const ev=evalAll(), g={};
+   for(const G of ["Specialist","Elite"]){const rs=EN.rows.filter(r=>r.g===G).map(r=>ev[r.k]).filter(v=>isFinite(v.n)), tt=rs.filter(v=>isFinite(v.ttk));
+    g[G]={n:rs.length?rs.reduce((a,v)=>a+v.n,0)/rs.length:Infinity,t:tt.length?tt.reduce((a,v)=>a+v.ttk,0)/tt.length:Infinity}}
+   return {ev,g,w:weapon().n}})}
+ try{out.ehp=withState(S,()=>{drawStats(); return window.LAST_EHP?{...window.LAST_EHP}:null})}catch(e){out.ehp=null}
+ return out}
+function cmpLoadout(S){const o=sl=>{const x=cmpSlot(S,sl); if(!x)return null; const w=sl===x.slot?x:(x.lo||{})[sl]||x;
+  return {mark:w.mark, bl:chosenBl(w), perks:perkMods(w).map(perkTxt)}};
+ const cur=(Array.isArray(S.cur)?S.cur:[]).map(c=>{const B=CUR_BLESS[c.b]; const bv=B?Math.max(B.min,Math.min(B.max,c.bv??B.max)):null;
+  return {b:B?`+${bv}${B.unit} ${B.d}`:"No blessing", p:c.p.filter(p=>CUR_PERKS[p.k]).map(p=>`${CUR_PERKS[p.k].n} +${CUR_PERKS[p.k].t[3]}%`)}});
+ return {melee:o("melee"),ranged:o("ranged"),cur}}
+function cmpTalents(S){const nodes=(S.picked||[]).map(i=>NODE[i]).filter(Boolean), nm=n=>info(n).n;
+ const one=t=>nodes.filter(n=>n.t===t).map(nm);
+ return {key:{Ability:one("ability"),Blitz:one("tactical"),Aura:one("aura"),Keystone:one("keystone")},all:new Map(nodes.map(n=>[n.k,nm(n)]))}}
+function drawCmp(){
+ if(!CMP.a||!CMP.b)return;
+ const SA=cmpState(CMP.a), SB=cmpState(CMP.b);
+ const A=cmpScore(SA), B=cmpScore(SB);
+ try{drawStats()}catch(e){}
+ const f1=x=>x!=null&&isFinite(x)?x.toFixed(1):"—", ft=x=>x!=null&&isFinite(x)?x.toFixed(1)+"s":"—";
+ const nA=esc(CMP.a.t), nB=esc(CMP.b.t);
+ const row=(lab,a,b,fmt,lowGood,sub)=>{const ok=a!=null&&b!=null&&isFinite(a)&&isFinite(b), d=ok&&Math.abs(a-b)>1e-6, aw=d&&((a<b)===lowGood), bw=d&&!aw;
+  return `<tr><th scope="row">${lab}${sub?`<small>${sub}</small>`:""}</th><td class="${aw?"win":""}">${fmt(a)}${aw?' <span class="mv-vh"> (better)</span>':""}</td><td class="${bw?"win":""}">${fmt(b)}${bw?' <span class="mv-vh"> (better)</span>':""}</td></tr>`};
+ const g=(X,sl,G,k)=>X[sl]&&X[sl].g[G][k];
+ const head=`<thead><tr><th></th><th scope="col"><span class="cmp-ab a">A</span> ${nA}</th><th scope="col"><span class="cmp-ab b">B</span> ${nB}</th></tr></thead>`;
+ /* verdict: breakpoints won per slot */
+ const vd=sl=>{const a=A[sl],b=B[sl]; if(!a||!b)return ""; const c=compareEval(a.ev,b.ev), k=compareEval(b.ev,a.ev);
+  return `<p class="cmp-vd">${sl==="melee"?"Melee":"Ranged"}: ${c.bpN===0&&k.bpN===0?"A and B hit the same breakpoints.":`<b>B</b> needs fewer hits on <b>${c.bpN}</b> enemies; <b>A</b> needs fewer on <b>${k.bpN}</b>.`}</p>`};
+ const sum=`<section class="cmp-sec"><h3>At a glance</h3>${vd("melee")}${vd("ranged")}
+  <div class="mv-box"><table class="cmp-tbl">${head}<tbody>
+  ${row("Specialists, melee",g(A,"melee","Specialist","n"),g(B,"melee","Specialist","n"),f1,true,"avg hits to kill")}
+  ${row("Specialists, ranged",g(A,"ranged","Specialist","n"),g(B,"ranged","Specialist","n"),f1,true,"avg hits to kill")}
+  ${row("Elites, melee",g(A,"melee","Elite","n"),g(B,"melee","Elite","n"),f1,true,"avg hits to kill")}
+  ${row("Elites, ranged",g(A,"ranged","Elite","n"),g(B,"ranged","Elite","n"),f1,true,"avg hits to kill")}
+  ${row("Elites, melee time",g(A,"melee","Elite","t"),g(B,"melee","Elite","t"),ft,true,"avg time to kill")}
+  ${row("Elites, ranged time",g(A,"ranged","Elite","t"),g(B,"ranged","Elite","t"),ft,true,"avg time to kill")}
+  ${row("Effective health",A.ehp&&A.ehp.v,B.ehp&&B.ehp.v,x=>x!=null&&isFinite(x)?Math.round(x).toLocaleString():"—",false,A.ehp&&B.ehp?`${A.ehp.t} / ${B.ehp.t} toughness · ${A.ehp.h} / ${B.ehp.h} health`:"")}
+  </tbody></table></div></section>`;
+ /* loadout */
+ const LA=cmpLoadout(SA), LB=cmpLoadout(SB);
+ const wcell=w=>w?`${esc(w.mark)}<small>${w.bl.length?esc(w.bl.join(" · ")):"No blessings"}</small><small>${w.perks.length?esc(w.perks.join(" · ")):"No perks"}</small>`:"—";
+ const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+ const lrow=(lab,a,b,html)=>`<tr><th scope="row">${lab}</th><td class="${same(a,b)?"":"diff"}">${html(a)}</td><td class="${same(a,b)?"":"diff"}">${html(b)}</td></tr>`;
+ const ccell=c=>c?`${esc(c.b)}<small>${c.p.length?esc(c.p.join(" · ")):"No perks"}</small>`:"—";
+ const load=`<section class="cmp-sec"><h3>Weapons and curios</h3><p class="hint" style="margin:0 0 8px">Tinted rows differ between the two builds.</p><div class="mv-box"><table class="cmp-tbl">${head}<tbody>
+  ${lrow("Melee",LA.melee,LB.melee,wcell)}${lrow("Ranged",LA.ranged,LB.ranged,wcell)}
+  ${[0,1,2].map(i=>lrow(`Curio ${i+1}`,LA.cur[i],LB.cur[i],ccell)).join("")}</tbody></table></div></section>`;
+ /* talents */
+ const TA=cmpTalents(SA), TB=cmpTalents(SB);
+ const keyRows=Object.keys(TA.key).map(k=>lrow(k,TA.key[k],TB.key[k],v=>v&&v.length?esc(v.join(", ")):"—")).join("");
+ const onlyA=[...TA.all].filter(([k])=>!TB.all.has(k)).map(([,n])=>n), onlyB=[...TB.all].filter(([k])=>!TA.all.has(k)).map(([,n])=>n), both=[...TA.all].filter(([k])=>TB.all.has(k)).length;
+ const ul=L=>L.length?`<ul>${L.sort().map(n=>`<li>${esc(n)}</li>`).join("")}</ul>`:`<p class="hint" style="margin:0">None</p>`;
+ const tal=`<section class="cmp-sec"><h3>Talents</h3><div class="mv-box"><table class="cmp-tbl">${head}<tbody>${keyRows}</tbody></table></div>
+  <p class="hint">${both} talent${both===1?"":"s"} in both builds.</p>
+  <div class="cmp-tal"><div><h4>Only in A (${onlyA.length})</h4>${ul(onlyA)}</div><div><h4>Only in B (${onlyB.length})</h4>${ul(onlyB)}</div></div></section>`;
+ /* breakpoints, per enemy */
+ const cell=(a,b)=>{if(!a||!b)return `<td class="n sep">—</td><td class="n">—</td>`; return `<td class="n sep">${isFinite(a.n)?a.n:"—"}</td><td class="n ${b.n<a.n?"gain":b.n>a.n?"over":""}">${isFinite(b.n)?b.n:"—"}</td>`};
+ let rows=""; for(const G of GROUPS){const rs=EN.rows.filter(r=>r.g===G&&grpOk(G)); if(!rs.length)continue;
+  rows+=`<tr class="grp"><td colspan="5">${G}</td></tr>`;
+  for(const r of rs)rows+=`<tr><td class="en">${esc(r.n)}</td>${cell(A.melee&&A.melee.ev[r.k],B.melee&&B.melee.ev[r.k])}${cell(A.ranged&&A.ranged.ev[r.k],B.ranged&&B.ranged.ev[r.k])}</tr>`}
+ const bp=`<section class="cmp-sec"><h3>Breakpoints: hits to kill</h3><p class="hint" style="margin:0 0 8px">Body hits, no crits, each build's chosen attack repeated. Green under B means B needs fewer hits than A; red means more.</p>
+  <div class="bp-box"><table class="bp bp2"><thead><tr><th rowspan="2">Enemy</th><th colspan="2" class="bp-slot sep">Melee</th><th colspan="2" class="bp-slot sep">Ranged</th></tr><tr><th class="sep">A</th><th>B</th><th class="sep">A</th><th>B</th></tr></thead><tbody>${rows}</tbody></table></div></section>`;
+ const links=`<div class="cmp-links"><a class="chg" href="?l=${CMP.a.id}" data-open="${CMP.a.id}">Open A: ${nA}</a><a class="chg" href="?l=${CMP.b.id}" data-open="${CMP.b.id}">Open B: ${nB}</a></div>`;
+ $("cmpOut2").innerHTML=sum+load+tal+bp+links;
+ $("cmpDiff").value=CMP.diff;
+}
 async function editSaved(id){
  if(!ME.builds)await loadMyBuilds(); const m=myBuild(id); if(!m){note("That isn't one of your builds."); return}
  if(m.hidden){note("A moderator has hidden this build, so it can't be changed."); return}
@@ -5520,6 +5715,7 @@ async function route(){const q=new URLSearchParams(location.search);
   if(lg==="ok"){await loadMe(); if(ME.user){loadMyBuilds(); toast(`Logged in as ${esc(selfLabel(ME.user))}.`,4000)}}
   else toast(esc({off:"Discord login isn't switched on yet.",cancelled:"Login cancelled.",failed:"Couldn't log in with Discord. Try again."}[lg]||"Couldn't log in."),6000)}
  if(q.get("resume")&&CLASSES[q.get("resume")]){const c=q.get("resume"), share=q.get("share"); setUrl("",false); useClass(c); if(share){if(!ME.ready)await loadMe(); openShare()} return}
+ if(q.get("cmp")){const [a,b]=(q.get("cmp")||"").split(","); if(!a||!b||!await openCompare(a,b,false)){setUrl("",false); showFront()} return}
  if(q.get("l")){if(!await openListed(q.get("l"),false)){setUrl("",false); showFront()} return}
  if(q.get("class")&&CLASSES[q.get("class")]){showClassPage(q.get("class"),false); return}
  if(q.has("mine"))return showMyPage(false);
@@ -5531,6 +5727,7 @@ window.addEventListener("popstate",()=>{const q=new URLSearchParams(location.sea
  if(q.get("class")&&CLASSES[q.get("class")])showClassPage(q.get("class"),false);
  else if(q.has("mine"))showMyPage(false); else if(q.has("profile"))showProfile(false); else if(q.has("mod"))showMod(false);
  else if(q.get("u"))showUser(q.get("u"),false);
+ else if(q.get("cmp")){const [a,b]=q.get("cmp").split(","); openCompare(a,b,false)}
  else if(q.get("l"))openListed(q.get("l"),false);
  else if(document.body.classList.contains("cpage")||document.body.classList.contains("mypage")||(VIEW&&VIEW.listed)){if(VIEW)leaveView(); showFront()}});
 apiMode().then(m=>{if(m==="live"||m==="sample")loadMe().then(()=>{if(ME.user)loadMyBuilds().then(()=>{if(!$("clsPage").hidden&&BL.c)paintContinue(BL.c)})})});
