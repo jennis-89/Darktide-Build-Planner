@@ -30,7 +30,7 @@ CREATE TABLE IF NOT EXISTS bans (discord_id TEXT PRIMARY KEY, reason TEXT NOT NU
 CREATE TABLE IF NOT EXISTS builds (
   id        TEXT PRIMARY KEY,              -- 8-character code, used in ?l= links
   owner     TEXT NOT NULL,                 -- users.uid
-  cls       TEXT NOT NULL,                 -- arbites, skitarii, veteran, zealot, ogryn, psyker, hivescum
+  cls       TEXT NOT NULL,                 -- arbites, skitarii, veteran, zealot, ogryn, psyker, hivescum, novitiate
   b         TEXT NOT NULL,                 -- packed build, same format as ?b= links
   t         TEXT NOT NULL,                 -- title
   d         TEXT NOT NULL DEFAULT '',      -- one-line description
