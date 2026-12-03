@@ -1854,7 +1854,7 @@ body.viewing .boot-load,body.cpage .boot-load,body.mypage .boot-load,body.compar
 .cgrid>.ccard{content-visibility:auto;contain-intrinsic-size:auto 420px}
 /* the top bar lines up with the page column on pages that have room for it */
 @media (min-width:901px) and (max-width:1919px){
-  body[data-cls=front] .topbar .mast,body.cpage .topbar .mast,body.mypage .topbar .mast,body.viewing .topbar .mast{max-width:1180px}
+  body:not([data-cls]) .topbar .mast,body[data-cls=front] .topbar .mast,body.cpage .topbar .mast,body.mypage .topbar .mast,body.viewing .topbar .mast{max-width:1180px}
 }
 /* one footer on every page */
 .site-foot{max-width:1180px;margin:40px auto 0;padding:22px max(28px,env(safe-area-inset-left,0px)) 40px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;font-size:14px;color:var(--muted)}
@@ -2009,3 +2009,7 @@ body.viewing:not(.testing) #panel-curios .lead,body.viewing:not(.testing) #panel
 /* both weapons named at the top of a shared build */
 .vd-load{display:flex;flex-wrap:wrap;gap:2px 16px;margin:0 0 8px;font-size:14px;line-height:1.4;color:var(--ink)}
 .vd-load i{font-style:normal;font:600 11.5px var(--f-ui);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-right:5px}
+/* final pass: the weapon line is for phones (wider screens name both weapons in the bar below); tidy wraps */
+.vd-load{display:none}
+.vb-verdict .vd-main{display:block;text-wrap:balance}
+@media (max-width:700px){.vd-load{display:flex}.sum-verdict .vd-as{display:block;margin:2px 0 0}}
