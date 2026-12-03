@@ -5,7 +5,7 @@
 /* an address that points at a page (a build, a class, a comparison) holds the home picker back and shows a loading line until that page is drawn */
 if(location.search||location.hash.length>1)document.documentElement.classList.add("deep");
 (function(){var q=location.search, h=document.head, L=function(a){var l=document.createElement("link"); for(var k in a)l.setAttribute(k,a[k]); h.appendChild(l)};
- if(q||location.hash.length>1)["assets/db.76ef73b23b.js","assets/app-main.js?v=2749855f3b","assets/app-community.js?v=0508a0d548"].forEach(function(u){L({rel:"preload",as:"script",href:u})});
+ if(q||location.hash.length>1)["assets/db.76ef73b23b.js","assets/app-main.js?v=23b3b90970","assets/app-community.js?v=d4c0456961"].forEach(function(u){L({rel:"preload",as:"script",href:u})});
  var m=/[?&]class=([a-z]+)/.exec(q), B={arbites:"arbitrator",skitarii:"skitarii",veteran:"veteran",zealot:"zealot",ogryn:"ogryn",psyker:"psyker",hivescum:"hivescum"};
  if(m&&B[m[1]])L({rel:"preload",as:"image",href:"assets/"+B[m[1]]+"_banner.webp",imagesrcset:"assets/"+B[m[1]]+"_banner-560.webp 560w, assets/"+B[m[1]]+"_banner-800.webp 800w, assets/"+B[m[1]]+"_banner.webp 1108w",imagesizes:"(max-width:640px) calc(100vw - 32px), min(1124px, 100vw - 48px)"})})();</script>
 <link rel="preload" as="font" type="font/woff2" crossorigin href="assets/fonts/barlow-latin-400-normal.woff2">
@@ -19,7 +19,7 @@ if(location.search||location.hash.length>1)document.documentElement.classList.ad
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#11151b">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2311151b'/%3E%3Crect x='10' y='10' width='12' height='12' fill='none' stroke='%23c9a24f' stroke-width='2.5' transform='rotate(45 16 16)'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="assets/app.css?v=9723ec1bbb">
+<link rel="stylesheet" href="assets/app.css?v=e3ef01fbbf">
 </head>
 <body>
 
@@ -130,7 +130,7 @@ if(location.search||location.hash.length>1)document.documentElement.classList.ad
       <div class="seg" role="group" aria-label="Sort builds" id="cpSort"><button type="button" data-sort="top" aria-pressed="true">Top</button><button type="button" data-sort="new" aria-pressed="false">New</button><button type="button" data-sort="trending" aria-pressed="false">Trending</button></div>
       <select id="cpTag" aria-label="Filter by tag"><option value="">All tags</option></select>
       <input type="search" id="cpQ" placeholder="Search builds" aria-label="Search builds" maxlength="40">
-      <label class="cp-cur"><input type="checkbox" id="cpCur"> <span>Current patch only</span></label>
+      <label class="cp-cur"><input type="checkbox" id="cpCur"> <span>Hide builds from before patch 1.13.0</span></label>
     </div>
     <ol class="cp-rows" id="cpRows"></ol>
     <div class="cp-cmpbar" id="cpCmpBar" role="region" aria-label="Compare" hidden><span id="cpCmpTxt"></span><button type="button" class="primary" id="cpCmpGo">Compare</button><button type="button" class="chg sm" id="cpCmpClear">Clear</button></div>
@@ -261,7 +261,7 @@ if(location.search||location.hash.length>1)document.documentElement.classList.ad
   <div class="stack side">
     <section id="nodeSec">
       <h2>Selected node <button type="button" class="node-x chg" id="nodeX">Close</button></h2>
-      <div class="tree-info" id="treeInfo" aria-live="polite">Tap a node to pick it. Hover or focus a node to read it. Nodes with a red dot change damage, attack speed, crit chance or cleave.</div>
+      <div class="tree-info" id="treeInfo" aria-live="polite">Click a talent to pick it. Hover or focus one to read it. Talents with a red dot change damage, attack speed, crit chance or cleave.</div>
     </section>
     <section>
       <h2 class="h2s">Picked talents that change damage, speed or crits</h2>
@@ -413,7 +413,7 @@ if(location.search||location.hash.length>1)document.documentElement.classList.ad
 </div>
 </div>
 </div>
-<div class="view-end" id="viewEnd" hidden><div class="ve-in"><p>That's the whole build.</p><div class="ve-act"><button type="button" class="primary" id="veTest">Test this build</button><button type="button" class="chg" id="veMore">More builds</button><button type="button" class="chg" id="veTop">Back to top</button></div></div></div>
+<div class="view-end" id="viewEnd" hidden><div class="ve-in"><p>That's the whole build. <span id="veHint">Test this build lets you change the combat conditions and lists the best changes to make.</span></p><div class="ve-act"><button type="button" class="primary" id="veTest">Test this build</button><button type="button" class="chg" id="veMore">More builds</button><button type="button" class="chg" id="veTop">Back to top</button></div></div></div>
 
 </div>
 
@@ -430,7 +430,7 @@ if(location.search||location.hash.length>1)document.documentElement.classList.ad
    browser between visits. On the home page the class picker is already drawn, so they wait until the browser is idle or
    the visitor first touches the page; on every other address they start at once. They run in this order, one task each. */
 (function(){
- var FILES=["assets/db.76ef73b23b.js","assets/app-main.js?v=2749855f3b","assets/app-community.js?v=0508a0d548"], started=false;
+ var FILES=["assets/db.76ef73b23b.js","assets/app-main.js?v=23b3b90970","assets/app-community.js?v=d4c0456961"], started=false;
  function fail(){var n=document.getElementById("bootErr"), l=document.getElementById("bootLoad"); if(l)l.style.display="none"; if(n){n.hidden=false; n.scrollIntoView({block:"start"})}}
  function boot(){ if(started)return; started=true;
   FILES.forEach(function(src,k){var s=document.createElement("script"); s.src=src; s.async=false; s.onerror=fail;

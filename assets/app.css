@@ -2013,3 +2013,36 @@ body.viewing:not(.testing) #panel-curios .lead,body.viewing:not(.testing) #panel
 .vd-load{display:none}
 .vb-verdict .vd-main{display:block;text-wrap:balance}
 @media (max-width:700px){.vd-load{display:flex}.sum-verdict .vd-as{display:block;margin:2px 0 0}}
+/* a swipe or wheel that starts on the talent tree scrolls the page; only sideways panning stays inside the tree */
+.tree-box,.tree-box.zoom,.tree-box.big,.tree-box[data-touch]{overscroll-behavior-y:auto!important;overscroll-behavior-x:contain}
+
+/* phone editor: the weapon name, verdict and last-change lines scroll away; only the number tiles and tabs stay pinned */
+@media (max-width:700px){
+  body:not(.viewing) .sum-inner>.sum-build{order:1}
+  body:not(.viewing) .sum-inner>.sum-verdict{order:2}
+  body:not(.viewing) .sum-inner>.tst-delta{order:3}
+  body:not(.viewing) .sum-inner>.sum-stats{order:4}
+  body:not(.viewing) .sum-inner>.tabs{order:5}
+  body:not(.viewing) .sumbar{top:calc(0px - var(--sb-off,0px))!important}
+}
+/* Test this build beside the conditions column: the results column is too narrow for both weapons' tables, so use the Melee / Ranged switch */
+@media (min-width:1100px) and (max-width:1699px){
+  body.testing .bp-sw{display:inline-flex}
+  body.testing .bp-box.show-m [data-s=r],body.testing .bp-box.show-r [data-s=m]{display:none}
+}
+body.testing .ve-in #veHint{display:none}
+
+/* a build re-checked by its author is tagged differently from one saved on the current patch */
+.pchip.chk{border-style:dashed}
+.my-acts button[data-my="check"].arm{border-color:var(--gold);color:var(--gold-hi,#e3c487)}
+
+/* talent description in the list: its own full-width line right after the tapped name */
+.tl-chips li.tl-desc{flex:0 0 100%;margin:2px 0 4px!important;padding:10px 12px;border:1px solid var(--line-soft);border-radius:var(--rad);font-size:14px;line-height:1.45;color:var(--ink)}
+/* touch: underlined terms and stat sliders get a finger-sized hit area without changing the layout */
+@media (pointer:coarse){
+  .term{position:relative}
+  .term::after{content:"";position:absolute;inset:-14px -6px}
+  .gc-bar input[type=range]{height:36px;margin:0}
+  .gc-bar input[type=range]::-webkit-slider-thumb{width:18px;height:26px;margin-top:-11px;border-radius:3px}
+  .gc-bar input[type=range]::-moz-range-thumb{width:18px;height:26px;border-radius:3px}
+}

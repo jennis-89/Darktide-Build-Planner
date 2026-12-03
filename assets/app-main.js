@@ -913,25 +913,25 @@ async function rankInto(listId,leadId,pause){
  $(listId).innerHTML=res.length?`<ol class="bcards">${top.map((r,i)=>`<li class="bcard${i===0?" first":""}">
    <div class="bc-n">${i+1}</div>
    <div class="bc-main">
-    <div class="bc-top"><div><span class="bl-kind">${r.kind}</span>${syn(r)}<h3 class="bc-name">${esc(r.name)}</h3></div><button type="button" class="apply" data-i="${i}" >${VIEW?"Try it":"Apply"}</button></div>
+    <div class="bc-top"><div><span class="bl-kind">${r.kind}</span>${syn(r)}<h3 class="bc-name">${esc(r.name)}</h3></div><button type="button" class="apply" data-i="${i}" aria-label="${VIEW?"Try it:":"Apply"} ${esc(r.name)}">${VIEW?"Try it":"Apply"}</button></div>
     <p class="bc-big">Removes a hit on <b>${r.bpN}</b> ${r.bpN===1?"enemy":"enemies"}</p>
     ${r.worseN.length?`<p class="bc-cost">Adds a hit on <b>${r.worseN.length}</b>: ${esc(r.worseN.slice(0,3).join(", "))}${r.worseN.length>3?"…":""}</p>`:""}
     <div class="bc-gs">${gsum(r)}</div>
-    <div class="hchips">${r.hits.map((h,j)=>chip(h,j>=6)).join("")}${r.hits.length>6?`<button type="button" class="hmore" aria-expanded="false" data-more="+${r.hits.length-6} more">+${r.hits.length-6} more</button>`:""}</div>
+    <div class="hchips">${r.hits.map((h,j)=>chip(h,j>=6)).join("")}${r.hits.length>6?`<button type="button" class="hmore" aria-expanded="false" aria-label="+${r.hits.length-6} more enemies for ${esc(r.name)}" data-for="${esc(r.name)}" data-more="+${r.hits.length-6} more">+${r.hits.length-6} more</button>`:""}</div>
     ${notes(r)}
    </div></li>`).join("")}</ol>`+
   (rest.length?`<details class="also-d"><summary>${rest.length} more for this weapon</summary><ol class="brest" start="4">${rest.map((r,j)=>{const i=j+3;return `<li class="bline">
    <span class="bl-n">${i+1}</span>
    <div class="bl-mid"><div><span class="bl-kind">${r.kind}</span> <b>${esc(r.name)}</b>${syn(r)}</div>
     <div class="bl-sub">−1 hit on ${r.bpN} · ${GROUPS.filter(g=>r.gs[g]).map(g=>r.gs[g]+" "+g.toLowerCase()).join(", ")}${r.worseN.length?` · <span class="over">+1 hit on ${r.worseN.length}</span>`:""}${r.notes.length?" · "+esc(r.notes.join(" · ")):""}</div></div>
-   <button type="button" class="apply sm" data-i="${i}" >${VIEW?"Try it":"Apply"}</button></li>`}).join("")}</ol></details>`:""):
+   <button type="button" class="apply sm" data-i="${i}" aria-label="${VIEW?"Try it:":"Apply"} ${esc(r.name)}">${VIEW?"Try it":"Apply"}</button></li>`}).join("")}</ol></details>`:""):
   `<p class="empty-best">Nothing left for this weapon and attack removes a hit. Try another attack or difficulty.</p>`;
  $(listId).querySelectorAll("button[data-i]").forEach(b=>b.onclick=()=>{res[+b.dataset.i].apply();redrawAll()});
 }
 
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("button.hmore"); if(!b)return;
  const open=b.getAttribute("aria-expanded")!=="true"; b.setAttribute("aria-expanded",String(open));
- [...b.parentNode.querySelectorAll(".hchip")].slice(6).forEach(c=>c.hidden=!open); b.textContent=open?"Show fewer":b.dataset.more});
+ [...b.parentNode.querySelectorAll(".hchip")].slice(6).forEach(c=>c.hidden=!open); b.textContent=open?"Show fewer":b.dataset.more; b.setAttribute("aria-label",(open?"Show fewer":b.dataset.more)+" enemies for "+(b.dataset.for||"this change"))});
 /* ---- two weapon slots: the active one lives in the top-level state fields; the other is kept in state.lo ---- */
 const WK=["family","mark","atk","roll","bl","mods","pel","stats","blSel"];
 const slotOfFam=f=>FAM[f]&&FAM[f][0].t==="Melee"?"melee":"ranged";
@@ -1701,7 +1701,7 @@ function calc(){normDiff();
   }
  }
  $("bpBody").innerHTML=html;
- $("bpBody").querySelectorAll("tr[data-k]").forEach(tr=>{tr.tabIndex=0;tr.setAttribute("aria-expanded",state.open&&tr.dataset.k===state.enemy);const go=()=>{if(state.enemy===tr.dataset.k)state.open=!state.open;else{state.enemy=tr.dataset.k;state.open=true}calc()};tr.onclick=go;tr.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();go()}}});
+ $("bpBody").querySelectorAll("tr[data-k]").forEach(tr=>{tr.tabIndex=0;/* the row whose breakdown is open is the current one (aria-expanded is not allowed on a plain table row) */ if(state.open&&tr.dataset.k===state.enemy)tr.setAttribute("aria-current","true");const go=()=>{if(state.enemy===tr.dataset.k)state.open=!state.open;else{state.enemy=tr.dataset.k;state.open=true}calc()};tr.onclick=go;tr.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();go()}}});
  /* single target readout, once per weapon */
  const detailFor=u=>{
  const en=EN.rows.find(r=>r.k===state.enemy)||EN.rows[0], hp=enemyHP(en), ec=ectx(en), main=zoneOf(en).name.toLowerCase();
@@ -2493,7 +2493,7 @@ function useClass(id){
  $("treeSvg").setAttribute("viewBox",cls.vb||`${Math.min(...xs)-90} ${Math.min(...ys)-90} ${Math.max(...xs)-Math.min(...xs)+180} ${Math.max(...ys)-Math.min(...ys)+180}`);
  $("front").hidden=true; $("app").hidden=false; document.body.dataset.cls=id; drawHero();
  drawPresets(); redrawAll(); drawFilter(); showTab(state.tab||"talents"); save();
- $("treeInfo").textContent="Tap a node to pick it. Hover or focus a node to read it. Nodes with a red dot change damage, attack speed, crit chance or cleave.";
+ $("treeInfo").textContent=(matchMedia("(pointer:coarse)").matches?"Tap a talent to pick it and read what it does; tap it again to remove it.":"Click a talent to pick it. Hover or focus one to read it.")+" Talents with a red dot change damage, attack speed, crit chance or cleave.";
  loadPack(cls);
 }
 function showFront(){
@@ -2658,7 +2658,7 @@ function moveInto(node,dest){if(!node)return; const ph=document.createComment("c
 let BASE_SUM=null;
 /* the before/after line under the numbers: this sandbox vs the author's setup */
 let EDIT_PREV=null, EDIT_CUR=null, EDIT_FOR=null;
-function drawDelta(){const el=$("tstDelta"); if(!el)return;
+function drawDelta(){try{sumPin()}catch(e){} const el=$("tstDelta"); if(!el)return;
  const testing=document.body.classList.contains("testing"), viewing=document.body.classList.contains("viewing");
  /* in the editor the line compares with the numbers before your last change */
  if(!viewing&&window.LAST_SUM){const N=LAST_SUM, key=x=>JSON.stringify(x);
@@ -2774,13 +2774,13 @@ const isOld=b=>patchInfo(freshT(b)).old;
 function patchChip(b,btn){if(typeof b==="number")b={updated:b};
  const rc=recheckT(b), i=patchInfo(freshT(b)), tag=btn?'button type="button" data-term="patch" aria-haspopup="dialog"':"span";
  const lab=i.old?`Before patch ${i.since}`:rc&&patchInfo(b.updated).old?`Re-checked for patch ${i.v||DATA_PATCH}`:`Patch ${i.v||DATA_PATCH}`;
- return `<${tag} class="pchip${i.old?" old":""}${btn?" pchip-btn":""}">${lab}</${btn?"button":"span"}>`}
+ return `<${tag} class="pchip${i.old?" old":""}${!i.old&&rc&&patchInfo(b.updated).old?" chk":""}${btn?" pchip-btn":""}">${lab}</${btn?"button":"span"}>`}
 /* "author re-checked 3 Dec 2026", when that happened after the last save */
 const recheckText=b=>recheckT(b)?`author re-checked ${fmtDay(recheckT(b))}`:"";
 /* the sentence under an older build: the maths is current, the picks may not be */
 function patchNote(b){if(typeof b==="number")b={updated:b}; const t=b.updated, i=patchInfo(t); if(!i.old)return "";
  if(!isOld(b))return `Saved on ${fmtDay(t)}, before balance patch ${i.since}. Its author looked at it again on ${fmtDay(recheckT(b))} and left the picks as they are. The numbers use current game data (patch ${DATA_PATCH}).`;
- return `Saved on ${fmtDay(t)}, before balance patch ${i.since}. The numbers here use current game data (patch ${DATA_PATCH}), so the maths is right, but some picks may no longer be the best.`}
+ return `Saved on ${fmtDay(t)}, before balance patch ${i.since}. The numbers here use current game data (patch ${DATA_PATCH}), so the maths is right, but some picks may no longer be the best. Test this build lists the best changes on current data.`}
 
 /* the conditions every number on the page assumes */
 function condText(){const d=$("diff"), c=document.querySelector('#combat button[aria-pressed="true"]');
@@ -2805,7 +2805,12 @@ function assumeHtml(){let C; try{C=condCounted()}catch(e){return ""} if(!C.bl.le
 function loadoutHtml(){const w=sl=>{try{const o=sl===state.slot?pickW(state):(state.lo||{})[sl]; return o&&o.mark||""}catch(e){return ""}}, m=w("melee"), r=w("ranged");
  return m||r?`<span class="vd-load">${m?`<span><i>Melee</i> ${esc(m)}</span>`:""}${r?`<span><i>Ranged</i> ${esc(r)}</span>`:""}</span>`:""}
 const dataPatchDate=()=>{const p=PATCHES.find(x=>x.v===DATA_PATCH); return p?`, released ${fmtDay(p.t)}`:""};
-function drawVerdict(){const v=verdictText(window.LAST_SUM), c=condText(), as=assumeHtml();
+function sumPin(){const bar=$("sumbar"), st=$("sumStats"); if(!bar||!st)return;
+ const on=matchMedia("(max-width:700px)").matches&&!document.body.classList.contains("viewing")&&!$("app").hidden;
+ if(!on){bar.style.removeProperty("--sb-off"); return}
+ requestAnimationFrame(()=>{const off=Math.max(0,Math.round(st.getBoundingClientRect().top-bar.getBoundingClientRect().top-6)); bar.style.setProperty("--sb-off",off+"px")})}
+addEventListener("resize",()=>{try{sumPin()}catch(e){}});
+function drawVerdict(){try{sumPin()}catch(e){} const v=verdictText(window.LAST_SUM), c=condText(), as=assumeHtml();
  for(const id of ["sumVerdict","vbVerdict"]){const el=$(id); if(!el)continue;
   el.innerHTML=v?`${id==="vbVerdict"?loadoutHtml():""}<span class="vd-main">${esc(v)}</span> <span class="vd-cond"><span class="vd-lg">Average at ${esc(c)}. Game data: patch ${DATA_PATCH}${dataPatchDate()}.</span><span class="vd-sm">Melee / ranged · ${esc(c.replace(", "," · ").replace(" buffs",""))} · patch ${DATA_PATCH}</span></span>${as}`:""; el.hidden=!v}}
 
@@ -2822,17 +2827,21 @@ const TERMS={
    `\n\nSet Combat buffs to Cold to count only always-on bonuses.`]},
  patch:()=>["Patch tag","The game patch that was live when a build was last saved. The planner's numbers always use its newest game data (patch "+DATA_PATCH+"), so the maths stays right. After a balance patch, the picks themselves may no longer be the best ones, so older builds are marked. An author can mark an older build as re-checked: its saved date stays the same and the tag says which patch it was checked for."]};
 const termBtn=(k,label)=>`<button type="button" class="term" data-term="${k}" aria-haspopup="dialog">${label}</button>`;
-function closeTerm(){const p=$("termPop"); if(p&&!p.hidden){p.hidden=true; const o=document.querySelector('[data-term][aria-expanded="true"]'); if(o){o.setAttribute("aria-expanded","false")}}}
+function closeTerm(back){const p=$("termPop"); if(p&&!p.hidden){const inside=p.contains(document.activeElement); p.hidden=true; const o=document.querySelector('[data-term][aria-expanded="true"]'); if(o){o.setAttribute("aria-expanded","false"); if(back||inside)try{o.focus({preventScroll:true})}catch(e){}}}}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-term]"), p=$("termPop");
- if(!b){if(p&&!p.hidden&&!e.target.closest("#termPop"))closeTerm(); return}
+ if(!b){if(p&&!p.hidden&&(e.target.closest(".term-x")||!e.target.closest("#termPop")))closeTerm(!!e.target.closest(".term-x")); return}
  e.preventDefault(); e.stopPropagation();
  if(b.getAttribute("aria-expanded")==="true"){closeTerm(); return}
  closeTerm(); const T=TERMS[b.dataset.term]; if(!T)return; const [h,t]=T();
- p.innerHTML=`<b>${esc(h)}</b><p>${esc(t)}</p><button type="button" class="term-x" aria-label="Close">Close</button>`; p.hidden=false; b.setAttribute("aria-expanded","true");
+ p.innerHTML=`<b id="termH" tabindex="-1">${esc(h)}</b><p>${esc(t)}</p><button type="button" class="term-x">Close</button>`; p.setAttribute("aria-labelledby","termH"); p.removeAttribute("aria-label"); p.hidden=false; b.setAttribute("aria-expanded","true");
  const r=b.getBoundingClientRect(), w=Math.min(340,innerWidth-16); p.style.width=w+"px";
  p.style.left=Math.round(Math.max(8,Math.min(r.left,innerWidth-w-8)))+"px";
- const below=r.bottom+8, h2=p.offsetHeight; p.style.top=Math.round(below+h2>innerHeight-8?Math.max(8,r.top-h2-8):below)+"px"},true);
-document.addEventListener("keydown",e=>{if(e.key==="Escape"){const o=document.querySelector('[data-term][aria-expanded="true"]'); closeTerm(); if(o)o.focus()}});
+ const below=r.bottom+8, h2=p.offsetHeight; p.style.top=Math.round(below+h2>innerHeight-8?Math.max(8,r.top-h2-8):below)+"px";
+ /* keyboard and screen-reader users land in the note; a mouse or finger keeps its place */
+ if(e.detail===0)try{p.querySelector("#termH").focus({preventScroll:true})}catch(x){}},true);
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeTerm(true)}
+ /* Tab stays inside the open note */
+ else if(e.key==="Tab"){const p=$("termPop"); if(p&&!p.hidden&&p.contains(document.activeElement)){e.preventDefault(); const x=p.querySelector(".term-x"); (document.activeElement===x?p.querySelector("#termH"):x).focus()}}});
 addEventListener("scroll",()=>closeTerm(),{passive:true}); addEventListener("resize",()=>closeTerm());
 
 /* a shared build is read-only until "Test this build": its sliders and dropdowns are disabled, so neither pointer nor keyboard can change the author's numbers */
@@ -2859,10 +2868,12 @@ function drawTalList(){const box=$("talList"); if(!box)return;
  const open=document.body.classList.contains("viewing")||box.dataset.open==="1";
  box.innerHTML=`<details${open?" open":""}><summary>Talents in this build, as a list <small>${picked.length} picked</small></summary>
   <div class="tl-main">${G.map(([k,lab])=>{const ns=picked.filter(n=>n.t===k); return ns.length?`<div class="tl-g"><h3>${lab}</h3><ul>${ns.map(n=>li(n,true)).join("")}</ul></div>`:""}).join("")}</div>
-  ${mods.length?`<div class="tl-g"><h3>Ability and keystone upgrades</h3><ul class="tl-chips">${mods.map(n=>li(n,false)).join("")}</ul><p class="tl-desc" aria-live="polite" hidden></p></div>`:""}
-  ${rest.length?`<div class="tl-g"><h3>Other talents</h3><ul class="tl-chips">${rest.map(n=>li(n,false)).join("")}</ul><p class="tl-desc" aria-live="polite" hidden></p></div>`:""}</details>`;
+  ${mods.length?`<div class="tl-g"><h3>Ability and keystone upgrades</h3><ul class="tl-chips" aria-live="polite">${mods.map(n=>li(n,false)).join("")}</ul></div>`:""}
+  ${rest.length?`<div class="tl-g"><h3>Other talents</h3><ul class="tl-chips" aria-live="polite">${rest.map(n=>li(n,false)).join("")}</ul></div>`:""}</details>`;
  /* a name on its own says little: tapping one shows what the talent does, under its group */
- box.onclick=e=>{const b=e.target.closest(".tl-chip"); if(!b)return; const g=b.closest(".tl-g"), out=g.querySelector(".tl-desc"), was=b.getAttribute("aria-expanded")==="true";
-  box.querySelectorAll('.tl-chip[aria-expanded="true"]').forEach(x=>x.setAttribute("aria-expanded","false")); box.querySelectorAll(".tl-desc").forEach(x=>{x.hidden=true});
-  if(was)return; const n=NODE[+b.dataset.tl]; if(!n)return; b.setAttribute("aria-expanded","true"); out.innerHTML=`<b>${esc(info(n).n)}</b> ${esc(txt(n))||"No description in the game data."}`; out.hidden=false};
+ box.onclick=e=>{const b=e.target.closest(".tl-chip"); if(!b)return; const was=b.getAttribute("aria-expanded")==="true";
+  box.querySelectorAll('.tl-chip[aria-expanded="true"]').forEach(x=>x.setAttribute("aria-expanded","false")); box.querySelectorAll(".tl-desc").forEach(x=>x.remove());
+  if(was)return; const n=NODE[+b.dataset.tl]; if(!n)return; b.setAttribute("aria-expanded","true");
+  /* the description sits straight after the tapped name, on its own line, so it is on screen where the finger is */
+  const out=document.createElement("li"); out.className="tl-desc"; out.innerHTML=`<b>${esc(info(n).n)}</b> ${esc(txt(n))||"No description in the game data."}`; b.closest("li").after(out)};
  box.hidden=false; const d=box.querySelector("details"); d.addEventListener("toggle",()=>{box.dataset.open=d.open?"1":"0"})}

@@ -260,6 +260,10 @@ assert.equal((await call(reports, "POST", "/api/reports", { kind: "build", targe
   r = await call(one, "GET", "/api/builds/" + cid, null, {}, { id: cid }); assert.equal(r.j.updated, 2000, "the saved date is untouched"); assert.ok(r.j.checked > 2000, "checked comes back with the build");
   r = await call(list, "GET", "/api/builds?c=zealot&sort=new"); assert.ok(r.j.builds.find(x => x.id === cid).checked > 2000, "and in lists");
   r = await call(myb, "GET", "/api/me/builds", null, { cookie: OWNER }); assert.ok(r.j.builds.find(x => x.id === cid).checked > 2000, "and in My builds");
+  // the mark can be taken off again, and put back
+  r = await call(one, "PUT", "/api/builds/" + cid, { checked: false }, { cookie: OWNER }, { id: cid }); assert.equal(r.s, 200); assert.equal(r.j.checked, null);
+  assert.equal(db.prepare("SELECT checked FROM builds WHERE id = ?").get(cid).checked, null, "undo clears the mark"); assert.equal(db.prepare("SELECT updated FROM builds WHERE id = ?").get(cid).updated, 2000);
+  r = await call(one, "PUT", "/api/builds/" + cid, { checked: true }, { cookie: OWNER }, { id: cid }); assert.equal(r.s, 200);
   // changing who can see a build doesn't re-date it either
   r = await call(one, "PUT", "/api/builds/" + cid, { vis: "private" }, { cookie: OWNER }, { id: cid }); assert.equal(r.s, 200);
   r = await call(one, "PUT", "/api/builds/" + cid, { vis: "public" }, { cookie: OWNER }, { id: cid }); assert.equal(r.s, 200);

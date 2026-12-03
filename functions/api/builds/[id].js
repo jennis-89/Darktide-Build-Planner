@@ -1,6 +1,6 @@
 /* GET    /api/builds/:id  -> the build with its packed data and author.
           Public builds: anyone. Private or hidden builds: only their owner (and moderators, for hidden ones).
-   PUT    /api/builds/:id  {b, t, d?, g?, vis?}  or just {vis}  or just {checked:true}   -> {ok}   owner only, not when banned
+   PUT    /api/builds/:id  {b, t, d?, g?, vis?}  or just {vis}  or just {checked:true|false}   -> {ok}   owner only, not when banned
           {vis} and {checked} leave the build's saved date alone: only a changed build gets a new one.
    DELETE /api/builds/:id  -> {ok}   owner only (allowed even when banned) */
 import { ID_RE, guard, body, safe, readBuild, ipHash, now, colsFor, canCheck, shape, json } from "../../_builds.js";
@@ -44,11 +44,11 @@ export const onRequestPut = safe(async ({ request, env, params }) => {
   const data = await body(request);
   if (!data || data.tooBig) return json({ error: data ? "Build too large." : "Bad request." }, data ? 413 : 400);
   const vis = data.vis === "private" || data.vis === "public" ? data.vis : null;
-  if (data.b === undefined && data.checked === true) {
+  if (data.b === undefined && (data.checked === true || data.checked === false)) {
     // "I've looked at this since the last balance patch and it still stands": the saved date stays as it was
     await colsFor(env);
     if (!canCheck()) return json({ error: "Marking a build as checked isn't switched on yet." }, 503);
-    const t = now();
+    const t = data.checked ? now() : null; // false takes the mark off again
     await env.BUILDS.prepare("UPDATE builds SET checked = ?1 WHERE id = ?2").bind(t, row.id).run();
     return json({ ok: true, checked: t });
   }

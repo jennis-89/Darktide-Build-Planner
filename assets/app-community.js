@@ -128,7 +128,7 @@ async function sampleApi(method,path,body){
  if(!me)return ok({error:"Log in with Discord to save builds.",login:true},401); if(!mineB)return ok({error:"That isn't one of your builds."},403);
  if(method==="DELETE"){db.builds=db.builds.filter(x=>x!==b); save(); return ok({ok:true})}
  if(me.banned)return ok({error:"Your account can't save builds.",banned:true},403); if(b.hidden)return ok({error:"A moderator has hidden this build, so it can't be changed."},410);
- if(body.b===undefined&&body.checked===true){b.checked=t; save(); return ok({ok:true,checked:t})}
+ if(body.b===undefined&&(body.checked===true||body.checked===false)){b.checked=body.checked?t:null; save(); return ok({ok:true,checked:b.checked})}
  if(body.b===undefined){if(body.vis!=="private"&&body.vis!=="public")return ok({error:"Bad request."},400); if(b.vis==="private"&&body.vis==="public")b.created=t; b.vis=body.vis; save(); return ok({ok:true,vis:b.vis})}
  if(!inside||inside.c!==b.c)return ok({error:"That build is for a different class."},400);
  Object.assign(b,{b:body.b,t:body.t.trim().slice(0,60),d:(body.d||"").slice(0,140),g:body.g||[],w:inside.s.family||"",vis:body.vis||b.vis,updated:t,checked:null}); save(); return ok({ok:true})}
@@ -166,7 +166,7 @@ const selfLabel=u=>u.name_mode==="anon"?"Anonymous":u.name_mode==="discord"&&u.d
 function paintAcct(){const u=ME.user; $("acct").classList.remove("wait");
  $("loginBtn").hidden=!!u||!ME.login; $("acctBtn").hidden=!u; $("acct").hidden=!u&&!ME.login;
 /* the chip shows the name the player chose to go by (custom, Discord or anonymous), the same rule as authorOf */
- if(u){const nm=selfLabel(u); $("acctName").textContent=nm; $("acctAv").innerHTML=u.show_avatar&&u.has_avatar&&u.name_mode!=="anon"?avatarHtml({uid:u.uid,name:nm,avatar:true},24):`<span class="av av-i" aria-hidden="true">${esc(nm[0].toUpperCase())}</span>`;
+ if(u){const nm=selfLabel(u); $("acctName").textContent=nm; $("acctBtn").setAttribute("aria-label",nm+", account menu"); $("acctAv").innerHTML=u.show_avatar&&u.has_avatar&&u.name_mode!=="anon"?avatarHtml({uid:u.uid,name:nm,avatar:true},24):`<span class="av av-i" aria-hidden="true">${esc(nm[0].toUpperCase())}</span>`;
   $("modBtn").hidden=!(u.role==="mod"||u.role==="owner")}
  menu(false)}
 /* the top bar clips overflow, so the menu is placed against the window, under the button */
@@ -270,8 +270,8 @@ async function loadList(more){
   $("cpRows").insertAdjacentHTML("beforeend",shown.map(b=>rowHtml(b)).join("")); BL.curHidden=(more?BL.curHidden||0:0)+(r.j.builds.length-shown.length)}
  BL.offset+=r.j.builds.length; $("cpMore").hidden=!r.j.more;
  const curOn=$("cpCur").checked, filtered=BL.tag||BL.q||curOn, none=!$("cpRows").children.length;
- $("cpCount").textContent=none?"No builds":`${BL.offset}${r.j.more?"+":""} build${BL.offset===1&&!r.j.more?"":"s"}${filtered?" found":""}${curOn&&BL.curHidden?` · ${BL.curHidden} older hidden`:""}`;
- if(none){$("cpEmpty").innerHTML=filtered?`<b>No builds match.</b><span>Try another tag or search${curOn?", or untick “Current patch only”":""}.</span><button type="button" id="cpClear">Clear filters</button>`:(ME.login?`<b>No ${esc(cname(c))} builds listed yet.</b><span>Make one, then choose Share build and save it publicly to be the first.</span>`:`<b>No ${esc(cname(c))} builds listed yet.</b><span>You can make a build and share it with a link.</span>`)+`<button type="button" id="cpFirst">Start a build</button>`;
+ {const n=$("cpRows").children.length; $("cpCount").textContent=none?"No builds":`${n}${r.j.more?"+":""} build${n===1&&!r.j.more?"":"s"}${filtered?" found":""}${curOn&&BL.curHidden?` · ${BL.curHidden} older hidden`:""}`}
+ if(none){$("cpEmpty").innerHTML=filtered?`<b>No builds match.</b><span>Try another tag or search${curOn?`, or untick “${$("cpCur").nextElementSibling.textContent}”`:""}.</span><button type="button" id="cpClear">Clear filters</button>`:(ME.login?`<b>No ${esc(cname(c))} builds listed yet.</b><span>Make one, then choose Share build and save it publicly to be the first.</span>`:`<b>No ${esc(cname(c))} builds listed yet.</b><span>You can make a build and share it with a link.</span>`)+`<button type="button" id="cpFirst">Start a build</button>`;
   $("cpEmpty").hidden=false; const cl=$("cpClear"); if(cl)cl.onclick=()=>{BL.tag=""; BL.q=""; $("cpQ").value=""; $("cpTag").value=""; $("cpCur").checked=false; loadList(false)}; const f=$("cpFirst"); if(f)f.onclick=()=>$("cpNew").click()}}
 const ARW=d=>`<svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="${d?"M4 7.5 10 13.5 16 7.5":"M4 12.5 10 6.5 16 12.5"}" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 function voteHtml(b){const v=LS.get(VOTES,{})[b.id]||0, t=esc(b.t), tip=`${b.up} up, ${b.down} down`;
@@ -279,7 +279,7 @@ function voteHtml(b){const v=LS.get(VOTES,{})[b.id]||0, t=esc(b.t), tip=`${b.up}
 function rowHtml(b,showCls){
  return `<li class="cp-row" data-id="${b.id}"><span class="vote" role="group" aria-label="Votes">${voteHtml(b)}</span>
   <a class="cp-main" href="?l=${b.id}" data-open="${b.id}"><span class="cp-t">${esc(b.t)}</span>${b.d?`<span class="cp-d">${esc(b.d)}</span>`:""}<span class="cp-w">${showCls?esc(cname(b.c))+(b.w?" · ":""):""}${esc(b.w||"")}</span>${b.g.length?`<span class="cp-tags">${b.g.map(k=>`<span class="tag">${esc(tagName(k))}</span>`).join("")}</span>`:""}</a>
-  <span class="cp-meta">${showCls?"":authorHtml(b.author,b.c)}<span>${patchChip(b)} ${b.updated>b.created+3600?"updated "+ago(b.updated):ago(Math.min(b.created,b.updated))} · ${b.opens} view${b.opens===1?"":"s"}</span>${showCls?"":`<button type="button" class="cp-cmp chg" data-cmp="${b.id}" data-t="${esc(b.t)}" aria-pressed="${(BL.cmp||[]).some(x=>x.id===b.id)}" aria-label="Compare ${esc(b.t)}">Compare</button>`}</span></li>`}
+  <span class="cp-meta">${showCls?"":authorHtml(b.author,b.c)}<span>${patchChip(b)} ${b.updated>b.created+3600?"updated "+ago(b.updated):(recheckT(b)||isOld(b)?"saved ":"")+ago(Math.min(b.created,b.updated))} · ${b.opens} view${b.opens===1?"":"s"}</span>${showCls?"":`<button type="button" class="cp-cmp chg" data-cmp="${b.id}" data-t="${esc(b.t)}" aria-pressed="${(BL.cmp||[]).some(x=>x.id===b.id)}" aria-label="Compare ${esc(b.t)}">Compare</button>`}</span></li>`}
 async function vote(id,v,box){
  const votes=LS.get(VOTES,{}), old=votes[id]||0, nv=old===v?0:v;
  const sc=box.querySelector(".vscore"), before=+sc.textContent;
@@ -296,6 +296,8 @@ document.addEventListener("click",e=>{
 $("cpSort").onclick=e=>{const b=e.target.closest("button[data-sort]"); if(!b)return; BL.sort=b.dataset.sort; $("cpSort").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b)); loadList(false)};
 $("cpTag").onchange=()=>{BL.tag=$("cpTag").value; loadList(false)};
 $("cpCur").onchange=()=>loadList(false);
+/* the box hides builds saved before the last balance patch (and not re-checked since), so it says exactly that */
+try{const b=lastBal(); if(b)$("cpCur").nextElementSibling.textContent=`Hide builds from before patch ${b.v}`}catch(e){}
 {let t; $("cpQ").oninput=()=>{clearTimeout(t); t=setTimeout(()=>{BL.q=$("cpQ").value.trim(); loadList(false)},250)}}
 $("cpMore").onclick=()=>loadList(true);
 $("cpBack").onclick=()=>{showFront(); setUrl("",false); window.scrollTo(0,0)};
@@ -322,6 +324,8 @@ async function openListed(id,push){OPEN_ERR="";
  let u; try{u=await unpack(r.j.b)}catch(e){OPEN_ERR="That build couldn't be read."; note(OPEN_ERR); return false}
  if(!ME.ready)await loadMe(); if(ME.user&&!ME.builds)await loadMyBuilds();
  if(nav!==NAV)return false;
+ /* coming from Build compare (its Open A / Open B links, or Back): the compare panel goes away */
+ document.body.classList.remove("comparing"); $("cmpSec").hidden=true;
  enterView(u.c,{...u.s,gameImport:typeof gameExport!=="undefined"&&gameExport&&gameExport.exported_at},{t:r.j.t,g:r.j.g,d:r.j.d},false);
  const B=r.j, listed=B.vis==="public"&&!B.hidden, mine=!!(ME.user&&myBuild(id));
  VIEW.listed={...B,c:u.c};
@@ -338,6 +342,9 @@ $("veMore").onclick=()=>$("viewClose").click(); $("veTest").onclick=()=>{$("copy
 new MutationObserver(()=>{try{paintViewEnd()}catch(e){}}).observe(document.body,{attributes:true,attributeFilter:["class"]});
 /* Leaving a view hides the editor straight away, so nothing on the way out can save the viewed build as the visitor's own. */
 {const _lv=leaveView; leaveView=function(){const v=_lv.apply(this,arguments); if(v)$("app").hidden=true; ["vbVote","vbEdit","vbLink","vbReport"].forEach(id=>$(id).hidden=true); return v}}
+/* leaving a build or class page for the class picker is a step Back can undo, and the address says where you are */
+{const _cc=$("changeClass").onclick; $("changeClass").onclick=e=>{const had=!!location.search; if(document.body.classList.contains("viewing"))leaveView(); _cc(e); if(had)try{history.pushState({dbp:""},"",location.pathname)}catch(x){}}}
+{const _hl=$("homeLink").onclick; $("homeLink").onclick=e=>{const had=!!location.search, url=location.href, st=history.state; _hl(e); if(had)try{history.replaceState(st,"",url); history.pushState({dbp:""},"",location.pathname)}catch(x){}}}
 {const _vc=$("viewClose").onclick; $("viewClose").onclick=e=>{if(VIEW&&VIEW.listed){const c=VIEW.listed.c; leaveView(); showClassPage(c,true); window.scrollTo(0,0); return} return _vc(e)}}
 /* Test this build gets its own step in the browser's history, and its own address (?l=<id>&test=1) for listed builds */
 function testUrl(on){const id=VIEW&&VIEW.listed&&!VIEW.cmp?VIEW.listed.id:null; return location.pathname+(id?"?l="+id+(on?"&test=1":""):location.search)+(id?"":location.hash)}
@@ -531,7 +538,7 @@ openShare=async function(){_open.apply(this,arguments); $("shErr").hidden=true; 
  else {const last=LS.get("dbp.shareChoice",""); setChoice(["none","private","public"].includes(last)?last:"public")}
  syncMake()};
 function syncMake(){const v=saveChoice(), upd=SH.edit&&!$("shAsNew").checked&&v!=="none";
- $("shMake").textContent=v==="none"?"Copy link":v==="private"?(upd?"Save changes":"Save privately"):(upd?"Save changes and copy link":"Save and copy link");
+ $("shMake").textContent=v==="none"?"Copy link":v==="private"?(upd?"Save changes":"Save privately"):(upd?"Save changes and copy link":"Publish and copy link");
  $("shNewRow").classList.toggle("off",v==="none")}
 $("shSaveSet").addEventListener("change",e=>{if(e.target&&e.target.name==="shSave")LS.set("dbp.shareChoice",saveChoice()); syncMake(); $("shErr").hidden=true});
 $("shTitle").addEventListener("input",()=>{$("shErr").hidden=true});
@@ -575,14 +582,17 @@ function drawMine(){const l=ME.builds||[]; $("myEmpty").hidden=!!l.length;
  if(ME.user&&ME.user.banned)myNote("Your account can't save builds."+(ME.user.ban_reason?" Reason: "+ME.user.ban_reason:"")+" You can still open and delete the builds here.");
  $("myRows").innerHTML=l.map(x=>{const st=x.delete_at?`<b class="badge bad">A moderator deleted this. ${x.delete_at<=nowS()?"It's being removed.":"It goes on "+esc(dateOf(x.delete_at))+"."}</b>`:x.hidden?`<b class="badge bad">Hidden by a moderator</b>`:x.vis==="private"?`<span class="badge">Private</span>`:`<span class="badge pub">Public</span>`;
   return `<li class="my-row" data-id="${x.id}"><div class="cp-main"><span class="cp-t">${esc(x.t)}</span><span class="cp-d">${st} ${esc(cname(x.c))} · ${patchChip(x)} saved ${patchInfo(x.updated).old?fmtDay(x.updated):ago(x.updated)}${recheckT(x)?` · re-checked ${ago(recheckT(x))}`:""}${x.vis==="public"&&!x.hidden?` · ${x.up-x.down} score · ${x.opens} views`:""}</span></div>
-  <div class="my-acts"><button type="button" data-my="open">Open</button>${x.hidden?"":`${isOld(x)?`<button type="button" data-my="check" title="You have looked at this build since the last balance patch and it still stands. Its saved date stays as it is.">Mark as checked</button>`:""}<button type="button" data-my="edit">Edit</button><button type="button" data-my="vis">${x.vis==="public"?"Make private":"Make public"}</button>`}<button type="button" class="danger" data-my="drop">Delete</button></div></li>`}).join("")}
+  <div class="my-acts"><button type="button" data-my="open">Open</button>${x.hidden?"":`${isOld(x)?`<button type="button" data-my="check" title="You have looked at this build since the last balance patch and it still stands. Its saved date stays as it is.">Mark as checked</button>`:recheckT(x)?`<button type="button" data-my="uncheck" title="Take the re-checked mark off this build">Undo re-check</button>`:""}<button type="button" data-my="edit">Edit</button><button type="button" data-my="vis">${x.vis==="public"?"Make private":"Make public"}</button>`}<button type="button" class="danger" data-my="drop">Delete</button></div></li>`}).join("")}
 function myNote(t){$("myNote").textContent=t; $("myNote").hidden=!t}
 $("myRows").onclick=async e=>{const b=e.target.closest("button[data-my]"); if(!b)return; const id=b.closest(".my-row").dataset.id, x=myBuild(id); if(!x)return;
  const a=b.dataset.my;
  if(a==="open"){if(await openListed(id,true))BL.c=x.c}
  else if(a==="edit")editSaved(id);
- else if(a==="check"){b.disabled=true; const r=await api("PUT","/api/builds/"+id,{checked:true});
-  if(!r.ok){b.disabled=false; myNote(r.j.error||"Couldn't change that."); return} await loadMyBuilds(); drawMine(); myNote(`“${x.t}” is marked as re-checked for patch ${DATA_PATCH}. Its saved date hasn't changed.`)}
+ else if(a==="uncheck"){b.disabled=true; const r=await api("PUT","/api/builds/"+id,{checked:false});
+  if(!r.ok){b.disabled=false; myNote(r.j.error||"Couldn't change that."); return} await loadMyBuilds(); drawMine(); myNote(`The re-checked mark is off “${x.t}”.`)}
+ else if(a==="check"){if(!b.classList.contains("arm")){b.classList.add("arm"); b.textContent=`Confirm: still good on ${DATA_PATCH}`; b.setAttribute("aria-live","polite"); setTimeout(()=>{if(b.isConnected){b.classList.remove("arm"); b.textContent="Mark as checked"}},6000); return}
+  b.disabled=true; const r=await api("PUT","/api/builds/"+id,{checked:true});
+  if(!r.ok){b.disabled=false; myNote(r.j.error||"Couldn't change that."); return} await loadMyBuilds(); drawMine(); myNote(`“${x.t}” is marked as re-checked for patch ${DATA_PATCH}. Its saved date hasn't changed. Use “Undo re-check” to take the mark off.`)}
  else if(a==="vis"){b.disabled=true; const to=x.vis==="public"?"private":"public", r=await api("PUT","/api/builds/"+id,{vis:to});
   if(!r.ok){b.disabled=false; myNote(r.j.error||"Couldn't change that."); return} await loadMyBuilds(); drawMine(); myNote(to==="public"?`“${x.t}” is now public on the ${cname(x.c)} page.`:`“${x.t}” is now private.`)}
  else if(a==="drop"){if(!b.classList.contains("arm")){b.classList.add("arm"); b.textContent="Confirm delete"; b.setAttribute("aria-live","polite"); setTimeout(()=>{if(b.isConnected){b.classList.remove("arm"); b.textContent="Delete"}},5000); return}

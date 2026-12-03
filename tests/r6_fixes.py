@@ -47,7 +47,11 @@ def editor(br):
     check("Counted as active" in t, f"editor: verdict names the conditional bonuses counted ({t[-110:]!r})")
     pg.click('#sumVerdict [data-term="assume"]'); pg.wait_for_timeout(200)
     pop = pg.inner_text("#termPop"); check("Cold" in pop and len(pop) > 120, "editor: tapping it explains what is counted and how to turn it off")
-    pg.keyboard.press("Escape")
+    pg.click("#termPop .term-x"); pg.wait_for_timeout(150); check(pg.evaluate("document.getElementById('termPop').hidden"), "editor: the note's Close button closes it")
+    pg.focus('#sumStats [data-term]'); pg.keyboard.press("Enter"); pg.wait_for_timeout(200)
+    check(pg.evaluate("document.getElementById('termPop').contains(document.activeElement)"), "editor: opened from the keyboard, the note takes focus")
+    pg.keyboard.press("Tab"); pg.keyboard.press("Enter"); pg.wait_for_timeout(200)
+    check(pg.evaluate("document.getElementById('termPop').hidden && !!document.activeElement.dataset.term"), "editor: closing it returns focus to the word that opened it")
     pg.click('#combat button[data-cs="cold"]'); pg.wait_for_timeout(400)
     check("Counted as active" not in pg.evaluate("document.getElementById('sumVerdict').innerText"), "editor: at Cold nothing conditional is listed")
     check(not pg.pe, f"editor: no script errors {pg.pe[:2]}"); pg.context.close()
@@ -113,6 +117,20 @@ def nav(br):
     pg.tap("#viewClose"); pg.wait_for_timeout(1500); check("class=arbites" in pg.url and pg.is_visible("#clsPage"), "nav: 'More Arbites builds' opens the class page")
     pg.go_back(); pg.wait_for_timeout(2500); check("l=sarb0xyz" in pg.url and pg.evaluate("document.body.classList.contains('viewing')"), f"nav: Back from the class page returns to the build ({pg.url.split('/')[-1]})")
     check(not pg.pe, f"nav: no script errors {pg.pe[:2]}"); pg.context.close()
+    # Build compare and back again
+    pg = page(br); pg.goto(B + "?cmp=sarb0xyz,sarb2xyz"); ready(pg); pg.wait_for_timeout(1500)
+    pg.evaluate("[...document.querySelectorAll('#cmpOut2 a')].find(e=>/^Open A/.test(e.textContent.trim())).click()"); pg.wait_for_timeout(2500)
+    st = pg.evaluate("({cmp:document.body.classList.contains('comparing'), sec:document.getElementById('cmpSec').hidden, tree:getComputedStyle(document.getElementById('panel-talents')).display, v:!document.getElementById('vbVerdict').hidden})")
+    check("l=sarb0xyz" in pg.url and not st["cmp"] and st["sec"] and st["tree"] != "none" and st["v"], f"nav: 'Open A' on Build compare shows the whole build, not the compare panel ({st})")
+    pg.go_back(); pg.wait_for_timeout(2500); check("cmp=" in pg.url and pg.evaluate("document.body.classList.contains('comparing')&&!document.getElementById('cmpSec').hidden"), "nav: Back returns to the comparison")
+    pg.go_forward(); pg.wait_for_timeout(2500); check(pg.evaluate("!document.body.classList.contains('comparing')&&getComputedStyle(document.getElementById('panel-talents')).display!=='none'"), "nav: Forward shows the build again")
+    check(not pg.pe, f"compare nav: no script errors {pg.pe[:2]}"); pg.context.close()
+    # Change class and the site name are steps Back can undo
+    for sel in ["#changeClass", "#homeLink"]:
+        pg = page(br, "phone"); pg.goto("about:blank"); pg.goto(B + "?l=sarb0xyz"); ready(pg); pg.tap(sel); pg.wait_for_timeout(900)
+        ok1 = pg.is_visible("#front") and "l=" not in pg.url
+        pg.go_back(); pg.wait_for_timeout(2500)
+        check(ok1 and "l=sarb0xyz" in pg.url and pg.evaluate("document.body.classList.contains('viewing')"), f"nav: Back after {sel} returns to the build ({pg.url.split('/')[-1]})"); pg.context.close()
     # deep link straight into the test
     pg = page(br); pg.goto(B + "?l=sarb0xyz&test=1"); ready(pg); pg.wait_for_timeout(1500)
     check(pg.evaluate("document.body.classList.contains('testing')"), "nav: a ?l=…&test=1 link opens in the test")
@@ -128,9 +146,19 @@ def nav(br):
     pg = page(br); pg.goto(B); ready(pg); pg.click("#loginBtn"); pg.wait_for_timeout(400); pg.fill("#fkName", "Tester"); pg.click("#fkGo"); pg.wait_for_timeout(1500)
     pg.goto(B + "?resume=arbites"); ready(pg); pg.click("#shareBuild"); pg.wait_for_timeout(1200)
     d = pg.evaluate("({v:(document.querySelector('input[name=shSave]:checked')||{}).value, btn:document.getElementById('shMake').textContent, set:!document.getElementById('shSaveSet').hidden})")
-    check(d["set"] and d["v"] == "public" and "Save" in d["btn"], f"nav: logged in, the share dialog starts on saving ({d})")
+    check(d["set"] and d["v"] == "public" and "Publish" in d["btn"], f"nav: logged in, the share dialog starts on saving ({d})")
     pg.check('input[name=shSave][value=none]'); pg.wait_for_timeout(200); pg.keyboard.press("Escape"); pg.wait_for_timeout(300); pg.click("#shareBuild"); pg.wait_for_timeout(1200)
     check(pg.evaluate("(document.querySelector('input[name=shSave]:checked')||{}).value") == "none", "nav: and remembers the last choice")
+    # save it, age it, then mark it as checked: two steps, the saved date stays, and it can be undone
+    pg.check('input[name=shSave][value=private]'); pg.fill("#shTitle", "Old test build"); pg.click("#shMake"); pg.wait_for_timeout(1500)
+    pg.evaluate("""()=>{const k='dbp.sample.v4', d=JSON.parse(localStorage.getItem(k)); const b=d.builds.find(x=>x.t==='Old test build'); b.updated=b.created=Date.UTC(2026,7,1)/1000; localStorage.setItem(k,JSON.stringify(d))}""")
+    pg.goto(B + "?mine"); ready(pg); pg.wait_for_timeout(1200)
+    row = '#myRows .my-row:has-text("Old test build")'
+    t0 = pg.inner_text(row); check("Before patch" in t0 and "Mark as checked" in t0 and "1 Aug 2026" in t0, f"check: an old build is tagged and offers Mark as checked ({t0[:80]!r})")
+    pg.click(row + ' [data-my="check"]'); pg.wait_for_timeout(300); t1 = pg.inner_text(row); check("Confirm" in t1 and "Before patch" in t1, "check: the first click only asks to confirm")
+    pg.click(row + ' [data-my="check"]'); pg.wait_for_timeout(1500); t2 = pg.inner_text(row)
+    check("Re-checked for patch" in t2 and "1 Aug 2026" in t2 and "Undo re-check" in t2 and pg.evaluate("!!document.querySelector('#myRows .pchip.chk')"), f"check: confirmed, the tag says re-checked, the saved date stays ({t2[:90]!r})")
+    pg.click(row + ' [data-my="uncheck"]'); pg.wait_for_timeout(1500); t3 = pg.inner_text(row); check("Before patch" in t3 and "Re-checked" not in t3, "check: Undo re-check puts the old tag back")
     check(not pg.pe, f"share: no script errors {pg.pe[:2]}"); pg.context.close()
 
 with sync_playwright() as p:
