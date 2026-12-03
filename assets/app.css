@@ -1935,3 +1935,64 @@ tr.sel td small,tr.sel td .hits,tr.sel small{color:#9aa5b5!important}
 /* Hive Scum keeps its hand-drawn motto */
 @font-face{font-family:'Sedgwick Ave Display';src:url(fonts/sedgwick.woff2) format('woff2');font-weight:400;font-display:swap}
 body[data-cls=hivescum] .dos-oath,.ccard.c-hivescum .cc-oath{font-family:'Sedgwick Ave Display',cursive}
+
+/* Best changes: progress beside the waiting line */
+.rank-prog{color:var(--faint);font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* picker: the focused option shows a ring as well as the tint */
+.gpick-i:focus-visible{outline:2px solid #b7fdb1!important;outline-offset:-2px}
+/* Best changes: "+N more" opens the rest */
+button.hmore{background:none;border:1px solid var(--line-soft);border-radius:3px;color:var(--ink);font:inherit;font-size:12.5px;padding:3px 8px;cursor:pointer;min-height:26px}
+button.hmore:hover{border-color:var(--gold);color:var(--gold-hi,#e3c487)}
+.hchip[hidden]{display:none!important}
+@media (pointer:coarse){button.hmore{min-height:36px;padding:6px 12px}}
+/* editor: before and after your last change */
+.tst-dl.ed{color:var(--muted)}
+.tst-mr{color:var(--faint);font-size:.92em;margin-left:4px;white-space:nowrap}
+body:not(.viewing) .tst-delta{grid-column:1/-1;margin:0}
+/* which conditional bonuses the numbers count */
+.vd-as{display:block;margin-top:4px;font-size:13px;line-height:1.4;color:var(--muted)}
+.sum-verdict{max-width:none}
+.sum-verdict .vd-as{display:inline;margin:0 0 0 6px;font-size:inherit}
+.term-pop p{white-space:pre-line}
+.term-pop{max-height:calc(100vh - 16px);overflow:auto}
+
+/* shared build: gear and curios as plain cards */
+.gcard div.gc-top{cursor:default}
+.gcard div.gc-top:hover .gc-img{transform:none}
+.gc-top h3.gc-name{margin:0}
+.gc-bar.ro{cursor:default}
+.gc-perks li.ro{padding:4px 8px 4px 34px}
+.gc-perks li.ro.none,.gc-none{color:#a9b8a3;font-weight:500}
+.gc-perks li.ro.none::before{opacity:.45}
+.gc-none{margin:0;padding:6px;font:500 15px var(--f-body)}
+div.gc-bl.ro{cursor:default}
+div.gc-bl.ro:hover{background:none}
+.cur-card.gstyle.ro .gc-perks{border-bottom:0;flex:1}
+.cur-none{margin:0;color:var(--muted);font-size:14.5px}
+body.viewing:not(.testing) #panel-curios .lead,body.viewing:not(.testing) #panel-curios .hint{display:none}
+
+/* touch screens: the tree is sized from its box (see treeSize) */
+.tree-box[data-touch]{display:block!important;overflow-x:auto!important;overflow-y:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.tree-box[data-touch] #treeSvg{display:block;width:var(--treew,100%)!important;height:auto!important;min-width:0!important;max-width:none!important;max-height:none!important;margin:0 auto}
+.tree-zoom[hidden]{display:none!important}
+
+/* a build link that no longer works: stays on the home page until dismissed */
+.miss-note{display:flex;gap:16px;align-items:flex-start;justify-content:space-between;margin:0 0 22px;padding:16px 18px;border:1px solid #8a6a2a;border-radius:4px;background:#1b1710}
+.miss-note[hidden]{display:none}
+.miss-note h2{margin:0 0 4px;font:600 17px/1.3 var(--f-ui);color:var(--gold-hi,#e3c487)}
+.miss-note p{margin:0;font-size:14.5px;line-height:1.5;color:var(--ink)}
+.miss-note p+p{color:var(--muted)}
+.miss-note .chg{flex:none}
+@media (max-width:600px){.miss-note{flex-direction:column}}
+/* the end of a shared build repeats the ways on */
+.view-end{border-top:1px solid var(--line);background:#0d1014;margin-top:28px}
+.view-end[hidden],body:not(.viewing) .view-end,body.comparing .view-end{display:none}
+.ve-in{max-width:1180px;margin:0 auto;padding:20px max(28px,env(safe-area-inset-right,0px)) 24px max(28px,env(safe-area-inset-left,0px));display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}
+.ve-in p{margin:0;color:var(--muted);font-size:14.5px}
+.ve-act{display:flex;flex-wrap:wrap;gap:10px}
+@media (min-width:1920px){.ve-in{max-width:1560px}}
+@media (max-width:700px){.ve-in{padding:18px 16px 22px}.ve-act{width:100%}.ve-act button{flex:1 1 140px;min-height:44px}}
+
+/* an older build its author has re-checked: the note is informative, not a warning */
+.vb-patch.ok{border-color:var(--line);background:transparent;color:var(--muted)}

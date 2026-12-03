@@ -245,4 +245,66 @@ assert.equal((await call(reports, "POST", "/api/reports", { kind: "build", targe
   const f = globalThis.fetch; globalThis.fetch = async () => { throw new Error("down"); };
   const cb = await call(callback, "GET", `/api/auth/callback?code=x&state=${st}`, null, { cookie: ck }); globalThis.fetch = f;
   assert.equal(cb.s, 302); assert.match(cb.h.get("Location"), /login=failed/, "Discord down: back to the site with a message"); }
+
+// ---- 3 Dec 2026: "Mark as checked" keeps the saved date; the planner's one-line result is kept for link previews ----
+{ const builds = await imp("_builds.js"), page = await imp("index.js");
+  const VT = "Kills a specialist in about 2 melee hits or 2 shots, and an elite in about 6 melee hits or 4 shots.";
+  const verdict = { t: VT, p: "1.13.4", c: "Damnation / Auric, Max buffs" };
+  r = await call(list, "POST", "/api/builds", { c: "zealot", b: S.zealot[0], t: 'Checked <b>"zealot" & co', d: "Holds the line", vis: "public", verdict }, { cookie: OWNER }); assert.equal(r.s, 201); const cid = r.j.id;
+  assert.equal(JSON.parse(db.prepare("SELECT verdict FROM builds WHERE id = ?").get(cid).verdict).t, VT, "the planner's sentence is stored");
+  // pretend it was saved long ago
+  db.prepare("UPDATE builds SET created = 1000, updated = 2000 WHERE id = ?").run(cid);
+  { const other = await logIn("222222222222222222"); r = await call(one, "PUT", "/api/builds/" + cid, { checked: true }, { cookie: other }, { id: cid }); assert.equal(r.s, 403, "only the owner can mark a build as checked"); }
+  assert.equal((await call(one, "PUT", "/api/builds/" + cid, { checked: true }, {}, { id: cid })).s, 401, "and only when logged in");
+  r = await call(one, "PUT", "/api/builds/" + cid, { checked: true }, { cookie: OWNER }, { id: cid }); assert.equal(r.s, 200); assert.ok(r.j.checked > 2000);
+  r = await call(one, "GET", "/api/builds/" + cid, null, {}, { id: cid }); assert.equal(r.j.updated, 2000, "the saved date is untouched"); assert.ok(r.j.checked > 2000, "checked comes back with the build");
+  r = await call(list, "GET", "/api/builds?c=zealot&sort=new"); assert.ok(r.j.builds.find(x => x.id === cid).checked > 2000, "and in lists");
+  r = await call(myb, "GET", "/api/me/builds", null, { cookie: OWNER }); assert.ok(r.j.builds.find(x => x.id === cid).checked > 2000, "and in My builds");
+  // changing who can see a build doesn't re-date it either
+  r = await call(one, "PUT", "/api/builds/" + cid, { vis: "private" }, { cookie: OWNER }, { id: cid }); assert.equal(r.s, 200);
+  r = await call(one, "PUT", "/api/builds/" + cid, { vis: "public" }, { cookie: OWNER }, { id: cid }); assert.equal(r.s, 200);
+  { const row = db.prepare("SELECT created, updated, checked FROM builds WHERE id = ?").get(cid); assert.equal(row.updated, 2000, "visibility changes leave the saved date"); assert.ok(row.created > 2000, "publishing still counts as new for the New list"); assert.ok(row.checked > 2000); }
+  // link preview: public build
+  const html = readFileSync(ROOT + "index.html", "utf8"), nextPage = async () => new Response(html, { headers: { "content-type": "text/html; charset=utf-8", etag: '"abc"' } });
+  const pv = async (path, envX = env) => { const res = await page.onRequestGet({ request: new Request(host + path), env: envX, next: nextPage }); return { t: await res.text(), h: res.headers }; };
+  let o = await pv("/?l=" + cid);
+  assert.match(o.t, /<title>Checked &lt;b&gt;&quot;zealot&quot; &amp; co · Zealot build · Darktide Build Planner<\/title>/, "title, escaped");
+  assert.match(o.t, /<meta property="og:title" content="Checked &lt;b&gt;&quot;zealot&quot; &amp; co · Zealot build">/);
+  const who = (await call(one, "GET", "/api/builds/" + cid, null, {}, { id: cid })).j.author.name; assert.ok(who);
+  assert.ok(o.t.includes(`<meta property="og:description" content="${VT} Average at Damnation / Auric, Max buffs, game data 1.13.4. Holds the line. By ${who}.">`), "result, conditions, patch, description, author");
+  assert.ok(o.t.includes(`<meta property="og:url" content="${host}/?l=${cid}">`) && o.t.includes('<meta name="twitter:card" content="summary">'));
+  assert.equal(o.h.get("etag"), null, "a changed page doesn't keep the plain page's etag");
+  assert.equal((o.t.match(/<title>/g) || []).length, 1); assert.equal((o.t.match(/og:description/g) || []).length, 1);
+  assert.equal(o.t.replace(/<title>[^<]*<\/title>/, "").replace(/<meta (name="description"|property="og:[a-z_]+"|name="twitter:card") content="[^"]*">\n?/g, "").length, html.replace(/<title>[^<]*<\/title>/, "").replace(/<meta (name="description"|property="og:[a-z_]+"|name="twitter:card") content="[^"]*">\n?/g, "").length, "nothing else in the page changes");
+  // everything else passes straight through
+  assert.equal((await pv("/")).t, html, "home page untouched"); assert.equal((await pv("/?class=zealot")).t, html);
+  assert.equal((await pv("/?l=" + priv)).t, html, "a private build's title never reaches the page");
+  assert.equal((await pv("/?l=zzzzzzzz")).t, html, "missing build"); assert.equal((await pv("/?l=<script>")).t, html, "bad id");
+  db.prepare("UPDATE builds SET hidden = 1 WHERE id = ?").run(cid); assert.equal((await pv("/?l=" + cid)).t, html, "a hidden build's title never reaches the page"); db.prepare("UPDATE builds SET hidden = 0 WHERE id = ?").run(cid);
+  assert.equal((await pv("/?l=" + cid, { BUILDS: { prepare() { throw new Error("database down"); } } })).t, html, "a database error still serves the page");
+  // an anonymous author isn't named; no stored result falls back to the description
+  db.prepare("UPDATE users SET name_mode = 'anon' WHERE uid = ?").run(ownerUid); db.prepare("UPDATE builds SET verdict = NULL WHERE id = ?").run(cid);
+  o = await pv("/?l=" + cid); assert.match(o.t, /<meta property="og:description" content="Holds the line\.">/, "anonymous author not named; description alone");
+  db.prepare("UPDATE users SET name_mode = 'custom' WHERE uid = ?").run(ownerUid);
+  // only the planner's own sentence is accepted as its result
+  for (const bad of [{ t: "Buy cheap gold at example.com", p: "1.13.4" }, { t: VT + " Visit example.com", p: "1.13.4" }, { t: VT, p: "<1>" }, "x", null])
+    assert.equal(builds.readVerdict(bad), null, "rejected: " + JSON.stringify(bad));
+  for (const good of ["Kills an elite in about 10+ shots.", "Kills a specialist in about 1 melee hit.", "Kills a specialist in about 10 melee hits or 1 shot, and an elite in about 10+ melee hits."])
+    assert.ok(builds.readVerdict({ t: good, p: "1.13.4" }), "accepted: " + good);
+  assert.equal(JSON.parse(builds.readVerdict({ t: VT, p: "1.13.4", c: "<img>" })).c, "", "odd conditions text dropped");
+  // saving a changed build clears the checked mark and replaces the stored result
+  r = await call(one, "PUT", "/api/builds/" + cid, { b: S.zealot[1], t: "Checked zealot v2" }, { cookie: OWNER }, { id: cid }); assert.equal(r.s, 200);
+  { const row = db.prepare("SELECT updated, checked, verdict FROM builds WHERE id = ?").get(cid); assert.ok(row.updated > 2000); assert.equal(row.checked, null, "a changed build is no longer 'checked'"); assert.equal(row.verdict, null, "and loses the old result"); }
+  // a database that hasn't had the two columns added yet: everything else keeps working
+  db.exec("ALTER TABLE builds DROP COLUMN checked"); db.exec("ALTER TABLE builds DROP COLUMN verdict"); builds.forgetChecked();
+  r = await call(list, "GET", "/api/builds?c=zealot&sort=new"); assert.equal(r.s, 200, "lists work without the columns"); assert.ok(!("checked" in r.j.builds[0]));
+  r = await call(one, "GET", "/api/builds/" + cid, null, {}, { id: cid }); assert.equal(r.s, 200);
+  r = await call(one, "PUT", "/api/builds/" + cid, { checked: true }, { cookie: OWNER }, { id: cid }); assert.equal(r.s, 503, "marking as checked says it isn't switched on yet");
+  r = await call(one, "PUT", "/api/builds/" + cid, { b: S.zealot[0], t: "Checked zealot v3", verdict }, { cookie: OWNER }, { id: cid }); assert.equal(r.s, 200, "saving works without the columns");
+  r = await call(list, "POST", "/api/builds", { c: "zealot", b: S.zealot[2], t: "No columns yet", verdict }, { cookie: OWNER }); assert.equal(r.s, 201, "new builds too");
+  o = await pv("/?l=" + cid); assert.match(o.t, /<meta property="og:title" content="Checked zealot v3 · Zealot build">/, "previews work without the columns");
+  // once the columns are added the site picks them up (asked again at most once a minute; forced here)
+  db.exec("ALTER TABLE builds ADD COLUMN checked INTEGER"); db.exec("ALTER TABLE builds ADD COLUMN verdict TEXT"); builds.forgetChecked();
+  r = await call(one, "PUT", "/api/builds/" + cid, { checked: true }, { cookie: OWNER }, { id: cid }); assert.equal(r.s, 200, "works as soon as the columns exist");
+}
 console.log("all phase B server tests passed");

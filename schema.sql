@@ -43,8 +43,13 @@ CREATE TABLE IF NOT EXISTS builds (
   up        INTEGER NOT NULL DEFAULT 0,    -- always recounted from votes
   down      INTEGER NOT NULL DEFAULT 0,
   hidden    INTEGER NOT NULL DEFAULT 0,    -- 1 = hidden by a moderator or the owner of the site
-  delete_at INTEGER                        -- set when a moderator deletes: gone for good after this time unless cancelled
+  delete_at INTEGER,                       -- set when a moderator deletes: gone for good after this time unless cancelled
+  checked   INTEGER,                       -- when the author last marked the build as re-checked for a newer patch (the build and "updated" unchanged)
+  verdict   TEXT                           -- the planner's one-line result when the build was saved, as JSON {p: data patch, t: sentence, c: conditions}; used by link previews
 );
+-- A database made before 3 Dec 2026 has neither "checked" nor "verdict". Add both once (the site runs without them until then):
+--   ALTER TABLE builds ADD COLUMN checked INTEGER;
+--   ALTER TABLE builds ADD COLUMN verdict TEXT;
 CREATE INDEX IF NOT EXISTS builds_list  ON builds (cls, vis, hidden, created DESC);
 CREATE INDEX IF NOT EXISTS builds_owner ON builds (owner, updated DESC);
 CREATE INDEX IF NOT EXISTS builds_purge ON builds (delete_at);

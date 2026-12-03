@@ -405,7 +405,8 @@ function drawTree(){
 }
 function showInfo(i,warn){
  const n=NODE[i], it=info(n), P=pickedSet();
- const state_=n.t==="start"?"":P.has(i)?"Picked · tap to remove":canPick(n,P)?"Available · tap to pick":"Locked";
+ const ro=document.body.classList.contains("viewing")&&!document.body.classList.contains("testing");
+ const state_=n.t==="start"?"":ro?(P.has(i)?"Picked in this build":"Not picked in this build"):P.has(i)?"Picked · tap to remove":canPick(n,P)?"Available · tap to pick":"Locked";
  $("treeInfo").innerHTML=`<b>${esc(it.n)}</b> <span class="bl-kind">${TYPE_LABEL[n.t]||""}</span>${it.g?` <span class="src" title="Descriptive name. The English name isn't in the game scripts.">${esc(n.k.replace(/^(adamant|cryptic)_/,""))}</span>`:""}<br>${esc(it.d||"")}<br><span class="${warn?"warnTxt":"muted"}">${esc(warn||state_)}</span>`;
 }
 /* ---- picked talents that change damage: active toggle + stacks ---- */
@@ -837,12 +838,12 @@ function netScore(base,ev){let bp=0;const better=[],worse=[];
 function importedCount(kind){const ex=gameExport; if(!ex||state.gameImport!==ex.exported_at)return 0;
  const gw=(ex.weapons||[]).find(w=>w.slot===state.gameSlot), w=gameWeapon(gw); if(!w||w.n!==weapon().n)return 0;
  return (gw[kind]||[]).length}
-function fitBudget(s,protect,base){
+async function fitBudget(s,protect,base,pause){
  /* drop picked talents one at a time, each time the one that costs the fewest breakpoints, until the tree fits */
  const cost=p=>p.reduce((a,i)=>a+NODE[i].c,0);
  for(let guard=0;guard<8&&cost(s.picked)>TREE.tp;guard++){
   let best=null;
-  for(const i of s.picked){ if(protect.has(i))continue;
+  for(const i of [...s.picked]){ if(protect.has(i))continue; if(pause)await pause();
    const t={...s,picked:s.picked.filter(x=>x!==i)}; withState(t,prune);
    if([...protect].some(p=>!t.picked.includes(p))||cost(t.picked)>=cost(s.picked))continue;
    const r=netScore(base,withState(t,evalRank)), gone=s.picked.length-t.picked.length;
@@ -858,12 +859,13 @@ async function rankInto(listId,leadId,pause){
  const concNode=TREE.nodes.find(n=>n.k===CONC);
  const tname=i=>info(NODE[i]).n;
  /* talents */
- for(const n of TREE.nodes){await pause(); const T=TAL[n.k], isP=PROMO_BY.has(n.k), isC=n.k===CONC; if(!T||(!T.fx&&!isP)||state.picked.includes(n.i))continue;
+ {let k=0; var _tn=TREE.nodes.length; var _tp=()=>rankProg(listId,"talents",k++,_tn)}
+ for(const n of TREE.nodes){_tp(); await pause(); const T=TAL[n.k], isP=PROMO_BY.has(n.k), isC=n.k===CONC; if(!T||(!T.fx&&!isP)||state.picked.includes(n.i))continue;
   if(T.fx?!T.fx.some(f=>applies(f)):slot()!=="melee")continue;
   const c=talentCandidate(n); if(!c)continue;
   const s=clone(); s.picked=c.newPicked; s.act={...s.act,[n.k]:{on:true,s:T.max}};
   const notes=[]; if(c.path.length>1)notes.push(`${c.path.length} points to reach it`);
-  if(c.cost>TREE.tp&&!fitBudget(s,new Set(c.path),base))continue;
+  if(c.cost>TREE.tp&&!(await fitBudget(s,new Set(c.path),base,pause)))continue;
   const lost=state.picked.filter(i=>!s.picked.includes(i));
   if(lost.length)notes.push("gives up "+lost.map(tname).slice(0,4).join(", ")+(lost.length>4?"…":""));
   if(isC)notes.unshift("scored on head and body hits");
@@ -872,35 +874,38 @@ async function rankInto(listId,leadId,pause){
  /* perks: two slots */
  const wp=weapon().p.filter(p=>p[1]!=="info"), dmgPerks=state.mods.map((m,i)=>i).filter(i=>wp.some(p=>p[0]===state.mods[i].name));
  const perkSlots=Math.max(dmgPerks.length,importedCount("perks"));
+ rankProg(listId,"perks",0,1);
  for(const p of wp){await pause(); if(state.mods.some(m=>m.name===p[0]))continue;
   const add={name:p[0],type:p[1],target:p[2],val:p[4]}, nm=`${p[0]} +${p[4]}%`;
   if(perkSlots<2||perkSlots>dmgPerks.length){const s=clone(); s.mods=[...s.mods,add];
    cands.push({kind:"Perk",name:nm,s,notes:perkSlots>=2?["swap out a perk that doesn't change damage"]:[],id:p[1]})}
-  else{let best=null; for(const i of dmgPerks){const s=clone(); s.mods=s.mods.filter((_,j)=>j!==i).concat(add);
+  else{let best=null; for(const i of dmgPerks){await pause(); const s=clone(); s.mods=s.mods.filter((_,j)=>j!==i).concat(add);
     const r=netScore(base,withState(s,evalRank)); if(!best||r.bp>best.r.bp)best={s,r,out:state.mods[i]}}
    if(best)cands.push({kind:"Perk",name:nm,s:best.s,notes:[`swap out ${best.out.name} +${best.out.val}%`],id:p[1]})}
  }
  /* blessings: two slots */
  const onBl=blList().filter(b=>state.bl[b[0]]&&state.bl[b[0]].on);
+ rankProg(listId,"blessings",0,1);
  for(const b of blList()){await pause(); if(b.length<=2||(state.bl[b[0]]&&state.bl[b[0]].on))continue;
   if(onBl.length<2){const s=clone(); s.bl={...s.bl,[b[0]]:{on:true,s:b[5]}}; cands.push({kind:"Blessing",name:b[0],s,notes:[],id:b[0]})}
-  else{let best=null; for(const o of onBl){const s=clone(); s.bl={...s.bl,[b[0]]:{on:true,s:b[5]}}; delete s.bl[o[0]];
+  else{let best=null; for(const o of onBl){await pause(); const s=clone(); s.bl={...s.bl,[b[0]]:{on:true,s:b[5]}}; delete s.bl[o[0]];
     const r=netScore(base,withState(s,evalRank)); if(!best||r.bp>best.r.bp)best={s,r,out:o[0]}}
    if(best)cands.push({kind:"Blessing",name:b[0],s:best.s,notes:[`swap out ${best.out}`],id:b[0]})}
  }
  const baseWS=rankWS?base:(cands.some(c=>c.wsEval)?evalRank(true):base);
  const scoreOf=c=>c.wsEval&&!rankWS?netScore(baseWS,withState(c.s,()=>evalRank(true))):netScore(base,withState(c.s,evalRank));
- const scored=[]; for(const c of cands){await pause(); const sc=scoreOf(c); scored.push({...c,...sc,bpN:new Set(sc.better.map(baseKey)).size})}
+ const scored=[]; for(const c of cands){rankProg(listId,"scoring",scored.length,cands.length); await pause(); const sc=scoreOf(c); scored.push({...c,...sc,bpN:new Set(sc.better.map(baseKey)).size})}
  const res=scored.filter(c=>c.bpN>0&&c.bp>0.0001).sort((a,b)=>b.bp-a.bp||b.bpN-a.bpN).slice(0,10);
  for(const r of res)r.apply=()=>{const snaps=state.snaps;state=r.s;state.snaps=snaps};
  const ENK={}; for(const r of EN.rows)ENK[r.k]=r;
  const GO=Object.fromEntries(GROUPS.map((g,i)=>[g,i])), w=W();
- for(const r of res){const ws=r.wsEval&&!rankWS, b0=ws?baseWS:base, ev=withState(r.s,()=>evalRank(ws||rankWS));
+ for(const r of res){await pause(); const ws=r.wsEval&&!rankWS, b0=ws?baseWS:base, ev=withState(r.s,()=>evalRank(ws||rankWS));
   r.hits=r.better.map(k=>({r:ENK[baseKey(k)],head:k.includes("|ws"),a:b0[k].n,b:ev[k].n})).filter(x=>x.r)
    .sort((x,y)=>(w[y.r.g]??1)-(w[x.r.g]??1)||GO[y.r.g]-GO[x.r.g]||y.a-x.a);
-  const gs={}; for(const h of r.hits)gs[h.r.g]=(gs[h.r.g]||0)+1; r.gs=gs;}
+  const gs={}, seen=new Set(); for(const h of r.hits){if(seen.has(h.r.k))continue; seen.add(h.r.k); gs[h.r.g]=(gs[h.r.g]||0)+1} r.gs=gs;
+  r.worseN=[...new Set(r.worse.map(baseKey))].filter(k=>ENK[k]).map(k=>ENK[k].n)}
  $(leadId).textContent=rankLead();
- const chip=h=>`<span class="hchip"><span>${esc(h.r.n)}${h.head?" · head":""}</span><b>${h.a}→${h.b}</b></span>`;
+ const chip=(h,hide)=>`<span class="hchip"${hide?" hidden":""}><span>${esc(h.r.n)}${h.head?" · head":""}</span><b>${h.a}→${h.b}</b></span>`;
  const syn=r=>{const e=engineFor(r.kind,r.id);return e?`<span class="syn-tag" title="${esc(e.how)}">Synergy: ${esc(e.name)}</span>`:""};
  const gsum=r=>GROUPS.filter(g=>r.gs[g]).map(g=>`<span><b>${r.gs[g]}</b> ${g.toLowerCase()}</span>`).join("");
  const notes=r=>r.notes.length?`<p class="bc-note">${esc(r.notes.join(" · "))}</p>`:"";
@@ -910,20 +915,23 @@ async function rankInto(listId,leadId,pause){
    <div class="bc-main">
     <div class="bc-top"><div><span class="bl-kind">${r.kind}</span>${syn(r)}<h3 class="bc-name">${esc(r.name)}</h3></div><button type="button" class="apply" data-i="${i}" >${VIEW?"Try it":"Apply"}</button></div>
     <p class="bc-big">Removes a hit on <b>${r.bpN}</b> ${r.bpN===1?"enemy":"enemies"}</p>
-    ${r.worse.length?`<p class="bc-cost">Adds a hit on <b>${r.worse.length}</b>: ${esc(r.worse.slice(0,3).map(k=>ENK[baseKey(k)].n).join(", "))}${r.worse.length>3?"…":""}</p>`:""}
+    ${r.worseN.length?`<p class="bc-cost">Adds a hit on <b>${r.worseN.length}</b>: ${esc(r.worseN.slice(0,3).join(", "))}${r.worseN.length>3?"…":""}</p>`:""}
     <div class="bc-gs">${gsum(r)}</div>
-    <div class="hchips">${r.hits.slice(0,6).map(chip).join("")}${r.hits.length>6?`<span class="hmore">+${r.hits.length-6} more</span>`:""}</div>
+    <div class="hchips">${r.hits.map((h,j)=>chip(h,j>=6)).join("")}${r.hits.length>6?`<button type="button" class="hmore" aria-expanded="false" data-more="+${r.hits.length-6} more">+${r.hits.length-6} more</button>`:""}</div>
     ${notes(r)}
    </div></li>`).join("")}</ol>`+
   (rest.length?`<details class="also-d"><summary>${rest.length} more for this weapon</summary><ol class="brest" start="4">${rest.map((r,j)=>{const i=j+3;return `<li class="bline">
    <span class="bl-n">${i+1}</span>
    <div class="bl-mid"><div><span class="bl-kind">${r.kind}</span> <b>${esc(r.name)}</b>${syn(r)}</div>
-    <div class="bl-sub">−1 hit on ${r.bpN} · ${GROUPS.filter(g=>r.gs[g]).map(g=>r.gs[g]+" "+g.toLowerCase()).join(", ")}${r.worse.length?` · <span class="over">+1 hit on ${r.worse.length}</span>`:""}${r.notes.length?" · "+esc(r.notes.join(" · ")):""}</div></div>
+    <div class="bl-sub">−1 hit on ${r.bpN} · ${GROUPS.filter(g=>r.gs[g]).map(g=>r.gs[g]+" "+g.toLowerCase()).join(", ")}${r.worseN.length?` · <span class="over">+1 hit on ${r.worseN.length}</span>`:""}${r.notes.length?" · "+esc(r.notes.join(" · ")):""}</div></div>
    <button type="button" class="apply sm" data-i="${i}" >${VIEW?"Try it":"Apply"}</button></li>`}).join("")}</ol></details>`:""):
   `<p class="empty-best">Nothing left for this weapon and attack removes a hit. Try another attack or difficulty.</p>`;
  $(listId).querySelectorAll("button[data-i]").forEach(b=>b.onclick=()=>{res[+b.dataset.i].apply();redrawAll()});
 }
 
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("button.hmore"); if(!b)return;
+ const open=b.getAttribute("aria-expanded")!=="true"; b.setAttribute("aria-expanded",String(open));
+ [...b.parentNode.querySelectorAll(".hchip")].slice(6).forEach(c=>c.hidden=!open); b.textContent=open?"Show fewer":b.dataset.more});
 /* ---- two weapon slots: the active one lives in the top-level state fields; the other is kept in state.lo ---- */
 const WK=["family","mark","atk","roll","bl","mods","pel","stats","blSel"];
 const slotOfFam=f=>FAM[f]&&FAM[f][0].t==="Melee"?"melee":"ranged";
@@ -954,16 +962,29 @@ function rankHold(){const todo=[];
   if(hit){$(L).innerHTML="";$(L).append(...hit.nodes);$(D).textContent=hit.lead;continue}
   {const keep=state; state=s; try{$(D).textContent=rankLead()}finally{state=keep}}
   $(L).classList.add("rank-busy"); $(L).style.minHeight=rankReserve(sl)+"px";
-  $(L).innerHTML=`<p class="hint rank-wait" role="status">Working out the best changes…</p><ol class="bcards rank-skel" aria-hidden="true">${'<li class="bcard"><i></i><i></i><i></i><i></i></li>'.repeat(3)}</ol>`;
+  $(L).innerHTML=`<p class="hint rank-wait"><span role="status">Working out the best changes…</span> <span class="rank-prog" aria-hidden="true"></span></p><ol class="bcards rank-skel" aria-hidden="true">${'<li class="bcard"><i></i><i></i><i></i><i></i></li>'.repeat(3)}</ol>`;
   todo.push([sl,L,D,s,key])}
  return todo}
+/* a yield that lets the page paint and take input, without the 4 ms penalty of chained timers */
+const rankTick=()=>new Promise(r=>{try{if(window.scheduler&&scheduler.postTask){scheduler.postTask(r,{priority:"user-visible"});return}
+ const c=new MessageChannel(); c.port1.onmessage=()=>r(); c.port2.postMessage(0)}catch(e){setTimeout(r,0)}});
+/* the search waits until a Best changes list is on or near the screen */
+let rankIO=null;
+function rankNear(){return RANK_SLOTS.some(([,L])=>{const el=$(L); if(!el||!el.offsetParent)return false; const r=el.getBoundingClientRect(); return r.top<innerHeight+900&&r.bottom>-900})}
+function rankProg(L,phase,i,n){const el=$(L).querySelector(".rank-prog"); if(!el)return;
+ const span={talents:[0,70],perks:[70,76],blessings:[76,86],scoring:[86,100]}[phase], pc=Math.round(span[0]+(span[1]-span[0])*(n?i/n:1)), t=`Checking ${phase==="scoring"?"the results":phase} · ${pc}%`;
+ if(el.textContent!==t)el.textContent=t}
 async function drawRank(){
  if(!cls||!Array.isArray(state.picked))return;
+ if(window.IntersectionObserver&&!rankNear()){rankHold(); if(rankIO)rankIO.disconnect();
+  rankIO=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){rankIO.disconnect(); rankIO=null; drawRank()}},{rootMargin:"900px"});
+  RANK_SLOTS.forEach(([,L])=>rankIO.observe($(L))); return}
+ if(rankIO){rankIO.disconnect(); rankIO=null}
  const ver=rankVer; rankDirty=false;
  for(const [sl,L,D,s,key] of rankHold()){
   let real=state, t0=performance.now();
-  const pause=async()=>{if(performance.now()-t0<14)return;
-   const cur=state; state=real; await new Promise(r=>setTimeout(r,0));
+  const pause=async()=>{if(performance.now()-t0<8)return;
+   const cur=state; state=real; await rankTick();
    if(ver!==rankVer)throw RANK_ABORT; real=state; state=cur; t0=performance.now()};
   state=s;
   try{await rankInto(L,D,pause)}
@@ -1035,8 +1056,16 @@ function curTotals(){
    if(P.k==="add")add[p.k]=(add[p.k]||0)+v; else mul[p.k]=(mul[p.k]??1)*(1-v/100)}}
  return {add,mul,bl,used}}
 function drawCurios(){
- const C=curState();
+ const C=curState(), cfk=focusKey(document.activeElement,$("curSlots"));
  const opt=(v,l,sel)=>`<option value="${v}"${sel?" selected":""}>${esc(l)}</option>`;
+ /* shared build: only the curios that carry something, as plain cards */
+ const RO=document.body.classList.contains("viewing")&&!document.body.classList.contains("testing"); $("curSlots").classList.toggle("ro",RO);
+ if(RO){const used=C.map((c,i)=>({c,i})).filter(({c})=>CUR_BLESS[c.b]||c.p.some(p=>CUR_PERKS[p.k]));
+  $("curSlots").innerHTML=used.map(({c,i})=>{const B=CUR_BLESS[c.b], bv=B?Math.max(B.min,Math.min(B.max,c.bv??B.max)):null, ps=c.p.filter(p=>CUR_PERKS[p.k]);
+   const CI=["Blessed Bullet","Gilded Inquisitorial Rosette","Saintly Fragment"][i%3], cimg=GL_ART.cur[CI];
+   return `<section class="cur-card gstyle ro"><div class="gc-top"><h3 class="gc-name">${B?`+${bv}${B.unit} ${esc(B.d)}`:"No blessing"}</h3>${cimg?`<img class="gc-img cur" loading="lazy" decoding="async" src="assets/curios/curio_${cimg}.webp" alt="">`:""}</div>
+    <ul class="gc-perks">${ps.map(p=>`<li class="ro">${esc(CUR_PERKS[p.k].n)} +${CUR_PERKS[p.k].t[3]}%</li>`).join("")||`<li class="ro none">No perks</li>`}</ul></section>`}).join("")||`<p class="cur-none">No curios are set on this build.</p>`;
+  $("curNote").textContent=used.length?`${used.length} of 3 used`:""; return}
  $("curSlots").innerHTML=C.map((c,i)=>{
   const B=CUR_BLESS[c.b], bv=B?Math.max(B.min,Math.min(B.max,c.bv??B.max)):null;
   const taken=c.p.map(p=>p.k);
@@ -1055,6 +1084,7 @@ function drawCurios(){
   el.oninput=()=>{el.parentNode.querySelector("b").textContent=`+${el.value}${B.unit}`};
   el.onchange=()=>{C[+el.dataset.bv].bv=+el.value;save();drawCurios()}});
  hook("[data-cp]",el=>{const [i,j]=el.dataset.cp.split(".").map(Number);C[i].p[j].k=el.value});
+ focusBack($("curSlots"),cfk);
 }
 
 /* ---- Stats tab ----
@@ -2308,6 +2338,13 @@ const perkMods=o=>(o.mods||[]).filter(m=>m.perk);
 /* make a slot the one being edited, then run fn on the live state */
 function onSlot(sl,fn){if(sl!==state.slot){loadSlot(sl)} fn(); redrawAll(); calc()}
 
+/* a card that redraws itself hands keyboard focus back to the same control */
+const FOCUS_ATTRS=["data-stat","data-perk","data-bless","data-pickw","data-cb","data-bv","data-cp"];
+function focusKey(el,root){if(!el||!root||!root.contains(el))return null; const a=FOCUS_ATTRS.find(k=>el.hasAttribute(k)); if(!a)return null;
+ const c=el.closest("[data-sl]"); return {a,v:el.getAttribute(a),sl:c?c.dataset.sl:null}}
+function focusBack(root,k){if(!k||!root)return false;
+ const el=[...root.querySelectorAll("["+k.a+"]")].find(x=>x.getAttribute(k.a)===k.v&&(!k.sl||(x.closest("[data-sl]")||{dataset:{}}).dataset.sl===k.sl));
+ if(!el||el.disabled)return false; try{el.focus({preventScroll:true})}catch(e){el.focus()} return true}
 /* ---- picker dialog ---- */
 function openPicker(title,items,onPick,cur){
  closePicker();
@@ -2320,12 +2357,13 @@ function openPicker(title,items,onPick,cur){
  d.innerHTML=`<div class="gpick" role="dialog" aria-modal="true" aria-labelledby="gpickT"><div class="gpick-h"><span id="gpickT">${esc(title)}</span><button type="button" class="gpick-x" aria-label="Close">✕</button></div>
   <div class="gpick-l" role="listbox">${items.map((it,i)=>`<button type="button" role="option" class="gpick-i${it.v===cur?" cur":""}${it.img?"":" noimg"}" data-i="${i}" aria-selected="${it.v===cur}">${it.img?`<img src="${it.img}" alt="" loading="lazy" decoding="async">`:it.icon===false?"":`<span class="gc-noic"></span>`}<span><b>${esc(it.n)}</b>${it.d?`<small>${esc(it.d)}</small>`:""}</span></button>`).join("")}</div></div>`;
  document.body.appendChild(d);
- const prev=document.activeElement;
- const close=()=>{closePicker();prev&&prev.focus&&prev.focus()};
+ const prev=document.activeElement, pk_=focusKey(prev,$("gCards"));
+ const back=()=>{if(!(pk_&&focusBack($("gCards"),pk_))&&prev&&prev.isConnected&&prev.focus)prev.focus()};
+ const close=()=>{closePicker();back()};
  d.onclick=e=>{if(e.target===d)close()};
  d.querySelector(".gpick-x").onclick=close;
  d.onkeydown=e=>{if(e.key==="Escape"){e.preventDefault();close()}};
- d.querySelectorAll(".gpick-i").forEach(b=>b.onclick=()=>{const it=items[+b.dataset.i];closePicker();onPick(it);prev&&prev.focus&&prev.focus()});
+ d.querySelectorAll(".gpick-i").forEach(b=>b.onclick=()=>{const it=items[+b.dataset.i];closePicker();onPick(it);back()});
  (d.querySelector(".gpick-i.cur")||d.querySelector(".gpick-i"))?.focus();
 }
 function closePicker(){const d=$("gpick");if(d)d.remove()}
@@ -2362,15 +2400,19 @@ function pickPerk(sl,j){
 function gCard(sl){
  const o=sl===state.slot?pickW(state):(state.lo||{})[sl]; if(!o||!o.mark)return "";
  const img=wImg(o.mark);
- const bars=dmgFirst(barsOf(o.mark)).map(b=>{const v=Math.round(statOf(o,b));return `<label class="gc-bar"><span>${esc(b)}</span><input type="range" min="0" max="80" step="1" value="${Math.min(80,v)}" data-stat="${esc(b)}" style="--v:${Math.min(100,v/0.8)}%" aria-label="${esc(b)} stat"><em>${v}%</em></label>`}).join("");
+ /* a shared build is read, not edited: plain text and meters, no buttons or sliders (sliders come back in Test this build) */
+ const V=document.body.classList.contains("viewing"), RO=V&&!document.body.classList.contains("testing");
+ const bars=dmgFirst(barsOf(o.mark)).map(b=>{const v=Math.round(statOf(o,b)); if(RO)return `<div class="gc-bar ro"><span>${esc(b)}</span><i><b style="width:${Math.min(100,v/0.8)}%"></b></i><em>${v}%</em></div>`; return `<label class="gc-bar"><span>${esc(b)}</span><input type="range" min="0" max="80" step="1" value="${Math.min(80,v)}" data-stat="${esc(b)}" style="--v:${Math.min(100,v/0.8)}%" aria-label="${esc(b)} stat"><em>${v}%</em></label>`}).join("");
  const P=perkMods(o);
- const perks=[0,1].map(j=>{const m=P[j];return `<li><button type="button" data-perk="${j}" class="${m?"":"none"}">${m?esc(perkTxt(m)):"Select a perk"}</button></li>`}).join("");
+ const perks=[0,1].map(j=>{const m=P[j]; if(V)return m?`<li class="ro">${esc(perkTxt(m))}</li>`:""; return `<li><button type="button" data-perk="${j}" class="${m?"":"none"}">${m?esc(perkTxt(m)):"Select a perk"}</button></li>`}).join("")||(V?`<li class="ro none">No perks</li>`:"");
  const w=DB.find(x=>x.n===o.mark)||{b:[]}, sel=chosenBl(o);
  const bl=[0,1].map(j=>{const n=sel[j], b=n&&w.b.find(x=>x[0]===n), ic=n&&blIcon(n,o.family);
-  return `<button type="button" class="gc-bl${n?"":" empty"}" data-bless="${j}">${ic?`<img src="${ic}" alt="" loading="lazy" decoding="async">`:`<span class="gc-noic q">?</span>`}<span><b>${n?esc(n):"Select a blessing"}</b>${b?`<small>${esc(b[1])}</small>`:""}</span></button>`}).join("")+
+  if(V)return n?`<div class="gc-bl ro">${ic?`<img src="${ic}" alt="" loading="lazy" decoding="async">`:`<span class="gc-noic q">?</span>`}<span><b>${esc(n)}</b>${b?`<small>${esc(b[1])}</small>`:""}</span></div>`:"";
+  return `<button type="button" class="gc-bl${n?"":" empty"}" data-bless="${j}">${ic?`<img src="${ic}" alt="" loading="lazy" decoding="async">`:`<span class="gc-noic q">?</span>`}<span><b>${n?esc(n):"Select a blessing"}</b>${b?`<small>${esc(b[1])}</small>`:""}</span></button>`}).join("")+(V&&!sel.filter(Boolean).length?`<p class="gc-none">No blessings</p>`:"")+
   (sel.length>2?`<p class="gc-warn">${sel.length} blessings switched on; a weapon only holds 2.</p>`:"");
  return `<article class="gcard${sl===state.slot?" on":""}" data-sl="${sl}">
-  <button type="button" class="gc-top" data-pickw><span class="gc-tag">${sl==="melee"?"Melee":"Ranged"}${sl===state.slot&&!document.body.classList.contains("viewing")?" · editing":""}</span><span class="gc-name">${esc(o.mark)}</span><span class="gc-rar">Transcendant</span>${img?`<img class="gc-img" loading="lazy" decoding="async" src="${img}" alt="">`:""}<span class="gc-swap">Change weapon</span></button>
+  ${V?`<div class="gc-top"><span class="gc-tag">${sl==="melee"?"Melee":"Ranged"}</span><h3 class="gc-name">${esc(o.mark)}</h3><span class="gc-rar">Transcendant</span>${img?`<img class="gc-img" loading="lazy" decoding="async" src="${img}" alt="">`:""}</div>`:
+  `<button type="button" class="gc-top" data-pickw><span class="gc-tag">${sl==="melee"?"Melee":"Ranged"}${sl===state.slot?" · editing":""}</span><span class="gc-name">${esc(o.mark)}</span><span class="gc-rar">Transcendant</span>${img?`<img class="gc-img" loading="lazy" decoding="async" src="${img}" alt="">`:""}<span class="gc-swap">Change weapon</span></button>`}
   <div class="gc-mid"><div class="gc-bars">${bars}</div></div>
   <ul class="gc-perks">${perks}</ul>
   <div class="gc-bls">${bl}</div></article>`}
@@ -2378,14 +2420,16 @@ function migratePerks(o){if(!o||!o.mods||o.mods.some(m=>m.perk))return; const w=
  for(const m of o.mods)if(n<2&&w.p.some(p=>p[0]===m.name)){m.perk=true;n++}}
 function capRoll(o){if(!o)return; if(o.roll==null||o.roll>80)o.roll=80; if(o.stats)for(const k in o.stats)if(o.stats[k]>80)o.stats[k]=80}
 function drawGCards(){const el=$("gCards"); if(!el)return; syncLo(); capRoll(state); capRoll((state.lo||{}).melee); capRoll((state.lo||{}).ranged); migratePerks(state); migratePerks((state.lo||{}).melee); migratePerks((state.lo||{}).ranged);
+ const fk=focusKey(document.activeElement,el);
  el.innerHTML=gCard("melee")+gCard("ranged");
  el.querySelectorAll(".gcard").forEach(c=>{const sl=c.dataset.sl;
-  c.querySelector("[data-pickw]").onclick=()=>pickWeapon(sl);
+  {const pw=c.querySelector("[data-pickw]"); if(pw)pw.onclick=()=>pickWeapon(sl)}
   c.querySelectorAll("[data-perk]").forEach(b=>b.onclick=()=>pickPerk(sl,+b.dataset.perk));
   c.querySelectorAll("[data-bless]").forEach(b=>b.onclick=()=>pickBlessing(sl,+b.dataset.bless));
   c.querySelectorAll("[data-stat]").forEach(r=>{
    r.oninput=()=>{const v=+r.value;r.style.setProperty("--v",(v/0.8)+"%");r.nextElementSibling.textContent=`${v}%`};
-   r.onchange=()=>onSlot(sl,()=>{const n=r.dataset.stat;state.stats={...(state.stats||{}),[n]:+r.value};if(n==="Damage")state.roll=+r.value})})})}
+   r.onchange=()=>onSlot(sl,()=>{const n=r.dataset.stat;state.stats={...(state.stats||{}),[n]:+r.value};if(n==="Damage")state.roll=+r.value})})});
+ focusBack(el,fk)}
 const CLASSES={
  arbites:{name:"Arbites",full:"Adeptus Arbites",wc:"Arbites",tree:TREE_ARBITES,tal:TAL_ARBITES,icons:{dir:"assets/talents/",root:"adamant.webp"},key:"dt-arbites-bp-v5",game:true,vb:"400 270 1400 2440",
   blurb:"Shield, maul and Cyber-Mastiff. Stagger-driven melee with Castigator's Stance.",
@@ -2507,15 +2551,39 @@ document.addEventListener("click",e=>{const z=e.target.closest(".tree-zoom"); if
  e.stopImmediatePropagation(); const box=document.querySelector(".tree-box"), on=!box.classList.contains("big");
  box.classList.toggle("big",on); z.setAttribute("aria-pressed",on); z.textContent=on?"Fit tree":"Larger tree"},true);
 {const _d=drawTree; drawTree=function(){
- try{const box=document.querySelector(".tree-box"), chosen=localStorage.getItem("dbp.treeZoomSet")==="true", viewing=document.body.classList.contains("viewing")&&!document.body.classList.contains("testing");
-  if(box&&!chosen&&matchMedia("(pointer:coarse)").matches){
-   if(viewing&&!box.dataset.vfit){box.dataset.vfit="1"; box.classList.remove("zoom","big")}
-   else if(!viewing&&box.dataset.vfit){delete box.dataset.vfit; box.classList.add(matchMedia("(max-width:900px)").matches?"zoom":"big")}}}catch(e){}
  const fa=document.activeElement, fi=fa&&fa.closest&&fa.closest("#treeSvg g.tn")?fa.closest("g.tn").dataset.i:null;
- const r=_d.apply(this,arguments); try{drawTalList()}catch(e){}
+ const r=_d.apply(this,arguments); try{drawTalList()}catch(e){} try{treeSize()}catch(e){}
  if(fi!=null){const again=document.querySelector(`#treeSvg g.tn[data-i="${fi}"]`); if(again)try{again.focus({preventScroll:true})}catch(e){}}
- const z=document.querySelector(".tree-zoom"); if(z&&window.matchMedia("(min-width:901px)").matches){const on=document.querySelector(".tree-box").classList.contains("big"); z.textContent=on?"Fit tree":"Larger tree"; z.setAttribute("aria-pressed",on)}
  return r}}
+/* Touch screens size the tree from its box, not from the window height: it fills the width, a talent is never drawn
+   larger than about 72 px, and where talents get picked (editor, Test this build) never smaller than 44 px. A tree wider
+   than its box scrolls sideways and opens centred on the start node. Mouse screens keep the height-fitted tree. */
+const TREE_TAP=44, TREE_MAX=72;
+function treeSize(){const svg=$("treeSvg"), box=svg&&svg.closest(".tree-box"); if(!box)return;
+ const z=document.querySelector(".tree-zoom"), touch=matchMedia("(pointer:coarse)").matches, small=matchMedia("(max-width:900px)").matches;
+ const label=()=>{if(!z)return; const on=box.classList.contains("zoom")||box.classList.contains("big"); z.textContent=on?"Fit tree":"Larger tree"; z.setAttribute("aria-pressed",String(on))};
+ if(!touch){if(box.dataset.touch){delete box.dataset.touch; box.style.removeProperty("--treew")} if(z)z.hidden=false; label(); return}
+ if($("app").hidden||!box.clientWidth){label(); return}
+ box.dataset.touch="1";
+ const vb=svg.viewBox.baseVal; if(!vb||!vb.width)return;
+ /* how big one talent is, as a share of the tree's width */
+ if(!treeSize.unit||treeSize.unitFor!==cls){let u=Infinity; svg.querySelectorAll("g.tn").forEach(g=>{try{const b=g.getBBox(); if(b.width>0)u=Math.min(u,b.width,b.height)}catch(e){}}); if(!isFinite(u))return; treeSize.unit=u/vb.width; treeSize.unitFor=cls}
+ const minW=Math.ceil(TREE_TAP/treeSize.unit), maxW=Math.floor(TREE_MAX/treeSize.unit);
+ const viewing=document.body.classList.contains("viewing")&&!document.body.classList.contains("testing");
+ const set=on=>{treeSize.mine=true; box.classList.remove("zoom","big"); if(on)box.classList.add(small?"zoom":"big"); treeSize.mine=false};
+ /* the starting size, unless the person has used the button on this screen */
+ const key=[innerWidth,viewing,small].join("|");
+ if(treeSize.key!==key){treeSize.key=key; treeSize.user=false; set(false); const fitNode=Math.min(box.clientWidth,maxW)*treeSize.unit; set(!viewing&&fitNode<TREE_TAP-2)}
+ const large=box.classList.contains("zoom")||box.classList.contains("big"), bw=box.clientWidth;
+ const fit=Math.min(bw,maxW), big=Math.max(minW,Math.min(bw,maxW)), w=Math.round(large?big:fit);
+ box.style.setProperty("--treew",w+"px");
+ if(z)z.hidden=small&&Math.abs(big-fit)<8;
+ label();
+ if(treeSize.w!==w+"|"+bw){treeSize.w=w+"|"+bw;
+  if(w>bw+1){const st=TREE.nodes.find(n=>n.t==="start")||TREE.nodes[0]; box.scrollLeft=Math.max(0,Math.round((st.x-vb.x)/vb.width*w-bw/2))} else box.scrollLeft=0}}
+try{new MutationObserver(()=>{if(treeSize.mine)return; treeSize.user=true; try{treeSize()}catch(e){}}).observe($("treeSvg").closest(".tree-box"),{attributes:true,attributeFilter:["class"]})}catch(e){}
+{let t; const again=()=>{clearTimeout(t); t=setTimeout(()=>{try{treeSize()}catch(e){}},120)}; addEventListener("resize",again); addEventListener("orientationchange",again);
+ new MutationObserver(again).observe(document.body,{attributes:true,attributeFilter:["class"]})}
 /* class name in the top bar uses the class's own banner font */
 {const _h=drawHero; drawHero=function(){const r=_h.apply(this,arguments);
  try{const n=document.querySelector("#hero .dos-name"); $("clsName").style.fontFamily=n?getComputedStyle(n).fontFamily:""}catch(e){}
@@ -2562,7 +2630,7 @@ $("shPreview").onclick=()=>{const m=readMetaForm(); keepMeta(m); closeShare();
 
 /* ---- read-only view of a shared build: top to bottom, nothing editable, "Customise" (copies it so you can edit it) ---- */
 let VIEW=null;
-const VIEW_OK=".vb-act button,.hero-tog,#homeLink,#changeClass,summary,.also-d summary,details summary,.tree-zoom,.bp-sw button,tr[data-k],.filter button,.filter input,[data-term],#termPop,#talList,#nodeX,.skip-tree";
+const VIEW_OK=".vb-act button,.hero-tog,#homeLink,#changeClass,summary,.also-d summary,details summary,.tree-zoom,.bp-sw button,tr[data-k],.filter button,.filter input,[data-term],#termPop,#talList,#nodeX,.skip-tree,#viewEnd button";
 function enterView(c,s,meta,preview){
  const key=CLASSES[c].key; let mine=null; try{mine=localStorage.getItem(key)}catch(e){}
  const shown={...s,tab:"talents",snaps:{}};
@@ -2575,8 +2643,8 @@ function enterView(c,s,meta,preview){
  $("vbTitle").textContent=meta.t||`${CLASSES[c].name||c} build`;
  $("vbTags").innerHTML=(meta.g||[]).map(k=>tagName(k)).filter(Boolean).map(n=>`<span class="tag">${esc(n)}</span>`).join("");
  $("vbDesc").textContent=meta.d||""; $("vbDesc").hidden=!meta.d;
- $("copyEdit").textContent=preview?"Back to editing":"Test this build"; $("copyEdit").setAttribute("aria-pressed","false");
- $("viewBar").hidden=false; showTab("talents"); try{drawCurios()}catch(e){} $("treeInfo").textContent="Hover or focus a node to read it."; window.scrollTo(0,0)}
+ $("copyEdit").textContent=preview?"Back to editing":"Test this build"; $("copyEdit").setAttribute("aria-pressed","false"); $("viewClose").textContent=preview?"Close":"All classes"; {const ve=$("viewEnd"); if(ve)ve.hidden=true}
+ $("viewBar").hidden=false; showTab("talents"); try{drawCurios()}catch(e){} $("treeInfo").textContent=matchMedia("(pointer:coarse)").matches?"Tap a talent to read what it does.":"Hover or focus a talent to read what it does."; window.scrollTo(0,0)}
 function leaveView(){if(!VIEW)return; setTesting(false); document.body.classList.remove("viewing"); $("viewBar").hidden=true; const v=VIEW; VIEW=null; return v}
 $("copyEdit").onclick=()=>{const v=leaveView(); if(!v)return;
  if(!v.preview){try{if(v.mine)localStorage.setItem(v.key+"-mine",v.mine); localStorage.setItem(v.key,JSON.stringify({...v.s,tab:"talents"}))}catch(e){}}
@@ -2589,15 +2657,22 @@ let TESTING=false; const MOVED=[];
 function moveInto(node,dest){if(!node)return; const ph=document.createComment("cond"); node.before(ph); MOVED.push([ph,node]); dest.appendChild(node)}
 let BASE_SUM=null;
 /* the before/after line under the numbers: this sandbox vs the author's setup */
+let EDIT_PREV=null, EDIT_CUR=null, EDIT_FOR=null;
 function drawDelta(){const el=$("tstDelta"); if(!el)return;
- if(!document.body.classList.contains("testing")||!BASE_SUM||!window.LAST_SUM){el.hidden=true;return}
- const B=BASE_SUM, N=LAST_SUM, ok=x=>x!=null&&isFinite(x), f=x=>ok(x)?x.toFixed(1):"—", same=(a,b)=>!ok(a)||!ok(b)||Math.abs(a-b)<0.05;
+ const testing=document.body.classList.contains("testing"), viewing=document.body.classList.contains("viewing");
+ /* in the editor the line compares with the numbers before your last change */
+ if(!viewing&&window.LAST_SUM){const N=LAST_SUM, key=x=>JSON.stringify(x);
+  if(EDIT_FOR!==cls){EDIT_FOR=cls; EDIT_PREV=null; EDIT_CUR=N}
+  else if(!EDIT_CUR||key(EDIT_CUR)!==key(N)){EDIT_PREV=EDIT_CUR; EDIT_CUR=N}}
+ const B0=testing?BASE_SUM:viewing?null:EDIT_PREV;
+ if(!B0||!window.LAST_SUM){el.hidden=true;return}
+ const B=B0, N=LAST_SUM, ok=x=>x!=null&&isFinite(x), f=x=>ok(x)?x.toFixed(1):"—", same=(a,b)=>!ok(a)||!ok(b)||Math.abs(a-b)<0.05;
  /* fewer hits is better (green); more effective health is better */
  const pair=(a,b,lowGood)=>same(a,b)?`<b>${f(b)}</b>`:`<b class="${(b<a)===lowGood?"up":"down"}">${f(a)}→${f(b)}</b>`;
  const grp=(lab,m0,m1,r0,r1)=>same(m0,m1)&&same(r0,r1)?"":`${lab} ${pair(m0,m1,true)} / ${pair(r0,r1,true)}`;
  const parts=[grp("Specialists",B.sm,N.sm,B.sr,N.sr),grp("Elites",B.em,N.em,B.er,N.er),
   B.ehp&&N.ehp&&Math.abs(B.ehp-N.ehp)>=1?`Effective health <b class="${N.ehp>B.ehp?"up":"down"}">${Math.round(B.ehp)}→${Math.round(N.ehp)}</b>`:""].filter(Boolean);
- el.innerHTML=parts.length?`<span class="tst-dl">Vs the author's setup</span> `+parts.join(" · "):"";
+ el.innerHTML=parts.length?`<span class="tst-dl${testing?"":" ed"}">${testing?"Vs the author's setup":"Last change"}</span> `+parts.join(" · ")+(testing?"":` <span class="tst-mr">melee / ranged</span>`):"";
  el.hidden=!parts.length; try{condTop()}catch(e){}}
 function testView(v){document.body.classList.toggle("tst-res",v==="res");
  document.querySelectorAll(".tst-sw button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.tv===v)));
@@ -2624,9 +2699,9 @@ function setTesting(on){
  else while(MOVED.length){const [ph,n]=MOVED.pop(); ph.replaceWith(n)}
  $("condSec").hidden=!on; condTop();
  if(VIEW&&!VIEW.preview){$("copyEdit").textContent=on?"Back to the build":"Test this build"; $("copyEdit").setAttribute("aria-pressed",String(on))}
- if(on){{const au=document.querySelector("#vbClass .by a,#vbClass .by"); $("condWho").textContent=au&&au.textContent.trim()?au.textContent.replace(/^by\s+/i,"").trim():"The author"} $("condBuild").innerHTML=buildLine(); try{drawSlotSeg();drawActive();drawBlessings();addSteppers();drawAtkPick()}catch(e){console.error(e)} calc(); BASE_SUM=window.LAST_SUM?{...LAST_SUM}:null; drawDelta(); try{drawOpenAnalysis()}catch(e){} try{rankHold(); scheduleRank(true)}catch(e){}
+ if(on){{const au=document.querySelector("#vbClass .by a,#vbClass .by"); $("condWho").textContent=au&&au.textContent.trim()?au.textContent.replace(/^by\s+/i,"").trim():"The author"} $("condBuild").innerHTML=buildLine(); try{drawSlotSeg();drawActive();drawBlessings();addSteppers();drawAtkPick();drawGCards();drawCurios()}catch(e){console.error(e)} calc(); BASE_SUM=window.LAST_SUM?{...LAST_SUM}:null; drawDelta(); try{drawOpenAnalysis()}catch(e){} try{rankHold(); scheduleRank(true)}catch(e){}
   $("condSec").scrollIntoView({block:"start"}); $("condH").focus({preventScroll:true})}
- else {try{drawActive();drawBlessings()}catch(e){} drawDelta(); document.body.classList.remove("tst-res"); window.scrollTo(0,0)}
+ else {try{drawActive();drawBlessings();drawGCards();drawCurios()}catch(e){} drawDelta(); document.body.classList.remove("tst-res"); window.scrollTo(0,0)}
 }
 /* the conditions bar sticks just under the top bar and the numbers bar */
 function condTop(){const sb=$("sumbar"), cs=getComputedStyle(sb), t=parseFloat(cs.top)||0; document.body.style.setProperty("--condTop",(cs.position==="sticky"?t+sb.offsetHeight:0)+"px")}
@@ -2691,11 +2766,21 @@ const patchOf=t=>{let p=null; for(const x of PATCHES)if(x.t<=t)p=x; return p};
 const lastBal=()=>{for(let i=PATCHES.length-1;i>=0;i--)if(PATCHES[i].bal)return PATCHES[i]; return null};
 function patchInfo(t){const p=patchOf(t), b=lastBal(); return {v:p?p.v:null, old:!!(b&&t<b.t), since:b?b.v:""}}
 function fmtDay(t){return new Date(t*1000).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})}
-function patchChip(t,btn){const i=patchInfo(t), tag=btn?'button type="button" data-term="patch" aria-haspopup="dialog"':"span", lab=i.old?`Before patch ${i.since}`:`Patch ${i.v||DATA_PATCH}`;
+/* A build carries two times: "updated" (its last save) and, sometimes, "checked" (its author looked at it again after a
+   later patch and left it as it is). The saved date is never moved by a re-check; the tag says which of the two applies. */
+const recheckT=b=>b&&b.checked&&b.checked>(b.updated||0)?b.checked:0;
+const freshT=b=>Math.max((b&&b.updated)||0,recheckT(b));
+const isOld=b=>patchInfo(freshT(b)).old;
+function patchChip(b,btn){if(typeof b==="number")b={updated:b};
+ const rc=recheckT(b), i=patchInfo(freshT(b)), tag=btn?'button type="button" data-term="patch" aria-haspopup="dialog"':"span";
+ const lab=i.old?`Before patch ${i.since}`:rc&&patchInfo(b.updated).old?`Re-checked for patch ${i.v||DATA_PATCH}`:`Patch ${i.v||DATA_PATCH}`;
  return `<${tag} class="pchip${i.old?" old":""}${btn?" pchip-btn":""}">${lab}</${btn?"button":"span"}>`}
+/* "author re-checked 3 Dec 2026", when that happened after the last save */
+const recheckText=b=>recheckT(b)?`author re-checked ${fmtDay(recheckT(b))}`:"";
 /* the sentence under an older build: the maths is current, the picks may not be */
-function patchNote(t){const i=patchInfo(t);
- return i.old?`Saved on ${fmtDay(t)}, before balance patch ${i.since}. The numbers here use current game data (patch ${DATA_PATCH}), so the maths is right, but some picks may no longer be the best.`:""}
+function patchNote(b){if(typeof b==="number")b={updated:b}; const t=b.updated, i=patchInfo(t); if(!i.old)return "";
+ if(!isOld(b))return `Saved on ${fmtDay(t)}, before balance patch ${i.since}. Its author looked at it again on ${fmtDay(recheckT(b))} and left the picks as they are. The numbers use current game data (patch ${DATA_PATCH}).`;
+ return `Saved on ${fmtDay(t)}, before balance patch ${i.since}. The numbers here use current game data (patch ${DATA_PATCH}), so the maths is right, but some picks may no longer be the best.`}
 
 /* the conditions every number on the page assumes */
 function condText(){const d=$("diff"), c=document.querySelector('#combat button[aria-pressed="true"]');
@@ -2707,9 +2792,18 @@ function verdictText(L){ if(!L)return "";
   return `${who} in about ${a!=null?`${a} melee ${a===1?"hit":"hits"}`:""}${a!=null&&b!=null?" or ":""}${b!=null?`${b} ${b===1?"shot":"shots"}`:""}`};
  const out=[part("a specialist",L.sm,L.sr),part("an elite",L.em,L.er)].filter(Boolean);
  return out.length?`Kills ${out.join(", and ")}.`:""}
-function drawVerdict(){const v=verdictText(window.LAST_SUM), c=condText();
+/* bonuses that need a condition (a staggered or electrocuted target, stacks, kills, your ability) and are counted as running at this Combat buffs level */
+function condCounted(){const lvl=csLevel(), bl=[]; if(lvl<1||!cls)return {bl,tal:0};
+ for(const sl of ["melee","ranged"]){let S; try{S=slotState(sl)}catch(e){continue} if(!FAM[S.family]||slotOfFam(S.family)!==sl)continue;
+  withState(S,()=>{const ch=chosenBl(state); for(const b of blList()){if(b.length<=2||!ch.includes(b[0]))continue; const st=state.bl[b[0]]; if(st&&st.on&&blTier(b[0])>0&&!bl.some(x=>x.n===b[0]))bl.push({n:b[0],t:b[1]})}})}
+ const tal=state.picked.map(i=>NODE[i]).filter(n=>n&&TAL[n.k]&&TAL[n.k].fx&&talTier(n.k)>0&&talTier(n.k)<=lvl).length;
+ return {bl,tal}}
+function assumeHtml(){let C; try{C=condCounted()}catch(e){return ""} if(!C.bl.length&&!C.tal)return "";
+ const bits=[...C.bl.map(b=>b.n), C.tal?`${C.tal} conditional talent${C.tal===1?"":"s"}`:""].filter(Boolean);
+ return `<span class="vd-as">Counted as active: ${termBtn("assume",esc(bits.length>1?bits.slice(0,-1).join(", ")+" and "+bits[bits.length-1]:bits[0]))}</span>`}
+function drawVerdict(){const v=verdictText(window.LAST_SUM), c=condText(), as=assumeHtml();
  for(const id of ["sumVerdict","vbVerdict"]){const el=$(id); if(!el)continue;
-  el.innerHTML=v?`<span class="vd-main">${esc(v)}</span> <span class="vd-cond"><span class="vd-lg">Average at ${esc(c)}. Game data: patch ${DATA_PATCH}.</span><span class="vd-sm">Melee / ranged · ${esc(c.replace(", "," · ").replace(" buffs",""))} · patch ${DATA_PATCH}</span></span>`:""; el.hidden=!v}}
+  el.innerHTML=v?`<span class="vd-main">${esc(v)}</span> <span class="vd-cond"><span class="vd-lg">Average at ${esc(c)}. Game data: patch ${DATA_PATCH}.</span><span class="vd-sm">Melee / ranged · ${esc(c.replace(", "," · ").replace(" buffs",""))} · patch ${DATA_PATCH}</span></span>${as}`:""; el.hidden=!v}}
 
 /* tap-to-explain: any button.term[data-term] opens a short note */
 const TERMS={
@@ -2718,7 +2812,11 @@ const TERMS={
  elite:()=>["Elites","The enemies counted here: "+EN.rows.filter(r=>r.g==="Elite").map(r=>r.n).join(", ")+"."],
  ehp:()=>["Effective health","The raw damage you can take from full toughness and health before going down, after your damage reductions. Some melee damage bleeds through toughness in the game, so real melee survival is a little lower."],
  combat:()=>["Combat buffs","Which of your bonuses are counted. Cold: only always-on bonuses. Flowing: stacks, keystones and on-hit or on-kill effects running. Max: everything, including your combat ability."],
- patch:()=>["Patch tag","The game patch that was live when a build was last saved. The planner's numbers always use its newest game data (patch "+DATA_PATCH+"), so the maths stays right. After a balance patch, the picks themselves may no longer be the best ones, so older builds are marked."]};
+ assume:()=>{const C=condCounted(), cs=condText().split(", ").pop()||"";
+  return ["Counted as active",`At ${cs}, these bonuses are treated as running on every hit, whether or not the build has a way to cause the condition.\n`+
+   C.bl.map(b=>`\n${b.n}: ${b.t}`).join("")+(C.tal?`\n${C.bl.length?"\n":""}${C.tal} picked talent${C.tal===1?"":"s"} that need stacks, kills, a staggered or electrocuted target, or your ability. Each is tagged Flowing or Ability in the Combat conditions list.`:"")+
+   `\n\nSet Combat buffs to Cold to count only always-on bonuses.`]},
+ patch:()=>["Patch tag","The game patch that was live when a build was last saved. The planner's numbers always use its newest game data (patch "+DATA_PATCH+"), so the maths stays right. After a balance patch, the picks themselves may no longer be the best ones, so older builds are marked. An author can mark an older build as re-checked: its saved date stays the same and the tag says which patch it was checked for."]};
 const termBtn=(k,label)=>`<button type="button" class="term" data-term="${k}" aria-haspopup="dialog">${label}</button>`;
 function closeTerm(){const p=$("termPop"); if(p&&!p.hidden){p.hidden=true; const o=document.querySelector('[data-term][aria-expanded="true"]'); if(o){o.setAttribute("aria-expanded","false")}}}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-term]"), p=$("termPop");

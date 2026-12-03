@@ -62,7 +62,19 @@ export async function readBuild(body, cls) {
   const t = clean(body.t, 60);
   if (t.length < 3) return { error: "Give the build a title to list it." };
   const g = Array.isArray(body.g) ? [...new Set(body.g.filter(x => TAGS.includes(x)))].slice(0, 3) : [];
-  return { ok: { cls: want, b: body.b, t, d: clean(body.d, 140), g: g.join(","), w: inside.w } };
+  return { ok: { cls: want, b: body.b, t, d: clean(body.d, 140), g: g.join(","), w: inside.w, v: readVerdict(body.verdict) } };
+}
+
+/* The planner's own one-line result for a build, sent along when it is saved, so a link preview can quote it without the
+   server redoing the maths. Only the exact sentence the planner writes is accepted (it is shown as the site's own words),
+   with the game-data patch and the conditions it was worked out for. Anything else is dropped. Stored as JSON. */
+const N = "(?:\\d{1,2}|10\\+)", ONE = `in about ${N} (?:melee hits?|shots?)(?: or ${N} shots?)?`;
+const VERDICT_RE = new RegExp(`^Kills (?:a specialist ${ONE}(?:, and an elite ${ONE})?|an elite ${ONE})\\.$`);
+export function readVerdict(v) {
+  if (!v || typeof v !== "object" || typeof v.t !== "string" || typeof v.p !== "string") return null;
+  if (!VERDICT_RE.test(v.t) || !/^\d{1,2}\.\d{1,2}\.\d{1,2}$/.test(v.p)) return null;
+  const c = typeof v.c === "string" && /^[A-Za-z0-9][A-Za-z0-9 \/,+-]{2,59}$/.test(v.c) ? v.c : "";
+  return JSON.stringify({ p: v.p, t: v.t, c });
 }
 
 export function guard(request, env) {
@@ -98,6 +110,21 @@ export const safe = fn => async ctx => {
 };
 
 export const listCols = "b.id, b.cls AS c, b.t, b.d, b.g, b.w, b.vis, b.created, b.updated, b.opens, b.up, b.down";
+/* Two columns were added to builds on 3 Dec 2026: "checked" (when the author last re-checked the build against a newer
+   patch, without changing it) and "verdict" (the planner's one-line result, for link previews). Until both exist in the
+   database the site runs without them, so adding the columns and deploying can happen in either order. Once seen, the
+   answer is kept; while missing, the database is asked again once a minute. */
+let hasChecked = false, probedAt = 0;
+export async function colsFor(env) {
+  if (!hasChecked && Date.now() - probedAt > 60000) {
+    probedAt = Date.now();
+    try { await env.BUILDS.prepare("SELECT checked, verdict FROM builds LIMIT 1").first(); hasChecked = true; }
+    catch (e) { if (!/no such column/i.test(String(e && e.message || e))) throw e; }
+  }
+  return hasChecked ? listCols + ", b.checked" : listCols;
+}
+export const canCheck = () => hasChecked;
+export const forgetChecked = () => { hasChecked = false; probedAt = 0; }; // tests only
 /* A build row as the planner gets it. Author columns (a_*) become an author object if present. */
 export function shape(r, authorOf) {
   const { a_uid, a_name, a_mode, a_dname, a_sav, a_av, ...rest } = r;
