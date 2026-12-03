@@ -297,7 +297,7 @@ $("cpSort").onclick=e=>{const b=e.target.closest("button[data-sort]"); if(!b)ret
 $("cpTag").onchange=()=>{BL.tag=$("cpTag").value; loadList(false)};
 $("cpCur").onchange=()=>loadList(false);
 /* the box hides builds saved before the last balance patch (and not re-checked since), so it says exactly that */
-try{const b=lastBal(); if(b)$("cpCur").nextElementSibling.textContent=`Hide builds from before patch ${b.v}`}catch(e){}
+try{const b=lastBal(); if(b)$("cpCur").nextElementSibling.textContent=`Hide builds not saved or re-checked since patch ${b.v}`}catch(e){}
 {let t; $("cpQ").oninput=()=>{clearTimeout(t); t=setTimeout(()=>{BL.q=$("cpQ").value.trim(); loadList(false)},250)}}
 $("cpMore").onclick=()=>loadList(true);
 $("cpBack").onclick=()=>{showFront(); setUrl("",false); window.scrollTo(0,0)};

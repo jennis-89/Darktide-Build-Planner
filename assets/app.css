@@ -2026,7 +2026,7 @@ body.viewing:not(.testing) #panel-curios .lead,body.viewing:not(.testing) #panel
   body:not(.viewing) .sumbar{top:calc(0px - var(--sb-off,0px))!important}
 }
 /* Test this build beside the conditions column: the results column is too narrow for both weapons' tables, so use the Melee / Ranged switch */
-@media (min-width:1100px) and (max-width:1699px){
+@media (min-width:1100px) and (max-width:1919px){
   body.testing .bp-sw{display:inline-flex}
   body.testing .bp-box.show-m [data-s=r],body.testing .bp-box.show-r [data-s=m]{display:none}
 }
