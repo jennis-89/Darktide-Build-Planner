@@ -342,6 +342,12 @@ $("veMore").onclick=()=>$("viewClose").click(); $("veTest").onclick=()=>{$("copy
 new MutationObserver(()=>{try{paintViewEnd()}catch(e){}}).observe(document.body,{attributes:true,attributeFilter:["class"]});
 /* Leaving a view hides the editor straight away, so nothing on the way out can save the viewed build as the visitor's own. */
 {const _lv=leaveView; leaveView=function(){const v=_lv.apply(this,arguments); if(v)$("app").hidden=true; ["vbVote","vbEdit","vbLink","vbReport"].forEach(id=>$(id).hidden=true); return v}}
+/* top bar: Classes shows the picker; New build starts one for the class in view, or asks which class */
+function frontHead(t){const h=document.querySelector("#front .front-h"); if(h)h.textContent=t; return h}
+$("tbClasses").onclick=()=>{frontHead("Choose your class"); $("homeLink").click()};
+$("tbNew").onclick=()=>{const c=document.body.dataset.cls;
+ if(CLASSES[c]&&!document.body.classList.contains("mypage")){if(document.body.classList.contains("viewing"))leaveView(); Promise.resolve(showClassPage(c,true)).then(()=>$("cpNew").click()); return}
+ $("homeLink").click(); const h=frontHead("Choose a class for your new build"); if(h){h.tabIndex=-1; try{h.focus({preventScroll:true})}catch(e){}} window.scrollTo(0,0)};
 /* leaving a build or class page for the class picker is a step Back can undo, and the address says where you are */
 {const _cc=$("changeClass").onclick; $("changeClass").onclick=e=>{const had=!!location.search; if(document.body.classList.contains("viewing"))leaveView(); _cc(e); if(had)try{history.pushState({dbp:""},"",location.pathname)}catch(x){}}}
 {const _hl=$("homeLink").onclick; $("homeLink").onclick=e=>{const had=!!location.search, url=location.href, st=history.state; _hl(e); if(had)try{history.replaceState(st,"",url); history.pushState({dbp:""},"",location.pathname)}catch(x){}}}

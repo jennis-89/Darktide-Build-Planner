@@ -1,3 +1,18 @@
+/* ==== tokens (page redesign, Dec 2026) ====
+   Every converted page is styled from these and nothing else. Colour meanings: gold = selected or the primary action,
+   red = a problem, amber = out of date, accent = the class. Type: one family, four sizes, two weights. */
+:root{
+  --c-bg:#0e1116;--c-surface:#141920;--c-raise:#1a2029;--c-line:#232b35;
+  --c-text:#e7eaf0;--c-muted:#a3adbb;--c-faint:#8792a2;
+  --c-gold:#dcb56a;--c-gold-ink:#17130a;--c-red:#ff6f61;--c-amber:#e0a94a;--c-accent:#8fb4e0;
+  --f:'Barlow',system-ui,sans-serif;--t1:13px;--t2:15px;--t3:18px;--t4:24px;
+  --k1:32px;--k2:40px;--k3:44px;--r1:4px;--r2:6px;--r3:999px;
+  --col:1232px;--gut:24px;
+}
+@media (max-width:700px){:root{--gut:16px}}
+body[data-cls=arbites]{--c-accent:#8fb4e0}body[data-cls=veteran]{--c-accent:#a9c47f}body[data-cls=zealot]{--c-accent:#e39a6a}
+body[data-cls=ogryn]{--c-accent:#c8a877}body[data-cls=psyker]{--c-accent:#b9a2ea}body[data-cls=hivescum]{--c-accent:#d9c65a}
+body[data-cls=skitarii]{--c-accent:#e3776c}body[data-cls=novitiate]{--c-accent:#d9bd92}
 /* Same look as the Darktide Mission Review: gunmetal surfaces, bone ink, one gold accent.
    Green/red are kept for gains and losses only. */
 :root{
@@ -2045,4 +2060,38 @@ body.testing .ve-in #veHint{display:none}
   .gc-bar input[type=range]{height:36px;margin:0}
   .gc-bar input[type=range]::-webkit-slider-thumb{width:18px;height:26px;margin-top:-11px;border-radius:3px}
   .gc-bar input[type=range]::-moz-range-thumb{width:18px;height:26px;border-radius:3px}
+}
+
+/* ==== frame (page redesign) ==== top bar, column and buttons shared by every converted page */
+.tb{background:var(--c-bg);border-bottom:1px solid var(--c-line);font-family:var(--f);color:var(--c-text)}
+.tb-in{max-width:calc(var(--col) + 2*var(--gut));margin:0 auto;padding:0 var(--gut);min-height:48px;display:flex;align-items:center;gap:0 28px;flex-wrap:wrap}
+.tb-brand{margin:0;font:600 var(--t1)/1 var(--f);letter-spacing:.12em;text-transform:uppercase}
+.tb-brand a{display:inline-block;padding:14px 0;color:var(--c-text);text-decoration:none}
+.tb-brand a:hover{color:var(--c-gold)}
+.tb-nav{display:flex;gap:2px;margin-right:auto}
+.tb-link{min-height:var(--k2);padding:0 10px;border:0;border-radius:var(--r1);background:none;color:var(--c-muted);font:400 var(--t2)/1 var(--f);cursor:pointer}
+.tb-link:hover{color:var(--c-text)}
+.tb-acct{margin-left:auto;display:flex;align-items:center}
+.tb-acct.wait{visibility:hidden}
+.tb-acct[hidden]{display:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:var(--k2);padding:0 14px;border:1px solid var(--c-line);border-radius:var(--r1);background:var(--c-bg);color:var(--c-text);font:600 var(--t2)/1 var(--f);cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn:hover{border-color:var(--c-muted)}
+.btn.sm{min-height:var(--k1);padding:0 12px;font-size:var(--t1)}
+.btn.pri{background:var(--c-gold);border-color:var(--c-gold);color:var(--c-gold-ink)}
+.btn.pri:hover{filter:brightness(1.08)}
+.btn[hidden]{display:none}
+.btn:focus-visible,.tb-link:focus-visible,.tb-brand a:focus-visible{outline:2px solid var(--c-gold);outline-offset:2px}
+.tb .acct-btn .acct-av{width:20px;height:20px;border-radius:50%;overflow:hidden;display:inline-flex}
+.tb .acct-btn .acct-av img{width:100%;height:100%;object-fit:cover}
+.tb .acct-name{max-width:14ch;overflow:hidden;text-overflow:ellipsis}
+.col{max-width:calc(var(--col) + 2*var(--gut));margin:0 auto;padding:0 var(--gut)}
+/* the old bar now only carries the editor's own controls; it is not drawn where it has none */
+#topbar:has(#clsLine[hidden]){display:none}
+@media (pointer:coarse){.btn,.btn.sm,.tb-link{min-height:var(--k3)}}
+@media (max-width:700px){
+  .tb-in{gap:0 12px;min-height:0}
+  .tb-brand{order:1}.tb-acct{order:2}.tb-nav{order:3;flex:0 0 100%;margin:0 0 0 -10px}
+  .tb-brand a{padding:16px 0 12px}
+  .tb .tb-nav .tb-link{min-height:var(--k2)}
+  .lb-long{display:none}
 }
