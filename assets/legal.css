@@ -21,7 +21,9 @@ code{font:500 .86em ui-monospace,Consolas,monospace;color:var(--ink);background:
 
 .top,.foot{max-width:760px;margin:0 auto;padding:22px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .top{border-bottom:1px solid var(--line)}
-.brand{font:700 15px/1 'Cinzel',Georgia,serif;letter-spacing:.08em;text-transform:uppercase;color:var(--ink);text-decoration:none}
+.brand{font:600 13px/1.2 'Barlow','Segoe UI',system-ui,sans-serif;letter-spacing:.24em;text-transform:uppercase;color:var(--muted);text-decoration:none}
+.brand::before{content:"";display:inline-block;width:9px;height:9px;margin-right:10px;border:1.5px solid var(--gold);transform:rotate(45deg) translateY(-2px)}
+.top{padding-top:16px;padding-bottom:16px}
 .top nav,.foot nav{display:flex;gap:20px;font-size:15px}
 .top nav a,.foot nav a{color:var(--muted);text-decoration:none;padding:12px 4px;margin:-12px -4px}
 .top nav a:hover,.foot nav a:hover,[aria-current=page]{color:var(--gold)!important}

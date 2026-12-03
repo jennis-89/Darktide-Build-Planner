@@ -3,7 +3,7 @@
         Public, visible builds only. Anyone can browse.
    POST /api/builds  {c, b, t, d?, g?, vis: "public"|"private"}  -> {id}
         Needs a Discord login; banned accounts can't save. */
-import { CLASS_IDS, PAGE, MAX_PER_DAY, MAX_BUILDS, guard, body, safe, readBuild, newId, now, listCols, shape, json } from "../../_builds.js";
+import { CLASS_IDS, PAGE, MAX_PER_DAY, MAX_BUILDS, guard, body, safe, readBuild, newId, now, colsFor, canCheck, shape, json } from "../../_builds.js";
 import { currentUser, needLogin, authorOf, AUTHOR_COLS } from "../../_auth.js";
 import { TAGS } from "../../_shared.js";
 
@@ -28,7 +28,7 @@ export const onRequestGet = safe(async ({ request, env }) => {
   const where = ["b.cls = ?2", "b.vis = 'public'", "b.hidden = 0"], args = [now(), c];
   if (tag) { args.push("," + tag + ","); where.push(`instr(',' || b.g || ',', ?${args.length}) > 0`); }
   if (text) { args.push(text); where.push(`(instr(lower(b.t), ?${args.length}) > 0 OR instr(lower(b.d), ?${args.length}) > 0)`); }
-  const sql = `SELECT ${listCols}, ${AUTHOR_COLS} FROM builds b JOIN users u ON u.uid = b.owner
+  const sql = `SELECT ${await colsFor(env)}, ${AUTHOR_COLS} FROM builds b JOIN users u ON u.uid = b.owner
     WHERE ${where.join(" AND ")} ORDER BY ${ORDER[sort]} LIMIT ${PAGE + 1} OFFSET ${offset}`;
   const { results } = await env.BUILDS.prepare(sql).bind(...args).all();
   return json({ builds: results.slice(0, PAGE).map(r => shape(r, authorOf)), more: results.length > PAGE });
@@ -50,12 +50,14 @@ export const onRequestPost = safe(async ({ request, env }) => {
   ]);
   if (recent && recent.n >= MAX_PER_DAY) return json({ error: "That's the most builds you can save today. Try again tomorrow." }, 429);
   if (total && total.n >= MAX_BUILDS) return json({ error: `You can keep up to ${MAX_BUILDS} builds. Delete some in My builds to save more.` }, 429);
+  await colsFor(env);
+  const withV = canCheck();
   for (let n = 0; n < 4; n++) {
     const id = newId();
     try {
       await DB.batch([
-        DB.prepare("INSERT INTO builds (id, owner, cls, b, t, d, g, w, vis, created, updated) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
-          .bind(id, user.uid, r.ok.cls, r.ok.b, r.ok.t, r.ok.d, r.ok.g, r.ok.w, vis, t, t),
+        DB.prepare(`INSERT INTO builds (id, owner, cls, b, t, d, g, w, vis, created, updated${withV ? ", verdict" : ""}) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?${withV ? ", ?" : ""})`)
+          .bind(...[id, user.uid, r.ok.cls, r.ok.b, r.ok.t, r.ok.d, r.ok.g, r.ok.w, vis, t, t].concat(withV ? [r.ok.v] : [])),
         DB.prepare("INSERT INTO saves (who, at) VALUES (?, ?)").bind("d:" + user.discord_id, t),
       ]);
       return json({ id, vis }, 201);
