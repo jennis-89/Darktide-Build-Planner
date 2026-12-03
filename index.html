@@ -1934,6 +1934,9 @@ body.comparing .vb-verdict,body.comparing .vb-patch{display:none!important}
 
 /* the page body is at least a screen tall, so the footer never sits where late-loading content will push it */
 #mainWrap{display:block;min-height:100vh}
+
+/* phones: while a directly opened page loads, the top bar already has its final two-row height, so the loading line below it doesn't jump */
+@media (max-width:700px){html.deep .topbar{min-height:82px}}
 </style>
 </head>
 <body>
