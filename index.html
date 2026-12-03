@@ -1,7 +1,13 @@
 <!DOCTYPE html>
 <html lang="en-GB">
 <head>
-<script>window.__startHash=location.hash</script>
+<script>window.__startHash=location.hash;
+(function(){var q=location.search, h=document.head, L=function(a){var l=document.createElement("link"); for(var k in a)l.setAttribute(k,a[k]); h.appendChild(l)};
+ if(q||location.hash.length>1)L({rel:"preload",as:"script",href:"assets/db.76ef73b23b.js"});
+ var m=/[?&]class=([a-z]+)/.exec(q), B={arbites:"arbitrator",skitarii:"skitarii",veteran:"veteran",zealot:"zealot",ogryn:"ogryn",psyker:"psyker",hivescum:"hivescum"};
+ if(m&&B[m[1]])L({rel:"preload",as:"image",href:"assets/"+B[m[1]]+"_banner.webp",imagesrcset:"assets/"+B[m[1]]+"_banner-560.webp 560w, assets/"+B[m[1]]+"_banner-800.webp 800w, assets/"+B[m[1]]+"_banner.webp 1108w",imagesizes:"(max-width:640px) calc(100vw - 32px), min(1124px, 100vw - 48px)"})})();</script>
+<link rel="preload" as="font" type="font/woff2" crossorigin href="assets/fonts/barlow-latin-400-normal.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="assets/fonts/barlow-latin-600-normal.woff2">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Darktide Build Planner</title>
@@ -416,14 +422,10 @@ details>summary{max-width:100%}
 @font-face{font-family:'Barlow';src:url(assets/fonts/barlow-latin-700-normal.woff2) format('woff2');font-weight:700;font-style:normal;font-display:swap}
 @font-face{font-family:'Grenze Gotisch';src:url(assets/fonts/grenze.woff2) format('woff2');font-weight:100 900;font-display:swap}
 @font-face{font-family:'Big Shoulders Stencil Display';src:url(assets/fonts/bigshoulders.woff2) format('woff2');font-weight:100 900;font-display:swap}
-@font-face{font-family:'Caslon Antique';src:url(assets/fonts/CaslonAntique.woff2) format('woff2');font-weight:400;font-display:swap}
-@font-face{font-family:'Caslon Antique';src:url(assets/fonts/CaslonAntique-Bold.woff2) format('woff2');font-weight:700;font-display:swap}
 @font-face{font-family:'Capo Ecclesia';src:url(assets/fonts/CapoEcclesia.woff2) format('woff2');font-weight:400;font-display:swap}
 @font-face{font-family:'Alfa Slab One';src:url(assets/fonts/alfaslab.woff2) format('woff2');font-weight:400;font-display:swap}
 @font-face{font-family:'Cormorant';src:url(assets/fonts/cormorant.woff2) format('woff2');font-weight:300 700;font-display:swap}
 @font-face{font-family:'Rubik Wet Paint';src:url(assets/fonts/wetpaint.woff2) format('woff2');font-weight:400;font-display:swap}
-@font-face{font-family:'Sedgwick Ave Display';src:url(assets/fonts/sedgwick.woff2) format('woff2');font-weight:400;font-display:swap}
-@font-face{font-family:'Share Tech Mono';src:url(assets/fonts/sharetechmono.woff2) format('woff2');font-weight:400;font-display:swap}
 /* ================= Imperial / Darktide reskin (v2) =================
    Global: ash-iron panels, bone ink, tarnished brass; Cinzel for titles, Barlow for everything else.
    Per class: body[data-cls] swaps the palette. Arbites follows claude/arbites-visual-style.md. */
@@ -455,7 +457,7 @@ body[data-cls=skitarii]{
   --gold:#b08a3e; --gold-hi:#d9b46a; --accent:#8e1e14; --glow:#3fd8ff;
   --brass-soft:rgba(176,138,62,.14); --edge:#6e7275;
   --fog:rgba(63,216,255,.07); --under:rgba(255,122,40,.08);
-  --f-display:'Grenze Gotisch','Cinzel',Georgia,serif; --f-mono:'Share Tech Mono',ui-monospace,monospace;
+  --f-display:'Grenze Gotisch','Cinzel',Georgia,serif; --f-mono:'Barlow',ui-monospace,monospace;
 }
 body[data-cls=veteran]{
   /* Cadia / Astra Militarum (astra-militarum style guide): olive drab, khaki, gunmetal, amber rebreather glow, Commissar red for warnings */
@@ -465,7 +467,7 @@ body[data-cls=veteran]{
   --gold:#b9a77e; --gold-hi:#dccb98; --accent:#9b1c1c; --glow:#f2a63a;
   --brass-soft:rgba(185,167,126,.14); --edge:#4e5a36;
   --fog:rgba(110,130,150,.08); --under:rgba(242,166,58,.08);
-  --f-display:'Big Shoulders Stencil Display','Cinzel',sans-serif; --f-mono:'Share Tech Mono',ui-monospace,monospace;
+  --f-display:'Big Shoulders Stencil Display','Cinzel',sans-serif; --f-mono:'Barlow',ui-monospace,monospace;
 }
 body[data-cls=zealot]{
   /* Ecclesiarchy / Zealot (ecclesiarchy-zealot style guide): crimson, black, bone white, old gold relics, rust and sackcloth, candle orange against cold shadow */
@@ -484,7 +486,7 @@ body[data-cls=ogryn]{
   --gold:#c8a246; --gold-hi:#e3c56a; --accent:#d07a2e; --glow:#e8a23a;
   --brass-soft:rgba(200,162,70,.14); --edge:#8a8c86;
   --fog:rgba(90,130,130,.07); --under:rgba(208,122,46,.10);
-  --f-mono:'Share Tech Mono',ui-monospace,monospace;
+  --f-mono:'Barlow',ui-monospace,monospace;
 }
 body[data-cls=psyker]{
   /* Psyker / warp (psyker style guide + user brief): indigo, violet and blue base, Darktide Soulblaze teal (#42E0D6) for the burning light */
@@ -503,7 +505,7 @@ body[data-cls=hivescum]{
   --gold:#e0b44a; --gold-hi:#f3d27a; --accent:#9b3fd6; --glow:#ff3fb4;
   --brass-soft:rgba(224,180,74,.14); --edge:#9b3fd6;
   --fog:rgba(40,110,110,.08); --under:rgba(255,63,180,.08);
-  --f-mono:'Share Tech Mono',ui-monospace,monospace;
+  --f-mono:'Barlow',ui-monospace,monospace;
 }
 html{background:var(--bg)}
 body{
@@ -811,7 +813,7 @@ body[data-cls=skitarii] h2,body[data-cls=skitarii] h3{letter-spacing:.01em}
 body[data-cls=skitarii] h2 small,body[data-cls=skitarii] #ptsNote{font-family:var(--f-mono);letter-spacing:.06em}
 .ccard.c-skitarii .cc-name{font-family:'Grenze Gotisch',Georgia,serif;font-weight:800;font-size:38px;letter-spacing:0}
 .ccard.c-skitarii .cc-oath{font-family:'Grenze Gotisch',Georgia,serif;font-size:24px;letter-spacing:0}
-.ccard.c-skitarii .cc-blurb small,.ccard.c-skitarii .cc-meta{font-family:'Share Tech Mono',ui-monospace,monospace;letter-spacing:.14em}
+.ccard.c-skitarii .cc-blurb small,.ccard.c-skitarii .cc-meta{font-family:'Barlow',ui-monospace,monospace;letter-spacing:.14em}
 .ccard.c-skitarii .cc-meta{letter-spacing:.04em}
 
 /* ---------- Veteran: Cadian dossier (palette and motifs from the Astra Militarum style guide; art is original) ---------- */
@@ -824,8 +826,8 @@ body[data-cls=veteran] .dossier{border-color:#383d2b;
 body[data-cls=veteran] .dossier::before{background:repeating-linear-gradient(-45deg,#b9a77e 0 12px,#11120e 12px 24px)}
 body[data-cls=veteran] .dos-name{font-weight:800;letter-spacing:.04em;text-transform:uppercase;font-size:clamp(48px,6.4vw,84px);line-height:.9;text-shadow:0 2px 0 #000,0 0 30px rgba(242,166,58,.18)}
 body[data-cls=veteran] .dos-badge.big img.emb{filter:drop-shadow(0 0 18px rgba(242,166,58,.28)) drop-shadow(0 4px 6px rgba(0,0,0,.6))}
-body[data-cls=veteran] .dos-oath{font-family:'Caslon Antique',Georgia,serif;font-weight:700;letter-spacing:.02em;text-transform:none;font-size:clamp(32px,3.6vw,50px)}
-body[data-cls=veteran] .dos-oath small{font-family:'Caslon Antique',Georgia,serif!important;font-weight:400!important;font-size:17px!important;letter-spacing:.12em!important;text-transform:none!important}
+body[data-cls=veteran] .dos-oath{font-family:'Cinzel',Georgia,serif;font-weight:700;letter-spacing:.02em;text-transform:none;font-size:clamp(32px,3.6vw,50px)}
+body[data-cls=veteran] .dos-oath small{font-family:'Cinzel',Georgia,serif!important;font-weight:400!important;font-size:17px!important;letter-spacing:.12em!important;text-transform:none!important}
 body[data-cls=veteran] .dos-oath .ex{color:#f2a63a;text-shadow:0 2px 0 #000,0 0 18px rgba(242,166,58,.45)}
 body[data-cls=veteran] .dos-oath small{font-family:var(--f-mono);font-weight:400;letter-spacing:.22em;text-transform:uppercase;color:#dccb98;border-top-color:rgba(185,167,126,.6)}
 body[data-cls=veteran] .dos-rank{font-family:var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:#dccb98}
@@ -841,10 +843,10 @@ body[data-cls=veteran] h2 small,body[data-cls=veteran] #ptsNote{font-family:var(
 .ccard.c-veteran .cc-name{font-family:'Big Shoulders Stencil Display',sans-serif;font-weight:800;font-size:40px;letter-spacing:.04em;text-transform:uppercase}
 .ccard.c-veteran .cc-full{color:#dccb98}
 .ccard.c-veteran .cc-blurb{max-width:30ch;color:#c9c4b0}
-.ccard.c-veteran .cc-oath{display:block;font-family:'Caslon Antique',Georgia,serif;font-weight:700;font-size:28px;letter-spacing:.02em;text-transform:none;color:#e8e4da;text-shadow:0 2px 0 #000}
+.ccard.c-veteran .cc-oath{display:block;font-family:'Cinzel',Georgia,serif;font-weight:700;font-size:28px;letter-spacing:.02em;text-transform:none;color:#e8e4da;text-shadow:0 2px 0 #000}
 .ccard.c-veteran .cc-oath b{color:#f2a63a;font-weight:700}
-.ccard.c-veteran .cc-blurb small,.ccard.c-veteran .cc-meta{font-family:'Share Tech Mono',ui-monospace,monospace}
-.ccard.c-veteran .cc-blurb small{display:block;margin-top:4px;font-family:'Caslon Antique',Georgia,serif!important;font-size:15px;letter-spacing:.1em;color:#dccb98}
+.ccard.c-veteran .cc-blurb small,.ccard.c-veteran .cc-meta{font-family:'Barlow',ui-monospace,monospace}
+.ccard.c-veteran .cc-blurb small{display:block;margin-top:4px;font-family:'Cinzel',Georgia,serif!important;font-size:15px;letter-spacing:.1em;color:#dccb98}
 .ccard.c-veteran .cc-meta{color:#97927c;letter-spacing:.04em}
 .ccard.c-veteran::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:#9b1c1c}
 .ccard.c-veteran .cc-art svg{right:-30px;opacity:.95}
@@ -995,7 +997,7 @@ body[data-cls=hivescum] .dossier::before{height:14px;background:
 body[data-cls=hivescum] .dossier .dos-name{font-family:'Rubik Wet Paint',Georgia,serif;font-weight:400;letter-spacing:.02em;text-transform:uppercase;font-size:clamp(40px,5vw,70px)!important;line-height:1;color:#c78cf0;
   text-shadow:0 0 18px rgba(155,63,214,.6),3px 3px 0 #000}
 body[data-cls=hivescum] .dos-badge.big img.emb{filter:drop-shadow(0 0 18px rgba(255,63,180,.35)) drop-shadow(0 0 34px rgba(155,63,214,.4)) drop-shadow(0 4px 6px rgba(0,0,0,.7))}
-body[data-cls=hivescum] .dos-oath{font-family:'Sedgwick Ave Display',cursive;font-weight:400;letter-spacing:.01em;font-size:clamp(34px,3.8vw,56px);transform:rotate(-4deg);line-height:1.05}
+body[data-cls=hivescum] .dos-oath{font-family:'Barlow',cursive;font-weight:400;letter-spacing:.01em;font-size:clamp(34px,3.8vw,56px);transform:rotate(-4deg);line-height:1.05}
 body[data-cls=hivescum] .dos-oath>span:first-child{color:#efe6f2;text-shadow:3px 3px 0 #000}
 body[data-cls=hivescum] .dos-oath .ex{color:#ff3fb4;font-size:1.3em;text-shadow:3px 3px 0 #000,0 0 22px rgba(255,63,180,.65)}
 body[data-cls=hivescum] .dos-oath small{transform:rotate(4deg);font-family:var(--f-mono);font-weight:400;letter-spacing:.18em;text-transform:uppercase;font-size:13px;color:#f3d27a;border-top-color:rgba(224,180,74,.6)}
@@ -1004,7 +1006,7 @@ body[data-cls=hivescum] .dos-rank b{font-weight:400;color:#f3d27a}
 body[data-cls=hivescum] .dos-rank::before{content:"HABZONE HL-70-04 \00A0//\00A0 ";color:rgba(199,140,240,.7)}
 body[data-cls=hivescum] .ph-note{font-family:var(--f-mono);color:#ffa8dc;border-color:rgba(255,63,180,.55)}
 body[data-cls=hivescum] .mast .cls{font-family:'Rubik Wet Paint',Georgia,serif;font-weight:400;text-transform:uppercase;color:#c78cf0}
-body[data-cls=hivescum] h2,body[data-cls=hivescum] h3{font-family:'Sedgwick Ave Display',cursive;font-weight:400;letter-spacing:.02em;font-size:1.25em}
+body[data-cls=hivescum] h2,body[data-cls=hivescum] h3{font-family:'Barlow',cursive;font-weight:400;letter-spacing:.02em;font-size:1.25em}
 body[data-cls=hivescum] h2 small,body[data-cls=hivescum] #ptsNote{font-family:var(--f-mono);font-size:.62em}
 .wc-tag{position:absolute;z-index:3;right:clamp(230px,26%,330px);top:22px;width:78px;height:96px;opacity:.85;transform:rotate(-8deg);pointer-events:none}
 @media (max-width:760px){.wc-tag{display:none}}
@@ -1013,9 +1015,9 @@ body[data-cls=hivescum] h2 small,body[data-cls=hivescum] #ptsNote{font-family:va
 .ccard.c-hivescum .cc-name{font-family:'Rubik Wet Paint',Georgia,serif;font-weight:400;font-size:40px;text-transform:uppercase;color:#c78cf0;text-shadow:2px 2px 0 #000}
 .ccard.c-hivescum .cc-full{color:#f3d27a}
 .ccard.c-hivescum .cc-blurb{max-width:32ch;color:#cfc1d6}
-.ccard.c-hivescum .cc-oath{display:block;font-family:'Sedgwick Ave Display',cursive;font-size:30px;line-height:1.05;color:#efe6f2;transform:rotate(-3deg);transform-origin:left;text-shadow:2px 2px 0 #000;margin:6px 0}
+.ccard.c-hivescum .cc-oath{display:block;font-family:'Barlow',cursive;font-size:30px;line-height:1.05;color:#efe6f2;transform:rotate(-3deg);transform-origin:left;text-shadow:2px 2px 0 #000;margin:6px 0}
 .ccard.c-hivescum .cc-oath b{color:#ff3fb4;font-weight:400;text-shadow:2px 2px 0 #000,0 0 14px rgba(255,63,180,.6)}
-.ccard.c-hivescum .cc-blurb small{display:block;margin-top:4px;font:400 12px 'Share Tech Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:#f3d27a}
+.ccard.c-hivescum .cc-blurb small{display:block;margin-top:4px;font:400 12px 'Barlow',monospace;letter-spacing:.14em;text-transform:uppercase;color:#f3d27a}
 .ccard.c-hivescum .cc-meta{color:#998aa3}
 .ccard.c-hivescum::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(180deg,#9b3fd6,#ff3fb4)}
 .ccard.c-hivescum .cc-art svg{right:-30px;opacity:.95}
@@ -1385,6 +1387,8 @@ body{min-height:100vh;min-height:100dvh}
 .cp-empty button{justify-self:start;margin-top:6px}
 .cp-more{margin:16px 0 0}
 .cp-skel{height:74px;border-bottom:1px solid var(--line-soft);background:linear-gradient(90deg,transparent,var(--s1),transparent)}
+.boot-err{margin:24px auto;max-width:560px;padding:14px 18px;border:1px solid var(--lost);border-radius:6px;background:var(--s1);color:var(--ink)}
+.boot-err a{color:var(--gold)}
 .sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .bl-toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:70;width:max-content;max-width:min(560px,calc(100vw - 24px));
   padding:12px 16px;background:#151a21;border:1px solid var(--gold);border-radius:8px;box-shadow:0 12px 30px rgba(0,0,0,.55);color:var(--ink);font:500 15px var(--f-ui);display:flex;gap:12px;align-items:center;flex-wrap:wrap}
@@ -1848,7 +1852,7 @@ body:has(.sheet-bg:not([hidden])) .bl-toast{top:calc(12px + env(safe-area-inset-
 <div id="front" hidden>
   <h2 class="front-h">Choose your class</h2>
   <p class="sub" id="mastSub" hidden></p>
-  <div class="cgrid" id="classGrid"><!-- class cards: the same markup showFront() draws, so the picker can show before the build data loads (tests/r5_picker.py checks they match) --><button type="button" class="ccard c-arbites" data-c="arbites"><span class="cc-art"><img src="assets/arbitrator_banner.webp" srcset="assets/arbitrator_banner-560.webp 560w, assets/arbitrator_banner-800.webp 800w, assets/arbitrator_banner.webp 1108w" sizes="(max-width:640px) calc(100vw - 32px), min(1124px, 100vw - 48px)" alt="" decoding="async" fetchpriority="high" width="1108" height="900"></span><img class="cc-emb" alt="" src="assets/frames/adamant.webp"><span class="cc-name">Arbites</span><span class="cc-full">Adeptus Arbites</span><span class="cc-blurb"><span class="cc-oath">Judge. Jury. <b>Executioner.</b></span><small>By the Lex Imperialis</small></span><span class="cc-meta">86 talents · 39 weapons</span><span class="cc-count"></span></button><button type="button" class="ccard c-skitarii" data-c="skitarii"><span class="cc-art"><img src="assets/skitarii_banner.webp" srcset="assets/skitarii_banner-560.webp 560w, assets/skitarii_banner-800.webp 800w, assets/skitarii_banner.webp 1108w" sizes="(max-width:640px) calc(100vw - 32px), (max-width:1200px) 50vw, 560px" alt="" loading="lazy" decoding="async" width="1108" height="900"></span><img class="cc-emb" alt="" src="assets/frames/cryptic.webp"><span class="cc-name">Skitarii</span><span class="cc-full">Skitarii Alpha Primus</span><span class="cc-blurb"><span class="cc-oath">The flesh is <b>weak</b></span><small>Praise the Omnissiah</small></span><span class="cc-meta">97 talents · 31 weapons</span><span class="cc-count"></span></button><button type="button" class="ccard c-hivescum" data-c="hivescum"><span class="cc-art"><img src="assets/hivescum_banner.webp" srcset="assets/hivescum_banner-560.webp 560w, assets/hivescum_banner-800.webp 800w, assets/hivescum_banner.webp 1108w" sizes="(max-width:640px) calc(100vw - 32px), (max-width:1200px) 50vw, 560px" alt="" loading="lazy" decoding="async" width="1108" height="900"></span><img class="cc-emb" alt="" src="assets/frames/broker.webp"><span class="cc-name">Hive Scum</span><span class="cc-full">Hive Scum</span><span class="cc-blurb"><span class="cc-oath">Where's your sense of <b>STYLE?</b></span><small>Water Cartel</small></span><span class="cc-meta">79 talents · 46 weapons</span><span class="cc-count"></span></button><button type="button" class="ccard c-ogryn" data-c="ogryn"><span class="cc-art"><img src="assets/ogryn_banner.webp" srcset="assets/ogryn_banner-560.webp 560w, assets/ogryn_banner-800.webp 800w, assets/ogryn_banner.webp 1108w" sizes="(max-width:640px) calc(100vw - 32px), (max-width:1200px) 50vw, 560px" alt="" loading="lazy" decoding="async" width="1108" height="900"></span><img class="cc-emb" alt="" src="assets/frames/ogryn.webp"><span class="cc-name">Ogryn</span><span class="cc-full">Ogryn Skullbreaker</span><span class="cc-blurb"><span class="cc-oath">For the <b>Emprah</b></span><small>Extra Rashuns Sah</small></span><span class="cc-meta">86 talents · 29 weapons</span><span class="cc-count"></span></button><button type="button" class="ccard c-veteran" data-c="veteran"><span class="cc-art"><img src="assets/veteran_banner.webp" srcset="assets/veteran_banner-560.webp 560w, assets/veteran_banner-800.webp 800w, assets/veteran_banner.webp 1108w" sizes="(max-width:640px) calc(100vw - 32px), (max-width:1200px) 50vw, 560px" alt="" loading="lazy" decoding="async" width="1108" height="900"></span><img class="cc-emb" alt="" src="assets/frames/veteran.webp"><span class="cc-name">Veteran</span><span class="cc-full">Veteran Sharpshooter</span><span class="cc-blurb"><span class="cc-oath">Cadia <b>Stands</b></span><small>The Emperor protects</small></span><span class="cc-meta">76 talents · 63 weapons</span><span class="cc-count"></span></button><button type="button" class="ccard c-zealot" data-c="zealot"><span class="cc-art"><img src="assets/zealot_banner.webp" srcset="assets/zealot_banner-560.webp 560w, assets/zealot_banner-800.webp 800w, assets/zealot_banner.webp 1108w" sizes="(max-width:640px) calc(100vw - 32px), (max-width:1200px) 50vw, 560px" alt="" loading="lazy" decoding="async" width="1108" height="900"></span><img class="cc-emb" alt="" src="assets/frames/zealot.webp"><span class="cc-name">Zealot</span><span class="cc-full">Zealot Preacher</span><span class="cc-blurb"><span class="cc-oath">Suffer Not the <b>Heretic</b></span><small>In the Emperor's name</small></span><span class="cc-meta">82 talents · 62 weapons</span><span class="cc-count"></span></button><button type="button" class="ccard c-psyker" data-c="psyker"><span class="cc-art"><img src="assets/psyker_banner.webp" srcset="assets/psyker_banner-560.webp 560w, assets/psyker_banner-800.webp 800w, assets/psyker_banner.webp 1108w" sizes="(max-width:640px) calc(100vw - 32px), (max-width:1200px) 50vw, 560px" alt="" loading="lazy" decoding="async" width="1108" height="900"></span><img class="cc-emb" alt="" src="assets/frames/psyker.webp"><span class="cc-name">Psyker</span><span class="cc-full">Psyker Psykinetic</span><span class="cc-blurb"><span class="cc-oath">My <b>Beloved</b></span><small>Let the Warp Flow</small></span><span class="cc-meta">81 talents · 60 weapons</span><span class="cc-count"></span></button><div class="ccard c-novitiate soon" role="img" aria-label="Sisters Novitiate, coming 7 December"><span class="cc-art"><picture><source media="(min-width:641px)" srcset="assets/novitiate_wide-1124.webp 1124w, assets/novitiate_wide.webp 1792w" sizes="min(1124px, 100vw - 48px)"><img src="assets/novitiate_banner.webp" srcset="assets/novitiate_banner-560.webp 560w, assets/novitiate_banner-800.webp 800w, assets/novitiate_banner.webp 1108w" sizes="(max-width:640px) calc(100vw - 32px), min(1124px, 100vw - 48px)" alt="" loading="lazy" decoding="async" width="1108" height="900"></picture></span><span class="cc-soon">Coming soon · 7 Dec</span><span class="cc-name">Sisters Novitiate</span><span class="cc-blurb"><span class="cc-oath">Faith <b>Unbroken</b></span><small>Adepta Sororitas</small></span><span class="cc-meta">Talents and weapons arrive at launch</span><span class="cc-credit">Art: Fatshark</span></div></div>
+  <div class="cgrid" id="classGrid"><!-- class cards: the same markup showFront() draws, so the picker can show before the build data loads (tests/r5_picker.py checks they match) --><button type="button" class="ccard c-arbites" data-c="arbites"><span class="cc-art"><img src="assets/arbitrator_banner.webp" srcset="assets/arbitrator_banner-560.webp 560w, assets/arbitrator_banner-800.webp 800w, assets/arbitrator_banner.webp 1108w" sizes="(max-width:640px) calc(100vw - 32px), min(1124px, 100vw - 48px)" alt="" decoding="async" fetchpriority="high" width="1108" height="900"></span><img class="cc-emb" alt="" loading="lazy" decoding="async" src="assets/frames/adamant.webp"><span class="cc-name">Arbites</span><span class="cc-full">Adeptus Arbites</span><span class="cc-blurb"><span class="cc-oath">Judge. Jury. <b>Executioner.</b></span><small>By the Lex Imperialis</small></span><span class="cc-meta">86 talents · 39 weapons</span><span class="cc-count"></span></button><button type="button" class="ccard c-skitarii" data-c="skitarii"><span class="cc-art"><img src="assets/skitarii_banner.webp" srcset="assets/skitarii_banner-560.webp 560w, assets/skitarii_banner-800.webp 800w, assets/skitarii_banner.webp 1108w" sizes="(max-width:640px) calc(100vw - 32px), (max-width:1200px) 50vw, 560px" alt="" loading="lazy" decoding="async" width="1108" height="900"></span><img class="cc-emb" alt="" loading="lazy" decoding="async" src="assets/frames/cryptic.webp"><span class="cc-name">Skitarii</span><span class="cc-full">Skitarii Alpha Primus</span><span class="cc-blurb"><span class="cc-oath">The flesh is <b>weak</b></span><small>Praise the Omnissiah</small></span><span class="cc-meta">97 talents · 31 weapons</span><span class="cc-count"></span></button><button type="button" class="ccard c-hivescum" data-c="hivescum"><span class="cc-art"><img src="assets/hivescum_banner.webp" srcset="assets/hivescum_banner-560.webp 560w, assets/hivescum_banner-800.webp 800w, assets/hivescum_banner.webp 1108w" sizes="(max-width:640px) calc(100vw - 32px), (max-width:1200px) 50vw, 560px" alt="" loading="lazy" decoding="async" width="1108" height="900"></span><img class="cc-emb" alt="" loading="lazy" decoding="async" src="assets/frames/broker.webp"><span class="cc-name">Hive Scum</span><span class="cc-full">Hive Scum</span><span class="cc-blurb"><span class="cc-oath">Where's your sense of <b>STYLE?</b></span><small>Water Cartel</small></span><span class="cc-meta">79 talents · 46 weapons</span><span class="cc-count"></span></button><button type="button" class="ccard c-ogryn" data-c="ogryn"><span class="cc-art"><img src="assets/ogryn_banner.webp" srcset="assets/ogryn_banner-560.webp 560w, assets/ogryn_banner-800.webp 800w, assets/ogryn_banner.webp 1108w" sizes="(max-width:640px) calc(100vw - 32px), (max-width:1200px) 50vw, 560px" alt="" loading="lazy" decoding="async" width="1108" height="900"></span><img class="cc-emb" alt="" loading="lazy" decoding="async" src="assets/frames/ogryn.webp"><span class="cc-name">Ogryn</span><span class="cc-full">Ogryn Skullbreaker</span><span class="cc-blurb"><span class="cc-oath">For the <b>Emprah</b></span><small>Extra Rashuns Sah</small></span><span class="cc-meta">86 talents · 29 weapons</span><span class="cc-count"></span></button><button type="button" class="ccard c-veteran" data-c="veteran"><span class="cc-art"><img src="assets/veteran_banner.webp" srcset="assets/veteran_banner-560.webp 560w, assets/veteran_banner-800.webp 800w, assets/veteran_banner.webp 1108w" sizes="(max-width:640px) calc(100vw - 32px), (max-width:1200px) 50vw, 560px" alt="" loading="lazy" decoding="async" width="1108" height="900"></span><img class="cc-emb" alt="" loading="lazy" decoding="async" src="assets/frames/veteran.webp"><span class="cc-name">Veteran</span><span class="cc-full">Veteran Sharpshooter</span><span class="cc-blurb"><span class="cc-oath">Cadia <b>Stands</b></span><small>The Emperor protects</small></span><span class="cc-meta">76 talents · 63 weapons</span><span class="cc-count"></span></button><button type="button" class="ccard c-zealot" data-c="zealot"><span class="cc-art"><img src="assets/zealot_banner.webp" srcset="assets/zealot_banner-560.webp 560w, assets/zealot_banner-800.webp 800w, assets/zealot_banner.webp 1108w" sizes="(max-width:640px) calc(100vw - 32px), (max-width:1200px) 50vw, 560px" alt="" loading="lazy" decoding="async" width="1108" height="900"></span><img class="cc-emb" alt="" loading="lazy" decoding="async" src="assets/frames/zealot.webp"><span class="cc-name">Zealot</span><span class="cc-full">Zealot Preacher</span><span class="cc-blurb"><span class="cc-oath">Suffer Not the <b>Heretic</b></span><small>In the Emperor's name</small></span><span class="cc-meta">82 talents · 62 weapons</span><span class="cc-count"></span></button><button type="button" class="ccard c-psyker" data-c="psyker"><span class="cc-art"><img src="assets/psyker_banner.webp" srcset="assets/psyker_banner-560.webp 560w, assets/psyker_banner-800.webp 800w, assets/psyker_banner.webp 1108w" sizes="(max-width:640px) calc(100vw - 32px), (max-width:1200px) 50vw, 560px" alt="" loading="lazy" decoding="async" width="1108" height="900"></span><img class="cc-emb" alt="" loading="lazy" decoding="async" src="assets/frames/psyker.webp"><span class="cc-name">Psyker</span><span class="cc-full">Psyker Psykinetic</span><span class="cc-blurb"><span class="cc-oath">My <b>Beloved</b></span><small>Let the Warp Flow</small></span><span class="cc-meta">81 talents · 60 weapons</span><span class="cc-count"></span></button><div class="ccard c-novitiate soon" role="img" aria-label="Sisters Novitiate, coming 7 December"><span class="cc-art"><picture><source media="(min-width:641px)" srcset="assets/novitiate_wide-1124.webp 1124w, assets/novitiate_wide.webp 1792w" sizes="min(1124px, 100vw - 48px)"><img src="assets/novitiate_banner.webp" srcset="assets/novitiate_banner-560.webp 560w, assets/novitiate_banner-800.webp 800w, assets/novitiate_banner.webp 1108w" sizes="(max-width:640px) calc(100vw - 32px), min(1124px, 100vw - 48px)" alt="" loading="lazy" decoding="async" width="1108" height="900"></picture></span><span class="cc-soon">Coming soon · 7 Dec</span><span class="cc-name">Sisters Novitiate</span><span class="cc-blurb"><span class="cc-oath">Faith <b>Unbroken</b></span><small>Adepta Sororitas</small></span><span class="cc-meta">Talents and weapons arrive at launch</span><span class="cc-credit">Art: Fatshark</span></div></div>
 </div>
 <script>/* The bare home address opens on the class picker. Show it now, before the build data (several MB) has loaded.
    A card tapped before then is remembered and opened once the planner is ready. */
@@ -2150,8 +2154,7 @@ body:has(.sheet-bg:not([hidden])) .bl-toast{top:calc(12px + env(safe-area-inset-
 
 </div>
 
-<script src="assets/db.76ef73b23b.js"></script>
-<script>
+<script type="text/dbp" id="appMain">
 const EN={"rows":[{"k":"chaos_newly_infected","n":"Groaner","g":"Horde","a":"Unarmoured","h":[120,150.0,180.0,240,300.0],"hv":["horde"],"t":["horde"],"b":["Unarmoured",1,1],"w":["Unarmoured",1,1],"hw":true},{"k":"chaos_poxwalker","n":"Poxwalker","g":"Horde","a":"Infested","h":[150,187.5,225.0,300,375.0],"hv":["horde"],"t":["horde"],"b":["Infested",1,1],"w":["Infested",1,1],"hw":true},{"k":"chaos_lesser_mutated_poxwalker","n":"Mutated Poxwalker (lesser)","g":"Horde","a":"Infested","h":[160,200.0,240.0,320,400.0],"hv":["horde"],"t":["horde"],"b":["Infested",1,1],"w":["Infested",1,1],"hw":true},{"k":"chaos_mutated_poxwalker","n":"Mutated Poxwalker","g":"Horde","a":"Infested","h":[180,225.0,270.0,360,450.0],"hv":["horde"],"t":["horde"],"b":["Infested",1,1],"w":["Infested",1,1],"hw":true},{"k":"chaos_armored_infected","n":"Armoured Infected (Havoc mutator)","g":"Horde","a":"Flak","h":[250,312.5,375.0,500,625.0],"hv":["horde"],"t":["horde"],"b":["Flak",1,1],"w":["Unarmoured",1,1],"hw":true},{"k":"renegade_rifleman","n":"Scab Shooter","g":"Infantry","a":"Flak","h":[150,188,225,400,500],"hv":[],"t":["roamer"],"b":["Flak",1,1],"w":["Flak",1,1],"hw":true},{"k":"renegade_assault","n":"Scab Stalker","g":"Infantry","a":"Flak","h":[180,225,270,500,625],"hv":[],"t":["roamer"],"b":["Flak",1,1],"w":["Flak",1,1],"hw":true},{"k":"renegade_melee","n":"Scab Bruiser","g":"Infantry","a":"Flak","h":[250,313,375,650,815],"hv":[],"t":["roamer"],"b":["Flak",1,1],"w":["Unarmoured",1,1],"hw":true},{"k":"renegade_vanguard","n":"Scab Vanguard","g":"Infantry","a":"Flak","h":[450,550,750,1250,1675],"hv":[],"t":["roamer"],"b":["Flak",1,1],"w":["Flak",0.65,0.65],"hw":true},{"k":"cultist_assault","n":"Dreg Stalker","g":"Infantry","a":"Unarmoured","h":[200,250.0,300.0,400,500.0],"hv":[],"t":["roamer"],"b":["Unarmoured",1,1],"w":["Unarmoured",1,1],"hw":true},{"k":"cultist_melee","n":"Dreg Bruiser","g":"Infantry","a":"Unarmoured","h":[275,343.75,412.5,550,687.5],"hv":[],"t":["roamer"],"b":["Unarmoured",1,1],"w":["Flak",1,1],"hw":true},{"k":"cultist_vanguard","n":"Dreg Vanguard","g":"Infantry","a":"Unarmoured","h":[350,450,650,1000,1450],"hv":[],"t":["roamer"],"b":["Unarmoured",1,1],"w":["Flak",0.75,0.75],"hw":true},{"k":"renegade_sniper","n":"Scab Sniper","g":"Specialist","a":"Unarmoured","h":[212.5,250,312.5,375.0,500],"hv":["special"],"t":["special"],"b":["Unarmoured",1,1],"w":["Unarmoured",1,1],"hw":true},{"k":"renegade_grenadier","n":"Scab Bomber","g":"Specialist","a":"Flak","h":[318.75,375,468.75,562.5,750],"hv":["special"],"t":["special"],"b":["Flak",2,1],"w":["Unarmoured",2,1],"hw":true},{"k":"cultist_grenadier","n":"Dreg Tox Bomber","g":"Specialist","a":"Unarmoured","h":[425.0,500,625.0,750.0,1000],"hv":["special"],"t":["special"],"b":["Unarmoured",2,1],"w":["Unarmoured",2,1],"hw":true},{"k":"renegade_netgunner","n":"Scab Trapper","g":"Specialist","a":"Maniac","h":[382.5,450,562.5,675.0,900],"hv":["special"],"t":["special"],"b":["Maniac",1,1],"w":["Maniac",1,1],"hw":true},{"k":"renegade_flamer","n":"Scab Flamer","g":"Specialist","a":"Maniac","h":[595.0,700,875.0,1050.0,1400],"hv":["special"],"t":["special"],"b":["Maniac",2,1],"w":["Maniac",2,1],"hw":true},{"k":"cultist_flamer","n":"Dreg Tox Flamer","g":"Specialist","a":"Maniac","h":[595.0,700,875.0,1050.0,1400],"hv":["special"],"t":["special"],"b":["Maniac",2,1],"w":["Maniac",2,1],"hw":true},{"k":"chaos_poxwalker_bomber","n":"Poxburster","g":"Specialist","a":"Infested","h":[595.0,700,875.0,1050.0,1400],"hv":["special"],"t":["special"],"b":["Infested",3,1],"w":["Infested",3,1],"hw":true},{"k":"chaos_hound","n":"Pox Hound","g":"Specialist","a":"Infested","h":[595.0,700,875.0,1050.0,1400],"hv":["special"],"t":["special"],"b":["Infested",3,1],"w":["Infested",3,1],"hw":true},{"k":"chaos_armored_hound","n":"Armoured Pox Hound","g":"Specialist","a":"Flak","h":[935.0,1100,1375.0,1650.0,2200],"hv":["special"],"t":["special"],"b":["Flak",1.5,1],"w":["Carapace",1,1],"hw":false},{"k":"cultist_mutant","n":"Mutant","g":"Specialist","a":"Maniac","h":[1700.0,2000,2500.0,3000.0,4000],"hv":["special"],"t":["special"],"b":["Maniac",2.5,1],"w":["Maniac",2.5,1],"hw":true},{"k":"renegade_shocktrooper","n":"Scab Shotgunner","g":"Elite","a":"Flak","h":[350,500,625,1125,1500],"hv":["elite"],"t":["elite"],"b":["Flak",1,1],"w":["Flak",1,1],"hw":true},{"k":"cultist_shocktrooper","n":"Dreg Shotgunner","g":"Elite","a":"Flak","h":[375.0,500,625.0,750.0,1000],"hv":["elite"],"t":["elite"],"b":["Flak",1,1],"w":["Unarmoured",1,1],"hw":true},{"k":"renegade_gunner","n":"Scab Gunner","g":"Elite","a":"Flak","h":[450,600,900,1275,1700],"hv":["elite"],"t":["elite"],"b":["Flak",1,1],"w":["Flak",1,1],"hw":true},{"k":"cultist_gunner","n":"Dreg Gunner","g":"Elite","a":"Flak","h":[525.0,700,875.0,1050.0,1400],"hv":["elite"],"t":["elite"],"b":["Flak",1,1],"w":["Unarmoured",1,1],"hw":true},{"k":"renegade_radio_operator","n":"Scab Radio Operator","g":"Elite","a":"Flak","h":[750.0,1000,1250.0,1500.0,2000],"hv":["elite"],"t":["elite"],"b":["Flak",1,1],"w":["Unarmoured",1,1],"hw":true},{"k":"renegade_plasma_gunner","n":"Scab Plasma Gunner","g":"Elite","a":"Flak","h":[675.0,900,1125.0,1350.0,1800],"hv":["elite"],"t":["elite"],"b":["Flak",1,1],"w":["Carapace",1,1],"hw":true},{"k":"renegade_berzerker","n":"Scab Rager","g":"Elite","a":"Flak","h":[850,1000,1250,1875,2500],"hv":["elite"],"t":["elite"],"b":["Carapace",1,1],"w":["Flak",1,1],"hw":true},{"k":"cultist_berzerker","n":"Dreg Rager","g":"Elite","a":"Maniac","h":[750.0,1000,1250.0,1500.0,2000],"hv":["elite"],"t":["elite"],"b":["Maniac",1,1],"w":["Maniac",1,0.85],"hw":true},{"k":"renegade_executor","n":"Scab Mauler","g":"Elite","a":"Flak","h":[1250,1500,1875,2775,3700],"hv":["elite"],"t":["elite"],"b":["Flak",1,1],"w":["Carapace",1,1],"hw":true},{"k":"chaos_ogryn_executor","n":"Crusher","g":"Elite","a":"Carapace","h":[1350,2250,2700,4875,6500],"hv":["elite"],"t":["elite","ogryn"],"b":["Carapace",1,1],"w":["Carapace",1,1],"hw":true},{"k":"chaos_ogryn_bulwark","n":"Bulwark","g":"Elite","a":"Unyielding","h":[1800.0,2400,3000.0,3600.0,4800],"hv":["elite"],"t":["elite","ogryn"],"b":["Unyielding",1,1],"w":["Unyielding",1,1],"hw":true},{"k":"chaos_ogryn_gunner","n":"Reaper","g":"Elite","a":"Unyielding","h":[1500.0,2000,2500.0,3000.0,4000],"hv":["elite"],"t":["elite","ogryn"],"b":["Flak",1,1],"w":["Unyielding",1,1],"hw":true},{"k":"chaos_spawn","n":"Chaos Spawn","g":"Monstrosity","a":"Unyielding","h":[15750,19687.5,23625.0,31500,47250],"hv":["monster"],"t":["monster"],"b":["Unyielding",0.85,0.75],"w":["Unyielding",1,1],"hw":true},{"k":"chaos_beast_of_nurgle","n":"Beast of Nurgle","g":"Monstrosity","a":"Unyielding","h":[17500,21875.0,26250.0,35000,52500],"hv":["monster"],"t":["monster"],"b":["Unyielding",1,1],"w":["Unyielding",0.9,0.5],"hw":false},{"k":"chaos_plague_ogryn","n":"Plague Ogryn","g":"Monstrosity","a":"Unyielding","h":[20000,25000.0,30000.0,40000,60000],"hv":["monster"],"t":["monster"],"b":["Unyielding",0.85,0.75],"w":["Unyielding",1,1],"hw":true},{"k":"chaos_ogryn_houndmaster","n":"Ogryn Houndmaster","g":"Monstrosity","a":"Unyielding","h":[22000,27500.0,33000.0,44000,66000],"hv":["monster"],"t":["monster","ogryn"],"b":["Unyielding",1,1],"w":["Carapace",1,1],"hw":true},{"k":"chaos_daemonhost","n":"Daemonhost","g":"Monstrosity","a":"Unyielding","h":[16000,20000.0,24000.0,32000,40000.0],"hv":["monster"],"t":["monster"],"b":["Unyielding",0.7,0.6],"w":["Unyielding",0.9,0.7],"hw":true},{"k":"renegade_captain","n":"Scab Captain","g":"Captain","a":"Flak","h":[16000,20000,24000,40000,50000],"hv":[],"t":["captain"],"b":["Flak",2,1],"w":["Flak",2,0.75],"hw":true},{"k":"cultist_captain","n":"Dreg Captain","g":"Captain","a":"Flak","h":[14000,17500,21000,40000,50000],"hv":[],"t":["cultist_captain"],"b":["Flak",2,1],"w":["Flak",2,0.75],"hw":true},{"k":"renegade_twin_captain","n":"Karnak Twin (first)","g":"Captain","a":"Flak","h":[24000,30000.0,36000.0,48000,72000],"hv":[],"t":["captain"],"b":["Flak",2,1],"w":["Carapace",2,1],"hw":true},{"k":"renegade_twin_captain_two","n":"Karnak Twin (second)","g":"Captain","a":"Flak","h":[24000,30000.0,36000.0,48000,72000],"hv":[],"t":["captain"],"b":["Flak",2,1],"w":["Carapace",2,1],"hw":true},{"k":"renegade_wizard","n":"renegade_wizard (Spillway boss)","g":"Captain","a":"Flak","h":[45000,55000,75000,100000,150000],"hv":["monster"],"t":["monster"],"b":["Flak",0.8,0.5],"w":["Infested",0.8,0.5],"hw":true}],"havoc":[{"rank":1,"challenge":3,"buff_elites":0.0,"buff_specials":0.0,"buff_monsters":0.0,"buff_horde":0.0},{"rank":2,"challenge":3,"buff_elites":0.0,"buff_specials":0.0,"buff_monsters":0.0,"buff_horde":0.0},{"rank":3,"challenge":3,"buff_elites":0.0,"buff_specials":0.0,"buff_monsters":0.0,"buff_horde":0.0},{"rank":4,"challenge":3,"buff_elites":0.0,"buff_specials":0.0,"buff_monsters":0.0,"buff_horde":0.0},{"rank":5,"challenge":3,"buff_elites":0.1,"buff_specials":0.1,"buff_monsters":0.0,"buff_horde":0.0},{"rank":6,"challenge":3,"buff_elites":0.1,"buff_specials":0.1,"buff_monsters":0.1,"buff_horde":0.0},{"rank":7,"challenge":3,"buff_elites":0.1,"buff_specials":0.1,"buff_monsters":0.1,"buff_horde":0.1},{"rank":8,"challenge":3,"buff_elites":0.1,"buff_specials":0.1,"buff_monsters":0.1,"buff_horde":0.1},{"rank":9,"challenge":3,"buff_elites":0.1,"buff_specials":0.1,"buff_monsters":0.1,"buff_horde":0.1},{"rank":10,"challenge":3,"buff_elites":0.1,"buff_specials":0.1,"buff_monsters":0.1,"buff_horde":0.1},{"rank":11,"challenge":4,"buff_elites":0.1,"buff_specials":0.1,"buff_monsters":0.1,"buff_horde":0.1},{"rank":12,"challenge":4,"buff_elites":0.1,"buff_specials":0.1,"buff_monsters":0.1,"buff_horde":0.1},{"rank":13,"challenge":4,"buff_elites":0.1,"buff_specials":0.1,"buff_monsters":0.1,"buff_horde":0.1},{"rank":14,"challenge":4,"buff_elites":0.1,"buff_specials":0.1,"buff_monsters":0.1,"buff_horde":0.1},{"rank":15,"challenge":4,"buff_elites":0.1,"buff_specials":0.1,"buff_monsters":0.1,"buff_horde":0.1},{"rank":16,"challenge":4,"buff_elites":0.1,"buff_specials":0.1,"buff_monsters":0.2,"buff_horde":0.1},{"rank":17,"challenge":4,"buff_elites":0.1,"buff_specials":0.1,"buff_monsters":0.2,"buff_horde":0.15},{"rank":18,"challenge":4,"buff_elites":0.15,"buff_specials":0.1,"buff_monsters":0.2,"buff_horde":0.15},{"rank":19,"challenge":4,"buff_elites":0.15,"buff_specials":0.15,"buff_monsters":0.2,"buff_horde":0.15},{"rank":20,"challenge":4,"buff_elites":0.15,"buff_specials":0.15,"buff_monsters":0.2,"buff_horde":0.2},{"rank":21,"challenge":5,"buff_elites":0.15,"buff_specials":0.15,"buff_monsters":0.2,"buff_horde":0.2},{"rank":22,"challenge":5,"buff_elites":0.15,"buff_specials":0.15,"buff_monsters":0.2,"buff_horde":0.2},{"rank":23,"challenge":5,"buff_elites":0.2,"buff_specials":0.15,"buff_monsters":0.3,"buff_horde":0.2},{"rank":24,"challenge":5,"buff_elites":0.2,"buff_specials":0.15,"buff_monsters":0.3,"buff_horde":0.2},{"rank":25,"challenge":5,"buff_elites":0.2,"buff_specials":0.2,"buff_monsters":0.3,"buff_horde":0.25},{"rank":26,"challenge":5,"buff_elites":0.2,"buff_specials":0.25,"buff_monsters":0.3,"buff_horde":0.25},{"rank":27,"challenge":5,"buff_elites":0.2,"buff_specials":0.25,"buff_monsters":0.4,"buff_horde":0.25},{"rank":28,"challenge":5,"buff_elites":0.2,"buff_specials":0.25,"buff_monsters":0.4,"buff_horde":0.25},{"rank":29,"challenge":5,"buff_elites":0.25,"buff_specials":0.25,"buff_monsters":0.4,"buff_horde":0.25},{"rank":30,"challenge":5,"buff_elites":0.25,"buff_specials":0.25,"buff_monsters":0.4,"buff_horde":0.25},{"rank":31,"challenge":5,"buff_elites":0.25,"buff_specials":0.25,"buff_monsters":0.4,"buff_horde":0.25},{"rank":32,"challenge":5,"buff_elites":0.25,"buff_specials":0.25,"buff_monsters":0.4,"buff_horde":0.25},{"rank":33,"challenge":5,"buff_elites":0.25,"buff_specials":0.25,"buff_monsters":0.4,"buff_horde":0.25},{"rank":34,"challenge":5,"buff_elites":0.25,"buff_specials":0.25,"buff_monsters":0.4,"buff_horde":0.25},{"rank":35,"challenge":5,"buff_elites":0.25,"buff_specials":0.25,"buff_monsters":0.4,"buff_horde":0.3},{"rank":36,"challenge":5,"buff_elites":0.25,"buff_specials":0.25,"buff_monsters":0.4,"buff_horde":0.3},{"rank":37,"challenge":5,"buff_elites":0.25,"buff_specials":0.25,"buff_monsters":0.7,"buff_horde":0.3},{"rank":38,"challenge":5,"buff_elites":0.25,"buff_specials":0.5,"buff_monsters":0.7,"buff_horde":0.3},{"rank":39,"challenge":5,"buff_elites":0.5,"buff_specials":0.5,"buff_monsters":0.7,"buff_horde":0.3},{"rank":40,"challenge":5,"buff_elites":0.5,"buff_specials":0.5,"buff_monsters":0.7,"buff_horde":0.3}]};
 const ARMOURS=[
  {k:"unarmoured",n:"Unarmoured",pen:false},{k:"infested",n:"Infested",pen:false},{k:"maniac",n:"Maniac",pen:true},
@@ -3199,7 +3202,7 @@ function drawCurios(){
    /* fixed-value blessings (+3 Stamina, +1 Wound) and "None" keep an empty row the slider's height, so all three cards line up */
    `<div class="roll roll-fixed" aria-hidden="true"></div>`;
   const CI=["Blessed Bullet","Gilded Inquisitorial Rosette","Saintly Fragment"][i%3], cimg=GL_ART.cur[CI];
-  return `<section class="cur-card gstyle"><div class="gc-top"><div class="gc-name">${B?`+${bv}${B.unit} ${esc(B.d)}`:"No blessing"}</div>${cimg?`<img class="gc-img cur" src="assets/curios/curio_${cimg}.webp" alt="">`:""}</div><div class="stack gc-body">
+  return `<section class="cur-card gstyle"><div class="gc-top"><div class="gc-name">${B?`+${bv}${B.unit} ${esc(B.d)}`:"No blessing"}</div>${cimg?`<img class="gc-img cur" loading="lazy" decoding="async" src="assets/curios/curio_${cimg}.webp" alt="">`:""}</div><div class="stack gc-body">
    <div><label for="cb${i}">Blessing</label><select id="cb${i}" data-cb="${i}">${opt("","None",!c.b)}${Object.entries(CUR_BLESS).map(([k,b])=>opt(k,b.o,k===c.b)).join("")}</select>${range}</div>
    <div><label>Perks</label><div class="stack">${perks}</div></div></div></section>`}).join("");
  const T=curTotals(); $("curNote").textContent=T.used?`${T.used} of 3 blessed`:"";
@@ -3541,9 +3544,9 @@ function drawBlessings(){
  $("blessings").innerHTML=dmg.map((b,i)=>{const [n,txt,t,mode,v,max]=b, st=state.bl[n]||{on:false,s:max};
   const ctl=mode==="on"?"":`<div class="bl-ctl"><input type="range" id="bs-${i}" min="0" max="${max}" step="1" value="${st.s??max}" aria-label="${esc(n)} stacks"><span id="bl-${i}-lbl"></span></div>`;
   return `<div class="bl${st.on?" on":""}" id="card-${i}"><input type="checkbox" id="bc-${i}"${st.on?" checked":""} class="vh-cb">
-   <div>${blIcon(n,state.family)?`<img class="bl-ic" src="${blIcon(n,state.family)}" alt="">`:""}<label for="bc-${i}" style="display:inline;text-transform:none;letter-spacing:0;color:var(--ink);font-size:14px"><span class="bl-name">${esc(n)}</span></label><span class="bl-kind">${KIND_LABEL[blType(b)]}</span>${promoTag("bl",n)||`<span class="cs-tag${blTier(n)>csLevel()?" off":""}">${CS_NAME[blTier(n)]}${blTier(n)>csLevel()?" · off in this combat state":""}</span>`}${concPicked()&&synBl(b)==="ws"?synTagHtml("ws"):""}
+   <div>${blIcon(n,state.family)?`<img class="bl-ic" loading="lazy" decoding="async" src="${blIcon(n,state.family)}" alt="">`:""}<label for="bc-${i}" style="display:inline;text-transform:none;letter-spacing:0;color:var(--ink);font-size:14px"><span class="bl-name">${esc(n)}</span></label><span class="bl-kind">${KIND_LABEL[blType(b)]}</span>${promoTag("bl",n)||`<span class="cs-tag${blTier(n)>csLevel()?" off":""}">${CS_NAME[blTier(n)]}${blTier(n)>csLevel()?" · off in this combat state":""}</span>`}${concPicked()&&synBl(b)==="ws"?synTagHtml("ws"):""}
    <div class="bl-txt">${esc(txt)}</div></div>${ctl}</div>`}).join("")||`<p class="hint" style="margin:0">${weapon().nb?"Blessings for this weapon aren't in yet. Add a blessing's effect as a custom row under Other buffs.":chosen.length?"Your blessings don't change hit damage, so there's nothing to set here.":"Pick blessings on the weapon card above. Any that stack get a slider here."}</p>`;
- $("utility").innerHTML=util.map(b=>`<div>${blIcon(b[0],state.family)?`<img class="bl-ic sm" src="${blIcon(b[0],state.family)}" alt="">`:""}<b>${esc(b[0])}</b> · ${esc(b[1])}</div>`).join("")||`<div>None</div>`;
+ $("utility").innerHTML=util.map(b=>`<div>${blIcon(b[0],state.family)?`<img class="bl-ic sm" loading="lazy" decoding="async" src="${blIcon(b[0],state.family)}" alt="">`:""}<b>${esc(b[0])}</b> · ${esc(b[1])}</div>`).join("")||`<div>None</div>`;
  dmg.forEach((b,i)=>{const n=b[0],max=b[5];
   $("bc-"+i).onchange=e=>{state.bl[n]={...(state.bl[n]||{s:max}),on:e.target.checked};$("card-"+i).classList.toggle("on",e.target.checked);calc()};
   const r=$("bs-"+i); if(r){r.oninput=()=>{state.bl[n]={...(state.bl[n]||{on:true}),s:+r.value};if(!state.bl[n].on){state.bl[n].on=true;$("bc-"+i).checked=true;$("card-"+i).classList.add("on")}lbl(b,i);calc()};lbl(b,i)}});
@@ -4373,57 +4376,6 @@ function arbBadge(s){ /* Imperial column + clenched fist roundel + hanging scale
   <path d="M41 42 q0 -5 4 -5 q2 -2 4 0 q2 -2 4 0 q2 -2 4 0 q3 0 3 5 v6 q0 6 -7 7 h-6 q-6 -1 -6 -7z" fill="url(#bg${s})"/>
   <path d="M45 37 v6 M49 37 v6 M53 37 v6 M41 47 q5 -2 10 1" fill="none" stroke="#2a1d0c" stroke-width="1"/>
  </g></svg>`}
-function arbArt(s){
- const feather=(a,l,w)=>`<g transform="translate(346 232) rotate(${a})"><path d="M0 0 C${l*.25} ${-w} ${l*.7} ${-w*.9} ${l} ${-w*.2} C${l*.7} ${w*.55} ${l*.25} ${w*.6} 0 0Z" fill="url(#gd${s})" stroke="#4a3418" stroke-width="1.2"/><path d="M4 0 L${l*.92} ${-w*.25}" stroke="#6e5228" stroke-width="1"/></g>`;
- return `<svg viewBox="30 0 440 380" aria-hidden="true" preserveAspectRatio="xMaxYMax meet">
- <defs>
-  <linearGradient id="pl${s}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a4b63"/><stop offset=".35" stop-color="#1b2430"/><stop offset="1" stop-color="#0d1117"/></linearGradient>
-  <linearGradient id="pl2${s}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#26334a"/><stop offset="1" stop-color="#121820"/></linearGradient>
-  <linearGradient id="gd${s}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e3c487"/><stop offset=".5" stop-color="#b08a4a"/><stop offset="1" stop-color="#5e4422"/></linearGradient>
-  <radialGradient id="rg${s}"><stop offset="0" stop-color="#ffd3c9"/><stop offset=".35" stop-color="#ff2a1f"/><stop offset="1" stop-color="#ff2a1f" stop-opacity="0"/></radialGradient>
-  <filter id="gl${s}" x="-50%" y="-200%" width="200%" height="500%"><feGaussianBlur stdDeviation="5"/></filter>
- </defs>
- <g opacity=".55" stroke="#ff2a1f" stroke-width="1.2"><line x1="0" y1="58" x2="440" y2="22"/><line x1="40" y1="96" x2="440" y2="64" opacity=".5"/></g>
- <g opacity=".5" stroke="#7fb0ff" stroke-width="1" fill="none"><path d="M392 120 l-10 14 l8 4 l-12 18" /><path d="M60 150 l12 10 l-6 6 l10 12" opacity=".6"/></g>
- <!-- torso -->
- <path d="M140 236 C170 214 210 206 250 206 C290 206 330 214 360 236 L384 380 L116 380 Z" fill="url(#pl${s})"/>
- <path d="M192 236 L308 236 L300 318 L250 344 L200 318 Z" fill="url(#pl2${s})" stroke="#5b7394" stroke-width="1.5"/>
- <path d="M250 240 V336" stroke="#0d1117" stroke-width="2"/>
- <g transform="translate(234 256) scale(.32)">${arbBadgeInner(s)}</g>
- <circle cx="286" cy="262" r="22" fill="url(#rg${s})" opacity=".55" class="visor"/><circle cx="286" cy="262" r="6.5" fill="#ffb4a8" stroke="#8e1e1e" stroke-width="2"/>
- <!-- right pauldron (plain) -->
- <path d="M112 262 C110 222 152 202 202 216 L208 268 C182 280 140 284 112 274 Z" fill="url(#pl${s})" stroke="#5b7394" stroke-width="1.5"/>
- <path d="M120 250 C140 236 172 232 200 238" fill="none" stroke="#5b7394" stroke-opacity=".6" stroke-width="1.5"/>
- <!-- left pauldron: worn gold, winged -->
- <g>${[[-78,96,13],[-62,110,14],[-46,118,15],[-30,112,14],[-14,96,13],[0,76,11]].map(f=>feather(...f)).join("")}</g>
- <path d="M296 216 C338 200 384 214 388 252 L386 276 C362 284 320 280 294 268 Z" fill="url(#gd${s})" stroke="#4a3418" stroke-width="1.5"/>
- <path d="M302 240 C330 230 362 232 382 246" fill="none" stroke="#f1dcae" stroke-opacity=".5" stroke-width="1.5"/>
- <!-- purity seal -->
- <g transform="translate(204 290)"><rect x="-4" y="10" width="11" height="44" fill="#d8cba8"/><rect x="9" y="10" width="9" height="34" fill="#cbbd96"/>
-  <path d="M-2 18 h8 M-2 24 h8 M-2 30 h6 M11 18 h5 M11 24 h5" stroke="#6b5e45" stroke-width="1"/>
-  <circle cx="7" cy="8" r="12" fill="#8e1e1e" stroke="#5a1010" stroke-width="2"/><circle cx="7" cy="8" r="6" fill="none" stroke="#b33a32" stroke-width="1.5"/></g>
- <!-- gorget -->
- <path d="M214 192 L286 192 L302 228 L198 228 Z" fill="#141a22" stroke="#5b7394" stroke-width="1.2"/>
- <path d="M206 214 H294 M210 204 H290" stroke="#2f3d50" stroke-width="2"/>
- <!-- helm -->
- <path d="M198 140 C198 82 224 58 250 58 C276 58 302 82 302 140 L298 168 C292 190 272 200 250 200 C228 200 208 190 202 168 Z" fill="url(#pl${s})" stroke="#5b7394" stroke-width="1.6"/>
- <path d="M243 59 Q250 57 257 59 L259 127 L241 127 Z" fill="#e6e2d8" opacity=".88"/>
- <path d="M212 92 C222 74 236 66 246 64" fill="none" stroke="#8aa0bd" stroke-opacity=".55" stroke-width="2"/>
- <path d="M204 126 L296 126 L291 150 L209 150 Z" fill="#1a0707" stroke="#000" stroke-width="1"/>
- <path d="M214 134 L286 134 L283 143 L217 143 Z" fill="#ff2a1f" filter="url(#gl${s})" class="visor"/>
- <path d="M216 135.5 L284 135.5 L282 141.5 L218 141.5 Z" fill="#ff6a5c" class="visor"/>
- <rect x="230" y="158" width="40" height="28" rx="4" fill="#0d1117" stroke="#5b7394" stroke-width="1.2"/>
- <path d="M234 165 H266 M234 171 H266 M234 177 H266" stroke="#2f3d50" stroke-width="2"/>
- <!-- tower shield: blue-black with red band and precinct numeral -->
- <g transform="rotate(-4 120 320)">
-  <path d="M44 246 L196 246 L196 380 L44 380 Z" fill="url(#pl2${s})" stroke="#5b7394" stroke-width="2"/>
-  <rect x="44" y="286" width="152" height="24" fill="#8e1e1e"/>
-  <rect x="44" y="246" width="152" height="10" fill="#0d1117"/>
-  <path d="M120 316 V372" stroke="#2f3d50" stroke-width="4"/>
-  <text x="120" y="304" text-anchor="middle" font-family="Cinzel,Georgia,serif" font-weight="700" font-size="18" fill="#e6e2d8" letter-spacing="4">IX</text>
-  <circle cx="176" cy="268" r="6" fill="#ffd28a" opacity=".85"/><circle cx="176" cy="268" r="14" fill="#ffd28a" opacity=".15"/>
- </g>
- </svg>`}
 function arbBadgeInner(s){return arbBadge(s).replace(/^<svg[^>]*>/,"").replace(/<\/svg>$/,"")}
 function skitBadge(s){ /* original: toothed cog, triple-lens optic plate, cable. Not the Cog Mechanicum. */
  const teeth=[...Array(12)].map((_,k)=>`<rect x="45" y="3" width="10" height="14" rx="1.5" transform="rotate(${k*30} 50 50)"/>`).join("");
@@ -4436,67 +4388,6 @@ function skitBadge(s){ /* original: toothed cog, triple-lens optic plate, cable.
   <circle cx="41" cy="50" r="6" fill="url(#kl${s})"/><circle cx="59" cy="50" r="6" fill="url(#kl${s})"/><circle cx="50" cy="60" r="3.6" fill="url(#kl${s})"/>
   <path d="M50 32 V22" stroke="#6e7275" stroke-width="2.4"/><circle cx="50" cy="21" r="2.4" fill="#8e1e14"/>
  </svg>`}
-function skitArt(s){ /* placeholder until Jordan's in-game screenshot arrives: forge haze, a big cog, cable and optic glow */
- const teeth=[...Array(16)].map((_,k)=>`<rect x="238" y="20" width="34" height="46" rx="4" transform="rotate(${k*22.5} 255 210)"/>`).join("");
- const bits=[...Array(9)].map((_,c)=>[...Array(14)].map((_,r)=>`<text x="${330+c*16}" y="${30+r*22}">${(c*7+r*3)%2}</text>`).join("")).join("");
- return `<svg viewBox="0 0 480 380" aria-hidden="true" preserveAspectRatio="xMaxYMid slice"><defs>
-  <radialGradient id="sf${s}" cx=".55" cy=".95" r=".7"><stop offset="0" stop-color="#ff7a28" stop-opacity=".55"/><stop offset="1" stop-color="#ff7a28" stop-opacity="0"/></radialGradient>
-  <radialGradient id="sc${s}" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#3fd8ff" stop-opacity=".9"/><stop offset=".4" stop-color="#3fd8ff" stop-opacity=".25"/><stop offset="1" stop-color="#3fd8ff" stop-opacity="0"/></radialGradient>
-  <linearGradient id="sm${s}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4a3a2a"/><stop offset="1" stop-color="#1a1211"/></linearGradient></defs>
-  <rect width="480" height="380" fill="url(#sf${s})"/>
-  <g font-family="Share Tech Mono,monospace" font-size="13" fill="#3fd8ff" opacity=".13">${bits}</g>
-  <g fill="url(#sm${s})" stroke="#6b4e2a" stroke-width="2" opacity=".85">${teeth}<circle cx="255" cy="210" r="150"/></g>
-  <circle cx="255" cy="210" r="104" fill="#140d0c" stroke="#3a2a22" stroke-width="6"/>
-  <circle cx="255" cy="210" r="120" fill="url(#sc${s})" opacity=".5"/>
-  <g fill="#3fd8ff"><circle cx="228" cy="196" r="13"/><circle cx="282" cy="196" r="13"/><circle cx="255" cy="232" r="8"/></g>
-  <g fill="#e8fbff"><circle cx="228" cy="196" r="5"/><circle cx="282" cy="196" r="5"/><circle cx="255" cy="232" r="3"/></g>
-  <path d="M60 380 C120 300 140 330 180 300 S230 330 210 380" fill="none" stroke="#b5653a" stroke-width="7" opacity=".7"/>
-  <path d="M480 60 C420 90 430 140 380 150" fill="none" stroke="#b5653a" stroke-width="5" opacity=".55"/>
- </svg>`}
-function vetArt(s){ /* placeholder until Jordan's in-game screenshot arrives: guardsman helm and rebreather, amber lenses, searchlights, smoke */
- return `<svg viewBox="0 0 480 380" aria-hidden="true" preserveAspectRatio="xMaxYMid slice"><defs>
-  <radialGradient id="va${s}" cx=".55" cy="1" r=".75"><stop offset="0" stop-color="#f2a63a" stop-opacity=".45"/><stop offset="1" stop-color="#f2a63a" stop-opacity="0"/></radialGradient>
-  <linearGradient id="vb${s}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fb0c0" stop-opacity=".22"/><stop offset="1" stop-color="#9fb0c0" stop-opacity="0"/></linearGradient>
-  <linearGradient id="vh${s}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5d6a42"/><stop offset=".6" stop-color="#3c4529"/><stop offset="1" stop-color="#1c2013"/></linearGradient>
-  <radialGradient id="vl${s}"><stop offset="0" stop-color="#fff3d6"/><stop offset=".35" stop-color="#f2a63a"/><stop offset="1" stop-color="#7a3d08"/></radialGradient></defs>
-  <rect width="480" height="380" fill="url(#va${s})"/>
-  <polygon points="420,0 470,0 300,380 230,380" fill="url(#vb${s})"/><polygon points="120,0 160,0 330,380 280,380" fill="url(#vb${s})" opacity=".6"/>
-  <g fill="#1a1c14" stroke="#4e5a36" stroke-width="2">
-   <path d="M120 380 C130 300 170 270 255 262 C340 270 380 300 392 380Z" fill="#23271a"/>
-   <path d="M150 330 C150 300 175 285 205 282 L210 340Z" fill="#2c3220"/>
-  </g>
-  <path d="M165 300 l26 -26 l26 26 l-26 26z" fill="#9b1c1c" stroke="#e8e4da" stroke-width="2" opacity=".9"/>
-  <text x="191" y="306" text-anchor="middle" font-family="Big Shoulders Stencil Display,sans-serif" font-weight="800" font-size="20" fill="#e8e4da">VIII</text>
-  <path d="M160 170 C160 95 205 62 255 62 C305 62 350 95 350 170 L360 182 L150 182Z" fill="url(#vh${s})" stroke="#11120e" stroke-width="3"/>
-  <path d="M150 182 L360 182 L352 196 L158 196Z" fill="#2a3020"/>
-  <path d="M190 196 L320 196 L312 250 C300 272 210 272 198 250Z" fill="#1d2018" stroke="#3a3f2c" stroke-width="2"/>
-  <circle cx="226" cy="218" r="17" fill="#0d0e0a" stroke="#6b6f5a" stroke-width="3"/><circle cx="284" cy="218" r="17" fill="#0d0e0a" stroke="#6b6f5a" stroke-width="3"/>
-  <circle cx="226" cy="218" r="11" fill="url(#vl${s})"/><circle cx="284" cy="218" r="11" fill="url(#vl${s})"/>
-  <path d="M240 258 L270 258 L274 284 L236 284Z" fill="#2a2e22" stroke="#4e5a36" stroke-width="2"/>
-  <path d="M236 280 C200 300 205 330 180 350" fill="none" stroke="#3a3f2c" stroke-width="9" stroke-linecap="round"/>
-  <g fill="#9fb0c0" opacity=".08"><ellipse cx="380" cy="320" rx="160" ry="40"/><ellipse cx="120" cy="350" rx="140" ry="34"/></g>
- </svg>`}
-function zeaArt(s){ /* placeholder until Jordan's in-game screenshot arrives: cathedral window, candles, hooded zealot, censer smoke, flamer fire */
- const candles=[60,95,130,345,380,420,450].map((x,k)=>{const h=40+((k*37)%45);return `<rect x="${x}" y="${380-h}" width="12" height="${h}" fill="#d9cdb0"/><ellipse cx="${x+6}" cy="${372-h}" rx="5" ry="11" fill="url(#zf${s})"/>`}).join("");
- return `<svg viewBox="0 0 480 380" aria-hidden="true" preserveAspectRatio="xMaxYMid slice"><defs>
-  <radialGradient id="zu${s}" cx=".5" cy="1.05" r=".75"><stop offset="0" stop-color="#ff8a3a" stop-opacity=".55"/><stop offset="1" stop-color="#ff8a3a" stop-opacity="0"/></radialGradient>
-  <radialGradient id="zf${s}" cx=".5" cy=".7" r=".6"><stop offset="0" stop-color="#fff2c8"/><stop offset=".45" stop-color="#ffb14a"/><stop offset="1" stop-color="#ff6a1a" stop-opacity="0"/></radialGradient>
-  <linearGradient id="zw${s}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8e1418" stop-opacity=".55"/><stop offset=".6" stop-color="#b8903e" stop-opacity=".28"/><stop offset="1" stop-color="#2a3a30" stop-opacity=".1"/></linearGradient>
-  <linearGradient id="zr${s}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5a3a2a"/><stop offset="1" stop-color="#1c1210"/></linearGradient></defs>
-  <rect width="480" height="380" fill="url(#zu${s})"/>
-  <path d="M205 300 L205 110 Q205 30 260 10 Q315 30 315 110 L315 300Z" fill="url(#zw${s})" stroke="#3e2622" stroke-width="6"/>
-  <g stroke="#3e2622" stroke-width="3" fill="none"><path d="M260 14 V300 M205 150 H315 M205 220 H315"/><circle cx="260" cy="95" r="26"/></g>
-  <path d="M260 210 C250 170 300 160 300 210 L330 380 L190 380Z" fill="url(#zr${s})" stroke="#0e0908" stroke-width="3"/>
-  <path d="M232 150 C232 112 288 112 288 150 L292 196 C278 210 242 210 228 196Z" fill="#2a1a16" stroke="#0e0908" stroke-width="3"/>
-  <path d="M240 160 C246 150 274 150 280 160 L278 188 C270 196 250 196 242 188Z" fill="#0b0706"/>
-  <g fill="#ff8a3a"><circle cx="252" cy="174" r="2.6"/><circle cx="268" cy="174" r="2.6"/></g>
-  <path d="M200 250 L150 300" stroke="#6e6a62" stroke-width="2"/><circle cx="146" cy="306" r="10" fill="#b8903e" stroke="#4d3a1a" stroke-width="2"/>
-  <g fill="#cfc8b8" opacity=".12"><ellipse cx="140" cy="250" rx="40" ry="22"/><ellipse cx="120" cy="200" rx="34" ry="18"/><ellipse cx="150" cy="150" rx="28" ry="14"/></g>
-  <path d="M320 270 L380 245" stroke="#2a2422" stroke-width="12" stroke-linecap="round"/>
-  <path d="M382 244 C420 225 430 250 470 228 C445 258 420 262 395 262 C415 275 440 280 470 268 C430 300 400 290 380 258Z" fill="url(#zf${s})" opacity=".9"/>
-  <g stroke="#6e6a62" stroke-width="3" fill="none" opacity=".7"><path d="M232 230 q10 8 20 0 q10 8 20 0 q10 8 20 0"/></g>
-  ${candles}
- </svg>`}
 function sealsHtml(){const strip=h=>`<span class="strip" style="height:${h}px"></span>`;
  return `<div class="seals" aria-hidden="true">${[[46,34],[62,40],[38,52]].map(([a,b])=>`<div class="seal"><span class="wax">I</span><span class="seal-pair">${strip(a)}${strip(b)}</span></div>`).join("")}</div>`}
 const OG_LINES=[ /* The Brawler (ogryn_c) voice lines, verbatim from the String Export dialogue file */
@@ -4505,75 +4396,12 @@ const OG_LINES=[ /* The Brawler (ogryn_c) voice lines, verbatim from the String 
  "I'm not much of one for counting.","Plague Ogryn. Probably wants me rations.","Don't wake me 'til fighting time!",
  "Speak slower. Cannot follow.","Can you authy, autho, auto ... sign off on extra rations?","All puny next to Emp-rah!","Just warming up."];
 function ogQuote(btn){const i=((+btn.dataset.i||0)+1)%OG_LINES.length;btn.dataset.i=i;btn.firstChild.textContent="\u201C"+OG_LINES[i]+"\u201D"}
-function ogrArt(s){ /* placeholder until Jordan's in-game screenshot arrives: Steel Legion Ogryn, slabshield, sodium rim light */
- const chev=[...Array(7)].map((_,k)=>`<path d="M${108+k*18} 380 l14 0 l-40 -60 l-14 0z" fill="#d8a62a"/>`).join("");
- return `<svg viewBox="0 0 480 380" aria-hidden="true" preserveAspectRatio="xMaxYMid slice"><defs>
-  <radialGradient id="or${s}" cx=".62" cy=".9" r=".7"><stop offset="0" stop-color="#d07a2e" stop-opacity=".7"/><stop offset="1" stop-color="#d07a2e" stop-opacity="0"/></radialGradient>
-  <linearGradient id="oc${s}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c8a246"/><stop offset=".7" stop-color="#7a6228"/><stop offset="1" stop-color="#3a2f15"/></linearGradient>
-  <linearGradient id="os${s}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5e605a"/><stop offset=".5" stop-color="#8a8c86"/><stop offset="1" stop-color="#4a4b46"/></linearGradient>
-  <radialGradient id="ol${s}"><stop offset="0" stop-color="#fff0cf"/><stop offset=".4" stop-color="#e8a23a"/><stop offset="1" stop-color="#7a4108"/></radialGradient></defs>
-  <rect width="480" height="380" fill="url(#or${s})"/>
-  <path d="M140 380 L150 230 C160 175 215 160 300 160 C385 160 440 175 452 230 L470 380Z" fill="url(#oc${s})" stroke="#e8a23a" stroke-opacity=".55" stroke-width="3"/>
-  <path d="M245 165 L300 260 L355 165" fill="none" stroke="#1e1e1e" stroke-width="14"/>
-  <path d="M200 175 C230 160 370 160 400 175 L392 205 L208 205Z" fill="#1e1e1e"/>
-  <path d="M262 92 C262 62 338 62 338 92 L342 150 C330 170 270 170 258 150Z" fill="#1e1e1e" stroke="#e8a23a" stroke-opacity=".45" stroke-width="2"/>
-  <path d="M256 104 L344 104 L346 116 L254 116Z" fill="#2c2c2a"/>
-  <circle cx="284" cy="128" r="10" fill="url(#ol${s})" stroke="#3a3a36" stroke-width="3"/><circle cx="316" cy="128" r="10" fill="url(#ol${s})" stroke="#3a3a36" stroke-width="3"/>
-  <path d="M288 146 L312 146 L316 166 L284 166Z" fill="#3a3a36"/>
-  <rect x="96" y="150" width="136" height="230" rx="4" fill="url(#os${s})" stroke="#1e1e1e" stroke-width="4"/>
-  <rect x="112" y="178" width="104" height="10" rx="2" fill="#0e0d0b"/>
-  <g fill="#3a3a36">${[118,148,178,208].map(x=>`<circle cx="${x}" cy="164" r="4"/><circle cx="${x}" cy="306" r="4"/>`).join("")}</g>
-  <text x="164" y="270" text-anchor="middle" font-family="Alfa Slab One,serif" font-size="58" fill="#1e1e1e" opacity=".85">3</text>
-  <clipPath id="oh${s}"><rect x="96" y="318" width="136" height="62"/></clipPath><g clip-path="url(#oh${s})"><rect x="96" y="318" width="136" height="62" fill="#141310"/>${chev}</g>
- </svg>`}
-function psyArt(s){ /* placeholder until Jordan's in-game screenshot arrives: hooded psyker, eye-topped staff, warp storm, Soulblaze teal fire */
- const crystals=[...Array(9)].map((_,k)=>{const a=(-160+k*17.5)*Math.PI/180,x=290+Math.cos(a)*62,y=118+Math.sin(a)*62;return `<path d="M${x} ${y-9} l5 9 l-5 9 l-5 -9z" fill="#7ff3ea" opacity=".85"/>`}).join("");
- const wisps=[[120,300],[150,250],[390,280],[420,210],[200,330]].map(([x,y],k)=>`<path d="M${x} ${y} c-10 -20 8 -30 0 -52 c14 16 18 32 6 52z" fill="url(#pf${s})" opacity="${.5+k*.08}"/>`).join("");
- return `<svg viewBox="0 0 480 380" aria-hidden="true" preserveAspectRatio="xMaxYMid slice"><defs>
-  <radialGradient id="pw${s}" cx=".6" cy=".38" r=".6"><stop offset="0" stop-color="#8b4fd8" stop-opacity=".7"/><stop offset=".5" stop-color="#3a4fb8" stop-opacity=".35"/><stop offset="1" stop-color="#0b0a16" stop-opacity="0"/></radialGradient>
-  <radialGradient id="pf${s}" cx=".5" cy=".85" r=".7"><stop offset="0" stop-color="#ffffff"/><stop offset=".35" stop-color="#7ff3ea"/><stop offset="1" stop-color="#42e0d6" stop-opacity="0"/></radialGradient>
-  <radialGradient id="pe${s}"><stop offset="0" stop-color="#ffffff"/><stop offset=".4" stop-color="#7ff3ea"/><stop offset="1" stop-color="#42e0d6" stop-opacity="0"/></radialGradient>
-  <linearGradient id="pr${s}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a2f6a"/><stop offset="1" stop-color="#110f22"/></linearGradient></defs>
-  <rect width="480" height="380" fill="url(#pw${s})"/>
-  <g fill="none" stroke="#9d93f0" stroke-opacity=".22" stroke-width="2"><path d="M290 150 m-150 0 a150 110 0 1 0 300 0 a150 110 0 1 0 -300 0"/><path d="M290 150 m-105 0 a105 74 0 1 1 210 0 a105 74 0 1 1 -210 0" stroke="#42e0d6" stroke-opacity=".25"/></g>
-  ${crystals}
-  <path d="M290 150 C250 150 232 190 228 230 L205 380 L375 380 L352 230 C348 190 330 150 290 150Z" fill="url(#pr${s})" stroke="#5a3fd0" stroke-opacity=".7" stroke-width="2"/>
-  <path d="M258 104 C258 72 322 72 322 104 L328 160 C314 176 266 176 252 160Z" fill="#1b1836" stroke="#5a3fd0" stroke-opacity=".7" stroke-width="2"/>
-  <path d="M268 120 C274 110 306 110 312 120 L310 150 C302 158 278 158 270 150Z" fill="#07060e"/>
-  <g fill="#7ff3ea"><circle cx="281" cy="134" r="3"/><circle cx="299" cy="134" r="3"/></g>
-  <path d="M390 380 L404 70" stroke="#6b6890" stroke-width="7" stroke-linecap="round"/>
-  <circle cx="405" cy="58" r="20" fill="#1b1836" stroke="#9d93f0" stroke-width="3"/>
-  <ellipse cx="405" cy="58" rx="13" ry="7" fill="url(#pe${s})"/><circle cx="405" cy="58" r="3.5" fill="#0b0a16"/>
-  <circle cx="405" cy="58" r="40" fill="url(#pe${s})" opacity=".35"/>
-  <path d="M236 250 C230 226 250 214 244 190 C262 210 268 232 256 252Z" fill="url(#pf${s})"/>
-  ${wisps}
-  <path d="M404 90 L372 140 L392 146 L360 200" fill="none" stroke="#c9fbf7" stroke-width="2.5" opacity=".8"/>
- </svg>`}
 function wcDrip(s){ /* original Water Cartel-style tag: a sprayed drop with a valve wheel; not an in-game symbol */
  return `<svg viewBox="0 0 80 100" class="wc-tag" aria-hidden="true"><defs><filter id="sp${s}"><feTurbulence baseFrequency=".9" numOctaves="1" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="3"/></filter></defs>
   <g filter="url(#sp${s})"><path d="M40 6 C52 30 68 46 68 64 A28 28 0 0 1 12 64 C12 46 28 30 40 6Z" fill="none" stroke="#9b3fd6" stroke-width="6"/>
   <circle cx="40" cy="64" r="12" fill="none" stroke="#ff3fb4" stroke-width="4"/><path d="M40 52 V76 M28 64 H52 M32 56 L48 72 M48 56 L32 72" stroke="#ff3fb4" stroke-width="3"/>
   <path d="M22 86 v10 M56 88 v8 M40 92 v6" stroke="#9b3fd6" stroke-width="3" stroke-linecap="round"/></g></svg>`}
-function hsArt(s){ /* placeholder until Jordan's in-game screenshot arrives: Hive Scum in a neon-lit pipe alley, Water Cartel purple */
- const drops=[[150,40],[150,78],[150,120],[330,30],[330,70]].map(([x,y],k)=>`<path d="M${x} ${y} c4 7 6 10 6 13 a6 6 0 0 1 -12 0 c0 -3 2 -6 6 -13z" fill="#7fd8e0" opacity="${.55-k*.06}"/>`).join("");
- return `<svg viewBox="0 0 480 380" aria-hidden="true" preserveAspectRatio="xMaxYMid slice"><defs>
-  <radialGradient id="hn${s}" cx=".85" cy=".1" r=".6"><stop offset="0" stop-color="#ff3fb4" stop-opacity=".55"/><stop offset="1" stop-color="#ff3fb4" stop-opacity="0"/></radialGradient>
-  <radialGradient id="hp${s}" cx=".55" cy=".9" r=".7"><stop offset="0" stop-color="#9b3fd6" stop-opacity=".55"/><stop offset="1" stop-color="#9b3fd6" stop-opacity="0"/></radialGradient>
-  <linearGradient id="hc${s}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a2f45"/><stop offset="1" stop-color="#120f16"/></linearGradient>
-  <linearGradient id="hpi${s}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6a6170"/><stop offset=".5" stop-color="#3a3340"/><stop offset="1" stop-color="#1c1820"/></linearGradient></defs>
-  <rect width="480" height="380" fill="url(#hp${s})"/><rect width="480" height="380" fill="url(#hn${s})"/>
-  <rect x="0" y="14" width="480" height="22" fill="url(#hpi${s})"/><rect x="140" y="6" width="22" height="38" rx="3" fill="#4a4350"/>
-  <circle cx="330" cy="25" r="17" fill="none" stroke="#8a7a5a" stroke-width="4"/><path d="M330 8 V42 M313 25 H347" stroke="#8a7a5a" stroke-width="3"/>
-  ${drops}
-  <rect x="380" y="60" width="80" height="34" rx="4" fill="none" stroke="#ff3fb4" stroke-width="3" opacity=".9"/><text x="420" y="84" text-anchor="middle" font-family="Share Tech Mono,monospace" font-size="15" fill="#ff8fd2">AMMO</text>
-  <path d="M272 140 C266 110 280 92 300 92 C320 92 334 110 328 140" fill="#ff3fb4"/>
-  <path d="M276 130 C276 112 324 112 324 130 L326 168 C316 182 284 182 274 168Z" fill="#2a2430"/>
-  <path d="M282 150 C290 146 310 146 318 150" stroke="#f3d27a" stroke-width="3"/>
-  <path d="M300 178 C250 180 222 210 214 250 L196 380 L404 380 L386 250 C378 210 350 180 300 178Z" fill="url(#hc${s})" stroke="#9b3fd6" stroke-opacity=".6" stroke-width="2"/>
-  <path d="M232 248 L170 262 L168 276 L234 266Z" fill="#26202e" stroke="#e0b44a" stroke-width="2"/>
-  <path d="M368 248 L430 238 L434 252 L370 266Z" fill="#26202e" stroke="#e0b44a" stroke-width="2"/>
-  <path d="M296 200 L304 200 L306 380 L294 380Z" fill="#9b3fd6" opacity=".55"/>
- </svg>`}
+
 const HERO={
  arbites:c=>({art:`<img src="assets/arbitrator_banner.webp" srcset="assets/arbitrator_banner-560.webp 560w, assets/arbitrator_banner-800.webp 800w, assets/arbitrator_banner.webp 1108w" sizes="(max-width:700px) 300px, 460px" alt="Tackleberry, Arbitrator, crouched beside his Cyber-Mastiff, both with glowing red eyes (in-game screenshot)" width="1108" height="900" loading="lazy" decoding="async">`,
   badge:`<img class="emb" src="${(window.TICON||{})["root:adamant.webp"]||"assets/frames/adamant.webp"}" alt="Arbites class emblem (in-game)">`,name:"Adeptus<br>Arbites",rank:"" /* Jordan: no "Arbitrator, level 30" line */,
@@ -4641,7 +4469,7 @@ function openPicker(title,items,onPick,cur){
  closePicker();
  const d=document.createElement("div"); d.className="gpick-back"; d.id="gpick";
  d.innerHTML=`<div class="gpick" role="dialog" aria-modal="true" aria-labelledby="gpickT"><div class="gpick-h"><span id="gpickT">${esc(title)}</span><button type="button" class="gpick-x" aria-label="Close">✕</button></div>
-  <div class="gpick-l" role="listbox">${items.map((it,i)=>`<button type="button" role="option" class="gpick-i${it.v===cur?" cur":""}${it.img?"":" noimg"}" data-i="${i}" aria-selected="${it.v===cur}">${it.img?`<img src="${it.img}" alt="">`:it.icon===false?"":`<span class="gc-noic"></span>`}<span><b>${esc(it.n)}</b>${it.d?`<small>${esc(it.d)}</small>`:""}</span></button>`).join("")}</div></div>`;
+  <div class="gpick-l" role="listbox">${items.map((it,i)=>`<button type="button" role="option" class="gpick-i${it.v===cur?" cur":""}${it.img?"":" noimg"}" data-i="${i}" aria-selected="${it.v===cur}">${it.img?`<img src="${it.img}" alt="" loading="lazy" decoding="async">`:it.icon===false?"":`<span class="gc-noic"></span>`}<span><b>${esc(it.n)}</b>${it.d?`<small>${esc(it.d)}</small>`:""}</span></button>`).join("")}</div></div>`;
  document.body.appendChild(d);
  const prev=document.activeElement;
  const close=()=>{closePicker();prev&&prev.focus&&prev.focus()};
@@ -4690,10 +4518,10 @@ function gCard(sl){
  const perks=[0,1].map(j=>{const m=P[j];return `<li><button type="button" data-perk="${j}" class="${m?"":"none"}">${m?esc(perkTxt(m)):"Select a perk"}</button></li>`}).join("");
  const w=DB.find(x=>x.n===o.mark)||{b:[]}, sel=chosenBl(o);
  const bl=[0,1].map(j=>{const n=sel[j], b=n&&w.b.find(x=>x[0]===n), ic=n&&blIcon(n,o.family);
-  return `<button type="button" class="gc-bl${n?"":" empty"}" data-bless="${j}">${ic?`<img src="${ic}" alt="">`:`<span class="gc-noic q">?</span>`}<span><b>${n?esc(n):"Select a blessing"}</b>${b?`<small>${esc(b[1])}</small>`:""}</span></button>`}).join("")+
+  return `<button type="button" class="gc-bl${n?"":" empty"}" data-bless="${j}">${ic?`<img src="${ic}" alt="" loading="lazy" decoding="async">`:`<span class="gc-noic q">?</span>`}<span><b>${n?esc(n):"Select a blessing"}</b>${b?`<small>${esc(b[1])}</small>`:""}</span></button>`}).join("")+
   (sel.length>2?`<p class="gc-warn">${sel.length} blessings switched on; a weapon only holds 2.</p>`:"");
  return `<article class="gcard${sl===state.slot?" on":""}" data-sl="${sl}">
-  <button type="button" class="gc-top" data-pickw aria-label="Change ${sl} weapon (now ${esc(o.mark)})"><span class="gc-tag">${sl==="melee"?"Melee":"Ranged"}${sl===state.slot?" · editing":""}</span><span class="gc-name">${esc(o.mark)}</span><span class="gc-rar">Transcendant</span>${img?`<img class="gc-img" src="${img}" alt="">`:""}<span class="gc-swap">Change weapon</span></button>
+  <button type="button" class="gc-top" data-pickw aria-label="Change ${sl} weapon (now ${esc(o.mark)})"><span class="gc-tag">${sl==="melee"?"Melee":"Ranged"}${sl===state.slot?" · editing":""}</span><span class="gc-name">${esc(o.mark)}</span><span class="gc-rar">Transcendant</span>${img?`<img class="gc-img" loading="lazy" decoding="async" src="${img}" alt="">`:""}<span class="gc-swap">Change weapon</span></button>
   <div class="gc-mid"><div class="gc-bars">${bars}</div></div>
   <ul class="gc-perks">${perks}</ul>
   <div class="gc-bls">${bl}</div></article>`}
@@ -4779,7 +4607,7 @@ function showFront(){
  $("app").hidden=true; $("front").hidden=false; $("clsLine").hidden=true; document.body.dataset.cls="front"; drawHero();
  $("mastSub").textContent="Pick a class to build its talent tree, set a weapon and see breakpoints and the best upgrades.";
  const card=(id,c)=>{const nW=DB.filter(w=>w.c.includes(c.wc)).length, nT=c.tree.nodes.length-1;
-  return `<button type="button" class="ccard c-${id}" data-c="${id}">${id==="arbites"?`<span class="cc-art"><img src="assets/arbitrator_banner.webp" srcset="assets/arbitrator_banner-560.webp 560w, assets/arbitrator_banner-800.webp 800w, assets/arbitrator_banner.webp 1108w" sizes="(max-width:640px) calc(100vw - 32px), min(1124px, 100vw - 48px)" alt="" decoding="async" fetchpriority="high" width="1108" height="900"></span>`:id==="skitarii"?`<span class="cc-art"><img src="assets/skitarii_banner.webp" srcset="assets/skitarii_banner-560.webp 560w, assets/skitarii_banner-800.webp 800w, assets/skitarii_banner.webp 1108w" sizes="(max-width:640px) calc(100vw - 32px), (max-width:1200px) 50vw, 560px" alt="" loading="lazy" decoding="async" width="1108" height="900"></span>`:id==="veteran"?`<span class="cc-art"><img src="assets/veteran_banner.webp" srcset="assets/veteran_banner-560.webp 560w, assets/veteran_banner-800.webp 800w, assets/veteran_banner.webp 1108w" sizes="(max-width:640px) calc(100vw - 32px), (max-width:1200px) 50vw, 560px" alt="" loading="lazy" decoding="async" width="1108" height="900"></span>`:id==="zealot"?`<span class="cc-art"><img src="assets/zealot_banner.webp" srcset="assets/zealot_banner-560.webp 560w, assets/zealot_banner-800.webp 800w, assets/zealot_banner.webp 1108w" sizes="(max-width:640px) calc(100vw - 32px), (max-width:1200px) 50vw, 560px" alt="" loading="lazy" decoding="async" width="1108" height="900"></span>`:id==="ogryn"?`<span class="cc-art"><img src="assets/ogryn_banner.webp" srcset="assets/ogryn_banner-560.webp 560w, assets/ogryn_banner-800.webp 800w, assets/ogryn_banner.webp 1108w" sizes="(max-width:640px) calc(100vw - 32px), (max-width:1200px) 50vw, 560px" alt="" loading="lazy" decoding="async" width="1108" height="900"></span>`:id==="psyker"?`<span class="cc-art"><img src="assets/psyker_banner.webp" srcset="assets/psyker_banner-560.webp 560w, assets/psyker_banner-800.webp 800w, assets/psyker_banner.webp 1108w" sizes="(max-width:640px) calc(100vw - 32px), (max-width:1200px) 50vw, 560px" alt="" loading="lazy" decoding="async" width="1108" height="900"></span>`:id==="hivescum"?`<span class="cc-art"><img src="assets/hivescum_banner.webp" srcset="assets/hivescum_banner-560.webp 560w, assets/hivescum_banner-800.webp 800w, assets/hivescum_banner.webp 1108w" sizes="(max-width:640px) calc(100vw - 32px), (max-width:1200px) 50vw, 560px" alt="" loading="lazy" decoding="async" width="1108" height="900"></span>`:""}${c.icons?`<img class="cc-emb" alt="" src="${(window.TICON||{})["root:"+c.icons.root]||"assets/frames/"+c.icons.root}">`:""}<span class="cc-name">${c.name}</span><span class="cc-full">${c.full}</span><span class="cc-blurb">${id==="arbites"?`<span class="cc-oath">Judge. Jury. <b>Executioner.</b></span><small>By the Lex Imperialis</small>`:id==="skitarii"?`<span class="cc-oath">The flesh is <b>weak</b></span><small>Praise the Omnissiah</small>`:id==="veteran"?`<span class="cc-oath">Cadia <b>Stands</b></span><small>The Emperor protects</small>`:id==="zealot"?`<span class="cc-oath">Suffer Not the <b>Heretic</b></span><small>In the Emperor's name</small>`:id==="ogryn"?`<span class="cc-oath">For the <b>Emprah</b></span><small>Extra Rashuns Sah</small>`:id==="psyker"?`<span class="cc-oath">My <b>Beloved</b></span><small>Let the Warp Flow</small>`:id==="hivescum"?`<span class="cc-oath">Where's your sense of <b>STYLE?</b></span><small>Water Cartel</small>`:c.blurb}</span><span class="cc-meta">${nT} talents · ${nW} weapons</span><span class="cc-count"></span></button>`};
+  return `<button type="button" class="ccard c-${id}" data-c="${id}">${id==="arbites"?`<span class="cc-art"><img src="assets/arbitrator_banner.webp" srcset="assets/arbitrator_banner-560.webp 560w, assets/arbitrator_banner-800.webp 800w, assets/arbitrator_banner.webp 1108w" sizes="(max-width:640px) calc(100vw - 32px), min(1124px, 100vw - 48px)" alt="" decoding="async" fetchpriority="high" width="1108" height="900"></span>`:id==="skitarii"?`<span class="cc-art"><img src="assets/skitarii_banner.webp" srcset="assets/skitarii_banner-560.webp 560w, assets/skitarii_banner-800.webp 800w, assets/skitarii_banner.webp 1108w" sizes="(max-width:640px) calc(100vw - 32px), (max-width:1200px) 50vw, 560px" alt="" loading="lazy" decoding="async" width="1108" height="900"></span>`:id==="veteran"?`<span class="cc-art"><img src="assets/veteran_banner.webp" srcset="assets/veteran_banner-560.webp 560w, assets/veteran_banner-800.webp 800w, assets/veteran_banner.webp 1108w" sizes="(max-width:640px) calc(100vw - 32px), (max-width:1200px) 50vw, 560px" alt="" loading="lazy" decoding="async" width="1108" height="900"></span>`:id==="zealot"?`<span class="cc-art"><img src="assets/zealot_banner.webp" srcset="assets/zealot_banner-560.webp 560w, assets/zealot_banner-800.webp 800w, assets/zealot_banner.webp 1108w" sizes="(max-width:640px) calc(100vw - 32px), (max-width:1200px) 50vw, 560px" alt="" loading="lazy" decoding="async" width="1108" height="900"></span>`:id==="ogryn"?`<span class="cc-art"><img src="assets/ogryn_banner.webp" srcset="assets/ogryn_banner-560.webp 560w, assets/ogryn_banner-800.webp 800w, assets/ogryn_banner.webp 1108w" sizes="(max-width:640px) calc(100vw - 32px), (max-width:1200px) 50vw, 560px" alt="" loading="lazy" decoding="async" width="1108" height="900"></span>`:id==="psyker"?`<span class="cc-art"><img src="assets/psyker_banner.webp" srcset="assets/psyker_banner-560.webp 560w, assets/psyker_banner-800.webp 800w, assets/psyker_banner.webp 1108w" sizes="(max-width:640px) calc(100vw - 32px), (max-width:1200px) 50vw, 560px" alt="" loading="lazy" decoding="async" width="1108" height="900"></span>`:id==="hivescum"?`<span class="cc-art"><img src="assets/hivescum_banner.webp" srcset="assets/hivescum_banner-560.webp 560w, assets/hivescum_banner-800.webp 800w, assets/hivescum_banner.webp 1108w" sizes="(max-width:640px) calc(100vw - 32px), (max-width:1200px) 50vw, 560px" alt="" loading="lazy" decoding="async" width="1108" height="900"></span>`:""}${c.icons?`<img class="cc-emb" alt="" loading="lazy" decoding="async" src="${(window.TICON||{})["root:"+c.icons.root]||"assets/frames/"+c.icons.root}">`:""}<span class="cc-name">${c.name}</span><span class="cc-full">${c.full}</span><span class="cc-blurb">${id==="arbites"?`<span class="cc-oath">Judge. Jury. <b>Executioner.</b></span><small>By the Lex Imperialis</small>`:id==="skitarii"?`<span class="cc-oath">The flesh is <b>weak</b></span><small>Praise the Omnissiah</small>`:id==="veteran"?`<span class="cc-oath">Cadia <b>Stands</b></span><small>The Emperor protects</small>`:id==="zealot"?`<span class="cc-oath">Suffer Not the <b>Heretic</b></span><small>In the Emperor's name</small>`:id==="ogryn"?`<span class="cc-oath">For the <b>Emprah</b></span><small>Extra Rashuns Sah</small>`:id==="psyker"?`<span class="cc-oath">My <b>Beloved</b></span><small>Let the Warp Flow</small>`:id==="hivescum"?`<span class="cc-oath">Where's your sense of <b>STYLE?</b></span><small>Water Cartel</small>`:c.blurb}</span><span class="cc-meta">${nT} talents · ${nW} weapons</span><span class="cc-count"></span></button>`};
  const html=Object.entries(CLASSES).map(([id,c])=>card(id,c)).join("")+
   SOON.map(c=>`<div class="ccard c-${c.id} soon" role="img" aria-label="${c.name}, coming ${c.when}"><span class="cc-art"><picture><source media="(min-width:641px)" srcset="assets/${c.id}_wide-1124.webp 1124w, assets/${c.id}_wide.webp 1792w" sizes="min(1124px, 100vw - 48px)"><img src="assets/${c.id}_banner.webp" srcset="assets/${c.id}_banner-560.webp 560w, assets/${c.id}_banner-800.webp 800w, assets/${c.id}_banner.webp 1108w" sizes="(max-width:640px) calc(100vw - 32px), min(1124px, 100vw - 48px)" alt="" loading="lazy" decoding="async" width="1108" height="900"></picture></span><span class="cc-soon">Coming soon · ${c.short}</span><span class="cc-name">${c.name}</span><span class="cc-blurb"><span class="cc-oath">${c.oath}</span><small>${c.sub}</small></span><span class="cc-meta">Talents and weapons arrive at launch</span><span class="cc-credit">${c.credit}</span></div>`).join("")+
   LATER.map(n=>`<div class="ccard off"><span class="cc-name">${n}</span><span class="cc-blurb">Not added yet</span></div>`).join("");
@@ -4994,7 +4822,7 @@ document.addEventListener("click",e=>{
 });
 </script>
 
-<script>
+<script type="text/dbp" id="appBl">
 /* ==== Community builds, phase B: accounts (Discord login), saved builds, profiles, reports, moderation ====
    Talks to /api/* (Cloudflare Pages Functions + D1). Off the real site (the staging copy, a local file) it runs on
    a sample world kept in this browser, with a pretend login, and says so on the page. */
@@ -5744,4 +5572,26 @@ window.__dbpBL={apiMode,api,showClassPage,showMyPage,showProfile,showMod,showUse
 })();
 </script>
 
+<script>
+/* Start-up. The planner's code sits in the two blocks above as plain text, and its data (about half a megabyte compressed)
+   is a separate file. On the home page the class picker is already drawn, so both wait until the browser is idle or the
+   visitor first touches the page; on every other address they start at once. */
+(function(){
+ var DATA="assets/db.76ef73b23b.js", started=false;
+ function run(id){var s=document.createElement("script"); s.text=document.getElementById(id).text; document.body.appendChild(s)}
+ function boot(){ if(started)return; started=true;
+  var d=document.createElement("script"); d.src=DATA;
+  /* the second block starts in a new task, so work the first one queued (promises) finishes first, as it did when both were ordinary script tags */
+  d.onload=function(){run("appMain"); setTimeout(function(){run("appBl"); window.__dbpReady=true},0)};
+  d.onerror=function(){var n=document.getElementById("bootErr"); if(n)n.hidden=false};
+  document.head.appendChild(d)}
+ window.__dbpBoot=boot;
+ var home=!location.search&&!((window.__startHash||"").length>1);
+ if(!home){boot(); return}
+ ["pointerdown","touchstart","keydown"].forEach(function(e){addEventListener(e,boot,{once:true,passive:true,capture:true})});
+ function idle(){(window.requestIdleCallback||function(f){setTimeout(f,300)})(boot,{timeout:1200})}
+ if(document.readyState==="complete")idle(); else addEventListener("load",idle);
+})();
+</script>
+<p id="bootErr" class="boot-err" role="alert" hidden>The planner's data didn't load. Check your connection, then <a href="">reload the page</a>.</p>
 </body></html>
