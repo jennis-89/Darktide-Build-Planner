@@ -100,6 +100,8 @@ Same frame and the same parts as the build page, with editing turned on: a weapo
 - "Test this build" moves into the Numbers section as "Change conditions".
 - The editor keeps its three tabs in this pass.
 - The Novitiate launch goes out on the current look.
+- Copy & edit asks before replacing an unsaved build the visitor already has for that class, and stores no "based on" credit on the server in this pass (the line shows in the editor only).
+- A shared build on a phone opens with talents at 33 px or more and scrolls sideways if it must; this settles the open question from round three.
 
 ## Left to the builder
 Exact colour values and spacing steps, the tooltip's placement rules at screen edges, how the weapon row collapses on a phone, and how tests are updated as selectors change.
