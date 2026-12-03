@@ -1911,7 +1911,7 @@ body.comparing .vb-verdict,body.comparing .vb-patch{display:none!important}
 #mainWrap{display:block;min-height:100vh}
 
 /* phones: while a directly opened page loads, the top bar already has its final two-row height, so the loading line below it doesn't jump */
-@media (max-width:700px){html.deep .topbar{min-height:82px}}
+@media (max-width:700px){html.deep .topbar{min-height:83px}html.deep .mast .rm-link,html.deep .mast .acct{display:none!important}}
 
 /* ---- fixes from the second review round and the Impeccable review ---- */
 body.viewing:not(.testing) #app select:disabled,body.viewing:not(.testing) #app input:disabled{opacity:1;color:var(--ink);cursor:default}
@@ -1996,3 +1996,16 @@ body.viewing:not(.testing) #panel-curios .lead,body.viewing:not(.testing) #panel
 
 /* an older build its author has re-checked: the note is informative, not a warning */
 .vb-patch.ok{border-color:var(--line);background:transparent;color:var(--muted)}
+
+/* talent names in the list open their description */
+.tl-chips li:has(.tl-chip){padding:0;border:0}
+.tl-chip{padding:5px 12px;border:1px solid var(--line-soft);border-radius:999px;background:none;color:var(--ink);font:500 13px var(--f-body);cursor:pointer;min-height:32px}
+.tl-chip:hover{border-color:var(--gold)}
+.tl-chip[aria-expanded="true"]{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 14%,transparent)}
+.tl-desc{margin:10px 0 0;padding:10px 12px;border:1px solid var(--line-soft);border-radius:var(--rad);font-size:14px;line-height:1.45;color:var(--ink)}
+.tl-desc[hidden]{display:none}
+.tl-desc b{font-weight:600;margin-right:4px}
+@media (pointer:coarse){.tl-chip{min-height:40px;padding:8px 14px}}
+/* both weapons named at the top of a shared build */
+.vd-load{display:flex;flex-wrap:wrap;gap:2px 16px;margin:0 0 8px;font-size:14px;line-height:1.4;color:var(--ink)}
+.vd-load i{font-style:normal;font:600 11.5px var(--f-ui);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-right:5px}

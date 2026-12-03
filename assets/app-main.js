@@ -2801,9 +2801,13 @@ function condCounted(){const lvl=csLevel(), bl=[]; if(lvl<1||!cls)return {bl,tal
 function assumeHtml(){let C; try{C=condCounted()}catch(e){return ""} if(!C.bl.length&&!C.tal)return "";
  const bits=[...C.bl.map(b=>b.n), C.tal?`${C.tal} conditional talent${C.tal===1?"":"s"}`:""].filter(Boolean);
  return `<span class="vd-as">Counted as active: ${termBtn("assume",esc(bits.length>1?bits.slice(0,-1).join(", ")+" and "+bits[bits.length-1]:bits[0]))}</span>`}
+/* both weapons by name, for the top of a shared build (the summary bar only names the one in hand) */
+function loadoutHtml(){const w=sl=>{try{const o=sl===state.slot?pickW(state):(state.lo||{})[sl]; return o&&o.mark||""}catch(e){return ""}}, m=w("melee"), r=w("ranged");
+ return m||r?`<span class="vd-load">${m?`<span><i>Melee</i> ${esc(m)}</span>`:""}${r?`<span><i>Ranged</i> ${esc(r)}</span>`:""}</span>`:""}
+const dataPatchDate=()=>{const p=PATCHES.find(x=>x.v===DATA_PATCH); return p?`, released ${fmtDay(p.t)}`:""};
 function drawVerdict(){const v=verdictText(window.LAST_SUM), c=condText(), as=assumeHtml();
  for(const id of ["sumVerdict","vbVerdict"]){const el=$(id); if(!el)continue;
-  el.innerHTML=v?`<span class="vd-main">${esc(v)}</span> <span class="vd-cond"><span class="vd-lg">Average at ${esc(c)}. Game data: patch ${DATA_PATCH}.</span><span class="vd-sm">Melee / ranged · ${esc(c.replace(", "," · ").replace(" buffs",""))} · patch ${DATA_PATCH}</span></span>${as}`:""; el.hidden=!v}}
+  el.innerHTML=v?`${id==="vbVerdict"?loadoutHtml():""}<span class="vd-main">${esc(v)}</span> <span class="vd-cond"><span class="vd-lg">Average at ${esc(c)}. Game data: patch ${DATA_PATCH}${dataPatchDate()}.</span><span class="vd-sm">Melee / ranged · ${esc(c.replace(", "," · ").replace(" buffs",""))} · patch ${DATA_PATCH}</span></span>${as}`:""; el.hidden=!v}}
 
 /* tap-to-explain: any button.term[data-term] opens a short note */
 const TERMS={
@@ -2849,11 +2853,16 @@ function drawTalList(){const box=$("talList"); if(!box)return;
  const picked=state.picked.map(i=>NODE[i]).filter(Boolean);
  if(!picked.length){box.hidden=true; box.innerHTML=""; return}
  const G=[["ability","Combat ability"],["tactical","Blitz"],["aura","Aura"],["keystone","Keystone"]], main=new Set(G.map(g=>g[0]));
- const li=(n,desc)=>{const T=info(n); return `<li><b>${esc(T.n)}</b>${desc&&T.d?`<span>${esc(String(T.d).replace(/<[^>]+>/g,""))}</span>`:""}</li>`};
+ const txt=n=>String(info(n).d||"").replace(/<[^>]+>/g,"");
+ const li=(n,desc)=>{const T=info(n); return desc?`<li><b>${esc(T.n)}</b>${T.d?`<span>${esc(txt(n))}</span>`:""}</li>`:`<li><button type="button" class="tl-chip" aria-expanded="false" data-tl="${n.i}">${esc(T.n)}</button></li>`};
  const mods=picked.filter(n=>/modifier/.test(n.t)), rest=picked.filter(n=>!main.has(n.t)&&!/modifier/.test(n.t));
  const open=document.body.classList.contains("viewing")||box.dataset.open==="1";
  box.innerHTML=`<details${open?" open":""}><summary>Talents in this build, as a list <small>${picked.length} picked</small></summary>
   <div class="tl-main">${G.map(([k,lab])=>{const ns=picked.filter(n=>n.t===k); return ns.length?`<div class="tl-g"><h3>${lab}</h3><ul>${ns.map(n=>li(n,true)).join("")}</ul></div>`:""}).join("")}</div>
-  ${mods.length?`<div class="tl-g"><h3>Ability and keystone upgrades</h3><ul class="tl-chips">${mods.map(n=>li(n,false)).join("")}</ul></div>`:""}
-  ${rest.length?`<div class="tl-g"><h3>Other talents</h3><ul class="tl-chips">${rest.map(n=>li(n,false)).join("")}</ul></div>`:""}</details>`;
+  ${mods.length?`<div class="tl-g"><h3>Ability and keystone upgrades</h3><ul class="tl-chips">${mods.map(n=>li(n,false)).join("")}</ul><p class="tl-desc" aria-live="polite" hidden></p></div>`:""}
+  ${rest.length?`<div class="tl-g"><h3>Other talents</h3><ul class="tl-chips">${rest.map(n=>li(n,false)).join("")}</ul><p class="tl-desc" aria-live="polite" hidden></p></div>`:""}</details>`;
+ /* a name on its own says little: tapping one shows what the talent does, under its group */
+ box.onclick=e=>{const b=e.target.closest(".tl-chip"); if(!b)return; const g=b.closest(".tl-g"), out=g.querySelector(".tl-desc"), was=b.getAttribute("aria-expanded")==="true";
+  box.querySelectorAll('.tl-chip[aria-expanded="true"]').forEach(x=>x.setAttribute("aria-expanded","false")); box.querySelectorAll(".tl-desc").forEach(x=>{x.hidden=true});
+  if(was)return; const n=NODE[+b.dataset.tl]; if(!n)return; b.setAttribute("aria-expanded","true"); out.innerHTML=`<b>${esc(info(n).n)}</b> ${esc(txt(n))||"No description in the game data."}`; out.hidden=false};
  box.hidden=false; const d=box.querySelector("details"); d.addEventListener("toggle",()=>{box.dataset.open=d.open?"1":"0"})}
