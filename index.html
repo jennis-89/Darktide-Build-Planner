@@ -1607,7 +1607,7 @@ body:not([data-cls=front]) .rm-link,body.mypage .rm-link{display:none}
 .login-btn[hidden],.acct-btn[hidden]{display:none!important}
 .acct-btn{display:inline-flex!important;align-items:center;gap:8px;max-width:220px}
 .acct-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.acct-menu{position:fixed;z-index:80;min-width:210px;display:grid;padding:6px;background:#151a21;border:1px solid var(--line);border-radius:8px;box-shadow:0 12px 30px rgba(0,0,0,.55)}
+.acct-menu{position:fixed;z-index:200;min-width:210px;display:grid;padding:6px;background:#151a21;border:1px solid var(--line);border-radius:8px;box-shadow:0 12px 30px rgba(0,0,0,.55)}
 .acct-menu[hidden]{display:none}
 .acct-menu button{background:none!important;border:0!important;text-align:left;padding:10px 12px!important;font:500 15px var(--f-ui);color:var(--ink);border-radius:6px}
 .acct-menu button:hover,.acct-menu button:focus-visible{background:var(--s2)!important;outline:none}
@@ -5166,6 +5166,9 @@ function paintAcct(){const u=ME.user; $("acct").classList.remove("wait");
   $("modBtn").hidden=!(u.role==="mod"||u.role==="owner")}
  menu(false)}
 /* the top bar clips overflow, so the menu is placed against the window, under the button */
+/* iPhone Safari clipped the menu to the top bar (it showed only as a thin line under the button), so the menu lives at the top level of the page */
+document.body.appendChild($("acctMenu"));
+const inAcct=el=>!!(el&&(el.closest("#acct")||el.closest("#acctMenu")));
 function menu(open){const m=$("acctMenu"); m.hidden=!open; $("acctBtn").setAttribute("aria-expanded",open);
  if(open){const r=$("acctBtn").getBoundingClientRect(), w=Math.max(210,r.width); m.style.top=Math.round(r.bottom+6)+"px";
   m.style.left=Math.round(Math.max(8,Math.min(r.right-w,innerWidth-w-8)))+"px"; m.style.minWidth=w+"px"}}
@@ -5177,13 +5180,15 @@ addEventListener("resize",()=>{if(!$("acctMenu").hidden&&innerWidth!==menuAt.w)m
 $("acctBtn").onclick=e=>{e.stopPropagation(); const open=$("acctMenu").hidden; menuAt={y:scrollY,w:innerWidth}; menu(open);
  /* move focus into the menu only when it was opened from the keyboard (a tap or click has e.detail of 1 or more) */
  if(open&&e.detail===0)$("acctMenu").querySelector("button:not([hidden])").focus({preventScroll:true})};
-document.addEventListener("click",e=>{if(!$("acctMenu").hidden&&!e.target.closest("#acct"))menu(false)});
-$("acct").addEventListener("keydown",e=>{const m=$("acctMenu"); if(m.hidden)return;
+document.addEventListener("click",e=>{if(!$("acctMenu").hidden&&!inAcct(e.target))menu(false)});
+const acctKeys=e=>{const m=$("acctMenu"); if(m.hidden)return;
  if(e.key==="Escape"){menu(false); $("acctBtn").focus(); return}
  const items=[...m.querySelectorAll("button:not([hidden])")], i=items.indexOf(document.activeElement);
  if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault(); items[(i+(e.key==="ArrowDown"?1:-1)+items.length)%items.length].focus()}
- else if(e.key==="Home"){e.preventDefault(); items[0].focus()} else if(e.key==="End"){e.preventDefault(); items[items.length-1].focus()}});
-$("acct").addEventListener("focusout",e=>{if(!$("acctMenu").hidden&&!$("acct").contains(e.relatedTarget))menu(false)});
+ else if(e.key==="Home"){e.preventDefault(); items[0].focus()} else if(e.key==="End"){e.preventDefault(); items[items.length-1].focus()}};
+$("acct").addEventListener("keydown",acctKeys); $("acctMenu").addEventListener("keydown",acctKeys);
+const acctOut=e=>{if(!$("acctMenu").hidden&&!inAcct(e.relatedTarget))menu(false)};
+$("acct").addEventListener("focusout",acctOut); $("acctMenu").addEventListener("focusout",acctOut);
 async function logIn(back){
  if(cls&&!$("app").hidden&&!document.body.classList.contains("viewing"))save();
  const m=await apiMode();
