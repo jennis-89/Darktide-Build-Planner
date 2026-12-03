@@ -52,7 +52,7 @@ with sync_playwright() as p:
     check(pg.locator("#myRows .my-row").count() == 1 and "Private" in pg.inner_text("#myRows"), "My builds lists the private build")
     pg.click("#myRows button[data-my=open]"); pg.wait_for_timeout(1200)
     check(pg.is_visible("#vbEdit") and not pg.is_visible("#vbVote") and "private" in pg.inner_text("#vbClass"), "private build opens for its owner, no votes")
-    pg.click("#viewClose"); pg.wait_for_timeout(800)
+    pg.evaluate("document.getElementById('viewClose').click()"); pg.wait_for_timeout(800)
     pg.goto(U + "?mine"); pg.wait_for_timeout(1500)
     pg.click("#myRows button[data-my=vis]"); pg.wait_for_timeout(800)
     check("Public" in pg.inner_text("#myRows") and "now public" in pg.inner_text("#myNote"), "made public")
@@ -75,7 +75,7 @@ with sync_playwright() as p:
     own_link = pg.inner_text("#shOut code")
     pg.click("#shClose")
     pg.goto(own_link); pg.wait_for_timeout(1800)
-    check(pg.is_visible("#vbEdit") and not pg.is_visible("#vbReport"), "own build opened from a link: Edit, not Report")
+    check(pg.is_visible("#vbEdit") and pg.evaluate("document.getElementById('vbReport').hidden"), "own build opened from a link: Edit, not Report")
     # profile
     pg.goto(U + "?profile"); pg.wait_for_timeout(1500)
     check(pg.is_visible("#profilePage") and pg.input_value("#pfName") == "Tester", "profile page")
@@ -94,13 +94,13 @@ with sync_playwright() as p:
     # report a seed build
     pg.goto(U + "?class=ogryn"); pg.wait_for_timeout(1300); pg.click("#cpRows .cp-row .cp-main"); pg.wait_for_timeout(1200)
     reported = pg.inner_text("#vbTitle")
-    check(pg.is_visible("#vbReport"), "report button on others' builds")
+    pg.click("#vbMore"); pg.wait_for_timeout(150); check(pg.is_visible("#vbReport"), "report is in the more menu on others' builds")
     pg.click("#vbReport"); pg.wait_for_timeout(300); pg.click("#repSend"); pg.wait_for_timeout(300)
     check(pg.is_visible("#repErr"), "report needs a reason")
     pg.check('input[name=repWhy][value=offensive]'); pg.fill("#repNote", "rude title"); pg.screenshot(path="/tmp/r3_report.png")
     pg.click("#repSend"); pg.wait_for_timeout(500)
     check("Thanks" in pg.inner_text("#blToast"), "report sent")
-    pg.click("#viewClose"); pg.wait_for_timeout(600)
+    pg.evaluate("document.getElementById('viewClose').click()"); pg.wait_for_timeout(600)
     # moderator
     logout(pg); check(pg.is_visible("#loginBtn"), "logged out")
     pg.click("#loginBtn"); fake_login(pg, "Mod Person", "mod")

@@ -1059,13 +1059,12 @@ function drawCurios(){
  const C=curState(), cfk=focusKey(document.activeElement,$("curSlots"));
  const opt=(v,l,sel)=>`<option value="${v}"${sel?" selected":""}>${esc(l)}</option>`;
  /* shared build: only the curios that carry something, as plain cards */
- const RO=document.body.classList.contains("viewing")&&!document.body.classList.contains("testing"); $("curSlots").classList.toggle("ro",RO);
+ const RO=document.body.classList.contains("viewing"); $("curSlots").classList.toggle("ro",RO);
  if(RO){const used=C.map((c,i)=>({c,i})).filter(({c})=>CUR_BLESS[c.b]||c.p.some(p=>CUR_PERKS[p.k]));
-  $("curSlots").innerHTML=used.map(({c,i})=>{const B=CUR_BLESS[c.b], bv=B?Math.max(B.min,Math.min(B.max,c.bv??B.max)):null, ps=c.p.filter(p=>CUR_PERKS[p.k]);
-   const CI=["Blessed Bullet","Gilded Inquisitorial Rosette","Saintly Fragment"][i%3], cimg=GL_ART.cur[CI];
-   return `<section class="cur-card gstyle ro"><div class="gc-top"><h3 class="gc-name">${B?`+${bv}${B.unit} ${esc(B.d)}`:"No blessing"}</h3>${cimg?`<img class="gc-img cur" loading="lazy" decoding="async" src="assets/curios/curio_${cimg}.webp" alt="">`:""}</div>
-    <ul class="gc-perks">${ps.map(p=>`<li class="ro">${esc(CUR_PERKS[p.k].n)} +${CUR_PERKS[p.k].t[3]}%</li>`).join("")||`<li class="ro none">No perks</li>`}</ul></section>`}).join("")||`<p class="cur-none">No curios are set on this build.</p>`;
-  $("curNote").textContent=used.length?`${used.length} of 3 used`:""; return}
+  $("curSlots").innerHTML=used.map(({c})=>{const B=CUR_BLESS[c.b], bv=B?Math.max(B.min,Math.min(B.max,c.bv??B.max)):null, ps=c.p.filter(p=>CUR_PERKS[p.k]);
+   return `<div class="crow"><b>${B?`+${bv}${B.unit} ${esc(B.d)}`:"No blessing"}</b><span>${ps.map(p=>`${esc(CUR_PERKS[p.k].n)} +${CUR_PERKS[p.k].t[3]}%`).join(" · ")||"No perks"}</span></div>`}).join("")||`<p class="cur-none">No curios are set on this build.</p>`;
+  $("curNote").textContent=used.length&&used.length<3?`${used.length} of 3 used`:""; return}
+ 
  $("curSlots").innerHTML=C.map((c,i)=>{
   const B=CUR_BLESS[c.b], bv=B?Math.max(B.min,Math.min(B.max,c.bv??B.max)):null;
   const taken=c.p.map(p=>p.k);
@@ -2397,7 +2396,20 @@ function pickPerk(sl,j){
   state.mods=mods}),(P[j]||{}).name||"");
 }
 
+/* Build page: one weapon is one row of plain text (picture, name, stats as numbers, blessings, perks). No controls. */
+function wRow(sl){
+ const o=sl===state.slot?pickW(state):(state.lo||{})[sl]; if(!o||!o.mark)return "";
+ const img=wImg(o.mark), w=DB.find(x=>x.n===o.mark)||{b:[]}, sel=chosenBl(o).filter(Boolean).slice(0,2), P=perkMods(o).filter(Boolean);
+ const stats=dmgFirst(barsOf(o.mark)).map(b=>`<span>${esc(b)} <b>${Math.round(statOf(o,b))}</b></span>`).join("");
+ const bl=sel.map(n=>{const b=w.b.find(x=>x[0]===n), ic=blIcon(n,o.family);
+  return `<li>${ic?`<img src="${ic}" alt="" width="28" height="28" loading="lazy" decoding="async">`:`<span class="wr-noic" aria-hidden="true"></span>`}<span><b>${esc(n)}</b>${b?`<small>${esc(b[1])}</small>`:""}</span></li>`}).join("");
+ return `<article class="wrow" data-sl="${sl}">
+  <div class="wr-pic">${img?`<img src="${img}" alt="" loading="lazy" decoding="async">`:""}</div>
+  <div class="wr-id"><p class="wr-slot">${sl==="melee"?"Melee":"Ranged"}</p><h3 class="wr-name">${esc(o.mark)}</h3><p class="wr-stats">${stats}</p></div>
+  <div class="wr-bl"><p class="wr-h">Blessings</p>${bl?`<ul>${bl}</ul>`:`<p class="wr-none">None</p>`}</div>
+  <div class="wr-perks"><p class="wr-h">Perks</p>${P.length?`<ul>${P.map(m=>`<li>${esc(perkTxt(m))}</li>`).join("")}</ul>`:`<p class="wr-none">None</p>`}</div></article>`}
 function gCard(sl){
+ if(document.body.classList.contains("viewing"))return wRow(sl);
  const o=sl===state.slot?pickW(state):(state.lo||{})[sl]; if(!o||!o.mark)return "";
  const img=wImg(o.mark);
  /* a shared build is read, not edited: plain text and meters, no buttons or sliders (sliders come back in Test this build) */
@@ -2421,6 +2433,7 @@ function migratePerks(o){if(!o||!o.mods||o.mods.some(m=>m.perk))return; const w=
 function capRoll(o){if(!o)return; if(o.roll==null||o.roll>80)o.roll=80; if(o.stats)for(const k in o.stats)if(o.stats[k]>80)o.stats[k]=80}
 function drawGCards(){const el=$("gCards"); if(!el)return; syncLo(); capRoll(state); capRoll((state.lo||{}).melee); capRoll((state.lo||{}).ranged); migratePerks(state); migratePerks((state.lo||{}).melee); migratePerks((state.lo||{}).ranged);
  const fk=focusKey(document.activeElement,el);
+ el.classList.toggle("rows",document.body.classList.contains("viewing"));
  el.innerHTML=gCard("melee")+gCard("ranged");
  el.querySelectorAll(".gcard").forEach(c=>{const sl=c.dataset.sl;
   {const pw=c.querySelector("[data-pickw]"); if(pw)pw.onclick=()=>pickWeapon(sl)}
@@ -2552,22 +2565,54 @@ document.addEventListener("click",e=>{const z=e.target.closest(".tree-zoom"); if
  box.classList.toggle("big",on); z.setAttribute("aria-pressed",on); z.textContent=on?"Fit tree":"Larger tree"},true);
 {const _d=drawTree; drawTree=function(){
  const fa=document.activeElement, fi=fa&&fa.closest&&fa.closest("#treeSvg g.tn")?fa.closest("g.tn").dataset.i:null;
- const r=_d.apply(this,arguments); try{drawTalList()}catch(e){} try{treeSize()}catch(e){}
+ const r=_d.apply(this,arguments); try{drawTalList()}catch(e){} try{treeSize()}catch(e){} try{wireTips()}catch(e){}
  if(fi!=null){const again=document.querySelector(`#treeSvg g.tn[data-i="${fi}"]`); if(again)try{again.focus({preventScroll:true})}catch(e){}}
  return r}}
 /* Touch screens size the tree from its box, not from the window height: it fills the width, a talent is never drawn
    larger than about 72 px, and where talents get picked (editor, Test this build) never smaller than 44 px. A tree wider
    than its box scrolls sideways and opens centred on the start node. Mouse screens keep the height-fitted tree. */
-const TREE_TAP=44, TREE_MAX=72;
+const TREE_TAP=44, TREE_MAX=72, TREE_VIEW=50, TREE_VIEW_LOW=36, TREE_VIEW_MIN=33;
+/* Build page: a talent's type, name and text show in a small box right beside it, on hover, keyboard focus or tap. */
+const tipNums=t=>esc(t).replace(/([+\-−]?\d+(?:\.\d+)?(?:%|(?= ?(?:s|m|seconds?|metres?|stacks?)\b))?)/g,"<b>$1</b>");
+function showTip(i,g){const tip=$("nodeTip"), n=NODE[i]; if(!tip||!n||!g)return; if(n.t==="start"){hideTip(); return} const it=info(n), P=pickedSet();
+ tip.innerHTML=`<p class="tip-k">${esc(TYPE_LABEL[n.t]||"Talent")}${n.t==="start"?"":P.has(i)?" · picked":" · not picked"}</p><p class="tip-n">${esc(it.n)}</p>${it.d?`<p class="tip-d">${tipNums(String(it.d).replace(/<[^>]+>/g,""))}</p>`:""}`;
+ tip.hidden=false; tip.dataset.i=i; tip.style.left="0px"; tip.style.top="0px";
+ const r=g.getBoundingClientRect(), tw=tip.offsetWidth, th=tip.offsetHeight, vw=document.documentElement.clientWidth, vh=innerHeight; let x, y;
+ if(vw>700){x=r.right+12; if(x+tw>vw-8)x=r.left-12-tw; y=Math.min(Math.max(r.top+r.height/2-22,8),vh-th-8)}
+ else{x=Math.min(Math.max(r.left+r.width/2-tw/2,8),vw-tw-8); y=r.bottom+10; if(y+th>vh-8)y=Math.max(8,r.top-10-th)}
+ tip.style.left=Math.round(Math.max(8,x)+scrollX)+"px"; tip.style.top=Math.round(y+scrollY)+"px";
+ document.querySelectorAll('#treeSvg g.tn[aria-describedby="nodeTip"]').forEach(o=>o.removeAttribute("aria-describedby")); g.setAttribute("aria-describedby","nodeTip")}
+function hideTip(){const tip=$("nodeTip"); if(!tip||tip.hidden)return; tip.hidden=true;
+ document.querySelectorAll('#treeSvg g.tn[aria-describedby="nodeTip"]').forEach(o=>o.removeAttribute("aria-describedby"))}
+const tipOn=()=>document.body.classList.contains("viewing")&&!document.body.classList.contains("testing");
+function wireTips(){if(!tipOn()){hideTip(); return}
+ $("treeSvg").querySelectorAll("g.tn").forEach(g=>{const i=+g.dataset.i; g.onmouseenter=()=>showTip(i,g); g.onmouseleave=hideTip; g.onfocus=()=>showTip(i,g); g.onblur=hideTip})}
+document.addEventListener("pointerup",e=>{if(!tipOn()||e.pointerType==="mouse")return; const g=e.target.closest&&e.target.closest("#treeSvg g.tn"); if(g)showTip(+g.dataset.i,g)},true);
+document.addEventListener("pointerdown",e=>{if(!e.target.closest||!e.target.closest("#treeSvg g.tn"))hideTip()},true);
+document.addEventListener("keydown",e=>{if(e.key==="Escape")hideTip()});
+try{$("treeSvg").closest(".tree-box").addEventListener("scroll",hideTip,{passive:true})}catch(e){}
+addEventListener("resize",hideTip);
 function treeSize(){const svg=$("treeSvg"), box=svg&&svg.closest(".tree-box"); if(!box)return;
  const z=document.querySelector(".tree-zoom"), touch=matchMedia("(pointer:coarse)").matches, small=matchMedia("(max-width:900px)").matches;
  const label=()=>{if(!z)return; const on=box.classList.contains("zoom")||box.classList.contains("big"); z.textContent=on?"Fit tree":"Larger tree"; z.setAttribute("aria-pressed",String(on))};
- if(!touch){if(box.dataset.touch){delete box.dataset.touch; box.style.removeProperty("--treew")} if(z)z.hidden=false; label(); return}
+ const reading=document.body.classList.contains("viewing")&&!document.body.classList.contains("testing")&&!document.body.classList.contains("comparing");
+ if(!touch&&!reading){if(box.dataset.touch){delete box.dataset.touch; box.style.removeProperty("--treew")} if(z)z.hidden=false; label(); return}
  if($("app").hidden||!box.clientWidth){label(); return}
  box.dataset.touch="1";
  const vb=svg.viewBox.baseVal; if(!vb||!vb.width)return;
  /* how big one talent is, as a share of the tree's width */
  if(!treeSize.unit||treeSize.unitFor!==cls){let u=Infinity; svg.querySelectorAll("g.tn").forEach(g=>{try{const b=g.getBBox(); if(b.width>0)u=Math.min(u,b.width,b.height)}catch(e){}}); if(!isFinite(u))return; treeSize.unit=u/vb.width; treeSize.unitFor=cls}
+ /* build page (read-only), every kind of pointer: talents TREE_VIEW px across, never under TREE_VIEW_MIN; a tree wider than
+    its box scrolls sideways and opens on the start node. No size button: the size is the readable one. */
+ if(reading){if(box.classList.contains("zoom")||box.classList.contains("big")){treeSize.mine=true; box.classList.remove("zoom","big"); treeSize.mine=false} treeSize.key=null; treeSize.user=false; if(z)z.hidden=true;
+  /* on a wide screen the size follows the window's height (the whole tree in view where a talent can still be 36 px or more) */
+  const bw=box.clientWidth, byH=(innerHeight-120)*vb.width/vb.height, wide=!small;
+  const want=wide?Math.max(TREE_VIEW_LOW/treeSize.unit,Math.min(TREE_VIEW/treeSize.unit,byH)):TREE_VIEW/treeSize.unit;
+  const w=Math.round(Math.max(Math.ceil(TREE_VIEW_MIN/treeSize.unit),Math.min(bw,want)));
+  box.style.setProperty("--treew",w+"px");
+  if(treeSize.w!==w+"|"+bw+"|r"){treeSize.w=w+"|"+bw+"|r";
+   if(w>bw+1){const st=TREE.nodes.find(n=>n.t==="start")||TREE.nodes[0]; box.scrollLeft=Math.max(0,Math.round((st.x-vb.x)/vb.width*w-bw/2))} else box.scrollLeft=0}
+  return}
  const minW=Math.ceil(TREE_TAP/treeSize.unit), maxW=Math.floor(TREE_MAX/treeSize.unit);
  const viewing=document.body.classList.contains("viewing")&&!document.body.classList.contains("testing");
  const set=on=>{treeSize.mine=true; box.classList.remove("zoom","big"); if(on)box.classList.add(small?"zoom":"big"); treeSize.mine=false};
@@ -2589,7 +2634,7 @@ try{new MutationObserver(()=>{if(treeSize.mine)return; treeSize.user=true; try{t
  try{const n=document.querySelector("#hero .dos-name"); $("clsName").style.fontFamily=n?getComputedStyle(n).fontFamily:""}catch(e){}
  fitTree(); return r}}
 /* the top bar carries the class art and name; the full banner opens below it on request */
-function syncTopbarArt(){const img=document.querySelector("#hero .dos-art img"), tb=$("topbar");
+function syncTopbarArt(){const img=document.querySelector("#hero .dos-art img"), tb=document.body;
  /* the top-bar strip is small, so it uses the 560 px copy (800 px on high-density screens), not the full banner */
  const src=img&&new URL(img.getAttribute("src"),document.baseURI).href, sm=w=>src.replace(/\.webp$/,`-${w}.webp`);
  tb.style.setProperty("--cls-art",!img?"none":/_banner\.webp$/.test(src)?`image-set(url("${sm(560)}") 1x, url("${sm(800)}") 2x)`:`url("${src}")`);
@@ -2630,7 +2675,7 @@ $("shPreview").onclick=()=>{const m=readMetaForm(); keepMeta(m); closeShare();
 
 /* ---- read-only view of a shared build: top to bottom, nothing editable, "Customise" (copies it so you can edit it) ---- */
 let VIEW=null;
-const VIEW_OK=".vb-act button,.hero-tog,#homeLink,#changeClass,summary,.also-d summary,details summary,.tree-zoom,.bp-sw button,tr[data-k],.filter button,.filter input,[data-term],#termPop,#talList,#nodeX,.skip-tree,#viewEnd button";
+const VIEW_OK=".vb-act button,.hero-tog,#homeLink,#changeClass,summary,.also-d summary,details summary,.tree-zoom,.bp-sw button,tr[data-k],.filter button,.filter input,[data-term],#termPop,#talList,#nodeX,.skip-tree,#viewEnd button,.bh-cls,.bh-act button,#numChange,#panel-results summary,#panel-results details";
 function enterView(c,s,meta,preview){
  const key=CLASSES[c].key; let mine=null; try{mine=localStorage.getItem(key)}catch(e){}
  const shown={...s,tab:"talents",snaps:{}};
@@ -2644,8 +2689,9 @@ function enterView(c,s,meta,preview){
  $("vbTags").innerHTML=(meta.g||[]).map(k=>tagName(k)).filter(Boolean).map(n=>`<span class="tag">${esc(n)}</span>`).join("");
  $("vbDesc").textContent=meta.d||""; $("vbDesc").hidden=!meta.d;
  $("copyEdit").textContent=preview?"Back to editing":"Test this build"; $("copyEdit").setAttribute("aria-pressed","false"); $("viewClose").textContent=preview?"Close":"All classes"; {const ve=$("viewEnd"); if(ve)ve.hidden=true}
+ ["accBp","accStats","accSyn"].forEach(id=>{const d=$(id); if(d)d.open=false});
  $("viewBar").hidden=false; showTab("talents"); try{drawCurios()}catch(e){} $("treeInfo").textContent=matchMedia("(pointer:coarse)").matches?"Tap a talent to read what it does.":"Hover or focus a talent to read what it does."; window.scrollTo(0,0)}
-function leaveView(){if(!VIEW)return; setTesting(false); document.body.classList.remove("viewing"); $("viewBar").hidden=true; const v=VIEW; VIEW=null; return v}
+function leaveView(){if(!VIEW)return; setTesting(false); {const d=$("accBp"); if(d)d.open=true} try{hideTip()}catch(e){} document.body.classList.remove("viewing"); $("viewBar").hidden=true; const v=VIEW; VIEW=null; return v}
 $("copyEdit").onclick=()=>{const v=leaveView(); if(!v)return;
  if(!v.preview){try{if(v.mine)localStorage.setItem(v.key+"-mine",v.mine); localStorage.setItem(v.key,JSON.stringify({...v.s,tab:"talents"}))}catch(e){}}
  useClass(v.c); showTab("talents");
@@ -2698,6 +2744,7 @@ function setTesting(on){
  if(on){document.querySelectorAll(".mast .hdr-diff").forEach(n=>moveInto(n,$("condCtl"))); moveInto($("tActive"),$("condTal")); moveInto($("blessings"),$("condBl")); moveInto($("atkPick"),$("tstRight")); moveInto($("panel-results"),$("tstRight")); testView("cond"); document.body.classList.remove("tst-res")}
  else while(MOVED.length){const [ph,n]=MOVED.pop(); ph.replaceWith(n)}
  $("condSec").hidden=!on; condTop();
+ {const b=$("numChange"); if(b)b.textContent=on?"Back to the build":"Change conditions"; ["accBp","accStats","accSyn"].forEach((id,k)=>{const d=$(id); if(d)d.open=on&&k===0}); try{hideTip()}catch(e){}}
  if(VIEW&&!VIEW.preview){$("copyEdit").textContent=on?"Back to the build":"Test this build"; $("copyEdit").setAttribute("aria-pressed",String(on))}
  if(on){{const au=document.querySelector("#vbClass .by a,#vbClass .by"); $("condWho").textContent=au&&au.textContent.trim()?au.textContent.replace(/^by\s+/i,"").trim():"The author"} $("condBuild").innerHTML=buildLine(); try{drawSlotSeg();drawActive();drawBlessings();addSteppers();drawAtkPick();drawGCards();drawCurios()}catch(e){console.error(e)} calc(); BASE_SUM=window.LAST_SUM?{...LAST_SUM}:null; drawDelta(); try{drawOpenAnalysis()}catch(e){} try{rankHold(); scheduleRank(true)}catch(e){}
   $("condSec").scrollIntoView({block:"start"}); $("condH").focus({preventScroll:true})}
@@ -2810,9 +2857,16 @@ function sumPin(){const bar=$("sumbar"), st=$("sumStats"); if(!bar||!st)return;
  if(!on){bar.style.removeProperty("--sb-off"); return}
  requestAnimationFrame(()=>{const off=Math.max(0,Math.round(st.getBoundingClientRect().top-bar.getBoundingClientRect().top-6)); bar.style.setProperty("--sb-off",off+"px")})}
 addEventListener("resize",()=>{try{sumPin()}catch(e){}});
-function drawVerdict(){try{sumPin()}catch(e){} const v=verdictText(window.LAST_SUM), c=condText(), as=assumeHtml();
+/* Build page, Numbers section: what each row says while it is closed, and the conditions every number assumes */
+function numLines(){if(!$("numBp"))return; const L=window.LAST_SUM, f=x=>x&&isFinite(x)?x.toFixed(1):"—";
+ $("numBp").innerHTML=L?`Specialists <b>${f(L.sm)}</b> / <b>${f(L.sr)}</b> · Elites <b>${f(L.em)}</b> / <b>${f(L.er)}</b> <i>average hits to kill, melee / ranged</i>`:"";
+ $("numStats").innerHTML=L&&L.ehp?`Effective health <b>${Math.round(L.ehp)}</b>`:"";
+ $("numSyn").textContent=$("synCount").textContent||"None found";
+ $("numCond").innerHTML=`Average at ${esc(condText())}. Game data: patch ${DATA_PATCH}${dataPatchDate()}.${assumeHtml()}`}
+function drawVerdict(){try{sumPin()}catch(e){} try{numLines()}catch(e){} const v=verdictText(window.LAST_SUM), c=condText(), as=assumeHtml();
  for(const id of ["sumVerdict","vbVerdict"]){const el=$(id); if(!el)continue;
-  el.innerHTML=v?`${id==="vbVerdict"?loadoutHtml():""}<span class="vd-main">${esc(v)}</span> <span class="vd-cond"><span class="vd-lg">Average at ${esc(c)}. Game data: patch ${DATA_PATCH}${dataPatchDate()}.</span><span class="vd-sm">Melee / ranged · ${esc(c.replace(", "," · ").replace(" buffs",""))} · patch ${DATA_PATCH}</span></span>${as}`:""; el.hidden=!v}}
+  if(id==="vbVerdict"){el.innerHTML=v?`<span class="vd-main">${esc(v)}</span> <span class="vd-at">At ${esc(c)}.</span>`:""; el.hidden=!v; continue}
+  el.innerHTML=v?`<span class="vd-main">${esc(v)}</span> <span class="vd-cond"><span class="vd-lg">Average at ${esc(c)}. Game data: patch ${DATA_PATCH}${dataPatchDate()}.</span><span class="vd-sm">Melee / ranged · ${esc(c.replace(", "," · ").replace(" buffs",""))} · patch ${DATA_PATCH}</span></span>${as}`:""; el.hidden=!v}}
 
 /* tap-to-explain: any button.term[data-term] opens a short note */
 const TERMS={
@@ -2854,7 +2908,7 @@ function lockView(){const lock=document.body.classList.contains("viewing")&&!doc
 document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest(".skip-tree"); if(!a)return; e.preventDefault(); e.stopPropagation();
  const end=$("treeEnd"); end.focus({preventScroll:true}); end.scrollIntoView({block:"start"})},true);
 /* phones and tablets: the Selected node box sits below the tree, so a tapped node brings it up as a sheet over the bottom of the screen */
-document.addEventListener("pointerup",e=>{if(e.target.closest&&e.target.closest("#treeSvg g.tn")&&matchMedia("(max-width:1100px)").matches)document.body.classList.add("node-sheet")},true);
+document.addEventListener("pointerup",e=>{if(e.target.closest&&e.target.closest("#treeSvg g.tn")&&matchMedia("(max-width:1100px)").matches&&!document.body.classList.contains("viewing"))document.body.classList.add("node-sheet")},true);
 document.addEventListener("pointerdown",e=>{if(!document.body.classList.contains("node-sheet"))return;
  if(e.target.closest("#nodeX")||!e.target.closest("#nodeSec,#treeSvg"))setTimeout(()=>document.body.classList.remove("node-sheet"),0)},true);
 /* the picked talents as words, under the tree: names are otherwise only on the icons */
@@ -2865,7 +2919,7 @@ function drawTalList(){const box=$("talList"); if(!box)return;
  const txt=n=>String(info(n).d||"").replace(/<[^>]+>/g,"");
  const li=(n,desc)=>{const T=info(n); return desc?`<li><b>${esc(T.n)}</b>${T.d?`<span>${esc(txt(n))}</span>`:""}</li>`:`<li><button type="button" class="tl-chip" aria-expanded="false" data-tl="${n.i}">${esc(T.n)}</button></li>`};
  const mods=picked.filter(n=>/modifier/.test(n.t)), rest=picked.filter(n=>!main.has(n.t)&&!/modifier/.test(n.t));
- const open=document.body.classList.contains("viewing")||box.dataset.open==="1";
+ const open=box.dataset.open==="1";
  box.innerHTML=`<details${open?" open":""}><summary>Talents in this build, as a list <small>${picked.length} picked</small></summary>
   <div class="tl-main">${G.map(([k,lab])=>{const ns=picked.filter(n=>n.t===k); return ns.length?`<div class="tl-g"><h3>${lab}</h3><ul>${ns.map(n=>li(n,true)).join("")}</ul></div>`:""}).join("")}</div>
   ${mods.length?`<div class="tl-g"><h3>Ability and keystone upgrades</h3><ul class="tl-chips" aria-live="polite">${mods.map(n=>li(n,false)).join("")}</ul></div>`:""}

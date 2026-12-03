@@ -330,7 +330,7 @@ async function openListed(id,push){OPEN_ERR="";
  const B=r.j, listed=B.vis==="public"&&!B.hidden, mine=!!(ME.user&&myBuild(id));
  VIEW.listed={...B,c:u.c};
  const status=B.hidden?"hidden by a moderator":B.vis==="private"?"private, only you can see it":"";
- $("vbClass").innerHTML=[esc(CLASSES[u.c].full||cname(u.c)),authorHtml(B.author,u.c),patchChip(B,true),esc((B.updated>B.created+3600?"updated ":"saved ")+fmtDay(B.updated)+(nowS()-B.updated<30*86400?" ("+ago(B.updated)+")":"")),esc(recheckText(B)),listed?`${B.opens} view${B.opens===1?"":"s"}`:"",status?`<b class="vb-status">${esc(status)}</b>`:""].filter(Boolean).map(x=>`<span class="vk">${x}</span>`).join(" · ");
+ $("vbClass").innerHTML=[`<button type="button" class="bh-cls" title="More ${esc(cname(u.c))} builds">${esc(cname(u.c))}</button>`,authorHtml(B.author,u.c),esc((B.updated>B.created+3600?"updated ":"saved ")+fmtDay(B.updated)+(nowS()-B.updated<30*86400?" ("+ago(B.updated)+")":"")),esc(recheckText(B)),listed?`${B.opens} view${B.opens===1?"":"s"}`:"",patchChip(B,true),status?`<b class="vb-status">${esc(status)}</b>`:""].filter(Boolean).map(x=>`<span class="vk">${x}</span>`).join(" ");
  {const pn=patchNote(B); $("vbPatch").textContent=pn; $("vbPatch").hidden=!pn; $("vbPatch").classList.toggle("ok",!!pn&&!isOld(B))}
  $("vbVote").innerHTML=listed?voteHtml(B):""; $("vbVote").hidden=!listed; $("vbLink").hidden=!listed; $("vbEdit").hidden=!mine||!!B.hidden; $("vbReport").hidden=!listed||mine;
  $("viewClose").textContent=`More ${cname(u.c)} builds`; paintViewEnd();
@@ -342,6 +342,14 @@ $("veMore").onclick=()=>$("viewClose").click(); $("veTest").onclick=()=>{$("copy
 new MutationObserver(()=>{try{paintViewEnd()}catch(e){}}).observe(document.body,{attributes:true,attributeFilter:["class"]});
 /* Leaving a view hides the editor straight away, so nothing on the way out can save the viewed build as the visitor's own. */
 {const _lv=leaveView; leaveView=function(){const v=_lv.apply(this,arguments); if(v)$("app").hidden=true; ["vbVote","vbEdit","vbLink","vbReport"].forEach(id=>$(id).hidden=true); return v}}
+/* build header: the class name leads to that class's builds; the "more" button holds the rarely used actions */
+document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest(".bh-cls"))$("viewClose").click()});
+function moreMenu(open){const b=$("vbMore"), m=$("vbMenu"); m.hidden=!open; b.setAttribute("aria-expanded",String(open)); if(open){const f=m.querySelector("button:not([hidden])"); if(f)f.focus()}}
+$("vbMore").onclick=()=>moreMenu($("vbMenu").hidden);
+$("vbMenu").addEventListener("click",e=>{if(e.target.closest("button"))moreMenu(false)});
+document.addEventListener("pointerdown",e=>{if(!$("vbMenu").hidden&&!e.target.closest(".bh-more"))moreMenu(false)},true);
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("vbMenu").hidden){moreMenu(false); $("vbMore").focus()}});
+$("numChange").onclick=()=>{if(!VIEW||VIEW.preview||VIEW.cmp)return; if(TESTING)exitTest(); else enterTest(true)};
 /* top bar: Classes shows the picker; New build starts one for the class in view, or asks which class */
 function frontHead(t){const h=document.querySelector("#front .front-h"); if(h)h.textContent=t; return h}
 $("tbClasses").onclick=()=>{frontHead("Choose your class"); $("homeLink").click()};

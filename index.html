@@ -5,7 +5,7 @@
 /* an address that points at a page (a build, a class, a comparison) holds the home picker back and shows a loading line until that page is drawn */
 if(location.search||location.hash.length>1)document.documentElement.classList.add("deep");
 (function(){var q=location.search, h=document.head, L=function(a){var l=document.createElement("link"); for(var k in a)l.setAttribute(k,a[k]); h.appendChild(l)};
- if(q||location.hash.length>1)["assets/db.76ef73b23b.js","assets/app-main.js?v=23b3b90970","assets/app-community.js?v=b30eee1760"].forEach(function(u){L({rel:"preload",as:"script",href:u})});
+ if(q||location.hash.length>1)["assets/db.76ef73b23b.js","assets/app-main.js?v=be2b83838b","assets/app-community.js?v=71afa3f97f"].forEach(function(u){L({rel:"preload",as:"script",href:u})});
  var m=/[?&]class=([a-z]+)/.exec(q), B={arbites:"arbitrator",skitarii:"skitarii",veteran:"veteran",zealot:"zealot",ogryn:"ogryn",psyker:"psyker",hivescum:"hivescum"};
  if(m&&B[m[1]])L({rel:"preload",as:"image",href:"assets/"+B[m[1]]+"_banner.webp",imagesrcset:"assets/"+B[m[1]]+"_banner-560.webp 560w, assets/"+B[m[1]]+"_banner-800.webp 800w, assets/"+B[m[1]]+"_banner.webp 1108w",imagesizes:"(max-width:640px) calc(100vw - 32px), min(1124px, 100vw - 48px)"})})();</script>
 <link rel="preload" as="font" type="font/woff2" crossorigin href="assets/fonts/barlow-latin-400-normal.woff2">
@@ -19,7 +19,7 @@ if(location.search||location.hash.length>1)document.documentElement.classList.ad
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#11151b">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2311151b'/%3E%3Crect x='10' y='10' width='12' height='12' fill='none' stroke='%23c9a24f' stroke-width='2.5' transform='rotate(45 16 16)'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="assets/app.css?v=b76ccf97b8">
+<link rel="stylesheet" href="assets/app.css?v=3e07ba8bab">
 </head>
 <body>
 
@@ -193,10 +193,11 @@ if(location.search||location.hash.length>1)document.documentElement.classList.ad
 </div>
 
 <div id="app" hidden>
-<div id="viewBar" class="viewbar" hidden>
-  <div class="vb-in">
-    <div class="vb-text"><p class="vb-kicker" id="vbClass"></p><h2 id="vbTitle" tabindex="-1"></h2><div class="vb-tags" id="vbTags"></div><p id="vbDesc"></p><p class="vb-verdict" id="vbVerdict" hidden></p><p class="vb-patch" id="vbPatch" role="note" hidden></p></div>
-    <div class="vb-act"><span class="vote vb-vote" id="vbVote" role="group" aria-label="Votes" hidden></span><button type="button" class="vb-edit" id="vbEdit" hidden>Edit your build</button><button type="button" class="vb-link" id="vbLink" hidden>Copy link</button><button type="button" class="vb-cmp chg" id="vbCmp" hidden>Compare with…</button><button type="button" class="vb-report" id="vbReport" hidden>Report</button><button type="button" class="primary" id="copyEdit">Customise</button><button type="button" class="chg" id="viewClose">Close</button></div>
+<div id="viewBar" class="bh" hidden>
+  <div class="bh-art" aria-hidden="true"></div>
+  <div class="bh-in">
+    <div class="bh-text"><h2 id="vbTitle" tabindex="-1"></h2><p class="bh-meta" id="vbClass"></p><div class="bh-tags" id="vbTags"></div><p class="bh-desc" id="vbDesc"></p><p class="bh-result" id="vbVerdict" hidden></p><p class="bh-note" id="vbPatch" role="note" hidden></p></div>
+    <div class="bh-act"><span class="vote vb-vote" id="vbVote" role="group" aria-label="Votes" hidden></span><button type="button" class="btn vb-edit" id="vbEdit" hidden>Edit your build</button><button type="button" class="btn vb-link" id="vbLink" hidden>Copy link</button><button type="button" class="btn pri" id="copyEdit">Customise</button><div class="bh-more"><button type="button" class="btn" id="vbMore" aria-haspopup="true" aria-expanded="false" aria-controls="vbMenu" aria-label="More actions"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="3" cy="8" r="1.4" fill="currentColor"/><circle cx="8" cy="8" r="1.4" fill="currentColor"/><circle cx="13" cy="8" r="1.4" fill="currentColor"/></svg></button><div class="bh-menu" id="vbMenu" hidden><button type="button" class="vb-cmp" id="vbCmp" hidden>Compare with…</button><button type="button" class="vb-report" id="vbReport" hidden>Report</button><button type="button" class="vb-close" id="viewClose">Close</button></div></div></div>
   </div>
 </div>
 <div class="sumbar" id="sumbar">
@@ -250,34 +251,8 @@ if(location.search||location.hash.length>1)document.documentElement.classList.ad
   <div id="cmpOut2" aria-live="polite"></div>
 </section>
 
-<div class="panel" id="panel-talents" role="tabpanel" aria-labelledby="tab-talents">
-<div class="tal-layout">
-  <section class="tree-sec">
-    <div class="tree-head"><h2>Talent tree <small id="ptsNote"></small></h2>
-    <div class="tree-tools" id="treeTools"></div></div>
-    <a class="skip-tree" href="#treeEnd">Skip the talent tree</a>
-    <div class="tree-box"><svg id="treeSvg" viewBox="400 270 1400 2440" role="group" aria-label="Talent tree"></svg></div>
-    <span id="treeEnd" tabindex="-1"></span>
-    <div class="tal-list" id="talList" hidden></div>
-    <div class="tree-key"><span><i class="k-on"></i>Picked</span><span><i class="k-av"></i>Available</span><span><i class="k-lk"></i>Locked</span><span><i class="k-dmg"></i>Changes damage</span></div>
-    <div class="tree-key" id="shapeKey"><span><i class="k-c" style="background:#4d7fc4"></i>Passive</span><span><i class="k-c" style="background:#c9a24f"></i>Modifier</span><span><i class="k-c" style="background:#9a5fd0"></i>Keystone</span><span><i class="k-c" style="background:#e0582f"></i>Combat ability</span><span><i class="k-c" style="background:#5fae63"></i>Blitz</span><span><i class="k-c" style="background:#5fb7b0"></i>Aura</span><span><i class="k-c" style="background:#7f8a99"></i>Stat</span></div>
-  </section>
-  <div class="stack side">
-    <section id="nodeSec">
-      <h2>Selected node <button type="button" class="node-x chg" id="nodeX">Close</button></h2>
-      <div class="tree-info" id="treeInfo" aria-live="polite">Click a talent to pick it. Hover or focus one to read it. Talents with a red dot change damage, attack speed, crit chance or cleave.</div>
-    </section>
-    <section>
-      <h2 class="h2s">Picked talents that change damage, speed or crits</h2>
-    <p class="hint" style="margin-top:0">Untick a talent when its condition isn't met for the hit you're checking (buff not running, target not staggered). Set stacks where a talent stacks.</p>
-    <div class="tal-group" id="tActive"></div>
-    </section>
-
-  </div>
-</div>
-</div>
-
 <div class="panel" id="panel-gear" role="tabpanel" aria-labelledby="tab-gear">
+<h2 class="sec-h v-only">Weapons</h2>
 <div class="gcards" id="gCards"></div>
 <div class="slotbar" hidden><span class="slot-lbl">Editing</span><div class="seg slotseg" role="group" aria-label="Weapon slot"></div><p class="hint" style="margin:0">Pick a melee and a ranged weapon. Each keeps its own attack, blessings and perks.</p></div>
 <div class="grid">
@@ -340,7 +315,35 @@ if(location.search||location.hash.length>1)document.documentElement.classList.ad
 </div>
 </div>
 
+<div class="panel" id="panel-talents" role="tabpanel" aria-labelledby="tab-talents">
+<div class="tal-layout">
+  <section class="tree-sec">
+    <div class="tree-head"><h2><span class="e-only">Talent tree</span><span class="v-only">Talents</span> <small id="ptsNote"></small><small class="v-only tree-hint"><span class="th-hov">hover a talent to read it</span><span class="th-tap">tap a talent to read it</span></small></h2>
+    <div class="tree-tools" id="treeTools"></div></div>
+    <a class="skip-tree" href="#treeEnd">Skip the talent tree</a>
+    <div class="tree-box"><svg id="treeSvg" viewBox="400 270 1400 2440" role="group" aria-label="Talent tree"></svg></div>
+    <span id="treeEnd" tabindex="-1"></span>
+    <div class="tal-list" id="talList" hidden></div>
+    <div class="tree-key"><span><i class="k-on"></i>Picked</span><span><i class="k-av"></i>Available</span><span><i class="k-lk"></i>Locked</span><span><i class="k-dmg"></i>Changes damage</span></div>
+    <div class="tree-key" id="shapeKey"><span><i class="k-c" style="background:#4d7fc4"></i>Passive</span><span><i class="k-c" style="background:#c9a24f"></i>Modifier</span><span><i class="k-c" style="background:#9a5fd0"></i>Keystone</span><span><i class="k-c" style="background:#e0582f"></i>Combat ability</span><span><i class="k-c" style="background:#5fae63"></i>Blitz</span><span><i class="k-c" style="background:#5fb7b0"></i>Aura</span><span><i class="k-c" style="background:#7f8a99"></i>Stat</span></div>
+  </section>
+  <div class="stack side">
+    <section id="nodeSec">
+      <h2>Selected node <button type="button" class="node-x chg" id="nodeX">Close</button></h2>
+      <div class="tree-info" id="treeInfo" aria-live="polite">Click a talent to pick it. Hover or focus one to read it. Talents with a red dot change damage, attack speed, crit chance or cleave.</div>
+    </section>
+    <section>
+      <h2 class="h2s">Picked talents that change damage, speed or crits</h2>
+    <p class="hint" style="margin-top:0">Untick a talent when its condition isn't met for the hit you're checking (buff not running, target not staggered). Set stacks where a talent stacks.</p>
+    <div class="tal-group" id="tActive"></div>
+    </section>
+
+  </div>
+</div>
+</div>
+
 <div class="panel" id="panel-results" role="tabpanel" aria-labelledby="tab-analysis">
+<div class="num-head v-only"><h2 class="sec-h">Numbers</h2><p class="num-cond" id="numCond"></p><button type="button" class="btn sm" id="numChange">Change conditions</button></div>
 <div class="stack">
   <section class="best">
     <div class="best-head">
@@ -349,7 +352,7 @@ if(location.search||location.hash.length>1)document.documentElement.classList.ad
     <h3 class="best-slot">Melee</h3><p class="lead" id="bestLeadM"></p><div id="rankListM"></div>
     <h3 class="best-slot">Ranged</h3><p class="lead" id="bestLeadR"></p><div id="rankListR"></div>
   </section>
-  <details class="acc" id="accBp" open><summary>Breakpoints <small>tap a row for the damage breakdown</small></summary>
+  <details class="acc" id="accBp" open><summary><span class="acc-t">Breakpoints</span> <small>tap a row for the damage breakdown</small><span class="num-line" id="numBp"></span></summary>
   <div class="setbar">
     <p class="hint" id="diffInfo"></p>
     <details style="flex-basis:100%" class="prio"><summary>Which enemies count most</summary>
@@ -376,11 +379,11 @@ if(location.search||location.hash.length>1)document.documentElement.classList.ad
     </table></div>
     <p class="hint">For the hit type ticked above, with your talents, for your melee and ranged weapon at their chosen attacks. Hits land on the torso, or the head with Weakspot hit ticked; the line under each name is that body part's armour. Under the damage: how much more damage you need for one less hit. <span class="gain">Green</span> hits mean your talents remove a hit (↓ shows the count without them). The time is the expected time to kill at your attack speed and crit chance. Tap a row for both weapons' damage breakdown and overkill.</p>
   </details>
-  <details class="acc" id="accStats"><summary>Stats <small id="statNote"></small></summary>
+  <details class="acc" id="accStats"><summary><span class="acc-t"><span class="e-only">Stats</span><span class="v-only">Survivability</span></span> <small id="statNote"></small><span class="num-line" id="numStats"></span></summary>
     <section class="ehp" id="ehpOut"></section>
     <div class="eng-grid" id="statOut"></div>
   </details>
-  <details class="acc" id="accSyn"><summary>Synergies <small id="synCount"></small></summary>
+  <details class="acc" id="accSyn"><summary><span class="acc-t">Synergies</span> <small id="synCount"></small><span class="num-line" id="numSyn"></span></summary>
     <div class="eng-key"><span class="eng-st clash">Clash</span> picks that work against each other <span class="eng-st work">Working</span> both halves in your build <span class="eng-st half">Half built</span> one half only</div>
     <div class="eng-grid" id="synOut"></div>
   </details>
@@ -417,7 +420,7 @@ if(location.search||location.hash.length>1)document.documentElement.classList.ad
 </div>
 </div>
 </div>
-<div class="view-end" id="viewEnd" hidden><div class="ve-in"><p>That's the whole build. <span id="veHint">Test this build lets you change the combat conditions and lists the best changes to make.</span></p><div class="ve-act"><button type="button" class="primary" id="veTest">Test this build</button><button type="button" class="chg" id="veMore">More builds</button><button type="button" class="chg" id="veTop">Back to top</button></div></div></div>
+<div class="view-end" id="viewEnd" hidden><div class="ve-in"><p>That's the whole build. <span id="veHint">Test this build lets you change the combat conditions and lists the best changes to make.</span></p><div class="ve-act"><button type="button" class="btn pri" id="veTest">Test this build</button><button type="button" class="btn" id="veMore">More builds</button><button type="button" class="btn" id="veTop">Back to top</button></div></div></div>
 
 </div>
 
@@ -428,13 +431,14 @@ if(location.search||location.hash.length>1)document.documentElement.classList.ad
   <p>Fan-made and non-commercial. Not affiliated with Fatshark or Games Workshop. Warhammer 40,000: Darktide and related names and icons belong to their owners.</p>
   <nav aria-label="Site"><a href="/">Planner</a><a href="/roadmap">Roadmap</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></nav>
 </footer>
+<div id="nodeTip" class="tip" role="tooltip" hidden></div>
 <div class="term-pop" id="termPop" role="dialog" aria-label="Explanation" hidden></div>
 <script>
 /* Start-up. The planner is three files: its data (about half a megabyte compressed) and two script files, all kept by the
    browser between visits. On the home page the class picker is already drawn, so they wait until the browser is idle or
    the visitor first touches the page; on every other address they start at once. They run in this order, one task each. */
 (function(){
- var FILES=["assets/db.76ef73b23b.js","assets/app-main.js?v=23b3b90970","assets/app-community.js?v=b30eee1760"], started=false;
+ var FILES=["assets/db.76ef73b23b.js","assets/app-main.js?v=be2b83838b","assets/app-community.js?v=71afa3f97f"], started=false;
  function fail(){var n=document.getElementById("bootErr"), l=document.getElementById("bootLoad"); if(l)l.style.display="none"; if(n){n.hidden=false; n.scrollIntoView({block:"start"})}}
  function boot(){ if(started)return; started=true;
   FILES.forEach(function(src,k){var s=document.createElement("script"); s.src=src; s.async=false; s.onerror=fail;
