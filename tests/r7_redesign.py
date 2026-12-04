@@ -95,6 +95,8 @@ def build(br):
         closed = pg.inner_text("#numSyn").strip(); pg.click("#accSyn summary"); pg.wait_for_timeout(700)
         s = pg.evaluate("({head:document.getElementById('synCount').textContent.trim(), row:document.getElementById('numSyn').textContent.trim(), tags:[...document.querySelectorAll('#accSyn .eng-top, #accSyn h2, #accSyn h3')].filter(e=>/Working|Half built|Clash/.test(e.textContent)).length})")
         check(closed == s["row"] and (s["row"] == s["head"] if s["head"] else s["row"] == "None in this build") and (s["tags"] == 0) == (s["head"] == ""), f"build: {dev} the closed Synergies row matches the open section ({closed!r}, {s['tags']} found)")
+        k = pg.evaluate("[...document.querySelectorAll('#accSyn .eng-key .ek')].map(e=>{const t=e.querySelector('.eng-st').getBoundingClientRect(), r=document.createRange(); r.selectNodeContents(e); const b=[...r.getClientRects()].filter(x=>x.width>1); const first=b.find(x=>x.left>t.right-1); return {vis:t.width>0, same:!!first&&Math.abs((first.top+first.bottom)/2-(t.top+t.bottom)/2)<8&&first.left-t.right<16, inside:e.getBoundingClientRect().right<=innerWidth}})")
+        check(len(k) == 3 and all(x["vis"] and x["same"] and x["inside"] for x in k), f"build: {dev} each synergy label in the key sits beside its own explanation ({k})")
         pg.click("#accSyn summary"); pg.wait_for_timeout(200)
         # numbers: rows open, and Change conditions opens the test
         pg.click("#accStats summary"); pg.wait_for_timeout(200); check(pg.evaluate("document.getElementById('accStats').open"), f"build: {dev} a Numbers row opens")

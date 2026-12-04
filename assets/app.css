@@ -2368,3 +2368,7 @@ body[data-cls] .lst .sec-h,body[data-cls] .sec-h{font-family:var(--f);text-trans
 #classGrid .ccard.c-novitiate::before{display:none}
 @media (max-width:900px){.lst-skel{height:168px}}
 @media (max-width:700px){.pgh-act .btn{flex:1 1 150px}}
+/* synergy key: each label stays with its explanation, and the pairs wrap as whole units */
+.eng-key{gap:8px 22px;margin-bottom:12px}
+.eng-key .ek{display:inline-flex;align-items:baseline;gap:8px;min-width:0}
+.eng-key .ek .eng-st{margin-left:0;flex:none}
