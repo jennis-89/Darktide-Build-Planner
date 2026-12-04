@@ -41,3 +41,5 @@ Also open: the staged rewrite plan (React/TypeScript) as its own document, for a
 ## Tests
 
 `python3 tests/r7_redesign.py [frame build copy lists home]` (153 checks), plus `r6_fixes.py` 55, `r3test.py` 70, `r5_picker.py` 14, `r5_name.py` 24, `r1view_r2.py`, `respcheck.py`, `node tests/test_phaseb.mjs`. All pass at the commit below. axe is clean on home, class, Builds, build, editor and My builds at phone and laptop sizes. Lighthouse has not been re-run yet.
+
+Private listing version `1796345635-aa41` = commit `5879d0b` (files identical at later doc-only commits). Publish with base_version set to that.
