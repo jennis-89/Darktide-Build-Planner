@@ -2563,7 +2563,7 @@ const TREE_TAP=44, TREE_MAX=72, TREE_VIEW=50, TREE_VIEW_LOW=36, TREE_VIEW_MIN=33
 /* Build page: a talent's type, name and text show in a small box right beside it, on hover, keyboard focus or tap. */
 const tipNums=t=>esc(t).replace(/([+\-−]?\d+(?:\.\d+)?(?:%|(?= ?(?:s|m|seconds?|metres?|stacks?)\b))?)/g,"<b>$1</b>");
 function showTip(i,g,warn){const tip=$("nodeTip"), n=NODE[i]; if(!tip||!n||!g)return; if(n.t==="start")return; const it=info(n), P=pickedSet();
- const ed=!document.body.classList.contains("viewing"), st=P.has(i)?"Picked · tap to remove":canPick(n,P)?"Available · tap to pick":"Locked";
+ const ed=!document.body.classList.contains("viewing"), how=TAP.type==="mouse"?"click":"tap", st=P.has(i)?`Picked · ${how} to remove`:canPick(n,P)?`Available · ${how} to pick`:"Locked";   /* the word follows the pointer last used */
  tip.innerHTML=`<p class="tip-k">${esc(TYPE_LABEL[n.t]||"Talent")}${ed?"":P.has(i)?" · picked":" · not picked"}</p><p class="tip-n">${esc(it.n)}</p>${it.d?`<p class="tip-d">${tipNums(String(it.d).replace(/<[^>]+>/g,""))}</p>`:""}${ed&&it.g?`<p class="tip-src" title="Descriptive name. The English name isn't in the game scripts.">${esc(n.k.replace(/^(adamant|cryptic)_/,""))}</p>`:""}${ed?`<p class="tip-s${warn?" tip-w":""}">${esc(warn||st)}</p>`:""}`;
  tip.classList.toggle("tip-ed",ed);
  tip.hidden=false; tip.dataset.i=i; tip.style.left="0px"; tip.style.top="0px";
