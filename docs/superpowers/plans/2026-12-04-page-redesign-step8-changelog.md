@@ -71,3 +71,44 @@ One capture round of passes 1-2, pass 6 and part C together (`/tmp/s8/pc`): 478 
 - Deleted: `CaslonAntique.woff2`, `CaslonAntique-Bold.woff2`, `sharetechmono.woff2` (84,420 bytes): no `@font-face` in either stylesheet points at them, so no page could load them. 21 → 18 files in `assets/fonts`.
 - Kept, though no page in the list loaded them: the `@font-face` rules for Barlow 400 italic and Cinzel 500 and 600. A state outside the list could still use them (an `<em>` would otherwise get a synthesised slant), and there was no time for the capture round that would prove otherwise.
 - Preloads: `index.html` preloads Barlow 400 and 600, both used on the home page's first screen. The console on `/`, a class page, a build and the roadmap at 390 and 1440 shows no "preloaded but not used" warning (only the sample mode's expected 404s for `/api`).
+
+## Part E: measurements (same machine, same hour, 4 Dec evening)
+"Before" is `2cd28fc` checked out at `/tmp/s8/before` and served gzipped on port 8773; "after" is the finished branch on 8771.
+
+| | Before | After |
+|---|---|---|
+| `app.css` bytes | 230,944 | 208,133 |
+| `app.css` lines | 2,965 | 2,651 |
+| style rules (plus 18 `@font-face`/`@keyframes`) | 2,461 | 2,134 (333 deleted, 6 added for the fixes) |
+| `!important` | 335 | 313 |
+| `app.css` gzipped (`gzip -9 -c | wc -c`) | 48,645 | 44,440 |
+| `legal.css` bytes | 5,150 | 5,167 (`--c-good` added) |
+| font files (`.woff2`) | 18, 516,260 bytes (21 files with licences) | 15, 418,340 bytes (18 files) |
+
+Lighthouse (`measure.py`), **two runs each** (the reviewer allowed two in place of three), values shown run 1 / run 2:
+
+| Page | Before: score, first paint, largest paint, blocking, shift | After |
+|---|---|---|
+| Home, phone | 97/96, 1.05/1.06 s, 1.73/1.74 s, 174/205 ms, 0.003 | 98/97, 1.05/1.05 s, 1.73/1.73 s, 162/196 ms, 0.003 |
+| Class page, phone | 80/83, 1.05 s, 4.17/4.12 s, 260/182 ms, 0.078 | 81/83, 1.05 s, 4.18/4.11 s, 233/160 ms, 0.079/0.078 |
+| Build, phone | 66/73, 1.06/1.05 s, 4.51/4.34 s, 762/471 ms, 0.018/0 | 76/66, 1.05/1.06 s, 4.21/5.53 s, 406/498 ms, 0 |
+| Home, desktop | 100/100 | 100/100 |
+| Class page, desktop | 99/99 | 99/99 |
+| Build, desktop | 99/99 | 98/98 |
+
+Accessibility score 100 on all twelve, before and after. The phone build page is below the 78 to hold in **both** columns on this machine tonight (it swings by about 10 points between runs: blocking time is the build data parsing); this step does not move it. Home 91 and class 76 are held.
+
+- Layout shift on a slow phone (`cls.py phone`, after only: the script is fixed to port 8771): build 0.031, class page 0.074.
+- Safari's engine (`wk_cap.py`, 12 captures, home, class, build, compare, editor, roadmap at 1440 and 450): no sideways scroll in any, nothing overlapping, fonts loaded (looked at every picture).
+- Suites, after: `r7_redesign.py` all groups including `fin`: **1,057 pass, 0 failed**; `r6_fixes.py` (alone) 55 pass, 0 failed; `r5_picker.py` (alone) 14, ALL PASSED; `r3test.py` 70, ALL PASSED; `r5_name.py` 24, ALL PASSED; `r1view_r2.py` last line `errors: []`; `respcheck.py` no overflow at any of nine sizes; `node tests/test_phaseb.mjs` all passed. (The suites were not re-run on the starting code; the step 6 reviewer's figures for it are 1,024 / 55 / 14 / 70 / 24 / `errors: []`.)
+- axe on every state in the list at 390 and 1440 (`purge_states.py --axe`, 322 captures): after one fix (below) the only finding left is **`region` (moderate) on `#nodeTip`**, the talent box, in the 19 states where it is open: it sits after the footer, outside every landmark. It is the same in the starting code (the markup did not change) and moving it is a markup change outside this step's named fixes, so it is listed for the reviewer, not fixed. The first axe run also found `color-contrast` (serious) on the dimmed card in three classes' breakdowns (`.arm.dim` small numbers and the meta line, 4.3:1); that was part of fix 2's 4.5:1 rule, so those lines now use `--c-muted` too, and axe on the breakdown states is clean of it.
+
+## Found and not fixed (not named in the brief)
+- `#nodeTip` outside a landmark (axe `region`, moderate), above.
+- The class `.arm` is shared by the breakdown's armour cards and the "armed" Delete button (`.btn.arm`); the old `.arm{border;background}` rule reaches the button. It looks right today because later rules win; worth a rename when the old rules go.
+- `tests/purge_states.py` used to treat every width but 1440 as touch; fixed in the script (it matters only for the probe's extra widths).
+
+## Current status (where this step stopped)
+- Done and pushed: part A (net, proven at zero), passes 1-2 (333 rules, zero diff), pass 6, all seven named fixes with the `fin` group, part D (three font files), part E measurements, this log.
+- Not done: pass 3 (tried, failed its capture round, put back), passes 4 and 5 (not attempted), the dead markup and script (`#nodeSec`, `.slotbar`, `#cpBackRow`), removing the unused `@font-face` rules for Barlow italic and Cinzel 500/600. `!important` is 313, far from the target of under 30; the old region above the `frame` marker is still about 1,700 lines, mostly rules that match and are overridden.
+- For Jordan: the roadmap's four phone headings are still in Cinzel 700 (his call); the empty editor's pinned bar on a tablet or laptop is one line taller so the tree does not jump (fix 4); every dialog's button row now sits at its foot with a little more space above it (fix 6).
