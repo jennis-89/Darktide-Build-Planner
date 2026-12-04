@@ -1640,12 +1640,16 @@ function promoGain(e){
  const gains=Object.keys(a).filter(k=>(e.hit!=="ws"||ENK[k].hw)&&isFinite(a[k].n)&&isFinite(b[k].n)&&a[k].n<b[k].n).map(k=>({r:ENK[k],a:b[k].n,b:a[k].n}))
   .sort((x,y)=>(BIG(y.r.g)?1:0)-(BIG(x.r.g)?1:0)||(y.a-y.b)-(x.a-x.b));
  return {gains,hit:e.hit==="ws"?"weakspot":"crit"}}
+/* "2 working · 1 half built · 1 clash", from the engines' states. Used by the Synergies heading and by the closed row on a build page,
+   which is shown before the section itself has been drawn. */
+function synCountText(sts){if(!sts){const c=engCls(); sts=ENGINES.filter(e=>e.cls===c).map(e=>engState(e).st)}
+ const cnt=k=>sts.filter(x=>x===k).length;
+ return [cnt("work")&&`${cnt("work")} working`,cnt("half")&&`${cnt("half")} half built`,cnt("clash")&&`${cnt("clash")} clash`].filter(Boolean).join(" · ")}
 function drawSynergies(){
  const cls=engCls(), list=ENGINES.filter(e=>e.cls===cls).map(e=>({e,...engState(e)}));
  const ord={clash:0,work:1,half:2,none:3}; list.sort((x,y)=>ord[x.st]-ord[y.st]);
  const lab={clash:"Clash",work:"Working",half:"Half built",none:"Not in build"};
- const cnt=k=>list.filter(x=>x.st===k).length;
- $("synCount").textContent=list.length?[cnt("work")&&`${cnt("work")} working`,cnt("half")&&`${cnt("half")} half built`,cnt("clash")&&`${cnt("clash")} clash`].filter(Boolean).join(" · "):"";
+ $("synCount").textContent=synCountText(list.map(x=>x.st)); try{$("numSyn").textContent=$("synCount").textContent||"None in this build"}catch(e){}
  const row=r=>`<div class="syn-row${r.bad?" bad":r.ok?" ok":""}${r.na?" na":""}"><div class="syn-top"><b>${esc(r.n)}</b>${r.kind?`<span class="bl-kind">${r.kind}</span>`:""}<span class="syn-st">${esc(r.bad?"Clash":r.st)}</span></div>${r.d?`<div class="syn-d">${esc(r.d)}</div>`:""}</div>`;
  const block=(h,rows)=>{const on=rows.filter(r=>r.ok||r.bad), off=rows.filter(r=>!r.ok&&!r.bad&&!r.na), na=rows.filter(r=>!r.ok&&!r.bad&&r.na);
   if(!rows.length)return "";
@@ -2856,7 +2860,7 @@ addEventListener("resize",()=>{try{sumPin()}catch(e){}});
 function numLines(){if(!$("numBp"))return; const L=window.LAST_SUM, f=x=>x&&isFinite(x)?x.toFixed(1):"—";
  $("numBp").innerHTML=L?`Specialists <b>${f(L.sm)}</b> / <b>${f(L.sr)}</b> · Elites <b>${f(L.em)}</b> / <b>${f(L.er)}</b> <i>average hits to kill, melee / ranged</i>`:"";
  $("numStats").innerHTML=L&&L.ehp?`Effective health <b>${Math.round(L.ehp)}</b>`:"";
- $("numSyn").textContent=$("synCount").textContent||"None found";
+ {let s=""; try{s=synCountText()}catch(e){} $("numSyn").textContent=s||"None in this build"}
  $("numCond").innerHTML=`Average at ${esc(condText())}. Game data: patch ${DATA_PATCH}${dataPatchDate()}.${assumeHtml()}`}
 function drawVerdict(){try{sumPin()}catch(e){} try{numLines()}catch(e){} const v=verdictText(window.LAST_SUM), c=condText(), as=assumeHtml();
  for(const id of ["sumVerdict","vbVerdict"]){const el=$(id); if(!el)continue;

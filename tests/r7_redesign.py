@@ -91,6 +91,11 @@ def build(br):
         e = pe.evaluate("(()=>{const L=document.getElementById('talList'), r=L.getBoundingClientRect(); return {seen:r.width>2&&r.height>2, li:L.querySelectorAll('li').length, ctl:L.querySelectorAll('button,summary,details').length, txt:document.getElementById('app').innerText.includes('as a list'), viewing:document.body.classList.contains('viewing')}})()")
         check(not e["viewing"] and not e["seen"] and e["li"] >= 20 and e["ctl"] == 0 and not e["txt"], f"build: {dev} the talent list is off the screen in the editor too ({e['li']} lines kept for screen readers)")
         check(not pe.pe, f"build: {dev} editor has no script errors after the list change {pe.pe[:2]}"); pe.context.close()
+        # the closed Synergies row says what the open section shows (it said "None found" before the section had been drawn)
+        closed = pg.inner_text("#numSyn").strip(); pg.click("#accSyn summary"); pg.wait_for_timeout(700)
+        s = pg.evaluate("({head:document.getElementById('synCount').textContent.trim(), row:document.getElementById('numSyn').textContent.trim(), tags:[...document.querySelectorAll('#accSyn .eng-top, #accSyn h2, #accSyn h3')].filter(e=>/Working|Half built|Clash/.test(e.textContent)).length})")
+        check(closed == s["row"] and (s["row"] == s["head"] if s["head"] else s["row"] == "None in this build") and (s["tags"] == 0) == (s["head"] == ""), f"build: {dev} the closed Synergies row matches the open section ({closed!r}, {s['tags']} found)")
+        pg.click("#accSyn summary"); pg.wait_for_timeout(200)
         # numbers: rows open, and Change conditions opens the test
         pg.click("#accStats summary"); pg.wait_for_timeout(200); check(pg.evaluate("document.getElementById('accStats').open"), f"build: {dev} a Numbers row opens")
         pg.click("#numChange"); pg.wait_for_timeout(1200)
