@@ -289,7 +289,7 @@ Ids: `#siteFoot` kept. The static pages had no ids.
 ### Known issues
 - None found. `tests/respcheck.py` (listed in the progress file, not in the brief) was not run.
 
-Commit: GROUP5_HASH.
+Commit: `53077af`.
 
 ---
 
@@ -298,7 +298,7 @@ Commit: GROUP5_HASH.
 - Group 2 (Build compare): done, `2be4c8b`.
 - Group 3 (Moderation): done, `60f8da3`.
 - Group 4 (Dialogs and small parts): done, `6f770b1`.
-- Group 5 (Footer and static pages): done, GROUP5_HASH.
+- Group 5 (Footer and static pages): done, `53077af`.
 - All of step 7's scope is converted. Not done here, by design: the private listing (the reviewer publishes), deleting old rules (step 8).
 - Commit trailers: the brief asked for "Claude Fable 5.2"; the session's own instructions gave "Claude Opus 5.5", which is what these commits carry.
 
