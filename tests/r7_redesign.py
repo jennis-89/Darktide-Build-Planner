@@ -1,10 +1,10 @@
 # Page redesign (Dec 2026). Run a static server on :8767 from the repo root first.
-#   python3 tests/r7_redesign.py [group ...]     groups: frame build copy
+#   python3 tests/r7_redesign.py [group ...]     groups: frame build copy lists
 import sys, json
 from playwright.sync_api import sync_playwright
 B = "http://localhost:8767/index.html"
 errs = []
-GROUPS = sys.argv[1:] or ["frame", "build", "copy"]
+GROUPS = sys.argv[1:] or ["frame", "build", "copy", "lists"]
 def check(c, m):
     print(("PASS " if c else "FAIL ") + m)
     if not c: errs.append(m)
@@ -154,6 +154,55 @@ def copy(br):
     o = pg.evaluate("({t:document.getElementById('vbTitle').textContent, by:document.getElementById('vbClass').innerText, edit:!document.getElementById('vbEdit').hidden})")
     check(len(rows) == 1 and "My take on the shock maul" in rows[0] and o["t"] == "Shock maul crowd control" and "Kasrkin Kev" in o["by"] and not o["edit"], f"copy: saving the copy makes a new build of yours; the original is unchanged and still its author's ({rows}, {o['t']!r})")
     check(not pg.pe, f"copy: no script errors {pg.pe[:2]}"); pg.context.close()
+
+ROWS = """()=>{const F=e=>getComputedStyle(e).fontFamily.split(',')[0].replace(/["']/g,''), vis=e=>!!e&&e.offsetParent!==null, rows=[...document.querySelectorAll('#cpRows .brow')];
+  const ok=r=>!!(r.querySelector('.br-t')&&r.querySelector('.br-t').textContent.trim()&&r.querySelector('.pchip')&&r.querySelectorAll('.vote button').length===2&&r.querySelector('.vscore'));
+  const T=document.getElementById('cpTitle');
+  return {n:rows.length, ok:rows.every(ok), by:rows.filter(r=>r.querySelector('.br-meta .by')).length, cls:rows.map(r=>(r.querySelector('.br-cls')||{}).textContent||''), cmp:rows.filter(r=>r.querySelector('.br-cmp')).length,
+   h:rows.map(r=>Math.round(r.getBoundingClientRect().height)), title:T.innerText.trim(), titleVis:vis(T), titleFont:F(T),
+   fonts:[...new Set(['.br-t','.br-sub','.br-meta','#cpListH','#cpNew','#cpQ','#cpTag','#cpSort button','#cpSub'].map(s=>document.querySelector(s)).filter(vis).map(F))],
+   tools:['#cpSort','#cpTag','#cpQ','.lst-cur'].map(s=>{const b=document.querySelector(s).getBoundingClientRect(); return Math.round(b.top+b.height/2)}),
+   hero:vis(document.getElementById('hero')), back:vis(document.getElementById('cpBackRow')), over:document.documentElement.scrollWidth>innerWidth+1,
+   small:[...document.querySelectorAll('#cpRows .vote button, #cpRows .br-cmp, #cpSort button, #cpNew')].filter(vis).map(e=>e.getBoundingClientRect()).filter(b=>b.height<43.5||b.width<43.5).length,
+   cur:[...document.querySelectorAll('.tb-nav [aria-current=page]')].map(e=>e.id), doc:document.title}}"""
+def lists(br):
+    for dev in ["laptop", "phone"]:
+        pg = page(br, dev); pg.goto(B + "?class=arbites"); ready(pg); pg.wait_for_timeout(600); r = pg.evaluate(ROWS)
+        check(r["n"] == 4 and r["ok"] and r["by"] == 4 and r["cmp"] == 4, f"lists: {dev} class page rows each have a title, author, patch tag, votes and Compare ({r['n']} rows)")
+        check(r["titleVis"] and "Adeptus Arbites" in r["title"] and r["titleFont"] != "Barlow" and r["fonts"] == ["Barlow"], f"lists: {dev} the class name is in its own face ({r['titleFont']}), everything else Barlow ({r['fonts']})")
+        check(not r["hero"] and not r["back"] and not r["over"], f"lists: {dev} no big banner, no back row, no sideways scroll")
+        check(max(r["h"]) <= (84 if dev == "laptop" else 200), f"lists: {dev} rows are dense (tallest {max(r['h'])} px)")
+        if dev == "laptop": check(max(r["tools"]) - min(r["tools"]) <= 6, f"lists: filters sit on one line at 1440 ({r['tools']})")
+        else: check(r["small"] == 0, f"lists: phone vote, compare, sort and New build targets are at least 44 px ({r['small']} too small)")
+        check(r["cur"] == [], f"lists: {dev} no top-bar link is marked current on a class page ({r['cur']})")
+        # all classes
+        (pg.tap if dev == "phone" else pg.click)("#tbBuilds"); pg.wait_for_timeout(1500); r = pg.evaluate(ROWS)
+        names = set(r["cls"])
+        check("builds" in pg.url and r["n"] >= 6 and r["ok"] and len(names) >= 2 and "" not in names and r["by"] == r["n"] and r["cmp"] == 0, f"lists: {dev} Builds lists every class, each row naming its class and author ({r['n']} rows, {sorted(names)})")
+        check(r["title"] == "Builds" and r["titleFont"] == "Barlow" and r["cur"] == ["tbBuilds"] and r["doc"].startswith("Builds") and not r["over"], f"lists: {dev} the page is titled Builds and the top bar marks it ({r['doc']!r})")
+        first = pg.evaluate("document.querySelector('#cpRows .br-t').textContent")
+        (pg.tap if dev == "phone" else pg.click)("#cpSort button[data-sort=new]"); pg.wait_for_timeout(1000)
+        check(pg.evaluate("document.querySelector('#cpSort button[data-sort=new]').getAttribute('aria-pressed')") == "true" and pg.evaluate("document.querySelectorAll('#cpRows .brow').length") == r["n"], f"lists: {dev} sorting the all-classes list works (was {first!r} first)")
+        pg.fill("#cpQ", "zzzz-nothing"); pg.wait_for_timeout(1200)
+        e = pg.evaluate("({n:document.querySelectorAll('#cpRows .brow').length, t:document.getElementById('cpEmpty').innerText, vis:!document.getElementById('cpEmpty').hidden})")
+        check(e["n"] == 0 and e["vis"] and "No builds match" in e["t"], f"lists: {dev} a search with no matches says so ({e['t'][:40]!r})")
+        pg.click("#cpClear"); pg.wait_for_timeout(1000)
+        (pg.tap if dev == "phone" else pg.click)("#cpRows .br-main"); pg.wait_for_timeout(1800)
+        check("l=" in pg.url and pg.evaluate("document.body.classList.contains('viewing')"), f"lists: {dev} a row opens the build")
+        pg.go_back(); pg.wait_for_timeout(2200)
+        check("builds" in pg.url and pg.evaluate("document.querySelectorAll('#cpRows .brow').length") >= 6, f"lists: {dev} Back returns to the Builds list ({pg.url.split('/')[-1]})")
+        (pg.tap if dev == "phone" else pg.click)("#cpNew"); pg.wait_for_timeout(900)
+        check(pg.is_visible("#front") and "new build" in pg.inner_text("#front .front-h").lower(), f"lists: {dev} New build on the all-classes list asks which class")
+        check(not pg.pe, f"lists: {dev} no script errors {pg.pe[:2]}"); pg.context.close()
+    # deep link, and every class page has a header in its own face
+    pg = page(br); pg.goto(B + "?builds"); ready(pg); pg.wait_for_timeout(600)
+    check(pg.evaluate("document.querySelectorAll('#cpRows .brow').length") >= 6 and pg.inner_text("#cpTitle").strip() == "Builds", "lists: /?builds opens straight on the list")
+    faces = {}
+    for c in ["veteran", "zealot", "ogryn", "psyker"]:
+        pg.goto(B + "?class=" + c); ready(pg); pg.wait_for_timeout(400)
+        faces[c] = pg.evaluate("(()=>{const T=document.getElementById('cpTitle'), H=getComputedStyle(document.getElementById('cpListH')); return [getComputedStyle(T).fontFamily.split(',')[0].replace(/[\"']/g,''), T.scrollWidth<=T.clientWidth+1, document.documentElement.scrollWidth<=innerWidth+1&&H.textTransform==='none'&&/Barlow/.test(H.fontFamily)]})()")
+    check(all(v[0] != "Barlow" and v[1] and v[2] for v in faces.values()) and len({v[0] for v in faces.values()}) >= 3, f"lists: each class page names the class in its own face ({ {k:v[0] for k,v in faces.items()} })")
+    check(not pg.pe, f"lists: no script errors {pg.pe[:2]}"); pg.context.close()
 
 with sync_playwright() as p:
     br = p.chromium.launch(executable_path="/usr/bin/google-chrome")

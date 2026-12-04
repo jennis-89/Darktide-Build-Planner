@@ -1,4 +1,4 @@
-/* GET  /api/builds?c=zealot&sort=top|new|trending&tag=havoc&q=text&offset=0
+/* GET  /api/builds?c=zealot&sort=top|new|trending&tag=havoc&q=text&offset=0     (leave c out for every class)
         -> {builds:[{id,c,t,d,g,w,created,updated,opens,up,down,author:{uid,name,avatar}}], more}
         Public, visible builds only. Anyone can browse.
    POST /api/builds  {c, b, t, d?, g?, vis: "public"|"private"}  -> {id}
@@ -17,15 +17,16 @@ const ORDER = {
 export const onRequestGet = safe(async ({ request, env }) => {
   const bad = guard(request, env); if (bad) return bad;
   const q = new URL(request.url).searchParams;
-  const c = q.get("c");
-  if (!CLASS_IDS.includes(c)) return json({ error: "Unknown class." }, 400);
+  const c = q.get("c") || "";   // none: every class (the Builds page)
+  if (c && !CLASS_IDS.includes(c)) return json({ error: "Unknown class." }, 400);
   const sort = ORDER[q.get("sort")] ? q.get("sort") : "top";
   const tag = TAGS.includes(q.get("tag")) ? q.get("tag") : "";
   const text = (q.get("q") || "").trim().slice(0, 40).toLowerCase();
   const offset = Math.max(0, Math.min(2000, parseInt(q.get("offset"), 10) || 0));
 
   // instr() rather than LIKE: D1 refuses LIKE patterns over 50 bytes, and nothing needs escaping
-  const where = ["b.cls = ?2", "b.vis = 'public'", "b.hidden = 0"], args = [now(), c];
+  // with a class the builds_list index is used as before; without one ?2 is still referenced so the bindings line up
+  const where = [c ? "b.cls = ?2" : "?2 = ''", "b.vis = 'public'", "b.hidden = 0"], args = [now(), c];
   if (tag) { args.push("," + tag + ","); where.push(`instr(',' || b.g || ',', ?${args.length}) > 0`); }
   if (text) { args.push(text); where.push(`(instr(lower(b.t), ?${args.length}) > 0 OR instr(lower(b.d), ?${args.length}) > 0)`); }
   const sql = `SELECT ${await colsFor(env)}, ${AUTHOR_COLS} FROM builds b JOIN users u ON u.uid = b.owner

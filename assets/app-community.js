@@ -114,7 +114,7 @@ async function sampleApi(method,path,body){
   if(a1==="log"){const before=+q.get("before")||1e15, l=db.log.filter(e=>e.id<before); return ok({entries:l.slice(0,100),more:l.length>100})}}
  if(a0==="builds"&&a1==="counts"){const c={}; db.builds.filter(listed).forEach(b=>c[b.c]=(c[b.c]||0)+1); return ok({counts:c})}
  if(a0==="builds"&&!a1&&method==="GET"){const c=q.get("c"), tag=q.get("tag"), text=(q.get("q")||"").toLowerCase(), off=+q.get("offset")||0;
-  let l=db.builds.filter(b=>listed(b)&&b.c===c&&(!tag||b.g.includes(tag))&&(!text||(b.t+" "+b.d).toLowerCase().includes(text)));
+  let l=db.builds.filter(b=>listed(b)&&(!c||b.c===c)&&(!tag||b.g.includes(tag))&&(!text||(b.t+" "+b.d).toLowerCase().includes(text)));
   const sc={top:b=>b.up-b.down, new:b=>b.created, trending:b=>(b.up-b.down+1)/((t-b.created)/3600+2)}[q.get("sort")]||(b=>b.up-b.down);
   l.sort((a,b)=>sc(b)-sc(a)||b.created-a.created); return ok({builds:l.slice(off,off+20).map(pub),more:l.length>off+20})}
  if(a0==="builds"&&!a1&&method==="POST"){if(!me)return ok({error:"Log in with Discord to save builds.",login:true},401); if(me.banned)return ok({error:"Your account can't save builds."+(me.ban_reason?" Reason: "+me.ban_reason:""),banned:true},403);
@@ -215,9 +215,10 @@ $("fkGo").onclick=async()=>{const r=await api("POST","/api/auth/fake",{name:$("f
 
 /* ---- page switching ---- */
 const SUBS=["clsPage","myPage","profilePage","userPage","modPage"];
-const pages=()=>{NAV++; SUBS.forEach(id=>$(id).hidden=true); $("cpBackRow").hidden=true; document.body.classList.remove("cpage","mypage"); document.title=BASE_TITLE; menu(false)};
+const navCur=id=>document.querySelectorAll(".tb-nav .tb-link").forEach(b=>{if(b.id===id)b.setAttribute("aria-current","page"); else b.removeAttribute("aria-current")});
+const pages=()=>{NAV++; SUBS.forEach(id=>$(id).hidden=true); $("cpBackRow").hidden=true; document.body.classList.remove("cpage","mypage","allcls"); navCur(""); document.title=BASE_TITLE; menu(false)};
 {const _uc=useClass; useClass=function(){pages(); const viewing=document.body.classList.contains("viewing");
- if(!viewing&&/[?&](class|mine|l|u|mod|profile|resume)\b/.test(location.search))setUrl("",false); return _uc.apply(this,arguments)}}
+ if(!viewing&&/[?&](class|builds|mine|l|u|mod|profile|resume)\b/.test(location.search))setUrl("",false); return _uc.apply(this,arguments)}}
 {const _sf=showFront; showFront=function(){pages(); const r=_sf.apply(this,arguments); bindCards(); drawCounts(); return r}}
 function focusTo(el){try{el.focus({preventScroll:true})}catch(e){}}
 function leaveCurrent(){if(document.body.classList.contains("viewing"))leaveView(); else if(cls&&!$("app").hidden)save()}
@@ -227,7 +228,7 @@ function showSub(id,q,push,title,focusEl){leaveCurrent(); pages();
  setUrl(q,push); document.title=`${title} · ${BASE_TITLE}`; focusTo(focusEl); window.scrollTo(0,0); return NAV}
 function refreshPage(){const q=new URLSearchParams(location.search);
  if(!$("myPage").hidden)showMyPage(false); else if(!$("profilePage").hidden)showProfile(false); else if(!$("modPage").hidden)showMod(false);
- else if(!$("clsPage").hidden&&BL.c)showClassPage(BL.c,false); else if(!$("userPage").hidden&&q.get("u"))showUser(q.get("u"),false)}
+ else if(!$("clsPage").hidden)showClassPage(BL.c||"",false); else if(!$("userPage").hidden&&q.get("u"))showUser(q.get("u"),false)}
 function bindCards(){$("classGrid").querySelectorAll("button[data-c]").forEach(b=>b.onclick=()=>{showClassPage(b.dataset.c,true);window.scrollTo(0,0)})}
 async function drawCounts(){const r=await api("GET","/api/builds/counts"); if(!r.ok)return;
  $("classGrid").querySelectorAll("button[data-c]").forEach(b=>{const n=r.j.counts[b.dataset.c]||0; let el=b.querySelector(".cc-count");
@@ -238,48 +239,55 @@ function setUrl(q,push){try{const u=location.pathname+(q?"?"+q:""); if(push&&loc
 const BL={c:null,sort:"top",tag:"",q:"",offset:0,seq:0};
 function savedFor(c){try{const x=JSON.parse(localStorage.getItem(CLASSES[c].key)); return x&&x.v===1&&Array.isArray(x.picked)?x:null}catch(e){return null}}
 function showClassPage(c,push){
- if(!CLASSES[c])return;
+ c=c||""; if(c&&!CLASSES[c])return;   /* no class: the Builds page, every class in one list */
  /* leaving a shared or community build never saves it over the visitor's own (leaveView hides the editor) */
  leaveCurrent(); pages(); $("app").hidden=true; $("front").hidden=true; $("clsLine").hidden=true;
- document.body.classList.add("cpage"); document.body.dataset.cls=c;
- const prev=cls; cls=CLASSES[c]; try{drawHero()}finally{cls=prev}
- $("hero").classList.toggle("mini",matchMedia("(max-width:700px)").matches); $("hero").hidden=false; $("cpBackRow").hidden=false; $("clsPage").hidden=false;
+ document.body.classList.add("cpage"); document.body.classList.toggle("allcls",!c); document.body.dataset.cls=c||"front";
+ /* the header's art slice comes from the banner's small copy; the banner itself is no longer shown here */
+ if(c){const prev=cls; cls=CLASSES[c]; try{drawHero()}finally{cls=prev}} $("hero").hidden=true; $("clsPage").hidden=false;
  paintContinue(c);
- let hasPrev=false; try{hasPrev=!!localStorage.getItem(restoreKey(c))}catch(e){} $("cpRestore").hidden=!hasPrev;
- $("cpTitle").textContent=`${CLASSES[c].full||cname(c)} builds`; document.title=`${cname(c)} builds · ${BASE_TITLE}`; focusTo($("cpTitle"));
- if(BL.c!==c){BL.c=c; BL.tag=""; BL.q=""; $("cpQ").value=""}
+ let hasPrev=false; try{hasPrev=!!c&&!!localStorage.getItem(restoreKey(c))}catch(e){} $("cpRestore").hidden=!hasPrev;
+ $("cpTitle").innerHTML=c?`${esc(CLASSES[c].full||cname(c))} <span class="sr-only">builds</span>`:"Builds";
+ $("cpSub").textContent=c?(CLASSES[c].blurb||""):"Every build listed on the site, from every class.";
+ $("cpListH").textContent=c?"Community builds":"All builds";
+ document.title=`${c?cname(c)+" builds":"Builds"} · ${BASE_TITLE}`; focusTo($("cpTitle")); navCur(c?"":"tbBuilds");
+ if(BL.c!==c){BL.c=c; BL.tag=""; BL.q=""; $("cpQ").value="";}
  $("cpTag").innerHTML=`<option value="">All tags</option>`+SHARE_TAGS.map(([k,nm])=>`<option value="${k}"${BL.tag===k?" selected":""}>${esc(nm)}</option>`).join("");
  $("cpSort").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.sort===BL.sort));
- setUrl("class="+c,push); loadList(false)}
-function paintContinue(c){const sv=savedFor(c), n=sv?sv.picked.length:0, ed=LS.get(EDITING,{})[c], em=ed&&myBuild(ed);
- $("cpContinue").hidden=!sv; $("cpContMeta").textContent=sv?[em?`Editing “${em.t}”`:"",`${n} talent${n===1?"":"s"}`,sv.family||""].filter(Boolean).join(" · "):"";
+ setUrl(c?"class="+c:"builds",push); loadList(false)}
+function paintContinue(c){const sv=c?savedFor(c):null, n=sv?sv.picked.length:0, ed=c&&LS.get(EDITING,{})[c], em=ed&&myBuild(ed);
+ $("cpContinue").hidden=!sv; $("cpContMeta").textContent=sv?"Yours: "+[em?`“${em.t}”`:"",`${n} talent${n===1?"":"s"}`,sv.family||""].filter(Boolean).join(", "):""; $("cpContMeta").hidden=!sv;
  $("cpNew").textContent=sv?"Start a new build":"New build";
- $("cpActNote").textContent=sv?"Your current build is kept, so you can bring it back.":""}
+ $("cpActNote").textContent=sv?"Starting a new build keeps your current one, so you can bring it back.":""; $("cpActNote").hidden=!sv}
 async function loadList(more){
  const c=BL.c, seq=++BL.seq; if(!more)BL.offset=0;
- if(!more){$("cpRows").innerHTML=`<li class="cp-skel"></li><li class="cp-skel"></li><li class="cp-skel"></li>`; $("cpEmpty").hidden=true; $("cpMore").hidden=true}
+ if(!more){$("cpRows").innerHTML=`<li class="lst-skel"></li><li class="lst-skel"></li><li class="lst-skel"></li>`; $("cpEmpty").hidden=true; $("cpMore").hidden=true}
  const m=await apiMode();
  $("cpMode").hidden=m!=="sample";
  $("cpMode").textContent=m==="sample"?"Preview copy: these are sample builds saved in this browser, and logging in uses a pretend Discord account. Nothing here reaches the real site.":"";
  if(m==="off"){$("cpRows").innerHTML=""; $("cpCount").textContent=""; $("cpEmpty").innerHTML=`<b>Community builds are coming soon.</b><span>You can still make a build and share it with a link.</span>`; $("cpEmpty").hidden=false; return}
- const q=new URLSearchParams({c,sort:BL.sort,offset:BL.offset}); if(BL.tag)q.set("tag",BL.tag); if(BL.q)q.set("q",BL.q);
+ const q=new URLSearchParams({sort:BL.sort,offset:BL.offset}); if(c)q.set("c",c); if(BL.tag)q.set("tag",BL.tag); if(BL.q)q.set("q",BL.q);
  const r=await api("GET","/api/builds?"+q); if(seq!==BL.seq||BL.c!==c)return;
  if(!more)$("cpRows").innerHTML="";
  if(!r.ok){$("cpEmpty").innerHTML=`<b>Couldn't load builds.</b><span>${esc(r.j.error||"Try again in a moment.")}</span><button type="button" id="cpRetry">Try again</button>`; $("cpEmpty").hidden=false; $("cpRetry").onclick=()=>loadList(false); return}
  {const cur=$("cpCur").checked, shown=r.j.builds.filter(b=>!cur||!isOld(b));
-  $("cpRows").insertAdjacentHTML("beforeend",shown.map(b=>rowHtml(b)).join("")); BL.curHidden=(more?BL.curHidden||0:0)+(r.j.builds.length-shown.length)}
+  $("cpRows").insertAdjacentHTML("beforeend",shown.map(b=>rowHtml(b,c?null:{cls:true,by:true,cmp:false})).join("")); BL.curHidden=(more?BL.curHidden||0:0)+(r.j.builds.length-shown.length)}
  BL.offset+=r.j.builds.length; $("cpMore").hidden=!r.j.more;
  const curOn=$("cpCur").checked, filtered=BL.tag||BL.q||curOn, none=!$("cpRows").children.length;
  {const n=$("cpRows").children.length; $("cpCount").textContent=none?"No builds":`${n}${r.j.more?"+":""} build${n===1&&!r.j.more?"":"s"}${filtered?" found":""}${curOn&&BL.curHidden?` · ${BL.curHidden} older hidden`:""}`}
- if(none){$("cpEmpty").innerHTML=filtered?`<b>No builds match.</b><span>Try another tag or search${curOn?`, or untick “${$("cpCur").nextElementSibling.textContent}”`:""}.</span><button type="button" id="cpClear">Clear filters</button>`:(ME.login?`<b>No ${esc(cname(c))} builds listed yet.</b><span>Make one, then choose Share build and save it publicly to be the first.</span>`:`<b>No ${esc(cname(c))} builds listed yet.</b><span>You can make a build and share it with a link.</span>`)+`<button type="button" id="cpFirst">Start a build</button>`;
+ if(none){$("cpEmpty").innerHTML=filtered?`<b>No builds match.</b><span>Try another tag or search${curOn?`, or untick “${$("cpCur").nextElementSibling.textContent}”`:""}.</span><button type="button" id="cpClear">Clear filters</button>`:(ME.login?`<b>No ${c?esc(cname(c))+" ":""}builds listed yet.</b><span>Make one, then choose Share build and save it publicly to be the first.</span>`:`<b>No ${c?esc(cname(c))+" ":""}builds listed yet.</b><span>You can make a build and share it with a link.</span>`)+`<button type="button" id="cpFirst">Start a build</button>`;
   $("cpEmpty").hidden=false; const cl=$("cpClear"); if(cl)cl.onclick=()=>{BL.tag=""; BL.q=""; $("cpQ").value=""; $("cpTag").value=""; $("cpCur").checked=false; loadList(false)}; const f=$("cpFirst"); if(f)f.onclick=()=>$("cpNew").click()}}
 const ARW=d=>`<svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="${d?"M4 7.5 10 13.5 16 7.5":"M4 12.5 10 6.5 16 12.5"}" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 function voteHtml(b){const v=LS.get(VOTES,{})[b.id]||0, t=esc(b.t), tip=`${b.up} up, ${b.down} down`;
  return `<button type="button" class="vup" data-vote="1" data-id="${b.id}" aria-pressed="${v===1}" aria-label="Upvote ${t}">${ARW(0)}</button><b class="vscore" title="${tip}" aria-label="Score ${b.up-b.down}: ${tip}">${b.up-b.down}</b><button type="button" class="vdn" data-vote="-1" data-id="${b.id}" aria-pressed="${v===-1}" aria-label="Downvote ${t}">${ARW(1)}</button>`}
-function rowHtml(b,showCls){
- return `<li class="cp-row" data-id="${b.id}"><span class="vote" role="group" aria-label="Votes">${voteHtml(b)}</span>
-  <a class="cp-main" href="?l=${b.id}" data-open="${b.id}"><span class="cp-t">${esc(b.t)}</span>${b.d?`<span class="cp-d">${esc(b.d)}</span>`:""}<span class="cp-w">${showCls?esc(cname(b.c))+(b.w?" · ":""):""}${esc(b.w||"")}</span>${b.g.length?`<span class="cp-tags">${b.g.map(k=>`<span class="tag">${esc(tagName(k))}</span>`).join("")}</span>`:""}</a>
-  <span class="cp-meta">${showCls?"":authorHtml(b.author,b.c)}<span>${patchChip(b)} ${b.updated>b.created+3600?"updated "+ago(b.updated):(recheckT(b)||isOld(b)?"saved ":"")+ago(Math.min(b.created,b.updated))} · ${b.opens} view${b.opens===1?"":"s"}</span>${showCls?"":`<button type="button" class="cp-cmp chg" data-cmp="${b.id}" data-t="${esc(b.t)}" aria-pressed="${(BL.cmp||[]).some(x=>x.id===b.id)}" aria-label="Compare ${esc(b.t)}">Compare</button>`}</span></li>`}
+/* one build in a list. o: {cls: name the class, by: name the author, cmp: offer Compare}; true = a profile page (class, no author, no Compare) */
+function rowHtml(b,o){o=o===true?{cls:true,by:false,cmp:false}:Object.assign({cls:false,by:true,cmp:true},o||{});
+ const when=b.updated>b.created+3600?"updated "+ago(b.updated):(recheckT(b)||isOld(b)?"saved ":"")+ago(Math.min(b.created,b.updated));
+ return `<li class="brow${o.cmp?"":" no-cmp"}" data-id="${b.id}"><span class="vote br-vote" role="group" aria-label="Votes">${voteHtml(b)}</span>
+  <a class="br-main" href="?l=${b.id}" data-open="${b.id}"><span class="br-top"><span class="br-t">${esc(b.t)}</span>${b.g.length?`<span class="br-tags">${b.g.map(k=>`<span class="tag">${esc(tagName(k))}</span>`).join("")}</span>`:""}</span>
+   <span class="br-sub">${o.cls?`<b class="br-cls">${esc(cname(b.c))}</b>`:""}${b.w?`<span class="br-w">${esc(b.w)}</span>`:""}${b.d?`<span class="br-d">${esc(b.d)}</span>`:""}</span></a>
+  <span class="br-meta">${o.by?authorHtml(b.author,b.c):""}<span class="br-when">${patchChip(b)} <span>${when} · ${b.opens} view${b.opens===1?"":"s"}</span></span></span>
+  ${o.cmp?`<button type="button" class="br-cmp btn sm" data-cmp="${b.id}" data-t="${esc(b.t)}" aria-pressed="${(BL.cmp||[]).some(x=>x.id===b.id)}" aria-label="Compare ${esc(b.t)}">Compare</button>`:""}</li>`}
 async function vote(id,v,box){
  const votes=LS.get(VOTES,{}), old=votes[id]||0, nv=old===v?0:v;
  const sc=box.querySelector(".vscore"), before=+sc.textContent;
@@ -301,8 +309,8 @@ try{const b=lastBal(); if(b)$("cpCur").nextElementSibling.textContent=`Hide buil
 {let t; $("cpQ").oninput=()=>{clearTimeout(t); t=setTimeout(()=>{BL.q=$("cpQ").value.trim(); loadList(false)},250)}}
 $("cpMore").onclick=()=>loadList(true);
 $("cpBack").onclick=()=>{showFront(); setUrl("",false); window.scrollTo(0,0)};
-$("cpContinue").onclick=()=>{useClass(BL.c); window.scrollTo(0,0)};
-$("cpNew").onclick=()=>{const c=BL.c, key=CLASSES[c].key, had=backupBuild(c);
+$("cpContinue").onclick=()=>{if(!BL.c)return; useClass(BL.c); window.scrollTo(0,0)};
+$("cpNew").onclick=()=>{const c=BL.c; if(!c){$("tbNew").click(); return} const key=CLASSES[c].key, had=backupBuild(c);
  LS.del(key); try{const all=JSON.parse(localStorage.getItem(META_KEY)||"{}"); delete all[key]; localStorage.setItem(META_KEY,JSON.stringify(all))}catch(e){} const ed=LS.get(EDITING,{}); delete ed[c]; LS.set(EDITING,ed);
  useClass(c); showTab("talents"); window.scrollTo(0,0);
  if(had)undoToast(c,"New build started. Your old one is kept on the class page.")};
@@ -317,7 +325,7 @@ function showMiss(msg){const el=$("missNote"); if(!el)return; toast("");
 function hideMiss(){const el=$("missNote"); if(el)el.hidden=true}
 document.addEventListener("click",e=>{const el=$("missNote"); if(!el||el.hidden)return; if(e.target.closest("#missX")||!e.target.closest("#missNote"))hideMiss()},true);
 async function openListed(id,push){OPEN_ERR="";
- const nav=NAV, row=document.querySelector(`.cp-row[data-id="${CSS.escape(id)}"]`); if(row)row.setAttribute("aria-busy","true");
+ const nav=NAV, row=document.querySelector(`.brow[data-id="${CSS.escape(id)}"]`); if(row)row.setAttribute("aria-busy","true");
  const r=await api("GET","/api/builds/"+encodeURIComponent(id)); if(row)row.removeAttribute("aria-busy");
  if(nav!==NAV)return false;
  if(!r.ok){OPEN_ERR=r.status===404?(r.j.error||"That build isn't available any more."):(r.j.error||"Couldn't open that build."); note(OPEN_ERR); return false}
@@ -353,6 +361,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("vbMenu").hidden
 $("numChange").onclick=()=>{if(!VIEW||VIEW.preview||VIEW.cmp)return; if(TESTING)exitTest(); else enterTest(true)};
 /* top bar: Classes shows the picker; New build starts one for the class in view, or asks which class */
 function frontHead(t){const h=document.querySelector("#front .front-h"); if(h)h.textContent=t; return h}
+$("tbBuilds").onclick=()=>{showClassPage("",true); window.scrollTo(0,0)};
 $("tbClasses").onclick=()=>{frontHead("Choose your class"); $("homeLink").click()};
 $("tbNew").onclick=()=>{const c=document.body.dataset.cls;
  if(CLASSES[c]&&!document.body.classList.contains("mypage")){if(document.body.classList.contains("viewing"))leaveView(); Promise.resolve(showClassPage(c,true)).then(()=>$("cpNew").click()); return}
@@ -383,8 +392,8 @@ function paintCmpBar(){const bar=$("cpCmpBar"); if(!bar)return; const L=BL.cmp;
  bar.hidden=!L.length;
  $("cpCmpTxt").innerHTML=L.length===1?`<b>${esc(L[0].t)}</b> picked. Pick one more build to compare.`:L.length===2?`<b>${esc(L[0].t)}</b> vs <b>${esc(L[1].t)}</b>`:"";
  $("cpCmpGo").disabled=L.length<2;
- document.querySelectorAll(".cp-cmp").forEach(b=>b.setAttribute("aria-pressed",String(L.some(x=>x.id===b.dataset.cmp))))}
-document.addEventListener("click",e=>{const b=e.target.closest(".cp-cmp"); if(!b)return; e.preventDefault();
+ document.querySelectorAll(".br-cmp").forEach(b=>b.setAttribute("aria-pressed",String(L.some(x=>x.id===b.dataset.cmp))))}
+document.addEventListener("click",e=>{const b=e.target.closest(".br-cmp"); if(!b)return; e.preventDefault();
  const id=b.dataset.cmp, L=BL.cmp, i=L.findIndex(x=>x.id===id);
  if(i>=0)L.splice(i,1); else {L.push({id,t:b.dataset.t}); if(L.length>2)L.shift()}
  paintCmpBar()});
@@ -786,7 +795,7 @@ function trapDialog(bgId,close){const bg=$(bgId); let opener=null;
 trapDialog("shareDlg",()=>closeShare()); trapDialog("repDlg",closeReport); trapDialog("copyDlg",closeCopy); trapDialog("fakeDlg",closeFake);
 $("fkName").addEventListener("keydown",e=>{if(e.key==="Enter")$("fkGo").click()});
 
-/* ---- links: ?l=<id> build, ?class=<id>, ?mine, ?profile, ?u=<uid>, ?mod, ?login=<result>, ?resume=<class>&share=1 ---- */
+/* ---- links: ?l=<id> build, ?class=<id>, ?builds (every class), ?mine, ?profile, ?u=<uid>, ?mod, ?login=<result>, ?resume=<class>&share=1 ---- */
 async function route(){const q=new URLSearchParams(location.search);
  const lg=q.get("login");
  if(lg){q.delete("login"); try{history.replaceState(null,"",location.pathname+(q.toString()?"?"+q:"")+location.hash)}catch(e){}
@@ -795,6 +804,7 @@ async function route(){const q=new URLSearchParams(location.search);
  if(q.get("resume")&&CLASSES[q.get("resume")]){const c=q.get("resume"), share=q.get("share"); setUrl("",false); useClass(c); if(share){if(!ME.ready)await loadMe(); openShare()} return}
  if(q.get("cmp")){const [a,b]=(q.get("cmp")||"").split(","); if(!a||!b||!await openCompare(a,b,false)){setUrl("",false); showFront()} return}
  if(q.get("l")){const want=q.has("test"); if(!await openListed(q.get("l"),false)){setUrl("",false); showFront(); bindCards(); drawCounts(); if(OPEN_ERR)showMiss(OPEN_ERR)} else if(want)enterTest(false); return}
+ if(q.has("builds")){showClassPage("",false); return}
  if(q.get("class")&&CLASSES[q.get("class")]){showClassPage(q.get("class"),false); return}
  if(q.has("mine"))return showMyPage(false);
  if(q.has("profile"))return showProfile(false);
@@ -804,8 +814,9 @@ async function route(){const q=new URLSearchParams(location.search);
 window.addEventListener("popstate",()=>{const q=new URLSearchParams(location.search), st=history.state||{};
  hideMiss();
  /* stepping into or out of Test this build on the build that is already open */
- if(VIEW&&!VIEW.preview&&!VIEW.cmp&&(VIEW.listed?q.get("l")===VIEW.listed.id:!q.get("l")&&!q.get("class")&&!q.get("cmp")&&!q.has("mine")&&!q.has("profile")&&!q.has("mod")&&!q.get("u"))&&(TESTING||st.test||q.has("test"))){setTesting(!!(st.test||q.has("test"))); return}
- if(q.get("class")&&CLASSES[q.get("class")])showClassPage(q.get("class"),false);
+ if(VIEW&&!VIEW.preview&&!VIEW.cmp&&(VIEW.listed?q.get("l")===VIEW.listed.id:!q.get("l")&&!q.get("class")&&!q.has("builds")&&!q.get("cmp")&&!q.has("mine")&&!q.has("profile")&&!q.has("mod")&&!q.get("u"))&&(TESTING||st.test||q.has("test"))){setTesting(!!(st.test||q.has("test"))); return}
+ if(q.has("builds"))showClassPage("",false);
+ else if(q.get("class")&&CLASSES[q.get("class")])showClassPage(q.get("class"),false);
  else if(q.has("mine"))showMyPage(false); else if(q.has("profile"))showProfile(false); else if(q.has("mod"))showMod(false);
  else if(q.get("u"))showUser(q.get("u"),false);
  else if(q.get("cmp")){const [a,b]=q.get("cmp").split(","); openCompare(a,b,false)}
