@@ -260,7 +260,7 @@ SEED7 = """()=>{const db=JSON.parse(localStorage.getItem('dbp.sample.v4')), me=J
 # One look-and-frame check for a page or an open dialog. root: the page or dialog; edge: what must line up with the brand at 1440.
 LOOK = """([root,edge])=>{const R=document.querySelector(root), vis=e=>{if(!e)return false; const r=e.getBoundingClientRect(), s=getComputedStyle(e); return r.width>0&&r.height>0&&s.visibility!=='hidden'&&s.display!=='none'&&s.opacity!=='0'};
   const F=e=>getComputedStyle(e).fontFamily.split(',')[0].replace(/["']/g,'').trim(), nm=e=>'#'+(e.id||'')+'.'+String(e.className&&e.className.baseVal!==undefined?e.className.baseVal:e.className).split(' ')[0]+'<'+e.tagName.toLowerCase()+'>';
-  const sr=e=>!!e.closest('.sr-only,.mv-vh,svg');
+  const sr=e=>!!e.closest('.sr-only,.mv-vh,svg')||(location.pathname.includes('roadmap.html')&&!!e.closest('.rm-head h1,.rm-oath,.ph h2,.ph-sub'));   /* the roadmap's phone headings keep the poster's lettering */
   const all=[...R.querySelectorAll('*'),...document.querySelectorAll('#tb *')].filter(e=>!sr(e));
   const texty=all.filter(e=>vis(e)&&[...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim()));
   const touch=matchMedia('(pointer:coarse)').matches||innerWidth<=700;

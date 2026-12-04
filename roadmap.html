@@ -12,6 +12,8 @@
 <link rel="stylesheet" href="/assets/legal.css">
 <style>
 :root{--red:#ff5a4a;--blood:#8e1e1e;--gold-soft:#d9b878}
+/* the phone layout is the poster set in type, so its headings keep the poster's lettering (reviewer, 4 Dec: the art stays as it was) */
+@font-face{font-family:'Cinzel';src:url(/assets/fonts/cinzel-latin-700-normal.woff2) format('woff2');font-weight:700;font-display:swap}
 @font-face{font-family:'Barlow';src:url(/assets/fonts/barlow-latin-500-normal.woff2) format('woff2');font-weight:500;font-display:swap}
 body{background:var(--bg)}
 .rm{max-width:calc(var(--col) + 2*var(--gut));margin:0 auto;padding:28px var(--gut) 8px}
@@ -24,13 +26,13 @@ body{background:var(--bg)}
   .rm-text{position:static;width:auto;height:auto;overflow:visible;clip:auto;clip-path:none}
   .rm-asof{display:block;margin:18px auto 0;padding:0 20px;text-align:center;color:var(--muted);font-size:14px}
   .rm-head{padding:40px 20px 32px;text-align:center;background:var(--bg) url(/assets/roadmap_head-800.webp) center/cover no-repeat;border-bottom:1px solid rgba(184,146,79,.45)}
-  .rm-head h1{margin:0;font:700 44px/1.05 var(--f);color:var(--ink);text-shadow:0 2px 0 #000}
-  .rm-oath{margin:10px auto 0;font:700 19px/1.3 var(--f);color:var(--ink);text-shadow:0 2px 0 #000;max-width:none}
+  .rm-head h1{margin:0;font:700 44px/1.05 'Cinzel',Georgia,serif;color:var(--ink);text-shadow:0 2px 0 #000}
+  .rm-oath{margin:10px auto 0;font:700 19px/1.3 'Cinzel',Georgia,serif;color:var(--ink);text-shadow:0 2px 0 #000;max-width:none}
   .rm-oath b{display:block;color:var(--red);font-weight:700}
   .rm-kick{margin:10px auto 0;font:600 11px/1.4 'Barlow',sans-serif;letter-spacing:.28em;text-transform:uppercase;color:var(--gold-soft);max-width:none}
   .ph{margin:20px 16px 0;padding:22px 20px 14px;background:rgba(16,19,24,.92);border:1px solid rgba(176,138,74,.8);border-top:5px solid var(--blood);border-radius:2px}
-  .ph h2{margin:0;font:700 32px/1.1 var(--f);color:var(--ink)}
-  .ph-sub{margin:4px 0 0;font:700 17px/1.3 var(--f);color:var(--red);max-width:none}
+  .ph h2{margin:0;font:700 32px/1.1 'Cinzel',Georgia,serif;color:var(--ink)}
+  .ph-sub{margin:4px 0 0;font:700 17px/1.3 'Cinzel',Georgia,serif;color:var(--red);max-width:none}
   .ph-when{margin:8px 0 14px;padding-bottom:14px;border-bottom:1px solid rgba(176,138,74,.5);font:600 11px/1.4 'Barlow',sans-serif;letter-spacing:.24em;text-transform:uppercase;color:var(--gold-soft);max-width:none}
   .ph ol{margin:0;padding:0;list-style:none;counter-reset:n}
   .ph li{counter-increment:n;display:flex;gap:14px;margin:0;padding:9px 0;font:500 17px/1.35 'Barlow',sans-serif;color:var(--ink)}
