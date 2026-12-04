@@ -73,7 +73,7 @@ def best(br):
     else: print("NOTE best: no card has more than six enemies in this sample")
     check(not pg.pe, f"best: no script errors {pg.pe[:2]}"); pg.context.close()
     pg = page(br); pg.goto(B + "?cmp=sarb0xyz,sarb2xyz"); ready(pg); pg.wait_for_timeout(1500)
-    r = pg.evaluate("""()=>{const out={}; const vds=[...document.querySelectorAll('.cmp-vd')].map(p=>p.innerText);
+    r = pg.evaluate("""()=>{const out={}; const vds=[...document.querySelectorAll('.cx-vd')].map(p=>p.innerText);
       const rows=[...document.querySelectorAll('.bp2 tbody tr:not(.grp)')]; const cnt=(i)=>({b:rows.filter(r=>r.children[i+1]&&r.children[i+1].classList.contains('gain')).length, a:rows.filter(r=>r.children[i+1]&&r.children[i+1].classList.contains('over')).length});
       return {vds, melee:cnt(1), ranged:cnt(3), n:rows.length}}""")
     ok = all(str(r[k]["b"]) in v and str(r[k]["a"]) in v for k, v in zip(["melee", "ranged"], r["vds"]) if "same" not in v)

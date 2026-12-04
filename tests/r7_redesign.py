@@ -339,11 +339,11 @@ def rest_cmp(br):
         check(not r["num"] and not r["verdict"], f"rest: {dev} Compare does not show build A's Numbers or result as if they were the comparison's")
         check(len(r["secs"]) >= 4 and r["boxes"] == 0, f"rest: {dev} Compare sections are headings and space, not boxes ({r['secs']}, {r['boxes']} boxes)")
         if dev == "laptop":
-            t = pg.evaluate("(()=>{const f=[...document.querySelectorAll('#cmpOut2 .cmp-trees figure')].map(e=>e.getBoundingClientRect()); return f.length===2&&Math.abs(f[0].top-f[1].top)<2})()")
+            t = pg.evaluate("(()=>{const f=[...document.querySelectorAll('#cmpOut2 .cx-trees figure')].map(e=>e.getBoundingClientRect()); return f.length===2&&Math.abs(f[0].top-f[1].top)<2})()")
             check(t, "rest: laptop Compare puts the two trees side by side")
         pg.click("#cmpCombat button[data-cs=cold]"); pg.wait_for_timeout(900)
         check(pg.evaluate("document.querySelector('#cmpCombat button[data-cs=cold]').getAttribute('aria-pressed')") == "true", f"rest: {dev} Compare conditions still switch")
-        (pg.tap if dev != "laptop" else pg.click)("#cmpOut2 .cmp-links a[data-open]"); pg.wait_for_timeout(1500)
+        (pg.tap if dev != "laptop" else pg.click)("#cmpOut2 .cx-links a[data-open]"); pg.wait_for_timeout(1500)
         check("l=sarb0xyz" in pg.url and pg.evaluate("document.body.classList.contains('viewing') && !document.body.classList.contains('comparing')"), f"rest: {dev} Compare: Open A opens build A")
         check(not pg.pe, f"rest: {dev} Compare: no script errors {pg.pe[:2]}"); pg.context.close()
 

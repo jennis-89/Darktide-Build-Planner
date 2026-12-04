@@ -79,18 +79,74 @@ Old rules overridden in the new section (delete in step 8, then the override): `
 - axe (phone 390 and laptop 1440): `?mine`, `?profile`, `?u=seedUsr1` logged in, `?mine` and `?u=seedUsr1` logged out: all clean.
 
 ### Known issues
-- The tablet profile (820 wide, `has_touch` without `is_mobile`) does not match `(pointer:coarse)` in Playwright, so its buttons draw at 32 / 40 px there. Real touch tablets match `(pointer:coarse)` and get 44 px. Same for the class page and Builds list from step 4.
 - The footer is not aligned yet (group 5).
 
-Commit: see the group 1 commit on `page-redesign` (hash listed under Current status).
+Commit: `161c950`.
+
+---
+
+## Group 2: Build compare
+
+### What changed
+
+**Markup** (`#cmpSec` in `index.html`)
+- Old: `section.cmp > div.cmp-head(h2#cmpH, p.cmp-patch#cmpPatch, div.cmp-pick(label > span.cmp-ab + select, button.chg.sm#cmpSwap, …), div.cmp-cond(label > select#cmpDiff, span.seg#cmpCombat, p.hint))`, a boxed panel.
+- New: `section.cx > div.cx-head(h2.sec-h#cmpH, p.cx-patch#cmpPatch, div.cx-pick(label.cx-sel > span.cx-ab + select.fld, button.btn#cmpSwap, …), div.cx-cond(label.cx-lab > select.fld#cmpDiff, span.sgm#cmpCombat, p.cx-hint))`. The combat buttons use the shared segmented control `.sgm` (its `aria-pressed` look was already there). No box: a heading and space, 40 px under the build header like the build page's sections.
+
+**`drawCmp()`** in `assets/app-community.js` (output markup only; no numbers or logic touched)
+- `span.cmp-ab` → `span.cx-ab`; `span.cmp-warn` → `span.cx-warn` (amber); `p.cmp-vd` → `p.cx-vd`; `section.cmp-sec > h3` → `section.cx-sec > h3.sec-h`; `table.cmp-tbl` → `table.cx-tbl` (kept inside `div.mv-box` for sideways scroll); the three inline-styled `p.hint` → `p.cx-hint`; `div.cmp-trees` → `div.cx-trees`; `p.cmp-key` → `p.cx-key`; `div.cmp-links > a.chg` → `div.cx-links > a.btn`.
+- Kept: `svg.cmp-svg` (the shared tree rules `:is(#treeSvg,.cmp-svg)` draw the trees), `td.win`, `td.diff`, and the Breakpoints table `div.bp-box > table.bp.bp2` with `td.gain` / `td.over` (the same table component as the build page's Breakpoints, left on its current look so the two match).
+- `tests/r6_fixes.py` read `.cmp-vd`; changed to `.cx-vd` (same check otherwise).
+
+**Regression fixes from step 2** (both in the new section)
+- `body.comparing #panel-results{display:none!important}`: step 2's `body.viewing #panel-results{display:block!important}` came later in the file and beat the old `body.comparing` hide, so build A's Numbers section (with "Change conditions") showed under the comparison as if it described both builds.
+- `body.comparing #vbVerdict, #vbPatch` hidden: the header showed build A's plain-words result ("Kills a specialist in about 3 melee hits…") above a comparison of two builds; the old rule hid `.vb-verdict`, which step 2 renamed.
+
+New class names (grepped first, none existed): `.cx`, `.cx-head`, `.cx-patch`, `.cx-warn`, `.cx-pick`, `.cx-sel`, `.cx-ab`, `.cx-cond`, `.cx-lab`, `.cx-hint`, `.cx-sec`, `.cx-vd`, `.cx-tbl`, `.cx-trees`, `.cx-key`, `.cx-links`.
+
+Ids: all kept (`cmpSec`, `cmpH`, `cmpPatch`, `cmpSelA`, `cmpSelB`, `cmpSwap`, `cmpDiff`, `cmpCombat`, `cmpOut2`).
+
+Old rules overridden: the global `section{…}` and the reskin's `section,.ehp{…}` corner-bracket background on `.cx` and `.cx-sec` (padding, border, background, shadow reset).
+
+### Behaviour changes
+- Build A's Numbers section and plain-words result no longer show on the compare page (they did since step 2; see above). Nothing else: selects, Swap, difficulty, Cold / Flowing / Max, Open A and Open B work as before.
+
+### Calls I made
+1. **Green stays for "better" in the compare tables.** The tokens have no green. The Breakpoints table under it is the build page's table and still shows B's fewer hits in green with copy that says "Green under B means B needs fewer hits", so `.cx-tbl td.win` keeps the old `var(--won)` green to match. It is the one non-token colour in the new section. Step 8 should either add a gain token or change both tables and that sentence together.
+2. **Swap keeps its "⇄" arrow** (it is a text arrow, not an emoji, and changing it is a copy change).
+3. **The trees stay side by side on a phone** (as the brief says), each about 175 px wide at 390; the names above them cut off with an ellipsis.
+4. **Open A / Open B are plain `.btn`**, full width on a phone, not gold: the page has no primary action of its own.
+
+### Tests
+- Added `rest_cmp` (63 checks): `look()` at three sizes with the build header lining up with the brand; two trees, side by side at 1440; build A's Numbers and result not shown; sections are headings with no boxes; combat conditions still switch; Open A opens build A and leaves compare.
+- Seen failing first: 9 failures (40 px and 33 / 36 px controls, Numbers and result showing, five boxed sections).
+- Suites at the group 2 commit:
+  - `r7_redesign.py frame build copy lists home rest_acct rest_cmp`: 285 PASS, 0 failed
+  - `r6_fixes.py`: 55 PASS, 0 failed (one long-task timing check failed once while six suites ran in parallel; alone it passes, so it now runs on its own)
+  - `r3test.py`: 70 PASS, ALL PASSED []
+  - `r5_picker.py`: 14 PASS, ALL PASSED []
+  - `r5_name.py`: 24 PASS, ALL PASSED []
+  - `r1view_r2.py`: `errors: []`
+  - `node tests/test_phaseb.mjs`: all phase B server tests passed
+- axe: `?cmp=sarb0xyz,sarb2xyz` clean at phone and laptop.
+- The test server on 8767 and the screenshot server on 8771 had stopped mid-run; both restarted as the brief says.
+
+### Known issues
+- The Breakpoints table's group rows ("Specialist", "Elite") and "Melee" / "Ranged" headings are still gold from the old table rules (shared with the build page's Breakpoints). Step 8 should restyle `.bp` once for both.
+- The build header on compare shows only the "…" button on the right (its menu holds "Back to … builds"); that is the build page's header, out of scope here.
+
+Commit: GROUP2_HASH.
 
 ---
 
 ## Current status
-- Group 1 (My builds, profile, public profile): done.
-- Groups 2 to 5: not started.
+- Group 1 (My builds, profile, public profile): done, `161c950`.
+- Group 2 (Build compare): done.
+- Groups 3 to 5: not started.
 
 ## What steps 6 and 8 need from this work
 - Step 6 (editor) can reuse `.btn.dgr` for destructive buttons, `.btn.arm` for a confirm-twice state, `.ac-chk` for a labelled checkbox or radio, `.sp-note` / `.sp-warn` for an inline notice.
 - Step 8 purge, now unused by these pages: `.front-h` outside `#front`, `.my-intro`, `.my-old`, `.my-note`, `.my-rows`, `.my-acts` (still used by moderation until group 3), `.cp-main`, `.cp-t`, `.cp-d`, `.cp-empty` (still used by moderation until group 3), `.cp-skel`, `.cp-rows`, `.pf-sec`, `.pf-opts`, `.pf-opt`, `.pf-name`, `.pf-small`, `.pf-preview`, `.pf-ok`, `.pf-link`, `.pf-av`, `.pf-id`, `.up-head`, `.up-av`, `.up-text`, `.up-meta`, `.badge` (still used by moderation), `#upReport` rules. The `#cpBackRow` / `.cp-back` markup and rules once step 8 confirms nothing shows them.
-- Pages the purge must be checked against: `?mine` (logged in and out), `?profile`, `?u=<uid>`.
+- Step 8 purge, now unused by compare: `.cmp`, `.cmp-head`, `.cmp-pick`, `.cmp-ab`, `.cmp-cond`, `.cmp-sec`, `.cmp-tbl`, `.cmp-vd`, `.cmp-verdict`, `.cmp-trees`, `.cmp-key`, `.cmp-links`, `.cmp-patch`, `.cmp-warn`, `#cmpCombat button` / `.cmp .chg` sizes, and `body.comparing .vb-verdict,.vb-patch`. Keep `.cmp-svg` (tree drawing) and `body.comparing` panel hides.
+- Add a gain colour token or drop green from both Breakpoints tables (build page and compare) together, with the sentence that names the colours.
+- Pages the purge must be checked against: `?mine` (logged in and out), `?profile`, `?u=<uid>`, `?cmp=sarb0xyz,sarb2xyz`.

@@ -461,7 +461,7 @@ function drawCmp(){
  if(!CMP.a||!CMP.b)return;
  try{const el=$("cmpPatch"), ta=CMP.a.B||CMP.a, tb=CMP.b.B||CMP.b;
   if(ta.updated&&tb.updated){const oa=isOld(ta), ob=isOld(tb);
-   el.innerHTML=`<span><span class="cmp-ab a">A</span> ${patchChip(ta)}</span> <span><span class="cmp-ab b">B</span> ${patchChip(tb)}</span>`+(oa!==ob?` <span class="cmp-warn">One of these was saved before balance patch ${lastBal().v}. The numbers for both use current game data, but its picks may be out of date.</span>`:"");
+   el.innerHTML=`<span><span class="cx-ab a">A</span> ${patchChip(ta)}</span> <span><span class="cx-ab b">B</span> ${patchChip(tb)}</span>`+(oa!==ob?` <span class="cx-warn">One of these was saved before balance patch ${lastBal().v}. The numbers for both use current game data, but its picks may be out of date.</span>`:"");
    el.hidden=false} else el.hidden=true}catch(e){}
  const SA=cmpState(CMP.a), SB=cmpState(CMP.b);
  const A=cmpScore(SA), B=cmpScore(SB);
@@ -471,14 +471,14 @@ function drawCmp(){
  const row=(lab,a,b,fmt,lowGood,sub)=>{const ok=a!=null&&b!=null&&isFinite(a)&&isFinite(b), d=ok&&Math.abs(a-b)>1e-6, aw=d&&((a<b)===lowGood), bw=d&&!aw;
   return `<tr><th scope="row">${lab}${sub?`<small>${sub}</small>`:""}</th><td class="${aw?"win":""}">${fmt(a)}${aw?' <span class="mv-vh"> (better)</span>':""}</td><td class="${bw?"win":""}">${fmt(b)}${bw?' <span class="mv-vh"> (better)</span>':""}</td></tr>`};
  const g=(X,sl,G,k)=>X[sl]&&X[sl].g[G][k];
- const head=`<thead><tr><th><span class="sr-only">Measure</span></th><th scope="col"><span class="cmp-ab a">A</span> ${nA}</th><th scope="col"><span class="cmp-ab b">B</span> ${nB}</th></tr></thead>`;
+ const head=`<thead><tr><th><span class="sr-only">Measure</span></th><th scope="col"><span class="cx-ab a">A</span> ${nA}</th><th scope="col"><span class="cx-ab b">B</span> ${nB}</th></tr></thead>`;
  /* verdict: breakpoints won per slot */
  /* counted from the same rows as the Breakpoints table below, one row per enemy */
  const vd=sl=>{const a=A[sl],b=B[sl]; if(!a||!b)return ""; let bw=0, aw=0, n=0;
   for(const r of EN.rows){if(!grpOk(r.g))continue; const x=a.ev[r.k], y=b.ev[r.k]; if(!x||!y||!isFinite(x.n)||!isFinite(y.n))continue; n++; if(y.n<x.n)bw++; else if(x.n<y.n)aw++}
-  return `<p class="cmp-vd">${sl==="melee"?"Melee":"Ranged"}: ${bw===0&&aw===0?`A and B need the same hits on all ${n} enemies below.`:`<b>B</b> needs fewer hits on <b>${bw}</b> of the ${n} enemies below; <b>A</b> needs fewer on <b>${aw}</b>.`}</p>`};
- const sum=`<section class="cmp-sec"><h3>At a glance</h3>${vd("melee")}${vd("ranged")}
-  <div class="mv-box"><table class="cmp-tbl">${head}<tbody>
+  return `<p class="cx-vd">${sl==="melee"?"Melee":"Ranged"}: ${bw===0&&aw===0?`A and B need the same hits on all ${n} enemies below.`:`<b>B</b> needs fewer hits on <b>${bw}</b> of the ${n} enemies below; <b>A</b> needs fewer on <b>${aw}</b>.`}</p>`};
+ const sum=`<section class="cx-sec"><h3 class="sec-h">At a glance</h3>${vd("melee")}${vd("ranged")}
+  <div class="mv-box"><table class="cx-tbl">${head}<tbody>
   ${row("Specialists, melee",g(A,"melee","Specialist","n"),g(B,"melee","Specialist","n"),f1,true,"avg hits to kill")}
   ${row("Specialists, ranged",g(A,"ranged","Specialist","n"),g(B,"ranged","Specialist","n"),f1,true,"avg hits to kill")}
   ${row("Elites, melee",g(A,"melee","Elite","n"),g(B,"melee","Elite","n"),f1,true,"avg hits to kill")}
@@ -493,7 +493,7 @@ function drawCmp(){
  const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
  const lrow=(lab,a,b,html)=>`<tr><th scope="row">${lab}</th><td class="${same(a,b)?"":"diff"}">${html(a)}</td><td class="${same(a,b)?"":"diff"}">${html(b)}</td></tr>`;
  const ccell=c=>c?`${esc(c.b)}<small>${c.p.length?esc(c.p.join(" · ")):"No perks"}</small>`:"—";
- const load=`<section class="cmp-sec"><h3>Weapons and curios</h3><p class="hint" style="margin:0 0 8px">Tinted rows differ between the two builds.</p><div class="mv-box"><table class="cmp-tbl">${head}<tbody>
+ const load=`<section class="cx-sec"><h3 class="sec-h">Weapons and curios</h3><p class="cx-hint">Tinted rows differ between the two builds.</p><div class="mv-box"><table class="cx-tbl">${head}<tbody>
   ${lrow("Melee",LA.melee,LB.melee,wcell)}${lrow("Ranged",LA.ranged,LB.ranged,wcell)}
   ${[0,1,2].map(i=>lrow(`Curio ${i+1}`,LA.cur[i],LB.cur[i],ccell)).join("")}</tbody></table></div></section>`;
  /* talents */
@@ -509,19 +509,19 @@ function drawCmp(){
   const rings=TREE.nodes.filter(n=>only.has(n.k)).map(n=>`<circle class="ring" cx="${n.x}" cy="${n.y}" r="${n.t==="keystone"||n.t==="ability"?78:n.t==="stat"?48:62}"/>`).join("");
   return `<svg class="cmp-svg${cls.icons?" icons":""} ${tag}" viewBox="${$("treeSvg").getAttribute("viewBox")}" role="img" aria-label="Talent tree of build ${tag.toUpperCase()}">${defs}<g class="links">${lines}</g>${nodes}${rings}</svg>`};
  const onlyAk=new Set([...TA.all.keys()].filter(k=>!TB.all.has(k))), onlyBk=new Set([...TB.all.keys()].filter(k=>!TA.all.has(k)));
- const tal=`<section class="cmp-sec"><h3>Talents</h3>
-  <p class="hint" style="margin:0">${both} talent${both===1?"":"s"} in both builds · ${onlyA.length} only in A · ${onlyB.length} only in B.</p>
-  <div class="cmp-trees"><figure><figcaption><span class="cmp-ab a">A</span><span class="t">${nA}</span></figcaption><div class="tree-box">${treeOf(SA,onlyAk,"a")}</div></figure>
-  <figure><figcaption><span class="cmp-ab b">B</span><span class="t">${nB}</span></figcaption><div class="tree-box">${treeOf(SB,onlyBk,"b")}</div></figure></div>
-  <p class="cmp-key"><span><i></i>Only in A</span><span><i class="b"></i>Only in B</span></p></section>`;
+ const tal=`<section class="cx-sec"><h3 class="sec-h">Talents</h3>
+  <p class="cx-hint">${both} talent${both===1?"":"s"} in both builds · ${onlyA.length} only in A · ${onlyB.length} only in B.</p>
+  <div class="cx-trees"><figure><figcaption><span class="cx-ab a">A</span><span class="t">${nA}</span></figcaption><div class="tree-box">${treeOf(SA,onlyAk,"a")}</div></figure>
+  <figure><figcaption><span class="cx-ab b">B</span><span class="t">${nB}</span></figcaption><div class="tree-box">${treeOf(SB,onlyBk,"b")}</div></figure></div>
+  <p class="cx-key"><span><i></i>Only in A</span><span><i class="b"></i>Only in B</span></p></section>`;
  /* breakpoints, per enemy */
  const cell=(a,b)=>{if(!a||!b)return `<td class="n sep">—</td><td class="n">—</td>`; return `<td class="n sep">${isFinite(a.n)?a.n:"—"}</td><td class="n ${b.n<a.n?"gain":b.n>a.n?"over":""}">${isFinite(b.n)?b.n:"—"}</td>`};
  let rows=""; for(const G of GROUPS){const rs=EN.rows.filter(r=>r.g===G&&grpOk(G)); if(!rs.length)continue;
   rows+=`<tr class="grp"><td colspan="5">${G}</td></tr>`;
   for(const r of rs)rows+=`<tr><td class="en">${esc(r.n)}</td>${cell(A.melee&&A.melee.ev[r.k],B.melee&&B.melee.ev[r.k])}${cell(A.ranged&&A.ranged.ev[r.k],B.ranged&&B.ranged.ev[r.k])}</tr>`}
- const bp=`<section class="cmp-sec"><h3>Breakpoints: hits to kill</h3><p class="hint" style="margin:0 0 8px">Body hits, no crits, each build's chosen attack repeated. Green under B means B needs fewer hits than A; red means more.</p>
+ const bp=`<section class="cx-sec"><h3 class="sec-h">Breakpoints: hits to kill</h3><p class="cx-hint">Body hits, no crits, each build's chosen attack repeated. Green under B means B needs fewer hits than A; red means more.</p>
   <div class="bp-box"><table class="bp bp2"><thead><tr><th rowspan="2">Enemy</th><th colspan="2" class="bp-slot sep">Melee</th><th colspan="2" class="bp-slot sep">Ranged</th></tr><tr><th class="sep">A</th><th>B</th><th class="sep">A</th><th>B</th></tr></thead><tbody>${rows}</tbody></table></div></section>`;
- const links=`<div class="cmp-links"><a class="chg" href="?l=${CMP.a.id}" data-open="${CMP.a.id}">Open A: ${nA}</a><a class="chg" href="?l=${CMP.b.id}" data-open="${CMP.b.id}">Open B: ${nB}</a></div>`;
+ const links=`<div class="cx-links"><a class="btn" href="?l=${CMP.a.id}" data-open="${CMP.a.id}">Open A: ${nA}</a><a class="btn" href="?l=${CMP.b.id}" data-open="${CMP.b.id}">Open B: ${nB}</a></div>`;
  $("cmpOut2").innerHTML=sum+load+tal+bp+links;
  $("cmpDiff").value=CMP.diff;
 }

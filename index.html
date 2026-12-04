@@ -5,7 +5,7 @@
 /* an address that points at a page (a build, a class, a comparison) holds the home picker back and shows a loading line until that page is drawn */
 if(location.search||location.hash.length>1)document.documentElement.classList.add("deep");
 (function(){var q=location.search, h=document.head, L=function(a){var l=document.createElement("link"); for(var k in a)l.setAttribute(k,a[k]); h.appendChild(l)};
- if(q||location.hash.length>1)["assets/db.76ef73b23b.js","assets/app-main.js?v=78dacc86f9","assets/app-community.js?v=a7bc0a2ca5"].forEach(function(u){L({rel:"preload",as:"script",href:u})});
+ if(q||location.hash.length>1)["assets/db.76ef73b23b.js","assets/app-main.js?v=78dacc86f9","assets/app-community.js?v=04ea25f786"].forEach(function(u){L({rel:"preload",as:"script",href:u})});
  var m=/[?&]class=([a-z]+)/.exec(q), B={arbites:"arbitrator",skitarii:"skitarii",veteran:"veteran",zealot:"zealot",ogryn:"ogryn",psyker:"psyker",hivescum:"hivescum"};
  if(m&&B[m[1]])L({rel:"preload",as:"image",href:"assets/"+B[m[1]]+"_banner.webp",imagesrcset:"assets/"+B[m[1]]+"_banner-560.webp 560w, assets/"+B[m[1]]+"_banner-800.webp 800w, assets/"+B[m[1]]+"_banner.webp 1108w",imagesizes:"(max-width:640px) calc(100vw - 32px), min(1124px, 100vw - 48px)"})})();</script>
 <link rel="preload" as="font" type="font/woff2" crossorigin href="assets/fonts/barlow-latin-400-normal.woff2">
@@ -19,7 +19,7 @@ if(location.search||location.hash.length>1)document.documentElement.classList.ad
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#11151b">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2311151b'/%3E%3Crect x='10' y='10' width='12' height='12' fill='none' stroke='%23c9a24f' stroke-width='2.5' transform='rotate(45 16 16)'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="assets/app.css?v=3426bf11a9">
+<link rel="stylesheet" href="assets/app.css?v=d411200c60">
 </head>
 <body>
 
@@ -251,19 +251,19 @@ if(location.search||location.hash.length>1)document.documentElement.classList.ad
   <div class="tst-end"><button type="button" class="primary" id="tstToCond">Change conditions</button><p class="hint">Back to the Conditions side.</p></div>
 </section>
 
-<section class="cmp" id="cmpSec" aria-labelledby="cmpH" hidden>
-  <div class="cmp-head">
-    <h2 id="cmpH">Compare two builds</h2>
-    <p class="cmp-patch" id="cmpPatch" hidden></p>
-    <div class="cmp-pick">
-      <label><span class="cmp-ab a">A</span><select id="cmpSelA" aria-label="Build A"></select></label>
-      <button type="button" class="chg sm" id="cmpSwap" aria-label="Swap A and B">⇄ Swap</button>
-      <label><span class="cmp-ab b">B</span><select id="cmpSelB" aria-label="Build B"></select></label>
+<section class="cx" id="cmpSec" aria-labelledby="cmpH" hidden>
+  <div class="cx-head">
+    <h2 class="sec-h" id="cmpH">Compare two builds</h2>
+    <p class="cx-patch" id="cmpPatch" hidden></p>
+    <div class="cx-pick">
+      <label class="cx-sel"><span class="cx-ab a">A</span><select class="fld" id="cmpSelA" aria-label="Build A"></select></label>
+      <button type="button" class="btn" id="cmpSwap" aria-label="Swap A and B">⇄ Swap</button>
+      <label class="cx-sel"><span class="cx-ab b">B</span><select class="fld" id="cmpSelB" aria-label="Build B"></select></label>
     </div>
-    <div class="cmp-cond" role="group" aria-label="Conditions for both builds">
-      <label>Difficulty <select id="cmpDiff"><option value="4">Damnation / Auric</option><option value="h">Havoc</option></select></label>
-      <span class="seg" id="cmpCombat" role="group" aria-label="Combat"><button type="button" data-cs="cold" aria-pressed="false">Cold</button><button type="button" data-cs="flow" aria-pressed="false">Flowing</button><button type="button" data-cs="max" aria-pressed="true">Max</button></span>
-      <p class="hint">Both builds use the same conditions. Each keeps its own weapons, blessings, perks, curios and talents.</p>
+    <div class="cx-cond" role="group" aria-label="Conditions for both builds">
+      <label class="cx-lab">Difficulty <select class="fld" id="cmpDiff"><option value="4">Damnation / Auric</option><option value="h">Havoc</option></select></label>
+      <span class="sgm" id="cmpCombat" role="group" aria-label="Combat"><button type="button" data-cs="cold" aria-pressed="false">Cold</button><button type="button" data-cs="flow" aria-pressed="false">Flowing</button><button type="button" data-cs="max" aria-pressed="true">Max</button></span>
+      <p class="cx-hint">Both builds use the same conditions. Each keeps its own weapons, blessings, perks, curios and talents.</p>
     </div>
   </div>
   <div id="cmpOut2" aria-live="polite"></div>
@@ -456,7 +456,7 @@ if(location.search||location.hash.length>1)document.documentElement.classList.ad
    browser between visits. On the home page the class picker is already drawn, so they wait until the browser is idle or
    the visitor first touches the page; on every other address they start at once. They run in this order, one task each. */
 (function(){
- var FILES=["assets/db.76ef73b23b.js","assets/app-main.js?v=78dacc86f9","assets/app-community.js?v=a7bc0a2ca5"], started=false;
+ var FILES=["assets/db.76ef73b23b.js","assets/app-main.js?v=78dacc86f9","assets/app-community.js?v=04ea25f786"], started=false;
  function fail(){var n=document.getElementById("bootErr"), l=document.getElementById("bootLoad"); if(l)l.style.display="none"; if(n){n.hidden=false; n.scrollIntoView({block:"start"})}}
  function boot(){ if(started)return; started=true;
   FILES.forEach(function(src,k){var s=document.createElement("script"); s.src=src; s.async=false; s.onerror=fail;

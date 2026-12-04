@@ -2446,3 +2446,66 @@ body.mypage .pgh .pgh-name{font:600 var(--t4)/1.2 var(--f);letter-spacing:0;text
   .mr-act{justify-content:flex-start;width:100%}
   .ac-act .btn{flex:1 1 100%}
 }
+/* build compare: the build page's header, then sections that are a heading and space; the two trees stay side by side */
+body.comparing #panel-results,body.comparing #vbVerdict,body.comparing #vbPatch{display:none!important}
+.cx{margin:40px 0 0;font:400 var(--t2)/1.5 var(--f);color:var(--c-text)}
+.cx[hidden]{display:none}
+.cx,.cx-sec{padding:0;border:0;border-radius:0;background:none;box-shadow:none}
+.cx-head{display:grid;gap:14px}
+.cx-head .sec-h,.cx-sec .sec-h{margin:0;padding:0;border:0;display:block}
+.cx-patch{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;margin:0;font-size:var(--t1);color:var(--c-muted)}
+.cx-patch[hidden]{display:none}
+.cx-patch .pchip{font-family:var(--f)}
+.cx-warn{flex:1 1 100%;color:var(--c-amber)}
+.cx-pick{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:center}
+.cx-sel{display:flex;align-items:center;gap:8px;min-width:0;margin:0}
+.cx-sel .fld,.cx-lab .fld{flex:1;min-width:0;height:var(--k2);min-height:var(--k2);font-size:var(--t2)}
+.cx-ab{display:inline-grid;place-items:center;flex:0 0 24px;width:24px;height:24px;border-radius:50%;font:600 var(--t1)/1 var(--f)}
+.cx-ab.a{background:var(--c-gold);color:var(--c-gold-ink)}
+.cx-ab.b{background:var(--c-text);color:var(--c-bg)}
+.cx-cond{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
+.cx-lab{display:inline-flex;align-items:center;gap:8px;margin:0;font:400 var(--t1) var(--f);color:var(--c-muted)}
+.cx-lab{flex:none}
+.cx-lab .fld{flex:0 0 auto;width:auto;padding-right:28px}
+.cx-cond .sgm button{min-height:var(--k2)}
+.cx-hint{flex:1 1 100%;margin:0;font:400 var(--t1)/1.5 var(--f);color:var(--c-muted)}
+.cx-sec{margin:40px 0 0;display:grid;gap:10px}
+.cx-vd{margin:0;font-size:var(--t2);color:var(--c-muted)}
+.cx-vd b{color:var(--c-text);font-weight:600}
+.cx-sec .mv-box{overflow-x:auto}
+.cx-tbl{width:100%;border-collapse:collapse;font:400 var(--t2)/1.4 var(--f);font-variant-numeric:tabular-nums}
+.cx-tbl th,.cx-tbl td{padding:10px 12px 10px 0;border-bottom:1px solid var(--c-line);text-align:left;vertical-align:top}
+.cx-tbl thead th{font:600 var(--t1)/1.4 var(--f);color:var(--c-muted)}
+.cx-tbl thead th .cx-ab{margin-right:6px;vertical-align:middle}
+.cx-tbl tbody th{width:24%;font-weight:400;color:var(--c-muted)}
+.cx-tbl td{width:38%;color:var(--c-text)}
+.cx-tbl td.win{color:var(--won);font-weight:600}
+.cx-tbl td.diff{background:color-mix(in srgb,var(--c-gold) 8%,transparent)}
+.cx-tbl td.diff:first-of-type{padding-left:8px}
+.cx-tbl small{display:block;margin-top:2px;font-size:var(--t1);color:var(--c-muted)}
+.cx-trees{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.cx-trees figure{margin:0;min-width:0}
+.cx-trees figcaption{display:flex;align-items:center;gap:8px;margin:0 0 8px;font:600 var(--t2)/1.3 var(--f);min-width:0}
+.cx-trees figcaption .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cx-trees .tree-box{overflow:hidden;border:1px solid var(--c-line);border-radius:var(--r2);background:#0b0d11;padding:12px 0}
+.cx-trees .tree-box::before,.cx-trees .tree-box::after{content:none}
+.cx-key{display:flex;flex-wrap:wrap;gap:6px 16px;margin:0;font-size:var(--t1);color:var(--c-muted)}
+.cx-key i{display:inline-block;width:14px;height:14px;margin-right:6px;border:3px dashed var(--c-gold);border-radius:50%;vertical-align:-3px}
+.cx-key i.b{border-color:var(--ink-2,#c7bfad)}
+.cx-sec .bp-box{font-family:var(--f)}
+.cx-sec .bp th,.cx-sec .bp td{font-family:var(--f)}
+.cx-links{display:flex;flex-wrap:wrap;gap:10px;margin:32px 0 0}
+.cx-links .btn{white-space:normal;text-align:left;line-height:1.3}
+@media (pointer:coarse),(max-width:700px){
+  .cx-sel .fld,.cx-lab .fld{height:var(--k3);min-height:var(--k3);font-size:16px}
+  .cx .btn,.cx-cond .sgm button{min-height:var(--k3)}
+}
+@media (max-width:700px){
+  .cx-pick{grid-template-columns:minmax(0,1fr)}
+  .cx-pick #cmpSwap{justify-self:start}
+  .cx-tbl th,.cx-tbl td{padding:8px 8px 8px 0;font-size:var(--t1)}
+  .cx-tbl tbody th{width:28%}
+  .cx-trees{gap:8px}
+  .cx-trees figcaption{font-size:var(--t1)}
+  .cx-links .btn{flex:1 1 100%}
+}
