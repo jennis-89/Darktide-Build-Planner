@@ -135,13 +135,13 @@ Old rules overridden: the global `section{…}` and the reskin's `section,.ehp{�
 - The Breakpoints table's group rows ("Specialist", "Elite") and "Melee" / "Ranged" headings are still gold from the old table rules (shared with the build page's Breakpoints). Step 8 should restyle `.bp` once for both.
 - The build header on compare shows only the "…" button on the right (its menu holds "Back to … builds"); that is the build page's header, out of scope here.
 
-Commit: GROUP2_HASH.
+Commit: `2be4c8b`.
 
 ---
 
 ## Current status
 - Group 1 (My builds, profile, public profile): done, `161c950`.
-- Group 2 (Build compare): done.
+- Group 2 (Build compare): done, `2be4c8b`.
 - Groups 3 to 5: not started.
 
 ## What steps 6 and 8 need from this work
