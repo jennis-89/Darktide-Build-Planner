@@ -348,7 +348,7 @@ async function openListed(id,push){OPEN_ERR="";
  setUrl("l="+id,push); document.title=`${B.t} · ${cname(u.c)} build · ${BASE_TITLE}`; focusTo($("vbTitle")); return true}
 /* the same two ways on, repeated where the build ends */
 function paintViewEnd(){const el=$("viewEnd"); if(!el)return; const on=!!(VIEW&&!VIEW.preview&&!VIEW.cmp); el.hidden=!on; if(!on)return;
- $("veMore").textContent=$("viewClose").textContent; $("veTest").textContent=TESTING?"Back to the build":"Copy & edit"}
+ $("veMore").textContent=$("viewClose").textContent; $("veTest").textContent=TESTING?"Back to the build":"Copy & edit"; $("veTest").classList.toggle("pri",!TESTING)}
 $("veMore").onclick=()=>$("viewClose").click(); $("veTest").onclick=()=>$("copyEdit").click(); $("veTop").onclick=()=>{window.scrollTo(0,0); focusTo($("vbTitle"))};
 new MutationObserver(()=>{try{paintViewEnd()}catch(e){}}).observe(document.body,{attributes:true,attributeFilter:["class"]});
 /* Leaving a view hides the editor straight away, so nothing on the way out can save the viewed build as the visitor's own. */

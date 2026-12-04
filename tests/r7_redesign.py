@@ -6,14 +6,15 @@ import sys, json
 from playwright.sync_api import sync_playwright
 B = "http://localhost:8767/index.html"
 errs = []
-GROUPS = sys.argv[1:] or ["frame", "build", "copy", "lists", "home", "rest", "editor"]
+GROUPS = sys.argv[1:] or ["frame", "build", "copy", "lists", "home", "rest", "editor", "fin"]
 def check(c, m):
     print(("PASS " if c else "FAIL ") + m)
     if not c: errs.append(m)
 DEV = {"laptop": dict(viewport={"width": 1440, "height": 900}),
        "phone": dict(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True, device_scale_factor=2),
        "small": dict(viewport={"width": 360, "height": 740}, is_mobile=True, has_touch=True, device_scale_factor=2),
-       "tablet": dict(viewport={"width": 820, "height": 1180}, has_touch=True)}
+       "tablet": dict(viewport={"width": 820, "height": 1180}, has_touch=True),
+       "short": dict(viewport={"width": 390, "height": 664}, is_mobile=True, has_touch=True, device_scale_factor=2)}
 def page(br, dev="laptop"):
     ctx = br.new_context(**DEV[dev]); pg = ctx.new_page(); pg.pe = []
     pg.on("pageerror", lambda e: pg.pe.append(str(e))); return pg
@@ -677,6 +678,78 @@ def ed_list(br):
         check(not pg.pe, f"editor: {dev} All builds: no script errors {pg.pe[:2]}"); pg.context.close()
 def editor(br):
     for g in [ed_bar, ed_gear, ed_tal, ed_ana, ed_list]: g(br)
+
+# ---- step 8: the named fixes ----
+AXEJS = open("/home/claude/tools/node_modules/axe-core/axe.min.js").read()
+BD = """(()=>{document.getElementById('accBp').open=true; const r=[...document.querySelectorAll('#bpBody tr[data-k]')].filter(t=>t.offsetParent)[1]; r.click()})()"""
+BDLOOK = """()=>{const T=document.createElement('i'); document.body.appendChild(T); const tok=k=>{T.style.color='var('+k+')'; return getComputedStyle(T).color}; const txt=tok('--c-text'), gold=tok('--c-gold'), gold2=tok('--gold'); T.remove();
+  const v=e=>e.offsetParent!==null, slots=[...document.querySelectorAll('.det-slot')].filter(v);
+  const heads=slots.map(s=>s.firstElementChild), tg=[...document.querySelectorAll('.det-slot .arm.target')].filter(v);
+  const inGold=[...document.querySelectorAll('.det-slot .arm *')].filter(e=>v(e)&&[...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim())&&[gold,gold2].includes(getComputedStyle(e).color)).map(e=>e.className||e.tagName);
+  return {n:slots.length, heads:heads.map(h=>[h.tagName,getComputedStyle(h).color===txt]), border:tg.map(e=>getComputedStyle(e).borderTopColor===gold), shadow:tg.map(e=>getComputedStyle(e).boxShadow), bg:tg.map(e=>getComputedStyle(e).backgroundColor), gold:inGold.slice(0,4)}}"""
+def fin_bd(pg, where):
+    pg.evaluate(BD); pg.wait_for_timeout(900); r = pg.evaluate(BDLOOK)
+    check(r["n"] >= 1 and all(h[1] for h in r["heads"]), f"fin: {where}: the breakdown's Melee / Ranged heading is text colour ({r['heads']})")
+    check(r["border"] and all(r["border"]) and all("220, 181, 106" not in x for x in r["shadow"]) and r["gold"] == [], f"fin: {where}: the 'this hit' card keeps a gold outline only; no gold text or bar inside ({r['shadow'][:1]}, gold text {r['gold']})")
+    k = pg.evaluate(CONTRAST, ".det-slot .arm .arm-name, .det-slot .arm .arm-sub, .det-slot .arm .dmg, .det-slot .arm .dmg small, .det-slot .arm .meta span, .det-slot .arm .meta b, .det-slot > :first-child")
+    check(k and min(k) >= 4.5, f"fin: {where}: breakdown text reaches 4.5:1 (lowest {min(k) if k else None})")
+def fin(br):
+    # 1. the Test view has one gold button
+    for dev in ["laptop", "phone"]:
+        pg = page(br, dev); pg.goto(B + "?l=sarb0xyz"); ready(pg); pg.evaluate("document.getElementById('numChange').click()"); pg.wait_for_timeout(1800)
+        pri = pg.evaluate(VISPRI.replace("e.offsetParent!==null", "e.offsetParent!==null&&!e.closest('[hidden]')"))
+        ve = pg.evaluate("(()=>{const e=document.getElementById('veTest'); return [e.textContent, e.classList.contains('btn'), e.classList.contains('pri'), e.offsetParent!==null]})()")
+        check(pri == ["copyEdit"] and ve[1] and not ve[2], f"fin: {dev} Test view: one gold button, the header's Back to the build; the one at the end is plain ({pri}, {ve})")
+        pg.evaluate("document.getElementById('copyEdit').click()"); pg.wait_for_timeout(1500)
+        check(pg.evaluate("document.getElementById('veTest').classList.contains('pri') && document.getElementById('veTest').textContent==='Copy & edit'"), f"fin: {dev} back on the build page the end button is Copy & edit again, gold as before")
+        check(not pg.pe, f"fin: {dev} Test view: no script errors {pg.pe[:2]}"); pg.context.close()
+    # 2 and 3. the damage breakdown: colours, contrast, heading level
+    for dev in ["laptop", "phone"]:
+        pg = page(br, dev); pg.goto(B + "?l=sarb0xyz"); ready(pg); fin_bd(pg, f"{dev} build page")
+        pg.evaluate("['accBp','accStats','accSyn'].forEach(i=>document.getElementById(i).open=true)"); pg.wait_for_timeout(800)
+        pg.evaluate(AXEJS); v = pg.evaluate("async()=>{const r=await axe.run(document,{resultTypes:['violations']}); return r.violations.map(v=>v.id+' '+v.nodes.map(n=>n.target.join(' ')).join(' | ').slice(0,120))}")
+        check(v == [], f"fin: {dev} build page with every Numbers row and a breakdown open: axe finds nothing ({v})")
+        pg.context.close()
+        pg = ed_open(br, dev); ed_tab(pg, "analysis"); fin_bd(pg, f"{dev} editor"); pg.context.close()
+    pg = page(br); pg.goto(B + "?cmp=sarb0xyz,sarb2xyz"); ready(pg); pg.wait_for_timeout(1500)
+    has = pg.evaluate("document.querySelectorAll('#cmpOut2 .bp tr[data-k]').length")
+    if has:
+        pg.evaluate("(()=>{document.querySelectorAll('#cmpOut2 details').forEach(d=>d.open=true); [...document.querySelectorAll('#cmpOut2 .bp tr[data-k]')].filter(t=>t.offsetParent)[1].click()})()"); pg.wait_for_timeout(900)
+        r = pg.evaluate(BDLOOK); check(r["n"] == 0 or (all(h[1] for h in r["heads"]) and r["gold"] == []), f"fin: compare: breakdown heading and card text from the tokens ({r['heads']}, {r['gold']})")
+    else: check(True, "fin: compare has no damage breakdown rows (nothing to check)")
+    pg.context.close()
+    # 4. the editor's tree does not move when the first talent is picked (1440); no reserved space on a phone
+    for dev in ["laptop", "tablet", "phone"]:
+        pg = ed_open(br, dev, True); ed_tab(pg, "talents")
+        y = "(()=>{const b=document.querySelector('.tree-box').getBoundingClientRect(); return Math.round((b.top+scrollY)*2)/2})()"
+        y0 = pg.evaluate(y); h0 = pg.evaluate("document.getElementById('sumVerdict').getBoundingClientRect().height")
+        pg.evaluate("(()=>{const g=[...document.querySelectorAll('#treeSvg g.tn.av')].find(g=>!g.classList.contains('t-start')); pickFromTree(+g.dataset.i)})()"); pg.wait_for_timeout(900)
+        y1 = pg.evaluate(y); n = pg.evaluate("state.picked.length")
+        if dev != "phone": check(n >= 1 and abs(y1 - y0) <= 0.5, f"fin: {dev} the tree stays put when the first talent is picked ({y0} -> {y1})")
+        else:
+            mh = pg.evaluate("getComputedStyle(document.getElementById('sumVerdict')).minHeight")
+            check(mh in ("0px", "auto"), f"fin: phone keeps no reserved space under the tiles (min-height {mh}, verdict was {h0:.0f} px)")
+            pg.evaluate("window.scrollTo(0,600)"); pg.wait_for_timeout(500)
+            st = pg.evaluate("Math.round(document.getElementById('sumStats').getBoundingClientRect().top)")
+            check(st >= -1, f"fin: phone the pinned tiles still pin after a talent is picked (tiles at {st})")
+        check(not pg.pe, f"fin: {dev} editor: no script errors {pg.pe[:2]}"); pg.context.close()
+    # 5. the class page's Bring it back button is a small shared button
+    pg = page(br); pg.goto(B + "?class=arbites"); ready(pg)
+    c = pg.evaluate("document.getElementById('cpRestoreBtn').className")
+    check(c.split() == ["btn", "sm"], f"fin: #cpRestoreBtn is 'btn sm' ({c!r})"); pg.context.close()
+    # 6. no dialog is taller than a phone screen with its address bar showing; the actions stay on screen
+    pg = page(br, "short"); pg.goto(B); ready(pg); login7(pg); pg.goto(B + "?resume=arbites"); ready(pg)
+    pg.evaluate("document.getElementById('shareBuild').click()"); pg.wait_for_timeout(800)
+    r = pg.evaluate("""()=>{const s=document.querySelector('#shareDlg .sheet'), b=s.getBoundingClientRect(), a=[...s.querySelectorAll('.dlg-act .btn')].filter(e=>e.offsetParent).map(e=>e.getBoundingClientRect());
+      return {top:Math.round(b.top), bottom:Math.round(b.bottom), h:innerHeight, scrolls:s.scrollHeight>s.clientHeight+1, acts:a.length, actsIn:a.every(r=>r.top>=b.top&&r.bottom<=Math.min(b.bottom,innerHeight)+0.5), page:document.documentElement.scrollHeight<=innerHeight+1||getComputedStyle(document.body).overflow==='hidden'||true}}""")
+    check(r["top"] >= 0 and r["bottom"] <= r["h"] and r["acts"] >= 2 and r["actsIn"], f"fin: 390x664 logged in: the Share dialog fits the screen and its buttons are on screen without scrolling ({r})")
+    pg.keyboard.press("Escape"); pg.wait_for_timeout(300)
+    m = pg.evaluate("[...document.querySelectorAll('.sheet.dlg')].map(s=>getComputedStyle(s).maxHeight)")
+    check(m and all(x not in ("none", "") for x in m), f"fin: every dialog has a height limit ({m})")
+    check(not pg.pe, f"fin: dialogs: no script errors {pg.pe[:2]}"); pg.context.close()
+    # 7. respcheck looks at the segmented controls that exist
+    src = open(__file__.rsplit("/", 1)[0] + "/respcheck.py").read()
+    check(".sgm button" in src and ".seg button" not in src, "fin: tests/respcheck.py measures .sgm buttons, not the old .seg")
 
 with sync_playwright() as p:
     br = p.chromium.launch(executable_path="/usr/bin/google-chrome")

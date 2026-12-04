@@ -1693,7 +1693,7 @@ function calc(){normDiff();
    const M=SM&&withState(SM,()=>({b:enemyCalc(r,false),t:enemyCalc(r,true),tt:enemyTTK(r)})), R=SR&&withState(SR,()=>({b:enemyCalc(r,false),t:enemyCalc(r,true),tt:enemyTTK(r)}));
    const hp0=(M||R).t.hp;
    html+=`<tr data-k="${r.k}"${r.k===state.enemy?' class="sel"':""}><td class="en">${esc(r.n)}<small>${(z=>`${z.name} ${z.head?"head":"body"}${z.m!==1?` · takes ×${z.m}`:""}`)(zoneOf(r))}</small></td><td class="n col-hp">${Math.round(hp0).toLocaleString()}</td>${slotTd("m",M?bpCells(M.b,M.t,M.tt):'<td class="n sep" colspan="2">—</td>')}${slotTd("r",R?bpCells(R.b,R.t,R.tt):'<td class="n sep" colspan="2">—</td>')}</tr>`;
-   if(state.open&&r.k===state.enemy)html+=`<tr class="detail"><td colspan="6">${[["M",SM],["R",SR]].filter(x=>x[1]).map(([u,S])=>`<div class="det-slot"><h4>${u==="M"?"Melee":"Ranged"} · ${esc(wname(S))}</h4><div class="det-head" id="tgtName${u}"></div><div class="summary" id="summary${u}"></div><div class="out" id="out${u}"></div><div id="cleaveOut${u}"></div></div>`).join("")}</td></tr>`;
+   if(state.open&&r.k===state.enemy)html+=`<tr class="detail"><td colspan="6">${[["M",SM],["R",SR]].filter(x=>x[1]).map(([u,S])=>`<div class="det-slot"><p class="det-h">${u==="M"?"Melee":"Ranged"} · ${esc(wname(S))}</p><div class="det-head" id="tgtName${u}"></div><div class="summary" id="summary${u}"></div><div class="out" id="out${u}"></div><div id="cleaveOut${u}"></div></div>`).join("")}</td></tr>`;
   }
  }
  $("bpBody").innerHTML=html;

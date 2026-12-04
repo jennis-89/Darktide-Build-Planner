@@ -4,7 +4,7 @@
 :root{
   --c-bg:#0e1116;--c-surface:#141920;--c-raise:#1a2029;--c-line:#232b35;
   --c-text:#e7eaf0;--c-muted:#a3adbb;--c-faint:#8792a2;
-  --c-gold:#dcb56a;--c-gold-ink:#17130a;--c-red:#ff6f61;--c-amber:#e0a94a;--c-accent:#8fb4e0;
+  --c-gold:#dcb56a;--c-gold-ink:#17130a;--c-red:#ff6f61;--c-amber:#e0a94a;--c-good:#6fb57f;--c-accent:#8fb4e0;
   --f:'Barlow',system-ui,sans-serif;--t1:13px;--t2:15px;--t3:18px;--t4:24px;
   --k1:32px;--k2:40px;--k3:44px;--r1:4px;--r2:6px;--r3:999px;
   --col:1232px;--gut:24px;
@@ -21,7 +21,7 @@ body[data-cls=skitarii]{--c-accent:#e3776c}body[data-cls=novitiate]{--c-accent:#
   --ink:#ece6d8; --ink-2:#c4bfb2; --muted:#8b93a0; --faint:#5d6672;
   --gold:#d6ab4b; --won:#4fb87a; --lost:#e0644f;
   /* names the script uses */
-  --panel:var(--s1); --brass:var(--gold); --brass-soft:rgba(214,171,75,.14); --blood:var(--lost); --ok:var(--won);
+  --panel:var(--s1); --brass-soft:rgba(214,171,75,.14);
   --f-display:'Big Shoulders Display','Arial Narrow',sans-serif;
   --f-body:'Public Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
   --f-mono:var(--f-body);
@@ -2504,7 +2504,6 @@ body:not(.viewing) .skip-tree{font-family:var(--f)}
 #app .bl .bl-more>summary::before{margin-right:4px}
 #panel-talents .side h2{margin:0 0 4px!important}
 /* one token for "better": fewer hits, a better value (4.5:1 or more on --c-bg, --c-surface and --c-raise) */
-:root{--c-good:#6fb57f}
 /* Breakpoints table, restyled once for the editor, the build page and Build compare: text-colour group headings, Barlow, --c-good for fewer hits */
 table.bp{font-family:var(--f);font-variant-numeric:tabular-nums;color:var(--c-text)}
 table.bp th,table.bp td{font-family:var(--f)!important;border-bottom-color:var(--c-line)}
@@ -2638,3 +2637,15 @@ body.testing #panel-results section.best{margin-top:16px}
 #condSec .cond-slot.sgm button{min-height:var(--k3);padding:4px 12px}
 /* All builds: the class menu sits before the tags, as wide as its longest name */
 .lst-tools #cpCls{flex:0 0 auto;width:auto;min-width:0}
+
+/* ==== step 8: named fixes ==== */
+/* the damage breakdown inside a Breakpoints row: the Melee / Ranged heading (a plain line now: as an h4 it skipped a heading level) takes the text colour;
+   the "this hit" card is marked by its gold outline only, its text from the tokens */
+.det-slot>.det-h{margin:0 0 6px;font:600 14px/21px var(--f);letter-spacing:0;text-transform:none;font-style:normal;color:var(--c-text)}
+.det-slot .arm-sub{color:var(--c-muted)}
+.det-slot .arm.target{border-color:var(--c-gold);box-shadow:none}
+/* the editor's pinned bar keeps room for a two-line plain-words line and the "talents add" line (#tstDelta) before the first talent is picked, so the tree does not move (wider screens only) */
+@media (min-width:701px){body:not(.viewing) #sumbar .sum-verdict{min-height:3em}body:not(.viewing) #sumbar .sum-inner:has(>.tst-delta[hidden])::after{content:"";grid-column:1/-1;order:9;height:calc(var(--t1) * 1.5)}}
+/* no dialog outgrows the screen: the body scrolls inside it and the actions stay in view at its foot */
+.sheet.dlg{max-height:calc(100dvh - 32px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));overflow:auto}
+.sheet.dlg>.dlg-act{position:sticky;bottom:-22px;margin-bottom:-22px;padding:10px 0 22px;background:var(--c-surface)}

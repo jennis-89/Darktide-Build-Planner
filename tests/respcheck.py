@@ -21,7 +21,7 @@ with sync_playwright() as p:
               const nodes=[...document.querySelectorAll('#treeSvg g.tn')].slice(0,5).map(g=>Math.round(g.getBoundingClientRect().width));
               return {nameCut:n.scrollWidth>n.clientWidth+1,stickyPct:Math.round(sticky/innerHeight*100),btnH:btns,node:Math.min(...nodes),over:document.documentElement.scrollWidth-innerWidth}}""")
         if touch:
-            out["targets"]=pg.evaluate("""()=>[...document.querySelectorAll('#changeClass,#shareBuild,.tabs button,.seg button,.tree-zoom')].filter(e=>e.offsetParent).map(e=>Math.round(e.getBoundingClientRect().height)).reduce((a,b)=>Math.min(a,b),99)""")
+            out["targets"]=pg.evaluate("""()=>[...document.querySelectorAll('#changeClass,#shareBuild,.tabs button,.sgm button,.tree-zoom')].filter(e=>e.offsetParent).map(e=>Math.round(e.getBoundingClientRect().height)).reduce((a,b)=>Math.min(a,b),99)""")
         pg.click("#shareBuild"); pg.wait_for_timeout(400)
         out["dialogBtnsVisible"]=pg.evaluate("()=>{const b=document.getElementById('shMake').getBoundingClientRect();return b.bottom<=innerHeight&&b.top>=0}")
         print(f"{w}x{h}", out, errs)

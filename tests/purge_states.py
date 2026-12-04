@@ -61,7 +61,7 @@ def press(sel, wait=600):
     """a real tap on touch, a real click with a mouse"""
     def f(pg, dev):
         el = pg.locator(sel).first; el.scroll_into_view_if_needed()
-        (el.tap if dev != "laptop" else el.click)(); pg.wait_for_timeout(wait)
+        (el.tap if DEV[dev].get("has_touch") else el.click)(); pg.wait_for_timeout(wait)
     return f
 def hover(sel):
     def f(pg, dev): el = pg.locator(sel).first; el.scroll_into_view_if_needed(); el.hover(); pg.wait_for_timeout(400)
@@ -83,7 +83,7 @@ def tree_node(kind):
           const mid=g[Math.floor(g.length/2)]; if(!mid)return -1; mid.scrollIntoView({block:'center',inline:'center'}); return +mid.dataset.i}""", kind)
         if i < 0: raise RuntimeError("no talent of kind " + kind)
         pg.wait_for_timeout(300); sel = f'#treeSvg g.tn[data-i="{i}"]'
-        (pg.tap if dev != "laptop" else pg.hover)(sel); pg.wait_for_timeout(500)
+        (pg.tap if DEV[dev].get("has_touch") else pg.hover)(sel); pg.wait_for_timeout(500)
     return f
 def login(role="user", name="Tester", seed=True):
     def f(pg, dev):
@@ -211,6 +211,15 @@ PROBE = r"""(C)=>{const sh=[...document.styleSheets].find(s=>(s.href||'').includ
  const R=[]; const walk=(L,m)=>{for(const r of L){if(r instanceof CSSStyleRule)R.push([r,m]); else if(r instanceof CSSMediaRule)walk(r.cssRules,m.concat(r.media.mediaText)); else if(r instanceof CSSSupportsRule)walk(r.cssRules,m.concat('@supports'))}}; walk(sh.cssRules,[]);
  const split=t=>{const o=[]; let d=0,c=''; for(const ch of t){if(ch==='('||ch==='[')d++; if(ch===')'||ch===']')d--; if(ch===','&&!d){o.push(c);c=''}else c+=ch} o.push(c); return o.map(x=>x.trim())};
  const out={n:R.length, eff:[], unk:[], seen:[]};
+ if(C.length&&C[0][1]==='group'){ /* disable every listed rule at once; flag each rule whose own properties change on its own elements */
+  const L=[]; for(const [i] of C){const x=R[i]; if(!x){out.unk.push(i);continue} const [r,m]=x; if(m.some(q=>q==='@supports'||!matchMedia(q).matches))continue;
+   const pairs=[]; let unk=false; for(const s of split(r.selectorText)){let base=s, ps=null; const pe=s.match(/::?(before|after)\b/); if(pe){ps='::'+pe[1]; base=s.replace(/::?(before|after)\b/,'')}
+    if(/::|:(first-letter|first-line)\b/.test(base)||/^\s*\*\s*$/.test(base)||base.trim()===''){unk=true;break} try{document.querySelectorAll(base).forEach(e=>pairs.push([e,ps]))}catch(e){unk=true;break}}
+   if(unk){out.unk.push(i);continue} if(pairs.length){out.seen.push(i); L.push([i,r,pairs,[...r.style]])}}
+  const rd=([i,r,pairs,P])=>pairs.map(([e,p])=>{const cs=getComputedStyle(e,p); return P.map(k=>cs.getPropertyValue(k)).join('|')}).join('#');
+  const b=L.map(rd), keep=C.map(([i])=>R[i]?[R[i][0],R[i][0].style.cssText]:null);
+  keep.forEach(k=>{if(k)k[0].style.cssText=''}); const a=L.map(rd); keep.forEach(k=>{if(k)k[0].style.cssText=k[1]});
+  L.forEach((x,j)=>{if(a[j]!==b[j])out.eff.push(x[0])}); return out}
  for(const [i,mode] of C){const x=R[i]; if(!x){out.unk.push(i);continue} const [r,m]=x;
   if(m.some(q=>q==='@supports'||!matchMedia(q).matches))continue;
   const pairs=[]; let unk=false;
