@@ -2609,3 +2609,55 @@ html.deep .ft{display:none}
 .ft nav a:hover{color:var(--c-text)}
 .ft nav a:focus-visible{outline:2px solid var(--c-gold);outline-offset:0}
 @media (pointer:coarse),(max-width:700px){.ft nav a{min-height:var(--k3)}}
+/* ==== editor (step 6): editor bar, pinned tiles and tabs, Gear, Talents, Analysis, the Test view, the All builds class filter ==== */
+/* editor bar: the class, its two actions (Share build is the one gold button), difficulty and Cold / Flowing / Max, on the shared column */
+#topbar{background:var(--c-bg)!important;border-bottom:1px solid var(--c-line);font-family:var(--f);color:var(--c-text)}
+#topbar::after{opacity:.22;-webkit-mask-image:linear-gradient(90deg,transparent,#000 70%);mask-image:linear-gradient(90deg,transparent,#000 70%)}
+#topbar .mast{max-width:calc(var(--col) + 2*var(--gut))!important;margin:0 auto;padding:8px var(--gut)!important;gap:8px 16px;min-height:0}
+#topbar .mast .cls{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;font:400 var(--t1)/1.3 var(--f)!important;color:var(--c-text)}
+#topbar #clsName{display:inline-flex;align-items:center;min-height:var(--k2);font:600 var(--t3)/1.2 var(--f)!important;letter-spacing:0;text-transform:none;color:var(--c-text);margin-right:4px}
+#topbar #clsName::after{font:400 var(--t1) var(--f);color:var(--c-muted)}
+#topbar #clsName:hover{color:var(--c-accent)}
+#topbar #clsName:focus-visible{outline:2px solid var(--c-gold);outline-offset:2px}
+#topbar .btn{background:var(--c-bg)}
+#topbar .btn.pri{background:var(--c-gold)}
+#topbar .hdr-diff{display:inline-flex;align-items:center;gap:8px;font:400 var(--t1) var(--f);color:var(--c-muted)}
+#topbar .hdr-diff label{margin:0;font:400 var(--t1) var(--f);letter-spacing:0;text-transform:none;color:var(--c-muted)}
+#topbar .hdr-diff .term{color:var(--c-muted);text-decoration:underline;text-decoration-color:var(--c-faint);text-underline-offset:3px}
+#topbar #diff.fld{width:auto;padding-right:28px;font:400 var(--t1) var(--f)}
+#topbar #combat.sgm{background:var(--c-bg)}
+#topbar #combat.sgm button{min-height:var(--k1)}
+#topbar .ed-copy{color:var(--c-muted)}
+#shareMsg{font-family:var(--f)!important;color:var(--c-muted)!important}
+/* pinned bar: the build's weapons, then three number tiles and the tabs */
+body:not(.viewing) #sumbar,body.testing #sumbar{background:var(--c-bg)!important;border-bottom:1px solid var(--c-line);box-shadow:none;font-family:var(--f);color:var(--c-text)}
+#sumbar .sum-inner{max-width:calc(var(--col) + 2*var(--gut));padding:8px var(--gut)!important;gap:8px 24px}
+#sumbar .sum-build b{font:600 var(--t2)/1.3 var(--f)!important;letter-spacing:0;color:var(--c-text)}
+#sumbar .sum-build span{font:400 var(--t1)/1.3 var(--f);color:var(--c-muted)}
+#sumbar .sum-stats{gap:1px;border:1px solid var(--c-line);border-radius:var(--r2);background:var(--c-line);overflow:hidden}
+#sumbar .sum-stats .st{background:var(--c-surface)!important;box-shadow:none!important;border:0;font-family:var(--f)}
+#sumbar .sum-stats .st small{font:400 var(--t1)/1.3 var(--f);color:var(--c-muted)}
+#sumbar .sum-stats .st b{font:600 var(--t3)/1.2 var(--f)!important;letter-spacing:0;color:var(--c-text)!important}
+#sumbar .sum-stats .st b i{font-style:normal;font-weight:400;color:var(--c-muted)}
+#sumbar .sum-stats .st em{font:400 var(--t1)/1.3 var(--f);color:var(--c-muted)}
+#sumbar .sum-stats .term{color:inherit;text-decoration:underline;text-decoration-color:var(--c-faint);text-underline-offset:3px}
+#sumbar .sum-verdict,#sumbar .tst-delta{font:400 var(--t1)/1.5 var(--f);color:var(--c-muted)}
+#sumbar .sum-verdict b,#sumbar .sum-verdict .vd-main{color:var(--c-text);font-weight:600}
+#sumbar .sum-verdict .term{color:var(--c-muted);text-decoration-color:var(--c-faint)}
+/* the open tab is marked like the top bar's current link: text colour and a gold line, no filled block */
+#sumbar .tabs{gap:4px;padding:0;border:0;border-radius:0;background:none;-webkit-mask-image:none;mask-image:none}
+#sumbar .tabs button{min-height:var(--k2);padding:0 12px;border:0;border-radius:0;background:none!important;box-shadow:none;color:var(--c-muted);font:600 var(--t2)/1 var(--f);letter-spacing:0;text-transform:none}
+#sumbar .tabs button:hover{color:var(--c-text)}
+#sumbar .tabs button.on{color:var(--c-text);box-shadow:inset 0 -2px 0 var(--c-gold)}
+#sumbar .tabs button.on::after{content:none}
+#sumbar .tabs button:focus-visible{outline:2px solid var(--c-gold);outline-offset:-2px}
+@media (pointer:coarse),(max-width:700px){
+  #topbar #clsName,#topbar #combat.sgm button,#sumbar .tabs button{min-height:var(--k3)}
+  #topbar #diff.fld{height:var(--k3);min-height:var(--k3);font-size:16px}
+}
+@media (max-width:700px){
+  #topbar .mast .cls{gap:8px}
+  #sumbar .tabs{display:flex}
+  #sumbar .tabs button{flex:1 1 0}
+  #sumbar .sum-stats .st{padding:6px 10px}
+}

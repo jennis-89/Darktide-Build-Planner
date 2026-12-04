@@ -1,11 +1,12 @@
 # Page redesign (Dec 2026). Run a static server on :8767 from the repo root first.
 #   python3 tests/r7_redesign.py [group ...]     groups: frame build copy lists home rest
 #   rest runs rest_acct rest_cmp rest_mod rest_dlg rest_static; each can also be run alone
+#   editor (step 6) runs ed_bar ed_gear ed_tal ed_ana ed_list; each can also be run alone
 import sys, json
 from playwright.sync_api import sync_playwright
 B = "http://localhost:8767/index.html"
 errs = []
-GROUPS = sys.argv[1:] or ["frame", "build", "copy", "lists", "home", "rest"]
+GROUPS = sys.argv[1:] or ["frame", "build", "copy", "lists", "home", "rest", "editor"]
 def check(c, m):
     print(("PASS " if c else "FAIL ") + m)
     if not c: errs.append(m)
@@ -264,7 +265,7 @@ LOOK = """([root,edge])=>{const R=document.querySelector(root), vis=e=>{if(!e)re
   const all=[...R.querySelectorAll('*'),...document.querySelectorAll('#tb *')].filter(e=>!sr(e));
   const texty=all.filter(e=>vis(e)&&[...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim()));
   const touch=matchMedia('(pointer:coarse)').matches||innerWidth<=700;
-  const ctl=[...R.querySelectorAll('button,select,input,a.btn')].filter(e=>vis(e)&&!sr(e)&&!['checkbox','radio','range','hidden'].includes(e.type));
+  const ctl=[...R.querySelectorAll('button,select,input,a.btn')].filter(e=>vis(e)&&!sr(e)&&!['checkbox','radio','range','hidden'].includes(e.type)&&!e.classList.contains('term'));   /* .term: an underlined word inside a sentence; its touch area is widened by ::after */
   const badH=ctl.map(e=>[Math.round(e.getBoundingClientRect().height*2)/2,nm(e)+(e.textContent||'').trim().slice(0,18)]).filter(([h])=>touch?h<43.5:![32,40,44].includes(Math.round(h)));
   const scrolly=e=>{for(let p=e.parentElement;p&&p!==document.body;p=p.parentElement){const o=getComputedStyle(p).overflowX; if(o==='auto'||o==='scroll')return true} return false};
   const clip=texty.filter(e=>!scrolly(e)).filter(e=>{const r=e.getBoundingClientRect(); return r.left<-1||r.right>innerWidth+1}).map(nm);
@@ -423,6 +424,258 @@ def rest_static(br):
 
 def rest(br):
     for g in [rest_acct, rest_cmp, rest_mod, rest_dlg, rest_static]: g(br)
+
+# ---- step 6: the editor, the Test view, and the class filter on All builds ----
+NUMS = json.load(open(__file__.rsplit("/", 1)[0] + "/r7_editor_numbers.json"))["laptop"]
+NUMJS = """()=>{const T=id=>{const e=document.getElementById(id); return e?e.textContent.replace(/\\s+/g,' ').trim():null};
+ return {tiles:T('sumStats'), verdict:T('sumVerdict'), bp:T('bpBody'), stat:T('statOut'), ehp:T('ehpOut'), L:JSON.stringify(window.LAST_SUM), numBp:T('numBp'), numStats:T('numStats')}}"""
+def ed_open(br, dev, empty=False):
+    pg = page(br, dev)
+    if empty: pg.goto(B + "?resume=arbites"); ready(pg)
+    else: pg.goto(B + "?l=sarb0xyz"); ready(pg); pg.evaluate("document.getElementById('copyEdit').click()"); pg.wait_for_timeout(1500)
+    return pg
+def ed_tab(pg, t): pg.evaluate("document.getElementById('tab-%s').click()" % t); pg.wait_for_timeout(700)
+def ed_nums(pg, dev, where):
+    """the copied sample build shows the figures recorded before step 6 (tiles, Breakpoints, Survivability)"""
+    ed_tab(pg, "analysis"); pg.evaluate("['accBp','accStats','accSyn'].forEach(i=>document.getElementById(i).open=true)"); pg.wait_for_timeout(1200)
+    r = pg.evaluate(NUMJS); bad = [k for k in NUMS if r.get(k) != NUMS[k]]
+    check(bad == [], f"editor: {dev} {where}: the copied sample build's numbers equal the ones recorded before the change (differ: {bad} {[(r.get(k) or '')[:80] for k in bad]})")
+    pg.evaluate("['accStats','accSyn'].forEach(i=>document.getElementById(i).open=false)")
+VISPRI = "[...document.querySelectorAll('.btn.pri')].filter(e=>e.offsetParent!==null&&e.getBoundingClientRect().width>0).map(e=>e.id||e.textContent.trim())"
+GOLD = "220, 181, 106"
+def ed_bar(br):
+    for dev in ["phone", "tablet", "laptop"]:
+        pg = ed_open(br, dev)
+        for t in ["talents", "gear", "analysis"]:
+            ed_tab(pg, t)
+            look(pg, dev, f"editor bar ({t})", "#topbar", "#clsName", frame=False)
+            look(pg, dev, f"pinned bar ({t})", "#sumbar", "#sumbar .sum-build", frame=False)
+            pri = pg.evaluate(VISPRI); check(pri == ["shareBuild"], f"editor: {dev} {t}: Share build is the one gold button ({pri})")
+        r = pg.evaluate("""()=>{const C=(s,c)=>{const e=document.querySelector(s); return !!e&&e.classList.contains(c)}, on=document.querySelector('.tabs [aria-selected=true]'), s=getComputedStyle(on), off=getComputedStyle(document.querySelector('.tabs [aria-selected=false]'));
+          return {btn:C('#changeClass','btn')&&C('#shareBuild','btn'), diff:C('#diff','fld'), sgm:C('#combat','sgm'), cls:document.getElementById('clsName').tagName,
+           tabBg:s.backgroundColor, tabSh:s.boxShadow, tabCol:s.color, offCol:off.color, txt:getComputedStyle(document.body).getPropertyValue('--c-text')}}""")
+        check(r["btn"] and r["diff"] and r["sgm"] and r["cls"] == "BUTTON", f"editor: {dev} bar uses the shared button, field and segmented control ({r})")
+        check(r["tabBg"] in ("rgba(0, 0, 0, 0)", "transparent") and GOLD in r["tabSh"] and r["tabCol"] != r["offCol"], f"editor: {dev} the open tab is marked by text colour and a gold line, not a filled block ({r['tabBg']}, {r['tabSh']})")
+        # the bar pins without anything jumping
+        ed_tab(pg, "talents")
+        a = pg.evaluate("(()=>{const y=e=>Math.round(document.querySelector(e).getBoundingClientRect().top+scrollY); return [y('#panel-talents'), y('.tree-box')]})()")
+        pg.evaluate("window.scrollTo(0,600)"); pg.wait_for_timeout(500)
+        b = pg.evaluate("(()=>{const y=e=>Math.round(document.querySelector(e).getBoundingClientRect().top+scrollY), st=document.getElementById('sumStats').getBoundingClientRect(), tb=document.querySelector('.tabs').getBoundingClientRect(); return {pos:[y('#panel-talents'), y('.tree-box')], st:[Math.round(st.top),Math.round(st.bottom)], tabs:Math.round(tb.bottom)}})()")
+        check(a == b["pos"] and b["st"][0] >= -1 and b["tabs"] <= (260 if dev != "laptop" else 400), f"editor: {dev} the tiles and tabs stay pinned and nothing moves when they pin ({a} -> {b})")
+        if dev == "phone":
+            h = pg.evaluate("Math.round(document.getElementById('tb').getBoundingClientRect().height)")
+            check(h == 85, f"editor: phone top bar is still 85 px ({h})")
+        pg.evaluate("window.scrollTo(0,0)")
+        if dev == "laptop": ed_nums(pg, dev, "group 1")
+        check(not pg.pe, f"editor: {dev} bar: no script errors {pg.pe[:2]}"); pg.context.close()
+
+# effective contrast of an element's text: its colour (with the opacity of every ancestor) over the first solid background behind it
+CONTRAST = """(sel)=>{const P=c=>{const m=c.match(/[\\d.]+/g).map(Number); return {r:m[0],g:m[1],b:m[2],a:m.length>3?m[3]:1}};
+ const mix=(f,b)=>({r:f.r*f.a+b.r*(1-f.a),g:f.g*f.a+b.g*(1-f.a),b:f.b*f.a+b.b*(1-f.a),a:1});
+ const L=c=>{const f=v=>{v/=255; return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)}; return .2126*f(c.r)+.7152*f(c.g)+.0722*f(c.b)};
+ return [...document.querySelectorAll(sel)].filter(e=>e.offsetParent!==null).map(e=>{let op=1, bgs=[]; for(let p=e;p;p=p.parentElement){const s=getComputedStyle(p); op*=+s.opacity; const b=P(s.backgroundColor); if(b.a>0)bgs.push(b)}
+  let bg={r:14,g:17,b:22,a:1}; for(const b of bgs.reverse())bg=mix(b,bg); const fg=P(getComputedStyle(e).color); fg.a*=op; const t=mix(fg,bg);
+  const l1=L(t), l2=L(bg); return Math.round((Math.max(l1,l2)+.05)/(Math.min(l1,l2)+.05)*100)/100})}"""
+# a bordered box inside another bordered box, within a root (controls and small pills do not count)
+BOXES = """(root)=>{const R=document.querySelector(root); const ctl='button,select,input,textarea,label,img,svg,table,th,td,tr,.sgm,.btn,.fld,.dlg-tag,.cs-tag,.tag,.pchip,.bl-kind,.chip,.gpick-i,.term,code,summary,i,b,small,span';
+ const boxed=e=>{const s=getComputedStyle(e); return e.offsetParent!==null&&!e.matches(ctl)&&['Top','Right','Bottom','Left'].every(k=>parseFloat(s['border'+k+'Width'])>0&&s['border'+k+'Style']!=='none')};
+ const all=[...R.querySelectorAll('*')].filter(boxed); return all.filter(e=>{for(let p=e.parentElement;p&&p!==R.parentElement;p=p.parentElement)if(boxed(p))return true; return false}).map(e=>e.tagName.toLowerCase()+'.'+String(e.className).split(' ')[0]+'#'+e.id).slice(0,6)}"""
+def ed_gear(br):
+    for dev in ["phone", "tablet", "laptop"]:
+        for empty in [False, True]:
+            pg = ed_open(br, dev, empty); ed_tab(pg, "gear"); nm = "empty build" if empty else "copied build"
+            look(pg, dev, f"editor Gear ({nm})", "#panel-gear", "#gCards .wrow", frame=False)
+            look(pg, dev, f"editor Curios ({nm})", "#panel-curios", frame=False)
+            bx = pg.evaluate(BOXES, "#panel-gear") + pg.evaluate(BOXES, "#panel-curios")
+            check(bx == [], f"editor: {dev} {nm}: Gear has no box inside a box ({bx})")
+            pg.context.close()
+        pg = ed_open(br, dev); ed_tab(pg, "gear")
+        r = pg.evaluate("({rows:document.querySelectorAll('#gCards .wrow').length, cards:document.querySelectorAll('#gCards .gcard').length, ranges:[...document.querySelectorAll('#gCards input[type=range]')].filter(e=>e.offsetParent!==null).length, editing:[...document.querySelectorAll('#gCards .wr-slot')].filter(e=>/editing/i.test(e.textContent)).length, pri:%s})" % VISPRI)
+        check(r["rows"] == 2 and r["cards"] == 0 and r["ranges"] == 0, f"editor: {dev} weapons are two rows like the build page, sliders closed ({r})")
+        check(r["editing"] == 1 and r["pri"] == ["shareBuild"], f"editor: {dev} one row says it is the weapon being edited; still one gold button ({r})")
+        tiles0 = pg.inner_text("#sumStats")
+        # Change weapon opens the picker; picking another weapon changes the row and the tiles
+        pg.click('#gCards .wrow[data-sl=melee] [data-pickw]'); pg.wait_for_timeout(500)
+        check(pg.is_visible("#gpick"), f"editor: {dev} Change weapon opens the picker")
+        look(pg, dev, "weapon picker", "#gpick .gpick", frame=False)
+        if dev != "tablet":
+            pg.fill("#gpick input", "chain") if pg.query_selector("#gpick input") else None
+        name0 = pg.inner_text('#gCards .wrow[data-sl=melee] .wr-name')
+        pg.evaluate("(()=>{const b=[...document.querySelectorAll('#gpick .gpick-i')].find(x=>x.offsetParent!==null&&!x.classList.contains('cur')); b.click()})()"); pg.wait_for_timeout(1500)
+        name1 = pg.inner_text('#gCards .wrow[data-sl=melee] .wr-name'); tiles1 = pg.inner_text("#sumStats")
+        check(name1 != name0 and tiles1 != tiles0, f"editor: {dev} picking a weapon changes the row and the tiles ({name0!r} -> {name1!r})")
+        # Edit stats opens the sliders in place; moving one changes the figure and the tiles; it stays open
+        btn = '#gCards .wrow[data-sl=melee] [data-edstats]'
+        check(pg.get_attribute(btn, "aria-expanded") == "false", f"editor: {dev} Edit stats starts closed")
+        pg.click(btn); pg.wait_for_timeout(300)
+        s = pg.evaluate("""()=>{const R=[...document.querySelectorAll('#gCards .wrow[data-sl=melee] input[type=range]')].filter(e=>e.offsetParent!==null);
+          return {n:R.length, first:R[0]&&R[0].dataset.stat, labelled:R.every(r=>{const l=r.closest('label')||document.querySelector('label[for="'+r.id+'"]'); return !!l&&l.textContent.includes(r.dataset.stat)}), lim:R.every(r=>r.min==='0'&&r.max==='80'), exp:document.querySelector('#gCards .wrow[data-sl=melee] [data-edstats]').getAttribute('aria-expanded')}}""")
+        check(s["n"] >= 4 and s["first"] == "Damage" and s["labelled"] and s["lim"] and s["exp"] == "true", f"editor: {dev} Edit stats opens labelled sliders, Damage first ({s})")
+        look(pg, dev, "open stat sliders", "#gCards", frame=False)
+        t2 = pg.inner_text("#sumStats"); f2 = pg.inner_text('#gCards .wrow[data-sl=melee] .wr-stats')
+        pg.evaluate("(()=>{const r=document.querySelector('#gCards .wrow[data-sl=melee] input[data-stat=Damage]'); r.value=10; r.dispatchEvent(new Event('input',{bubbles:true})); r.dispatchEvent(new Event('change',{bubbles:true}))})()"); pg.wait_for_timeout(1500)
+        t3 = pg.inner_text("#sumStats"); f3 = pg.inner_text('#gCards .wrow[data-sl=melee] .wr-stats')
+        still = pg.evaluate("[...document.querySelectorAll('#gCards .wrow[data-sl=melee] input[type=range]')].filter(e=>e.offsetParent!==null).length")
+        check(t3 != t2 and f3 != f2 and "10" in f3 and still >= 4, f"editor: {dev} moving a slider changes the figure and the tiles, and the sliders stay open ({f3[:50]!r})")
+        pg.click(btn); pg.wait_for_timeout(200)
+        check(pg.evaluate("[...document.querySelectorAll('#gCards input[type=range]')].filter(e=>e.offsetParent!==null).length") == 0, f"editor: {dev} Edit stats closes them again")
+        # blessings and perks
+        b0 = pg.inner_text('#gCards .wrow[data-sl=melee] [data-bless="0"]')
+        pg.click('#gCards .wrow[data-sl=melee] [data-bless="0"]'); pg.wait_for_timeout(400)
+        pg.evaluate("(()=>{const b=[...document.querySelectorAll('#gpick .gpick-i')].filter(x=>!x.classList.contains('cur')&&x.querySelector('img')); b[0].click()})()"); pg.wait_for_timeout(900)
+        b1 = pg.inner_text('#gCards .wrow[data-sl=melee] [data-bless="0"]')
+        check(b1 != b0, f"editor: {dev} a blessing can be changed ({b0[:30]!r} -> {b1[:30]!r})")
+        p0 = pg.inner_text('#gCards .wrow[data-sl=melee] [data-perk="0"]')
+        pg.click('#gCards .wrow[data-sl=melee] [data-perk="0"]'); pg.wait_for_timeout(400)
+        pg.evaluate("(()=>{const b=[...document.querySelectorAll('#gpick .gpick-i')].filter(x=>!x.classList.contains('cur')); b[2].click()})()"); pg.wait_for_timeout(900)
+        p1 = pg.inner_text('#gCards .wrow[data-sl=melee] [data-perk="0"]')
+        check(p1 != p0, f"editor: {dev} a perk can be changed ({p0[:30]!r} -> {p1[:30]!r})")
+        # curios: three lines of menus; the tiles follow
+        c = pg.evaluate("({lines:document.querySelectorAll('#curSlots .cur-line').length, sel:[...document.querySelectorAll('#curSlots select')].every(s=>s.classList.contains('fld')), n:document.querySelectorAll('#curSlots select').length})")
+        check(c["lines"] == 3 and c["sel"] and c["n"] == 12, f"editor: {dev} curios are three lines of shared menus ({c})")
+        t4 = pg.inner_text("#sumStats"); pg.select_option('#curSlots [data-cb="0"]', "health"); pg.wait_for_timeout(900)
+        check(pg.inner_text("#sumStats") != t4, f"editor: {dev} changing a curio changes the tiles")
+        pg.select_option('#curSlots [data-cp="0.0"]', index=1); pg.wait_for_timeout(500)
+        check(pg.evaluate("document.querySelector('#curSlots [data-cp=\"0.0\"]').value") != "", f"editor: {dev} a curio perk can be set")
+        # the buff cards: the dimmed ones still read
+        ed_tab(pg, "talents")
+        k = pg.evaluate(CONTRAST, "#tActive .bl.na .cs-tag, #tActive .bl.na .bl-kind, #tActive .bl.na .bl-name, #tActive .bl.na .bl-txt, #blessings .bl.na .cs-tag")
+        check(len(k) > 0 and min(k) >= 4.5, f"editor: {dev} text on dimmed 'does not apply' buff cards is at least 4.5:1 ({sorted(k)[:4]})")
+        check(not pg.pe, f"editor: {dev} Gear: no script errors {pg.pe[:2]}"); pg.context.close()
+    pg = ed_open(br, "laptop"); ed_nums(pg, "laptop", "group 2"); pg.context.close()
+
+TIP = """()=>{const t=document.getElementById('nodeTip'); return {hidden:t.hidden, i:t.dataset.i?+t.dataset.i:null, txt:t.innerText, n:state.picked.length,
+  sheet:document.body.classList.contains('node-sheet'), side:(()=>{const s=document.getElementById('nodeSec'); return !!s&&s.offsetParent!==null&&s.getBoundingClientRect().height>0})()}}"""
+def ed_av(pg, skip=None):
+    return pg.evaluate("""(skip)=>{const gs=[...document.querySelectorAll('#treeSvg g.tn.av')].filter(g=>+g.dataset.i!==skip); const ok=g=>{const r=g.getBoundingClientRect(); return r.top>140&&r.bottom<innerHeight-40&&r.left>=0&&r.right<=innerWidth};
+      let g=gs.find(ok); if(!g&&gs[0]){gs[0].scrollIntoView({block:'center',inline:'center'}); g=gs[0]} return g?+g.dataset.i:-1}""", skip)
+def ed_tal(br):
+    for dev in ["phone", "tablet", "laptop"]:
+        for empty in [True, False]:
+            pg = ed_open(br, dev, empty); ed_tab(pg, "talents"); nm = "empty build" if empty else "copied build"
+            look(pg, dev, f"editor Talents ({nm})", "#panel-talents", frame=False)
+            r = pg.evaluate(TIP); check(not r["side"], f"editor: {dev} {nm}: no Selected node panel")
+            pg.context.close()
+        pg = ed_open(br, dev, True); ed_tab(pg, "talents")
+        touch = dev != "laptop"
+        if touch:
+            m = pg.evaluate("Math.min(...[...document.querySelectorAll('#treeSvg g.tn')].map(g=>{const r=g.getBoundingClientRect(); return Math.min(r.width,r.height)}))")
+            check(m >= 43.5, f"editor: {dev} talents are at least 44 px where they are picked ({m:.1f})")
+        i = ed_av(pg); pg.wait_for_timeout(300); g = f'#treeSvg g.tn[data-i="{i}"]'
+        n0 = pg.evaluate("state.picked.length")
+        if touch:
+            pg.tap(g); pg.wait_for_timeout(300); r = pg.evaluate(TIP)
+            check(not r["hidden"] and r["i"] == i and r["n"] == n0 and "tap to pick" in r["txt"] and not r["sheet"] and not r["side"], f"editor: {dev} first tap shows the talent's box and picks nothing ({r['txt'][:70]!r}, {r['n']} picked)")
+            j = ed_av(pg, i); pg.tap(f'#treeSvg g.tn[data-i="{j}"]'); pg.wait_for_timeout(300); r = pg.evaluate(TIP)
+            check(not r["hidden"] and r["i"] == j and r["n"] == n0, f"editor: {dev} a tap on another talent moves the box and picks nothing ({i} -> {r['i']})")
+            pg.tap(f'#treeSvg g.tn[data-i="{j}"]'); pg.wait_for_timeout(400); r = pg.evaluate(TIP)
+            check(r["n"] == n0 + 1 and not r["hidden"] and r["i"] == j and "tap to remove" in r["txt"], f"editor: {dev} a second tap on the same talent picks it; the box says so ({r['txt'][-40:]!r})")
+            pg.tap(f'#treeSvg g.tn[data-i="{j}"]'); pg.wait_for_timeout(400)
+            check(pg.evaluate("state.picked.length") == n0, f"editor: {dev} another tap removes it again")
+            lk = pg.evaluate("(()=>{const g=[...document.querySelectorAll('#treeSvg g.tn.lk')].find(g=>{const r=g.getBoundingClientRect(); return r.top>140&&r.bottom<innerHeight-40&&r.left>=0&&r.right<=innerWidth}); return g?+g.dataset.i:-1})()")
+            if lk >= 0:
+                pg.tap(f'#treeSvg g.tn[data-i="{lk}"]'); pg.wait_for_timeout(250); pg.tap(f'#treeSvg g.tn[data-i="{lk}"]'); pg.wait_for_timeout(300); r = pg.evaluate(TIP)
+                check(r["n"] == n0 and not r["hidden"] and ("first" in r["txt"] or "Locked" in r["txt"] or "points" in r["txt"]), f"editor: {dev} a locked talent says why ({r['txt'][-60:]!r})")
+            pg.tap("#tab-gear"); pg.wait_for_timeout(300); check(pg.evaluate("document.getElementById('nodeTip').hidden"), f"editor: {dev} a tap elsewhere hides the box")
+        else:
+            pg.hover(g); pg.wait_for_timeout(250); r = pg.evaluate(TIP)
+            check(not r["hidden"] and r["i"] == i and r["n"] == n0 and "pick" in r["txt"], f"editor: laptop hover shows the box ({r['txt'][:70]!r})")
+            pg.click(g); pg.wait_for_timeout(400); r = pg.evaluate(TIP)
+            check(r["n"] == n0 + 1 and not r["hidden"] and "remove" in r["txt"], f"editor: laptop one click picks ({r['txt'][-40:]!r})")
+            pg.click(g); pg.wait_for_timeout(400); check(pg.evaluate("state.picked.length") == n0, "editor: laptop a second click removes it")
+            j = ed_av(pg); pg.focus(f'#treeSvg g.tn[data-i="{j}"]'); pg.wait_for_timeout(250); r = pg.evaluate(TIP)
+            check(not r["hidden"] and r["i"] == j, "editor: laptop keyboard focus shows the box")
+            pg.keyboard.press("Enter"); pg.wait_for_timeout(400); r = pg.evaluate(TIP)
+            check(r["n"] == n0 + 1 and pg.evaluate("document.activeElement.dataset.i") == str(j), f"editor: laptop Enter picks and focus stays on the talent")
+            pg.keyboard.press("Escape"); pg.wait_for_timeout(200)
+            check(pg.evaluate("document.getElementById('nodeTip').hidden") and pg.evaluate("document.activeElement.dataset.i") == str(j), "editor: laptop Escape hides the box and keeps focus on the talent")
+            pg.keyboard.press(" "); pg.wait_for_timeout(400); check(pg.evaluate("state.picked.length") == n0, "editor: laptop Space removes it")
+            # Larger tree / Fit tree, Clear tree
+            w0 = pg.evaluate("document.getElementById('treeSvg').getBoundingClientRect().width")
+            pg.click(".tree-zoom"); pg.wait_for_timeout(500)
+            w1 = pg.evaluate("document.getElementById('treeSvg').getBoundingClientRect().width"); col = pg.evaluate("document.querySelector('#panel-talents').getBoundingClientRect().width")
+            check(w1 > w0 * 1.2 and w1 <= 2 * w0 + 2 and w1 <= col + 2, f"editor: laptop Larger tree grows the tree within the page, up to twice ({w0:.0f} -> {w1:.0f}, page {col:.0f})")
+            pg.click(".tree-zoom"); pg.wait_for_timeout(400)
+            check(abs(pg.evaluate("document.getElementById('treeSvg').getBoundingClientRect().width") - w0) < 2, "editor: laptop Fit tree puts it back")
+        # the buff cards and the talent list
+        r = pg.evaluate("({tact:(()=>{const e=document.getElementById('tActive'); return !!e&&e.offsetParent!==null})(), list:(()=>{const L=document.getElementById('talList'), r=L.getBoundingClientRect(); return L.classList.contains('sr-only')&&r.width<=2})()})")
+        check(r["tact"] and r["list"], f"editor: {dev} the picked talents that change damage are still on the Talents tab; the by-name list stays off the screen ({r})")
+        pg.evaluate("document.querySelector('.tree-tools button, #treeTools button') && [...document.querySelectorAll('#treeTools button')].find(b=>/Clear/.test(b.textContent)).click()"); pg.wait_for_timeout(400)
+        check(pg.evaluate("state.picked.length") == 0, f"editor: {dev} Clear tree empties it")
+        check(not pg.pe, f"editor: {dev} Talents: no script errors {pg.pe[:2]}"); pg.context.close()
+    pg = ed_open(br, "laptop"); ed_nums(pg, "laptop", "group 3"); pg.context.close()
+
+def lum(h):
+    f = lambda v: v / 12.92 if v <= .03928 else ((v + .055) / 1.055) ** 2.4
+    r, g, b = [int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)]; return .2126 * f(r) + .7152 * f(g) + .0722 * f(b)
+def ratio(a, b): x, y = sorted([lum(a), lum(b)]); return (y + .05) / (x + .05)
+BPLOOK = """()=>{const v=getComputedStyle(document.body).getPropertyValue('--c-good').trim(), g=[...document.querySelectorAll('.bp tr.grp th, .bp tr.grp td, .bp .bp-slot')].filter(e=>e.offsetParent!==null).map(e=>getComputedStyle(e).color);
+  const t=document.createElement('i'); t.style.color='var(--c-text)'; document.body.appendChild(t); const txt=getComputedStyle(t).color; t.style.color='var(--c-good)'; const good=getComputedStyle(t).color; t.remove();
+  const gain=[...document.querySelectorAll('.bp td.gain, .bp td.gain b, .bp .gain')].filter(e=>e.offsetParent!==null).map(e=>getComputedStyle(e).color);
+  return {v, heads:[...new Set(g)], txt, good, gain:[...new Set(gain)], fonts:[...new Set([...document.querySelectorAll('.bp th,.bp td')].filter(e=>e.offsetParent!==null).map(e=>getComputedStyle(e).fontFamily.split(',')[0].replace(/["']/g,'')))]}}"""
+def ed_ana(br):
+    pg = page(br); pg.goto(B); ready(pg); v = pg.evaluate("getComputedStyle(document.body).getPropertyValue('--c-good').trim()")
+    bgs = pg.evaluate("['--c-bg','--c-surface'].map(k=>getComputedStyle(document.body).getPropertyValue(k).trim())"); pg.context.close()
+    check(v.startswith("#") and all(ratio(v, b) >= 4.5 for b in bgs), f"editor: --c-good ({v}) reaches 4.5:1 on --c-bg and --c-surface ({[round(ratio(v, b), 2) for b in bgs] if v.startswith('#') else ''})")
+    for dev in ["phone", "tablet", "laptop"]:
+        for empty in [True, False]:
+            pg = ed_open(br, dev, empty); ed_tab(pg, "analysis"); nm = "empty build" if empty else "copied build"
+            look(pg, dev, f"editor Analysis ({nm})", "#panel-results", frame=False)
+            pg.evaluate("['accBp','accStats','accSyn'].forEach(i=>document.getElementById(i).open=true)"); pg.wait_for_timeout(900)
+            look(pg, dev, f"editor Analysis open ({nm})", "#panel-results", frame=False)
+            bx = pg.evaluate(BOXES, "#panel-results"); check(bx == [], f"editor: {dev} {nm}: Analysis has no box inside a box ({bx})")
+            r = pg.evaluate(BPLOOK)
+            check(r["heads"] and all(h == r["txt"] for h in r["heads"]) and r["fonts"] == ["Barlow"], f"editor: {dev} {nm}: Breakpoints group headings are text colour, not gold ({r['heads']}, {r['fonts']})")
+            if not empty: check(r["gain"] and all(x == r["good"] for x in r["gain"]), f"editor: {dev} fewer-hits values use --c-good ({r['gain']})")
+            a = pg.evaluate("[...document.querySelectorAll('#panel-results details.acc')].filter(d=>d.offsetParent!==null).map(d=>{const s=getComputedStyle(d), m=getComputedStyle(d.querySelector('summary')); return [parseFloat(s.borderLeftWidth), m.fontWeight]})")
+            check(len(a) == 3 and all(x[0] == 0 and x[1] == "600" for x in a), f"editor: {dev} {nm}: Breakpoints, Stats and Synergies are rows like the build page ({a})")
+            t = pg.evaluate("document.getElementById('panel-results').innerText")
+            gone = [x for x in ['Effective health is the raw damage', 'Knocked-down health', 'while dodging / sliding', 'Other toughness talents', 'Max stamina, sprint and block costs'] if x in t]
+            check(gone == [], f"editor: {dev} {nm}: the lines removed on 4 Dec stay removed ({gone})")
+            check(not pg.pe, f"editor: {dev} Analysis: no script errors {pg.pe[:2]}"); pg.context.close()
+        # the Test view
+        pg = page(br, dev); pg.goto(B + "?l=sarb0xyz"); ready(pg); pg.evaluate("document.getElementById('numChange').click()"); pg.wait_for_timeout(1800)
+        look(pg, dev, "Test view", "#condSec", "#condSec", frame=False)
+        look(pg, dev, "Test view tiles", "#sumbar", frame=False)
+        look(pg, dev, "Test view numbers", "#panel-results", frame=False)
+        r = pg.evaluate("({ro:document.querySelectorAll('#gCards input,#gCards button,#gCards select,#curSlots select').length, testing:document.body.classList.contains('testing'), bx:(%s)('#condSec'), btn:[...document.querySelectorAll('#condSec button')].filter(b=>b.offsetParent!==null&&!b.closest('.sgm')&&!b.classList.contains('term')&&!b.closest('.gpick')).every(b=>b.classList.contains('btn')||b.closest('.bl,.tcard,.cond-ctl')), pri:%s})" % (BOXES, VISPRI))
+        check(r["testing"] and r["ro"] == 0, f"editor: {dev} Test view keeps the build read-only ({r['ro']} controls on weapons and curios)")
+        check(r["bx"] == [] and r["btn"], f"editor: {dev} Test view panel: shared buttons, no box inside a box ({r['bx']})")
+        check(len(r["pri"]) <= 1, f"editor: {dev} Test view has at most one gold button ({r['pri']})")
+        check(not pg.pe, f"editor: {dev} Test view: no script errors {pg.pe[:2]}"); pg.context.close()
+    # the same table on the build page and on compare
+    for path in ["?l=sarb0xyz", "?cmp=sarb0xyz,sarb2xyz"]:
+        pg = page(br); pg.goto(B + path); ready(pg); pg.wait_for_timeout(1500); pg.evaluate("document.getElementById('accBp')&&(document.getElementById('accBp').open=true)"); pg.wait_for_timeout(500)
+        r = pg.evaluate(BPLOOK); check(r["heads"] and all(h == r["txt"] for h in r["heads"]) and r["gain"] and all(x == r["good"] for x in r["gain"]), f"editor: {path}: Breakpoints headings text colour, fewer hits in --c-good ({r['heads']}, {r['gain']})")
+        if "cmp" in path:
+            w = pg.evaluate("[...new Set([...document.querySelectorAll('.cx-tbl td.win')].map(e=>getComputedStyle(e).color))]")
+            check(w == [] or w == [r["good"]], f"editor: compare 'better' cells use --c-good ({w})")
+            s = pg.evaluate("document.getElementById('cmpOut2').innerText"); check("Green" in s or "green" in s, "editor: compare still names the colour, and it is green")
+        check(not pg.pe, f"editor: {path}: no script errors {pg.pe[:2]}"); pg.context.close()
+    pg = ed_open(br, "laptop"); ed_nums(pg, "laptop", "group 4"); pg.context.close()
+def ed_list(br):
+    for dev in ["phone", "tablet", "laptop"]:
+        pg = page(br, dev); pg.goto(B + "?builds"); ready(pg); pg.wait_for_timeout(1000)
+        look(pg, dev, "All builds with the class filter", "#clsPage", "#clsPage .pgh-in")
+        r = pg.evaluate("(()=>{const s=document.getElementById('cpCls'), t=document.getElementById('cpTag'); return s?{vis:s.offsetParent!==null, fld:s.classList.contains('fld'), tag:s.tagName, opts:[...s.options].map(o=>o.value), first:s.options[0].text, before:!!(s.compareDocumentPosition(t)&Node.DOCUMENT_POSITION_FOLLOWING), n:Object.keys(CLASSES).length}:null})()")
+        check(r and r["vis"] and r["fld"] and r["tag"] == "SELECT" and r["first"] == "All classes" and r["opts"][0] == "" and len(r["opts"]) == r["n"] + 1 and r["before"], f"editor: {dev} All builds has an All classes menu before the tags listing every class ({r})")
+        if not r: pg.context.close(); continue
+        n0 = pg.evaluate("document.querySelectorAll('#cpRows .brow').length")
+        pg.select_option("#cpCls", "ogryn"); pg.wait_for_timeout(1300)
+        o = pg.evaluate("({cls:[...new Set([...document.querySelectorAll('#cpRows .brow .br-cls')].map(e=>e.textContent))], n:document.querySelectorAll('#cpRows .brow').length, url:location.search, h:document.getElementById('cpTitle').innerText.trim()})")
+        check(o["cls"] == ["Ogryn"] and 0 < o["n"] < n0 and o["url"] == "?builds" and o["h"] == "Builds", f"editor: {dev} choosing Ogryn lists only Ogryn builds and the page stays All builds ({o})")
+        pg.fill("#cpQ", "zzzz-nothing"); pg.wait_for_timeout(1300)
+        e = pg.inner_text("#cpEmpty"); check("No Ogryn builds match." in e, f"editor: {dev} the empty state names the class ({e[:40]!r})")
+        pg.click("#cpClear"); pg.wait_for_timeout(1300)
+        c = pg.evaluate("({v:document.getElementById('cpCls').value, n:document.querySelectorAll('#cpRows .brow').length})")
+        check(c["v"] == "" and c["n"] == n0, f"editor: {dev} Clear filters resets the class ({c})")
+        pg.goto(B + "?class=arbites"); ready(pg); pg.wait_for_timeout(800)
+        check(not pg.evaluate("(()=>{const s=document.getElementById('cpCls'); return !!s&&s.offsetParent!==null})()"), f"editor: {dev} the class menu is not on a class page")
+        pg.goto(B + "?builds"); ready(pg); pg.wait_for_timeout(900)
+        check(pg.evaluate("document.getElementById('cpCls').value") == "" and pg.evaluate("document.querySelectorAll('#cpRows .brow').length") == n0, f"editor: {dev} coming back to All builds starts on all classes")
+        check(not pg.pe, f"editor: {dev} All builds: no script errors {pg.pe[:2]}"); pg.context.close()
+def editor(br):
+    for g in [ed_bar, ed_gear, ed_tal, ed_ana, ed_list]: g(br)
 
 with sync_playwright() as p:
     br = p.chromium.launch(executable_path="/usr/bin/google-chrome")
