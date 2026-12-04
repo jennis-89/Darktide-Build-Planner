@@ -40,9 +40,9 @@ Also open: the staged rewrite plan (React/TypeScript) as its own document, for a
 
 ## Tests
 
-`python3 tests/r7_redesign.py [frame build copy lists home]` (157 checks), plus `r6_fixes.py` 55, `r3test.py` 70, `r5_picker.py` 14, `r5_name.py` 24, `r1view_r2.py`, `respcheck.py`, `node tests/test_phaseb.mjs`. All pass at the commit below. axe is clean on home, class, Builds, build, editor and My builds at phone and laptop sizes. Lighthouse has not been re-run yet.
+`python3 tests/r7_redesign.py [frame build copy lists home]` (161 checks), plus `r6_fixes.py` 55, `r3test.py` 70, `r5_picker.py` 14, `r5_name.py` 24, `r1view_r2.py`, `respcheck.py`, `node tests/test_phaseb.mjs`. All pass at the commit below. axe is clean on home, class, Builds, build, editor and My builds at phone and laptop sizes. Lighthouse has not been re-run yet.
 
 ## Jordan's review comments, 4 Dec (done, `c666719`)
-On a shared build: the by-name talent list is no longer shown (a plain copy stays for screen readers; the editor still has the list). Removed from Survivability: the effective health explanation, knocked-down health, toughness damage while dodging / sliding, "Other toughness talents" with its note, the stamina note, and the paragraph under the run-around line. These also apply in the editor's Analysis tab, which shares the code.
+On a shared build: the by-name talent list is no longer shown (a plain copy stays for screen readers); the same in the editor and the test view (`f2e7649`). Removed from Survivability: the effective health explanation, knocked-down health, toughness damage while dodging / sliding, "Other toughness talents" with its note, the stamina note, and the paragraph under the run-around line. These also apply in the editor's Analysis tab, which shares the code.
 
-Private listing version `1796347272-2fb0` = commit `c666719` (files identical at later doc-only commits). Publish with base_version set to that.
+Private listing version `1796347939-61c5` = commit `f2e7649` (files identical at later doc-only commits). Publish with base_version set to that.
