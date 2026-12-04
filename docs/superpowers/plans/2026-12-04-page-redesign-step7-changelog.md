@@ -241,7 +241,7 @@ Old rules overridden in the new section: `.sheet label,.sheet legend{font…}`, 
 - On a phone the Share dialog is taller than the screen when logged in (eleven tags at 44 px plus the save choices) and scrolls inside itself, as it did before.
 - The term pop-up is opened from the editor and the build page, which are out of scope; only the pop-up itself was restyled.
 
-Commit: GROUP4_HASH.
+Commit: `6f770b1`.
 
 ---
 
@@ -249,7 +249,7 @@ Commit: GROUP4_HASH.
 - Group 1 (My builds, profile, public profile): done, `161c950`.
 - Group 2 (Build compare): done, `2be4c8b`.
 - Group 3 (Moderation): done, `60f8da3`.
-- Group 4 (Dialogs and small parts): done, GROUP4_HASH.
+- Group 4 (Dialogs and small parts): done, `6f770b1`.
 - Group 5: not started.
 
 ## What steps 6 and 8 need from this work
