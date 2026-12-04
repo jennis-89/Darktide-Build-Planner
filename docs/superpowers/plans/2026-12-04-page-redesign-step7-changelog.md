@@ -139,14 +139,64 @@ Commit: `2be4c8b`.
 
 ---
 
+## Group 3: Moderation
+
+### What changed
+
+**Markup** (`#modPage` in `index.html`)
+- Old: `h2.front-h#mdTitle`, `p.my-intro#mdRole`, `div.seg.md-tabs#mdTabs` (counts in `span.md-n`), `p.my-note#mdNote`, `div#mdBody`.
+- New: `header.pgh` with `#mdTitle` and `p.pgh-sub#mdRole`; `section.lst` holding `div.sgm.mo-tabs#mdTabs` (the shared segmented control; counts in `span.mo-n`, ids `mdNRep`, `mdNHid` kept), `p.sp-note#mdNote`, `div#mdBody`. `.md-owner` and every `data-md` stay.
+
+**JS** (`showMod()`, `mdBtn()`, `mdDraw()`, `mdUsers()`, `mdLog()`, the `#mdBody` click handler in `assets/app-community.js`; markup strings only)
+- Rows: `ol.md-rows` → `ol.lst-rows.mo-rows` (ids `mdUsers`, `mdLog` kept); `li.md-row > div.md-main(span, span.md-why) + div.my-acts` → `li.md-row.mrow > div.mr-main(span.mo-what, span.mo-why) + div.mr-act` (the same row look as My builds). `span.md-sub` → `span.mo-sub`. Badges `span.badge(.pub)` → `span.mr-st`, `b.badge.bad` → `b.mr-st.mr-bad`.
+- `mdBtn()` now always gives `class="btn sm"`, and `btn sm dgr` where it was `danger`.
+- The reason form: `div.md-form` → `div.md-form.mo-form` (`.md-form` kept for the JS and `tests/r3test.py`); `label` → `label.mo-lab`; `input.md-reason` → `input.fld.md-reason`; `label.sh-chk` → `label.ac-chk`; `div.btn-row` → `div.ac-act`; the confirm button `danger arm` / `primary` → `btn sm dgr` / `btn sm pri`; Cancel → `btn sm`. `data-md-go`, `data-md-cancel`, `.md-reason`, `.md-hide` kept.
+- Empty states `div.cp-empty` / `li.cp-empty` → `.lst-empty`; the players search `div.cp-tools > input#mdQ` → `div.lst-tools.mo-tools > input.fld#mdQ`; skeleton `li.cp-skel` → `li.lst-skel`; "Show older" `button.cp-more#mdLogMore` → `button.btn.lst-more#mdLogMore`; the not-a-moderator login button `button.chg.login-btn#mdLogin` → `button.btn.pri.login-btn#mdLogin`.
+
+New class names (grepped first): `.mo-tabs`, `.mo-n`, `.mo-rows`, `.mo-what`, `.mo-sub`, `.mo-why`, `.mo-form`, `.mo-lab`, `.mo-tools`.
+
+Ids: all kept.
+
+Old rules overridden: `.md-form{…border, background…}` and `.md-form label{display:grid…}` (by `.md-form.mo-form`, `.md-form .mo-lab`, `.md-form .ac-chk`).
+
+### Behaviour changes
+- None. Tabs, counts, Hide / Delete / Ban with a reason, Cancel returning focus to its button, Restore, Cancel deletion, the players search and "Show older" are unchanged.
+
+### Calls I made
+1. **The reason form opens inside its row under a plain line**, not as a box inside the row (no card inside a card). Its confirm button is gold for Hide and Reset name, red-bordered for Delete and Ban.
+2. **Phone tabs are a 2 × 2 grid** for the site owner (four tabs did not fit one line; wrapping left "Activity log" alone on a second line).
+3. **Role badges** ("Site owner", "Moderator", "Name locked") use the neutral pill from My builds; "Banned" uses the red one.
+
+### Tests
+- Added `rest_mod` (104 checks): for a Moderator and the Site owner at three sizes, `look()` on the page and with the reason form open, and on the owner's Hidden, Players and Activity log tabs; the right tabs as a segmented control; the build report listed; Hide asks for a reason with focus in the box; the owner's tabs switch; the reported build opens from its link.
+- Seen failing first: 19 failures (tab buttons not `.sgm`, 35 / 36 / 37 px controls, nothing lined up with the brand).
+- Suites at the group 3 commit:
+  - `r7_redesign.py frame build copy lists home rest_acct rest_cmp rest_mod`: 389 PASS, 0 failed
+  - `r6_fixes.py`: 55 PASS, 0 failed
+  - `r3test.py`: 70 PASS, ALL PASSED [] (this runs the whole report, hide, delete-in-7-days and owner flow)
+  - `r5_picker.py`: 14 PASS, ALL PASSED []
+  - `r5_name.py`: 24 PASS, ALL PASSED []
+  - `r1view_r2.py`: `errors: []`
+  - `node tests/test_phaseb.mjs`: all phase B server tests passed
+- axe (phone and laptop): Moderator reports; Site owner reports with the Ban form open; owner Hidden builds, Players and Activity log; `?mod` logged out: all clean.
+
+### Known issues
+- None found.
+
+Commit: GROUP3_HASH.
+
+---
+
 ## Current status
 - Group 1 (My builds, profile, public profile): done, `161c950`.
 - Group 2 (Build compare): done, `2be4c8b`.
-- Groups 3 to 5: not started.
+- Group 3 (Moderation): done, GROUP3_HASH.
+- Groups 4 and 5: not started.
 
 ## What steps 6 and 8 need from this work
 - Step 6 (editor) can reuse `.btn.dgr` for destructive buttons, `.btn.arm` for a confirm-twice state, `.ac-chk` for a labelled checkbox or radio, `.sp-note` / `.sp-warn` for an inline notice.
-- Step 8 purge, now unused by these pages: `.front-h` outside `#front`, `.my-intro`, `.my-old`, `.my-note`, `.my-rows`, `.my-acts` (still used by moderation until group 3), `.cp-main`, `.cp-t`, `.cp-d`, `.cp-empty` (still used by moderation until group 3), `.cp-skel`, `.cp-rows`, `.pf-sec`, `.pf-opts`, `.pf-opt`, `.pf-name`, `.pf-small`, `.pf-preview`, `.pf-ok`, `.pf-link`, `.pf-av`, `.pf-id`, `.up-head`, `.up-av`, `.up-text`, `.up-meta`, `.badge` (still used by moderation), `#upReport` rules. The `#cpBackRow` / `.cp-back` markup and rules once step 8 confirms nothing shows them.
+- Step 8 purge, now unused by these pages: `.front-h` outside `#front`, `.my-intro`, `.my-old`, `.my-note`, `.my-rows`, `.my-acts`, `.cp-main`, `.cp-t`, `.cp-d`, `.cp-empty`, `.cp-skel`, `.cp-rows`, `.pf-sec`, `.pf-opts`, `.pf-opt`, `.pf-name`, `.pf-small`, `.pf-preview`, `.pf-ok`, `.pf-link`, `.pf-av`, `.pf-id`, `.up-head`, `.up-av`, `.up-text`, `.up-meta`, `.badge`, `#upReport` rules. The `#cpBackRow` / `.cp-back` markup and rules once step 8 confirms nothing shows them.
 - Step 8 purge, now unused by compare: `.cmp`, `.cmp-head`, `.cmp-pick`, `.cmp-ab`, `.cmp-cond`, `.cmp-sec`, `.cmp-tbl`, `.cmp-vd`, `.cmp-verdict`, `.cmp-trees`, `.cmp-key`, `.cmp-links`, `.cmp-patch`, `.cmp-warn`, `#cmpCombat button` / `.cmp .chg` sizes, and `body.comparing .vb-verdict,.vb-patch`. Keep `.cmp-svg` (tree drawing) and `body.comparing` panel hides.
+- Step 8 purge, now unused by moderation: `.md-tabs`, `.md-n`, `.md-rows`, `.md-log`, `.md-main`, `.md-sub`, `.md-why`, `.cp-tools`, `.cp-more`, `.md-form` inner rules (keep the `.md-form` class itself: JS and r3test use it), `.danger`, `.primary` and `.btn-row` once group 4 has moved the dialogs off them.
 - Add a gain colour token or drop green from both Breakpoints tables (build page and compare) together, with the sentence that names the colours.
-- Pages the purge must be checked against: `?mine` (logged in and out), `?profile`, `?u=<uid>`, `?cmp=sarb0xyz,sarb2xyz`.
+- Pages the purge must be checked against: `?mine` (logged in and out), `?profile`, `?u=<uid>`, `?cmp=sarb0xyz,sarb2xyz`, `?mod` as Moderator and as Site owner (every tab, with a reason form open).

@@ -2509,3 +2509,33 @@ body.comparing #panel-results,body.comparing #vbVerdict,body.comparing #vbPatch{
   .cx-trees figcaption{font-size:var(--t1)}
   .cx-links .btn{flex:1 1 100%}
 }
+/* moderation: the shared header, a segmented control for the tabs, rows like My builds, the reason form under its row */
+.mo-tabs{margin:0 0 16px}
+.mo-tabs button{display:inline-flex;align-items:center;gap:6px}
+.mo-n{font-weight:600;color:var(--c-text);font-variant-numeric:tabular-nums}
+.mo-n:empty{display:none}
+#modPage .lst-tools{border-bottom:0;padding-bottom:0;margin-bottom:8px}
+#modPage .lst-tools input.fld{flex:1 1 320px;max-width:420px}
+.mo-what{font:400 var(--t2)/1.4 var(--f);color:var(--c-text);overflow-wrap:anywhere}
+.mo-what a{color:var(--c-text);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--c-faint)}
+.mo-what a:hover{text-decoration-color:var(--c-gold)}
+.mo-what b{font-weight:600}
+.mo-sub,.mo-why{font:400 var(--t1)/1.5 var(--f);color:var(--c-muted)}
+.mo-why b{color:var(--c-text);font-weight:600}
+.mo-why .mr-st{margin-right:6px}
+.md-form.mo-form{flex:1 0 100%;display:grid;gap:12px;margin:4px 0 0;padding:14px 0 0;border:0;border-top:1px solid var(--c-line);border-radius:0;background:none;font:400 var(--t2)/1.5 var(--f);color:var(--c-text)}
+.mo-form p{margin:0;color:var(--c-muted)}
+.mo-form p b{color:var(--c-text)}
+.md-form .mo-lab{display:grid;gap:4px;max-width:520px;margin:0;font:600 var(--t2)/1.4 var(--f);color:var(--c-text)}
+.mo-lab small{font:400 var(--t1)/1.4 var(--f);color:var(--c-muted)}
+.md-form .ac-chk{display:inline-flex;font:400 var(--t2)/1.3 var(--f)}
+.mo-lab .fld{width:100%;height:var(--k2);min-height:var(--k2);font-size:var(--t2)}
+.mo-form .ac-act{margin:0}
+#modPage .lst-empty{list-style:none}
+@media (pointer:coarse),(max-width:700px){
+  .mo-tabs button,.mo-lab .fld,#modPage .lst-tools input.fld{min-height:var(--k3);height:auto}
+  .mo-lab .fld,#modPage .lst-tools input.fld{height:var(--k3);font-size:16px}
+  .mo-form .btn,#modPage .lst-more{min-height:var(--k3)}
+}
+@media (max-width:700px){.mo-tabs{display:grid;grid-template-columns:1fr 1fr}.mo-tabs button{justify-content:center}.mo-tabs button:nth-child(odd){border-left:0}.mo-tabs button:nth-child(n+3){border-top:1px solid var(--c-line)}}
+.mo-form .btn.dgr{border-color:var(--c-red)}
