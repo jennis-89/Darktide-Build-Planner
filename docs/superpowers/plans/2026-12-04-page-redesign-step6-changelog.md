@@ -204,8 +204,73 @@ Old rules overridden: `section` boxes and corner brackets in `#panel-talents`, `
 
 ---
 
+## Group 4: Analysis tab and the Test view
+
+### What changed
+
+**New token** `--c-good: #6fb57f` ("better": fewer hits, a better value), in the new section as `:root{--c-good:…}` (not in the tokens block at the top, so no older rule was edited; step 8 can move it up). Contrast 7.74:1 on `--c-bg`, 7.22:1 on `--c-surface`, 6.7:1 on `--c-raise` (the test computes both). It is the same green the old `--won` had after the reskin, so the colour people see does not change; the sentence "**Green** hits mean your talents remove a hit" stays true, as does compare's sentence naming green.
+
+**Breakpoints table `.bp`, restyled once** (rules start `table.bp…`, so they apply in the editor, on the build page and in Build compare alike)
+- Group headings (`tr.grp`: "Specialist", "Elite", …) and the weapon headings (`th.bp-slot`: "Melee · …", "Ranged · …") are text colour, Barlow 600 15 px; they were gold display type.
+- Every cell Barlow; hits to kill 600 18 px; muted notes `--c-muted`; lines `--c-line`.
+- Fewer hits (`td.gain`, `small.hits.gain`, the `.gain` word in the explanation) use `--c-good`; more hits (`.over`) use `--c-red`. Hover and the selected row are raised; the selected row has a faint gold tint (gold = selected).
+- Build compare's `.cx-tbl td.win` now uses `var(--c-good)` (replacing `var(--won)`). The movement table's better values (`.mv-tbl td.mv-best`) too.
+
+**Analysis tab in the editor** (`#panel-results`, no markup change)
+- On the shared column with no box. Breakpoints, Stats and Synergies are the build page's rows that open (`details.acc` with a chevron, 52 px summary, a line between rows), and in the editor they also show the closed-row line the build page shows (`#numBp`, `#numStats`, `#numSyn`). The small hints in the summaries ("tap a row for the damage breakdown", the class name, the synergy count) are hidden, as on the build page.
+- Inside the rows (editor, build page, Test view): no boxes. Weakspot hit / Critical hit are pill toggles (`.chip` restyled like `.dlg-tag`), the enemy-group filter `.filter` and the Melee / Ranged switch `.bp-sw` (markup `.seg.seg-sm` → `.sgm`) are the segmented look, "Which enemies count most" weights are 32 / 44 px fields. Survivability's effective-health block and its two layers are figures and lines (no bordered cards). "How it's calculated" is a row like the others; its formula is Barlow (it was monospace) and unboxed.
+- **Best changes** (moved here from group 2, see group 2's call 1): no box; heading 18 px; "Melee" / "Ranged" text colour with a line; cards keep their left rule, the first one gold; "Apply" / "Try it" and "+N more" are `btn sm` (markup classes added: `apply btn sm`, `apply sm btn`, `hmore btn sm`); gains in `--c-good`.
+- The six Survivability lines Jordan removed on 4 Dec stay removed (checked in the editor too).
+
+**The Test view** (`#condSec`, `body.testing`)
+- `#condSec` is no longer a box: the build line, then on wide screens two columns (conditions on the left, results on the right, 40 px apart), on narrower screens the Conditions / Results switch.
+- Markup: `#condBack`, `#condReset`: `chg sm` → `btn sm`; the Conditions / Results switch `.seg.tst-sw` → `.sgm.tst-sw`; the weapon switch in Blessings `.seg.slotseg.cond-slot` → `.sgm.slotseg.cond-slot` (`slotseg` kept: `drawSlotSeg` fills it); `#tstToCond` `primary` → `btn`. JS: the stack steppers made in `setTesting`'s helper (`mk`) are `btn sm` (were `chg`); `#mvReset` ("Back to the build's Mobility") and `#restoreMine` are `btn sm`.
+- The conditions strip (heading, Sandbox note, Reset, difficulty, Cold / Flowing / Max) is on `--c-bg` with a line under it; the talent and blessing lists are the group 2 rows; tier headings ("Always on", "Flowing") 12 px faint caps.
+- The pinned tiles in the Test view are group 1's. The build stays read-only (checked: no control on the weapons or curios).
+
+New class names: none (one token, `--c-good`).
+
+Ids: all kept.
+
+JS functions touched (classes only): the Best changes card markup in `rankInto` (`apply`, `hmore`), `drawStats` (`#mvReset`), `setTesting`'s stepper helper, `enterView`'s `#restoreMine` note.
+
+Old rules overridden: `.bp .grp td` (two), `.bp2 th.bp-slot{color:gold}`, `.bp td.htk` display font, `.bp td.gain` / `.gain` / `small.hits.gain` `--won`, `.bp tr.sel`, `.cmp-tbl td.win`, `.cx-tbl td.win{color:var(--won)}` (step 7's), `.mv-tbl td.mv-best`, `section.best`, `.best h2`, `.best-slot` (gold, display font), `.bcard.na{opacity}`, `.ehp`, `.ehp-big`, `.ehp-sub div`, `.formula` (monospace, box), `section.fold`, `.filter`, `.filter button`, `.chip`, `#wGrid input`, `details.prio summary`, `.cond`, `.cond-strip`, `.cond-build`, `.cond-box`, `.tst-left` (box), `.tst-grid` padding, `.tst-sw` (sticky bar with `--s1`), `.tst-end button` 48 px, `.atk-pick`, `.cond .tier-h`, `.cond-msg` / `.cond-note b` colours, and the global `section` box inside `#panel-results`.
+
+### Behaviour changes
+- None. Every control keeps its handler.
+
+### Calls I made
+1. **`--c-good` is the old green (`#6fb57f`).** It already passed 4.5:1 on both backgrounds, and keeping it means the tables look the same to Jordan. Reverse: one value.
+2. **The editor's closed Numbers rows show the same one-line summary as the build page** (`.num-line`), so the editor reads as the build page with controls. Reverse: one rule.
+3. **The inside of Survivability, Synergies and Breakpoints changed on the build page too.** The markup is shared and the brief asks for one restyle in all places; the build page's own layout (header, order, sections) is untouched.
+4. **The formula is Barlow** rather than monospace (one font). It is prose with numbers; nothing lines up by character.
+5. **The Test view keeps two gold buttons** (the build header's "Back to the build" and the end-of-page "Back to the build", `#veTest`). Both are the build page's own header and end line, which the brief puts out of scope; noted for step 8.
+6. Long weapon names in the Test view's weapon switch wrap to two lines inside a 44 px button.
+
+### Tests
+- Added `ed_ana` (114 checks): `--c-good` reaches 4.5:1 on `--c-bg` and `--c-surface`; `look()` on the Analysis tab closed and with all three rows open (empty and copied build) at three sizes; no box inside a box; Breakpoints group headings text colour and every table cell Barlow; fewer-hits values in `--c-good`; the three rows look like the build page's (no side border, 600 summary); the 4 Dec removals stay removed; the Test view: `look()` on `#condSec`, its tiles and its numbers, read-only build, shared buttons and no box inside a box; the build page and compare: headings text colour, fewer hits and compare's better cells in `--c-good`, compare still names green; no script errors; the copied build's numbers equal the recording.
+- Seen failing first: 46 failures (no `--c-good`, monospace formula, boxed formula, gold headings, old green, 28–36 px buttons in the Test view, boxes inside `#condSec`, 33 px weight fields, 27 px "+N more").
+- Two test adjustments while building: the "shared buttons" check also allows the group filter and the Melee / Ranged switch (segmented buttons); I dropped my own "at most one gold button in the Test view" check (see call 5; it is not in the brief).
+- Suites at the group 4 commit:
+  - `r7_redesign.py frame build copy lists home rest ed_bar ed_gear ed_tal ed_ana`: 990 PASS, 0 failed
+  - `r6_fixes.py`: 55 PASS, 0 failed (run alone)
+  - `r3test.py`: 70 PASS, ALL PASSED []
+  - `r5_picker.py`: 14 PASS, ALL PASSED [] (run alone)
+  - `r5_name.py`: 24 PASS, ALL PASSED []
+  - `r1view_r2.py`: `errors: []`
+  - `node tests/test_phaseb.mjs`: all phase B server tests passed
+- axe (phone 390 and laptop 1440): the 16 editor / Test view / All builds states: all clean. Also compare and the Test view's Results side: clean. The build page with all three Numbers rows open reports `heading-order` (moderate) on an `h4` in the Breakpoints damage breakdown (`.det-slot > h4`); the same result at the group 3 commit, so it was there before this group (the build page is not in this step's list; noted for step 8).
+
+### Known issues
+- Two gold buttons in the Test view (call 5).
+- The damage breakdown under a Breakpoints row still has its gold "Melee · …" / "Ranged · …" line and gold-bordered "this hit" card from the old look (it is inside the table's detail row, `.bp tr.detail`; gold there marks the body part being hit). Step 8 can decide.
+
+
+---
+
 ## Current status
 - Group 1 (editor bar, pinned bar, tabs): done, `c814a3f`.
 - Group 2 (Gear tab): done, `edf6b4f`.
-- Group 3 (Talents tab): done.
-- Groups 4 and 5: not started.
+- Group 3 (Talents tab): done, `ca8717c`.
+- Group 4 (Analysis tab and Test view): done.
+- Group 5: not started.

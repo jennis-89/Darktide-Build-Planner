@@ -913,18 +913,18 @@ async function rankInto(listId,leadId,pause){
  $(listId).innerHTML=res.length?`<ol class="bcards">${top.map((r,i)=>`<li class="bcard${i===0?" first":""}">
    <div class="bc-n">${i+1}</div>
    <div class="bc-main">
-    <div class="bc-top"><div><span class="bl-kind">${r.kind}</span>${syn(r)}<h3 class="bc-name">${esc(r.name)}</h3></div><button type="button" class="apply" data-i="${i}" aria-label="${VIEW?"Try it:":"Apply"} ${esc(r.name)}">${VIEW?"Try it":"Apply"}</button></div>
+    <div class="bc-top"><div><span class="bl-kind">${r.kind}</span>${syn(r)}<h3 class="bc-name">${esc(r.name)}</h3></div><button type="button" class="apply btn sm" data-i="${i}" aria-label="${VIEW?"Try it:":"Apply"} ${esc(r.name)}">${VIEW?"Try it":"Apply"}</button></div>
     <p class="bc-big">Removes a hit on <b>${r.bpN}</b> ${r.bpN===1?"enemy":"enemies"}</p>
     ${r.worseN.length?`<p class="bc-cost">Adds a hit on <b>${r.worseN.length}</b>: ${esc(r.worseN.slice(0,3).join(", "))}${r.worseN.length>3?"…":""}</p>`:""}
     <div class="bc-gs">${gsum(r)}</div>
-    <div class="hchips">${r.hits.map((h,j)=>chip(h,j>=6)).join("")}${r.hits.length>6?`<button type="button" class="hmore" aria-expanded="false" aria-label="+${r.hits.length-6} more enemies for ${esc(r.name)}" data-for="${esc(r.name)}" data-more="+${r.hits.length-6} more">+${r.hits.length-6} more</button>`:""}</div>
+    <div class="hchips">${r.hits.map((h,j)=>chip(h,j>=6)).join("")}${r.hits.length>6?`<button type="button" class="hmore btn sm" aria-expanded="false" aria-label="+${r.hits.length-6} more enemies for ${esc(r.name)}" data-for="${esc(r.name)}" data-more="+${r.hits.length-6} more">+${r.hits.length-6} more</button>`:""}</div>
     ${notes(r)}
    </div></li>`).join("")}</ol>`+
   (rest.length?`<details class="also-d"><summary>${rest.length} more for this weapon</summary><ol class="brest" start="4">${rest.map((r,j)=>{const i=j+3;return `<li class="bline">
    <span class="bl-n">${i+1}</span>
    <div class="bl-mid"><div><span class="bl-kind">${r.kind}</span> <b>${esc(r.name)}</b>${syn(r)}</div>
     <div class="bl-sub">−1 hit on ${r.bpN} · ${GROUPS.filter(g=>r.gs[g]).map(g=>r.gs[g]+" "+g.toLowerCase()).join(", ")}${r.worseN.length?` · <span class="over">+1 hit on ${r.worseN.length}</span>`:""}${r.notes.length?" · "+esc(r.notes.join(" · ")):""}</div></div>
-   <button type="button" class="apply sm" data-i="${i}" aria-label="${VIEW?"Try it:":"Apply"} ${esc(r.name)}">${VIEW?"Try it":"Apply"}</button></li>`}).join("")}</ol></details>`:""):
+   <button type="button" class="apply sm btn" data-i="${i}" aria-label="${VIEW?"Try it:":"Apply"} ${esc(r.name)}">${VIEW?"Try it":"Apply"}</button></li>`}).join("")}</ol></details>`:""):
   `<p class="empty-best">Nothing left for this weapon and attack removes a hit. Try another attack or difficulty.</p>`;
  $(listId).querySelectorAll("button[data-i]").forEach(b=>b.onclick=()=>{res[+b.dataset.i].apply();redrawAll()});
 }
@@ -1250,7 +1250,7 @@ function moveTable(cols,f1,f2){
  if(two){const [a,b]=cols, ds=b.sprint-a.sprint, dd=(b.dodges??0)-(a.dodges??0);
   const pick=Math.abs(ds)>1e-3?(ds>0?b:a):(dd?(dd>0?b:a):null);
   verdict=pick?`<p class="mv-verdict">Run around with: <b>${esc(pick.w.n)}</b>${Math.abs(ds)>1e-3?` (${ds>0?"+":"−"}${f2(Math.abs(ds))} m/s sprint`:" ("}${dd?`${Math.abs(ds)>1e-3?", ":""}${Math.abs(dd)} ${Math.abs(dd)===1?"dodge":"dodges"} ${(pick===b?dd:-dd)>0?"more":"fewer"}`:""})</p>`:`<p class="mv-verdict">Both weapons move the same. Pick the one you'd rather hold.</p>`}
- const moved=(MOBO.melee!=null||MOBO.ranged!=null)?` <button type="button" class="chg sm" id="mvReset">Back to the build's Mobility</button>`:"";
+ const moved=(MOBO.melee!=null||MOBO.ranged!=null)?` <button type="button" class="btn sm" id="mvReset">Back to the build's Mobility</button>`:"";
  return `<section class="eng mv-sec"><div class="eng-top"><h2>Moving around: melee vs ranged</h2></div>
   <div class="mv-box"><table class="mv-tbl"><thead><tr><th><span class="sr-only">Move</span></th>${head}</tr></thead><tbody>${body}</tbody></table></div>${verdict}
   ${moved?`<p class="hint">${moved}</p>`:""}</section>`;
@@ -2693,7 +2693,7 @@ function leaveView(){if(!VIEW)return; setTesting(false); {const d=$("accBp"); if
 $("copyEdit").onclick=()=>{const v=leaveView(); if(!v)return;
  if(!v.preview){try{if(v.mine)localStorage.setItem(v.key+"-mine",v.mine); localStorage.setItem(v.key,JSON.stringify({...v.s,tab:"talents"}))}catch(e){}}
  useClass(v.c); showTab("talents");
- if(!v.preview&&v.mine){shareNote(`This build is now yours to edit. <button type="button" class="chg" id="restoreMine">Restore my old build</button>`);
+ if(!v.preview&&v.mine){shareNote(`This build is now yours to edit. <button type="button" class="btn sm" id="restoreMine">Restore my old build</button>`);
   const r=$("restoreMine"); if(r)r.onclick=()=>{try{localStorage.setItem(v.key,localStorage.getItem(v.key+"-mine"));localStorage.removeItem(v.key+"-mine")}catch(e){} useClass(v.c); shareNote("Your own build is back.",3000)}}};
 /* ---- Test this build: a sandbox over a shared build. Same page; Combat conditions sit above the tree and Analysis below.
    Nothing is saved (save() returns while viewing) and Reset reloads the author's setup. Replaces "Customise" for visitors (2 Dec). ---- */
@@ -2754,7 +2754,7 @@ addEventListener("resize",()=>{if(TESTING)condTop()});
 /* − / + beside every stack slider in the Combat conditions panel (thumb-sized on phones) */
 function addSteppers(){if(!TESTING)return;
  $("condSec").querySelectorAll(".bl-ctl input[type=range]").forEach(r=>{if(r.dataset.stp)return; r.dataset.stp=1;
-  const mk=(d,l)=>{const b=document.createElement("button"); b.type="button"; b.className="chg"; b.textContent=d<0?"−":"+"; b.setAttribute("aria-label",l);
+  const mk=(d,l)=>{const b=document.createElement("button"); b.type="button"; b.className="btn sm"; b.textContent=d<0?"−":"+"; b.setAttribute("aria-label",l);
    b.onclick=()=>{const v=Math.max(+r.min,Math.min(+r.max,+r.value+d)); if(v===+r.value)return; r.value=v; r.dispatchEvent(new Event("input",{bubbles:true}))}; return b};
   const w=document.createElement("span"); w.className="stp"; r.before(w); w.append(mk(-1,"One stack fewer"),r,mk(1,"One stack more"))})}
 {const _a=drawActive; drawActive=function(){const r=_a.apply(this,arguments); try{addSteppers()}catch(e){} return r}}

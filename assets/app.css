@@ -2828,3 +2828,136 @@ body:not(.viewing) .skip-tree{font-family:var(--f)}
 @media (pointer:coarse),(max-width:700px){body:not(.viewing) .tree-tools .btn{min-height:var(--k3)}}
 #app .bl .bl-more>summary::before{margin-right:4px}
 #panel-talents .side h2{margin:0 0 4px!important}
+/* one token for "better": fewer hits, a better value (4.5:1 or more on --c-bg, --c-surface and --c-raise) */
+:root{--c-good:#6fb57f}
+/* Breakpoints table, restyled once for the editor, the build page and Build compare: text-colour group headings, Barlow, --c-good for fewer hits */
+table.bp{font-family:var(--f);font-variant-numeric:tabular-nums;color:var(--c-text)}
+table.bp th,table.bp td{font-family:var(--f)!important;border-bottom-color:var(--c-line)}
+table.bp thead th{font:400 var(--t1)/1.4 var(--f);color:var(--c-muted)}
+table.bp .grp td,table.bp .grp th{padding-top:20px;font:600 var(--t2)/1.3 var(--f)!important;letter-spacing:0!important;text-transform:none!important;color:var(--c-text)!important}
+table.bp2 th.bp-slot{font-weight:600;color:var(--c-text)}
+table.bp2 .sep{border-left-color:var(--c-line)}
+table.bp td.htk{font:600 var(--t3)/1.1 var(--f)!important;color:var(--c-text)}
+table.bp td.n{font-weight:600}
+table.bp .en small,table.bp td small.hits,table.bp2 .nb{color:var(--c-muted)}
+table.bp2 .was{color:var(--c-muted)}
+table.bp td.gain,table.bp td small.hits.gain,table.bp .gain,#app .gain,.cx .gain{color:var(--c-good)}
+table.bp td.over,table.bp td small.hits.over,table.bp .over{color:var(--c-red)}
+table.bp tbody tr[data-k]:hover td{background:var(--c-raise)}
+table.bp tr.sel td{background:color-mix(in srgb,var(--c-gold) 10%,var(--c-bg))}
+table.bp tr[data-k]:focus-visible td{outline:2px solid var(--c-gold);outline-offset:-2px}
+table.bp tr.detail td{background:var(--c-bg)}
+.cx-tbl td.win{color:var(--c-good)}
+/* Analysis tab: Breakpoints, Stats and Synergies are the build page's rows that open */
+body:not(.viewing) #panel-results{margin:24px 0 0;padding:0;border:0;background:none;font-family:var(--f)}
+body:not(.viewing) #panel-results>.stack{display:block}
+body:not(.viewing) #panel-results details.acc{margin:0;padding:0;border:0;border-top:1px solid var(--c-line);border-radius:0;background:none;font-family:var(--f)}
+body:not(.viewing) #panel-results details.acc>summary{display:grid;grid-template-columns:220px minmax(0,1fr);gap:4px 20px;align-items:baseline;min-height:52px;padding:14px 0 14px 28px;position:relative;cursor:pointer;list-style:none;font:600 var(--t2)/1.4 var(--f);color:var(--c-text);letter-spacing:0;text-transform:none}
+body:not(.viewing) #panel-results details.acc>summary::-webkit-details-marker{display:none}
+body:not(.viewing) #panel-results details.acc>summary::before{content:"";position:absolute;left:6px;top:21px;width:7px;height:7px;border-right:2px solid var(--c-muted);border-bottom:2px solid var(--c-muted);transform:rotate(-45deg);transition:transform .15s}
+body:not(.viewing) #panel-results details.acc[open]>summary::before{transform:rotate(45deg)}
+body:not(.viewing) #panel-results details.acc>summary small{display:none}
+body:not(.viewing) #panel-results details.acc>summary .num-line{display:block;font-weight:400;color:var(--c-muted)}
+body:not(.viewing) #panel-results details.acc>summary:focus-visible{outline:2px solid var(--c-gold);outline-offset:-2px}
+body:not(.viewing) #panel-results details.acc[open]{padding-bottom:20px}
+#panel-results details.acc .acc-t{font:inherit}
+/* inside the rows (editor, build page, Test view): space and lines, no boxes; controls from the shared set */
+#panel-results section{margin:0;padding:0;border:0!important;border-radius:0;background:none!important;box-shadow:none!important}
+#panel-results section::before,#panel-results section::after{content:none!important}
+#panel-results .setbar{margin:0 0 12px}
+#panel-results details.prio{margin:8px 0 0}
+#panel-results details.prio>summary{min-height:var(--k1);font:400 var(--t1) var(--f);color:var(--c-muted)}
+#panel-results #wGrid{display:flex;flex-wrap:wrap;gap:8px 16px}
+#panel-results #wGrid label{font:400 var(--t1) var(--f);color:var(--c-muted);text-transform:none;letter-spacing:0}
+#panel-results #wGrid input{width:84px;height:var(--k1);min-height:var(--k1);padding:0 8px;border:1px solid var(--c-line);border-radius:var(--r2);background:var(--c-surface);color:var(--c-text);font:400 var(--t1) var(--f)}
+#panel-results .toggles{gap:8px;margin:0 0 12px!important}
+#panel-results .toggles .chip{display:inline-flex;align-items:center;gap:8px;min-height:var(--k1);padding:0 12px;border:1px solid var(--c-line);border-radius:var(--r3);background:none;font:400 var(--t1)/1 var(--f);color:var(--c-muted)}
+#panel-results .toggles .chip input{width:14px;height:14px;min-height:0;margin:0;accent-color:var(--c-gold)}
+#panel-results .toggles .chip:has(input:checked){border-color:var(--c-gold);color:var(--c-text);background:none}
+#panel-results .toggles .chip:has(input:focus-visible){outline:2px solid var(--c-gold);outline-offset:2px}
+#app .filter,#app .bp-sw{display:inline-flex;flex-wrap:wrap;gap:1px;margin:0 0 12px;padding:0;border:1px solid var(--c-line);border-radius:var(--r2);background:var(--c-line);overflow:hidden}
+#app .bp-sw{display:none}
+#app .filter button,#app .bp-sw button{flex:1 1 auto;min-height:var(--k1);padding:0 12px;border:0;border-radius:0;background:var(--c-bg);color:var(--c-muted);font:500 var(--t1)/1 var(--f)}
+#app .filter button:hover,#app .bp-sw button:hover{color:var(--c-text)}
+#app .filter button[aria-pressed=true],#app .bp-sw button[aria-pressed=true]{background:var(--c-raise);color:var(--c-text);box-shadow:inset 0 -2px 0 var(--c-gold)}
+#app .filter button:focus-visible,#app .bp-sw button:focus-visible{outline:2px solid var(--c-gold);outline-offset:-2px}
+#app .filter input{min-height:0}
+#panel-results .conc-note{border-radius:var(--r3);background:none;border:1px solid var(--c-line);color:var(--c-text);font:400 var(--t1) var(--f)}
+/* Survivability and Synergies: figures and lines, no boxes */
+#panel-results .ehp{margin:0 0 16px;padding:0!important;border:0!important;background:none!important}
+#panel-results .ehp-big{font:600 var(--t4)/1.2 var(--f)!important;color:var(--c-text)}
+#panel-results .ehp-sub div{padding:6px 0!important;border:0!important;border-top:1px solid var(--c-line)!important;border-radius:0!important;background:none!important}
+#panel-results .ehp-sub b{font:600 var(--t3)/1.3 var(--f)!important;color:var(--c-text)}
+#panel-results .ehp-sub span{font:400 var(--t1)/1.4 var(--f);color:var(--c-muted)}
+#panel-results .eng-st.work{color:var(--c-good)}
+#panel-results .eng-gain,#panel-results .syn-head{border-left:0;padding-left:0}
+/* How it's calculated: Barlow like everything else */
+#app .formula,#app .formula *,#app #panel-results code{font-family:var(--f)!important}
+#app .formula{border:0;border-left:0;background:none;padding:0;color:var(--c-muted);font-size:var(--t1)!important;line-height:1.6}
+#panel-results section.fold{margin-top:8px;border-top:1px solid var(--c-line)!important;padding-top:4px!important}
+#panel-results section.fold>details>summary{min-height:52px;display:flex;align-items:center;font:600 var(--t2)/1.4 var(--f);color:var(--c-text)}
+#panel-results section.fold ul{font:400 var(--t1)/1.6 var(--f);color:var(--c-muted)}
+/* Best changes (the editor's Analysis tab and the Test view) */
+#panel-results section.best{margin:0 0 24px}
+#panel-results .best h2{margin:0 0 6px;font:600 var(--t3)/1.2 var(--f)!important;letter-spacing:0!important;text-transform:none!important;color:var(--c-text)}
+#panel-results .best-slot{margin:20px 0 4px;padding:0 0 6px;border-bottom:1px solid var(--c-line);font:600 var(--t2)/1.3 var(--f)!important;letter-spacing:0!important;text-transform:none!important;color:var(--c-text)!important}
+#panel-results .bcard{border-color:var(--c-line);font-family:var(--f)}
+#panel-results .bcard.first{border-color:var(--c-gold)}
+#panel-results .bcard.na{opacity:1}
+#panel-results .bc-name{font:600 var(--t2)/1.3 var(--f)!important;letter-spacing:0;text-transform:none;color:var(--c-text)}
+#panel-results .bc-big b,#panel-results .hchip b{color:var(--c-good)}
+#panel-results .bcard.first .bc-n{color:var(--c-text)}
+#panel-results .bl-kind{margin:0 6px 0 0;padding:1px 8px;border:1px solid var(--c-line);border-radius:var(--r3);background:none;font:400 12px/1.5 var(--f);color:var(--c-muted)}
+#panel-results .apply.btn{flex:none}
+#panel-results .hmore.btn{min-height:var(--k1)}
+/* the Test view: the conditions panel is a section with a heading, not a box; the build stays read-only */
+#condSec.cond{margin:32px 0 0;border:0;border-radius:0;background:none;font-family:var(--f);color:var(--c-text)}
+#condSec .cond-build{padding:0 0 14px;border-bottom:1px solid var(--c-line)}
+#condSec .cond-build p{font:400 var(--t1)/1.5 var(--f);color:var(--c-muted)}
+#condSec .cond-build b{color:var(--c-text)}
+#condSec .tst-left{border:0!important;border-radius:0;background:none!important;box-shadow:none!important}
+#condSec .cond-strip{padding:14px 0;background:var(--c-bg);border:0;border-bottom:1px solid var(--c-line);border-radius:0}
+#condSec .cond-head h2{font:600 var(--t3)/1.2 var(--f)!important;letter-spacing:0;text-transform:none;color:var(--c-text)}
+#condSec .cond-note{font:400 var(--t1)/1.5 var(--f);color:var(--c-muted)}
+#condSec .cond-note b{color:var(--c-text)}
+#condSec .cond-msg{color:var(--c-good)}
+#condSec .cond-ctl .hdr-diff,#condSec .cond-ctl .hdr-diff label{font:400 var(--t1) var(--f);text-transform:none;letter-spacing:0;color:var(--c-muted)}
+#condSec #diff.fld{width:auto;padding-right:28px}
+#condSec #combat.sgm button{min-height:var(--k1)}
+#condSec .cond-lists{padding:16px 0 0;gap:24px 40px}
+#condSec .cond-box{margin:0;padding:0!important;border:0!important;background:none!important;box-shadow:none!important}
+#condSec .cond-box::before,#condSec .cond-box::after{content:none!important}
+#condSec .cond-box h3{margin:0 0 6px;font:600 var(--t2)/1.3 var(--f)!important;letter-spacing:0;text-transform:none;color:var(--c-text)}
+#condSec .tier-h{font:600 12px/1.3 var(--f);letter-spacing:.08em;color:var(--c-faint)}
+#condSec .cond-slot.sgm{display:flex;margin:0 0 10px}
+#condSec .cond-slot.sgm button{min-height:var(--k1);text-align:left;white-space:normal;line-height:1.3;padding:6px 12px}
+#condSec .stp{display:inline-flex;align-items:center;gap:8px}
+#condSec .stp .btn{width:var(--k1);padding:0}
+#condSec .tst-sw{margin:12px 0 0}
+#condSec .tst-sw button{min-height:var(--k3)}
+#condSec .tst-end{border-top:1px solid var(--c-line);padding-top:12px}
+#condSec .atk-pick,#app .atk-pick{border:0!important;background:none!important;padding:0!important;box-shadow:none!important}
+#app .atk-pick label{font:400 var(--t1) var(--f);text-transform:none;letter-spacing:0;color:var(--c-muted)}
+#app .atk-pick select{height:var(--k1);min-height:var(--k1);padding:0 28px 0 10px;border:1px solid var(--c-line);border-radius:var(--r2);background:var(--c-surface);color:var(--c-text);font:400 var(--t1) var(--f)}
+@media (max-width:900px){body:not(.viewing) #panel-results details.acc>summary{grid-template-columns:1fr}}
+@media (pointer:coarse),(max-width:700px){
+  #panel-results details.prio>summary,#panel-results .toggles .chip,#app .filter button,#app .bp-sw button,#condSec #combat.sgm button,#condSec .cond-slot.sgm button,#panel-results .hmore.btn{min-height:var(--k3)}
+  #panel-results #wGrid input,#app .atk-pick select,#condSec #diff.fld{height:var(--k3);min-height:var(--k3);font-size:16px}
+  #condSec .stp .btn{width:var(--k3)}
+}
+#condSec.cond{padding:0}
+#app .mv-tbl td.mv-best{color:var(--c-good)}
+#condSec .tst-end .btn{width:100%;min-height:var(--k3)}
+@media (min-width:1100px){
+  #condSec .tst-sw{display:none}
+  #condSec .tst-grid{padding:20px 0 0;gap:40px}
+  #condSec .tst-left .cond-lists{padding:16px 0 0}
+}
+@media (max-width:1099px){
+  #condSec .tst-sw{display:flex;width:100%;margin:12px 0 0;padding:0;background:var(--c-line);box-shadow:0 0 0 8px var(--c-bg);gap:1px}
+  #condSec .tst-sw button{background:var(--c-bg)}
+  #condSec .tst-sw button[aria-pressed=true]{background:var(--c-raise)}
+  #condSec .tst-right{padding:16px 0 0}
+}
+body.testing #panel-results section.best{margin-top:16px}
+#condSec .cond-slot.sgm button{min-height:var(--k3);padding:4px 12px}

@@ -5,7 +5,7 @@
 /* an address that points at a page (a build, a class, a comparison) holds the home picker back and shows a loading line until that page is drawn */
 if(location.search||location.hash.length>1)document.documentElement.classList.add("deep");
 (function(){var q=location.search, h=document.head, L=function(a){var l=document.createElement("link"); for(var k in a)l.setAttribute(k,a[k]); h.appendChild(l)};
- if(q||location.hash.length>1)["assets/db.76ef73b23b.js","assets/app-main.js?v=38b0aa74c7","assets/app-community.js?v=f047470b61"].forEach(function(u){L({rel:"preload",as:"script",href:u})});
+ if(q||location.hash.length>1)["assets/db.76ef73b23b.js","assets/app-main.js?v=b03506ea44","assets/app-community.js?v=f047470b61"].forEach(function(u){L({rel:"preload",as:"script",href:u})});
  var m=/[?&]class=([a-z]+)/.exec(q), B={arbites:"arbitrator",skitarii:"skitarii",veteran:"veteran",zealot:"zealot",ogryn:"ogryn",psyker:"psyker",hivescum:"hivescum"};
  if(m&&B[m[1]])L({rel:"preload",as:"image",href:"assets/"+B[m[1]]+"_banner.webp",imagesrcset:"assets/"+B[m[1]]+"_banner-560.webp 560w, assets/"+B[m[1]]+"_banner-800.webp 800w, assets/"+B[m[1]]+"_banner.webp 1108w",imagesizes:"(max-width:640px) calc(100vw - 32px), min(1124px, 100vw - 48px)"})})();</script>
 <link rel="preload" as="font" type="font/woff2" crossorigin href="assets/fonts/barlow-latin-400-normal.woff2">
@@ -19,7 +19,7 @@ if(location.search||location.hash.length>1)document.documentElement.classList.ad
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#11151b">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2311151b'/%3E%3Crect x='10' y='10' width='12' height='12' fill='none' stroke='%23c9a24f' stroke-width='2.5' transform='rotate(45 16 16)'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="assets/app.css?v=3adfd98ef2">
+<link rel="stylesheet" href="assets/app.css?v=fd4164e460">
 </head>
 <body>
 
@@ -232,21 +232,21 @@ if(location.search||location.hash.length>1)document.documentElement.classList.ad
 
 <div class="wrap">
 <section class="cond" id="condSec" aria-labelledby="condH" hidden>
-  <div class="cond-build"><p id="condBuild"></p><button type="button" class="chg sm" id="condBack">View the build</button></div>
-  <div class="seg tst-sw" role="group" aria-label="Show"><button type="button" data-tv="cond" aria-pressed="true">Conditions</button><button type="button" data-tv="res" aria-pressed="false">Results</button></div>
+  <div class="cond-build"><p id="condBuild"></p><button type="button" class="btn sm" id="condBack">View the build</button></div>
+  <div class="sgm tst-sw" role="group" aria-label="Show"><button type="button" data-tv="cond" aria-pressed="true">Conditions</button><button type="button" data-tv="res" aria-pressed="false">Results</button></div>
   <div class="tst-grid"><div class="tst-left">
   <div class="cond-strip">
     <div class="cond-head"><h2 id="condH" tabindex="-1">Combat conditions</h2>
       <p class="cond-note" role="status"><b>Sandbox.</b> Changes reset when you leave. <span id="condWho">The author</span>'s build is unchanged. <span class="cond-msg" id="condMsg"></span></p>
-      <button type="button" class="chg sm" id="condReset">Reset to the author's setup</button></div>
+      <button type="button" class="btn sm" id="condReset">Reset to the author's setup</button></div>
     <div class="cond-ctl" id="condCtl"></div>
   </div>
   <div class="cond-lists">
     <section class="cond-box"><h3>Talents</h3><p class="hint">Cold counts <b>Always on</b> only. Flowing adds the ones that need hits, kills or a staggered target. Max adds your ability and blitz. Untick anything you don't keep running; set stacks with − and +.</p><div id="condTal"></div></section>
-    <section class="cond-box"><h3>Blessings</h3><div class="seg slotseg cond-slot" role="group" aria-label="Weapon"></div><div id="condBl"></div></section>
+    <section class="cond-box"><h3>Blessings</h3><div class="sgm slotseg cond-slot" role="group" aria-label="Weapon"></div><div id="condBl"></div></section>
   </div>
   </div><div class="tst-right" id="tstRight"></div></div>
-  <div class="tst-end"><button type="button" class="primary" id="tstToCond">Change conditions</button><p class="hint">Back to the Conditions side.</p></div>
+  <div class="tst-end"><button type="button" class="btn" id="tstToCond">Change conditions</button><p class="hint">Back to the Conditions side.</p></div>
 </section>
 
 <section class="cx" id="cmpSec" aria-labelledby="cmpH" hidden>
@@ -387,7 +387,7 @@ if(location.search||location.hash.length>1)document.documentElement.classList.ad
       <span class="conc-note" id="concNote" hidden></span>
     </div>
     <div class="filter" id="grpFilter"></div>
-    <div class="seg seg-sm bp-sw" role="group" aria-label="Weapon shown in the table"><button type="button" data-bps="m" aria-pressed="true">Melee</button><button type="button" data-bps="r" aria-pressed="false">Ranged</button></div>
+    <div class="sgm bp-sw" role="group" aria-label="Weapon shown in the table"><button type="button" data-bps="m" aria-pressed="true">Melee</button><button type="button" data-bps="r" aria-pressed="false">Ranged</button></div>
     <div class="bp-box show-m" id="bpBox"><table class="bp bp2">
       <thead><tr><th rowspan="2">Enemy</th><th rowspan="2" class="col-hp">HP</th><th colspan="2" class="bp-slot sep" id="bpHeadM" data-s="m">Melee</th><th colspan="2" class="bp-slot sep" id="bpHeadR" data-s="r">Ranged</th></tr>
       <tr><th class="sep" data-s="m">Damage per hit</th><th data-s="m">Hits</th><th class="sep" data-s="r">Damage per hit</th><th data-s="r">Hits</th></tr></thead>
@@ -454,7 +454,7 @@ if(location.search||location.hash.length>1)document.documentElement.classList.ad
    browser between visits. On the home page the class picker is already drawn, so they wait until the browser is idle or
    the visitor first touches the page; on every other address they start at once. They run in this order, one task each. */
 (function(){
- var FILES=["assets/db.76ef73b23b.js","assets/app-main.js?v=38b0aa74c7","assets/app-community.js?v=f047470b61"], started=false;
+ var FILES=["assets/db.76ef73b23b.js","assets/app-main.js?v=b03506ea44","assets/app-community.js?v=f047470b61"], started=false;
  function fail(){var n=document.getElementById("bootErr"), l=document.getElementById("bootLoad"); if(l)l.style.display="none"; if(n){n.hidden=false; n.scrollIntoView({block:"start"})}}
  function boot(){ if(started)return; started=true;
   FILES.forEach(function(src,k){var s=document.createElement("script"); s.src=src; s.async=false; s.onerror=fail;
