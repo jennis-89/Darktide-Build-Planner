@@ -1,60 +1,79 @@
-/* Privacy Policy and Terms pages. Same palette and fonts as the planner. */
-@font-face{font-family:'Cinzel';src:url(/assets/fonts/cinzel-latin-600-normal.woff2) format('woff2');font-weight:600;font-display:swap}
-@font-face{font-family:'Cinzel';src:url(/assets/fonts/cinzel-latin-700-normal.woff2) format('woff2');font-weight:700;font-display:swap}
+/* Roadmap, Privacy Policy, Terms and the 404 page (page redesign, Dec 2026).
+   The planner's tokens, top bar, column and footer, copied from the top of assets/app.css and its frame and footer
+   sections so these small pages don't load the planner's whole stylesheet. Keep the two in step. */
 @font-face{font-family:'Barlow';src:url(/assets/fonts/barlow-latin-400-normal.woff2) format('woff2');font-weight:400;font-display:swap}
 @font-face{font-family:'Barlow';src:url(/assets/fonts/barlow-latin-600-normal.woff2) format('woff2');font-weight:600;font-display:swap}
 @font-face{font-family:'Barlow';src:url(/assets/fonts/barlow-latin-700-normal.woff2) format('woff2');font-weight:700;font-display:swap}
 :root{
-  --bg:#11151b; --s1:#171d25; --s2:#1d2430; --line:#2b3542;
-  --ink:#ece6d8; --ink-2:#c4bfb2; --muted:#8b93a0; --gold:#d6ab4b;
+  --c-bg:#0e1116;--c-surface:#141920;--c-raise:#1a2029;--c-line:#232b35;
+  --c-text:#e7eaf0;--c-muted:#a3adbb;--c-faint:#8792a2;
+  --c-gold:#dcb56a;--c-gold-ink:#17130a;--c-red:#ff6f61;--c-amber:#e0a94a;
+  --f:'Barlow',system-ui,sans-serif;--t1:13px;--t2:15px;--t3:18px;--t4:24px;
+  --k1:32px;--k2:40px;--k3:44px;--r1:4px;--r2:6px;--r3:999px;
+  --col:1232px;--gut:24px;
+  /* names the roadmap's own styles use */
+  --bg:var(--c-bg);--ink:var(--c-text);--muted:var(--c-muted);
   color-scheme:dark;
 }
+@media (max-width:700px){:root{--gut:16px}}
 *{box-sizing:border-box}
-html{background:var(--bg)}
-body{margin:0;background:var(--bg);color:var(--ink-2);font:400 17px/1.65 'Barlow',system-ui,-apple-system,'Segoe UI',sans-serif;-webkit-font-smoothing:antialiased}
-a{color:var(--gold);text-underline-offset:3px}
-a:hover{color:#ecc56a}
-a:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:2px}
-::selection{background:rgba(214,171,75,.35);color:#fff}
-strong{color:var(--ink);font-weight:600}
-code{font:500 .86em ui-monospace,Consolas,monospace;color:var(--ink);background:var(--s2);padding:.1em .35em;border-radius:3px}
+html{background:var(--c-bg)}
+body{margin:0;background:var(--c-bg);color:var(--c-text);font:400 var(--t2)/1.6 var(--f);-webkit-font-smoothing:antialiased}
+a{color:var(--c-text);text-decoration:underline;text-decoration-color:var(--c-faint);text-underline-offset:3px}
+a:hover{text-decoration-color:var(--c-gold)}
+a:focus-visible{outline:2px solid var(--c-gold);outline-offset:2px;border-radius:2px}
+::selection{background:rgba(220,181,106,.35);color:#fff}
+strong{color:var(--c-text);font-weight:600}
+code{font:600 .9em var(--f);color:var(--c-text);background:var(--c-raise);padding:.1em .35em;border-radius:var(--r1)}
 
-.top,.foot{max-width:760px;margin:0 auto;padding:22px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
-.top{border-bottom:1px solid var(--line)}
-.brand{font:600 13px/1.2 'Barlow','Segoe UI',system-ui,sans-serif;letter-spacing:.24em;text-transform:uppercase;color:var(--muted);text-decoration:none}
-.brand::before{content:"";display:inline-block;width:9px;height:9px;margin-right:10px;border:1.5px solid var(--gold);transform:rotate(45deg) translateY(-2px)}
-.top{padding-top:16px;padding-bottom:16px}
-.top nav,.foot nav{display:flex;gap:20px;font-size:15px}
-.top nav a,.foot nav a{color:var(--muted);text-decoration:none;padding:12px 4px;margin:-12px -4px}
-.top nav a:hover,.foot nav a:hover,[aria-current=page]{color:var(--gold)!important}
+/* top bar: brand, Builds, Classes (the same look as the planner's) */
+.tb{background:var(--c-bg);border-bottom:1px solid var(--c-line);font-family:var(--f);color:var(--c-text)}
+.tb-in{max-width:calc(var(--col) + 2*var(--gut));margin:0 auto;padding:0 var(--gut);min-height:48px;display:flex;align-items:center;gap:0 28px;flex-wrap:wrap}
+.tb-brand{margin:0;font:600 var(--t1)/1 var(--f);letter-spacing:.12em;text-transform:uppercase}
+.tb-brand a{display:inline-block;padding:14px 0;color:var(--c-text);text-decoration:none}
+.tb-brand a:hover{color:var(--c-gold)}
+.tb-nav{display:flex;gap:2px}
+.tb-link{display:inline-flex;align-items:center;min-height:var(--k2);padding:0 10px;border-radius:var(--r1);color:var(--c-muted);font:400 var(--t2)/1 var(--f);text-decoration:none}
+.tb-link:hover{color:var(--c-text)}
+@media (max-width:700px){
+  .tb-in{gap:0 12px;min-height:0}
+  .tb-brand a{padding:16px 0 12px}
+  .tb-nav{flex:0 0 100%;margin:0 0 0 -10px}
+}
+@media (pointer:coarse),(max-width:700px){.tb-link{min-height:var(--k3)}}
 
-.doc{max-width:760px;margin:0 auto;padding:48px 24px 24px}
-h1{margin:0 0 8px;font:700 clamp(32px,6vw,46px)/1.1 'Cinzel',Georgia,serif;color:var(--ink);letter-spacing:.02em}
-.meta{margin:0 0 26px;color:var(--muted);font-size:15px}
-.lede{margin:0 0 44px;padding:18px 20px;background:rgba(214,171,75,.07);border:1px solid rgba(214,171,75,.32);border-radius:6px;color:var(--ink);font-size:18px}
-section{margin:0 0 34px}
-h2{margin:0 0 10px;font:600 20px/1.3 'Cinzel',Georgia,serif;color:var(--gold);letter-spacing:.03em}
-p{margin:0 0 12px;max-width:68ch}
-ul{margin:0 0 12px;padding-left:22px;max-width:68ch}
+/* the document: the shared column, a reading width inside it */
+.doc{max-width:calc(var(--col) + 2*var(--gut));margin:0 auto;padding:32px var(--gut) 24px}
+.doc>*{max-width:760px}
+h1{margin:0 0 8px;font:600 var(--t4)/1.2 var(--f);color:var(--c-text)}
+.meta{margin:0 0 20px;color:var(--c-muted);font-size:var(--t1)}
+.lede{margin:0 0 36px;padding:14px 16px;background:var(--c-surface);border:1px solid var(--c-line);border-radius:var(--r2);color:var(--c-text);font-size:var(--t2)}
+.doc section{margin:0 0 32px}
+h2{margin:0 0 8px;font:600 var(--t3)/1.3 var(--f);color:var(--c-text)}
+p{margin:0 0 12px;max-width:72ch}
+ul{margin:0 0 12px;padding-left:22px;max-width:72ch}
 li{margin:0 0 6px}
-li::marker{color:var(--gold)}
+li::marker{color:var(--c-faint)}
+table{width:100%;border-collapse:collapse;font-size:var(--t2);line-height:1.5}
+th{text-align:left;font-weight:600;color:var(--c-muted);padding:10px 12px 10px 0;border-bottom:1px solid var(--c-line);font-size:var(--t1)}
+td{padding:12px 12px 12px 0;border-bottom:1px solid var(--c-line);vertical-align:top}
+td:first-child{color:var(--c-text);font-weight:600;width:30%}
+td:nth-child(2){color:var(--c-muted);width:22%}
 
-table{width:100%;border-collapse:collapse;font-size:15px;line-height:1.5}
-th{text-align:left;font-weight:700;color:var(--ink);padding:10px 12px;border-bottom:2px solid var(--line);font-size:13px;letter-spacing:.06em;text-transform:uppercase}
-td{padding:12px;border-bottom:1px solid var(--line);vertical-align:top}
-td:first-child{color:var(--ink);font-weight:600;width:30%}
-td:nth-child(2){color:var(--muted);width:22%}
-
-.foot{border-top:1px solid var(--line);margin-top:24px;padding-bottom:40px;font-size:14px;color:var(--muted)}
-.foot p{margin:0;max-width:52ch}
+/* footer: the planner's */
+.ft{margin:48px 0 0;border-top:1px solid var(--c-line);font-family:var(--f)}
+.ft-in{max-width:calc(var(--col) + 2*var(--gut));margin:0 auto;padding:20px var(--gut) calc(32px + env(safe-area-inset-bottom,0px));display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 24px}
+.ft p{margin:0;max-width:62ch;font:400 var(--t1)/1.5 var(--f);color:var(--c-muted)}
+.ft nav{display:flex;flex-wrap:wrap;gap:0 4px;margin:0 -10px}
+.ft nav a{display:inline-flex;align-items:center;min-height:var(--k2);padding:0 10px;border-radius:var(--r1);font:400 var(--t1)/1 var(--f);color:var(--c-muted);text-decoration:none}
+.ft nav a:hover,.ft nav a[aria-current=page]{color:var(--c-text)}
+@media (pointer:coarse),(max-width:700px){.ft nav a{min-height:var(--k3)}}
 
 @media (max-width:640px){
-  body{font-size:16px}
-  .doc{padding-top:32px}
   thead{display:none}
   table,tbody,tr,td{display:block;width:auto!important}
-  tr{padding:12px 0;border-bottom:1px solid var(--line)}
+  tr{padding:12px 0;border-bottom:1px solid var(--c-line)}
   td{border:0;padding:2px 0}
-  td:nth-child(2){font-size:14px}
-  td:nth-child(3)::before{content:"Why: ";color:var(--muted)}
+  td:nth-child(2){font-size:var(--t1)}
+  td:nth-child(3)::before{content:"Why: ";color:var(--c-muted)}
 }

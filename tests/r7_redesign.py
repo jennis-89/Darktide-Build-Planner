@@ -404,11 +404,11 @@ def rest_dlg(br):
         pg.click("#myBuildsBtn"); pg.wait_for_timeout(900); check("mine" in pg.url and pg.is_visible("#myPage"), f"rest: {dev} the account menu opens My builds")
         check(not pg.pe, f"rest: {dev} account menu: no script errors {pg.pe[:2]}"); pg.context.close()
 
-STATIC = [("roadmap.html", "Roadmap"), ("privacy.html", "Privacy"), ("terms.html", "Terms"), ("404.html", "not found")]
+STATIC = [("roadmap.html", "Roadmap"), ("privacy.html", "Privacy"), ("terms.html", "Terms"), ("404.html", "That page isn't here")]
 def rest_static(br):
     root = B.rsplit("/", 1)[0] + "/"
     for dev in ["phone", "tablet", "laptop"]:
-        # the footer on the app pages
+        # the footer on the app pages (404.html links from the site root: it is served at any missing address, where ./ would point into a folder that isn't there)
         for path in ["?mine", "?class=arbites", "?l=sarb0xyz"]:
             pg = page(br, dev); pg.goto(B + path); ready(pg); pg.wait_for_timeout(600)
             look(pg, dev, f"footer on {path}", "#siteFoot", "#siteFoot p", frame=False)
@@ -416,9 +416,9 @@ def rest_static(br):
         for f, word in STATIC:
             pg = page(br, dev); pg.goto(root + f); pg.wait_for_timeout(900)
             r = pg.evaluate("""()=>{const v=e=>!!e&&e.offsetParent!==null, t=document.querySelector('.tb'); return {tb:v(t), links:t?[...t.querySelectorAll('a')].map(a=>a.textContent.trim()+'>'+a.getAttribute('href')):[], text:document.body.innerText}}""")
-            check(r["tb"] and any(x.startswith("Builds>./?builds") for x in r["links"]) and any(x.startswith("Classes>./") for x in r["links"]), f"rest: {dev} {f} has the top bar with Builds and Classes ({r['links']})")
+            check(r["tb"] and any(x in ("Builds>./?builds", "Builds>/?builds") for x in r["links"]) and any(x in ("Classes>./", "Classes>/") for x in r["links"]), f"rest: {dev} {f} has the top bar with Builds and Classes ({r['links']})")
             check(word.lower() in r["text"].lower(), f"rest: {dev} {f} keeps its content")
-            look(pg, dev, f, "body", "main, .lg-main, .col", frame=False)
+            look(pg, dev, f, "body", "main > *", frame=False)
             check(not pg.pe, f"rest: {dev} {f}: no script errors {pg.pe[:2]}"); pg.context.close()
 
 def rest(br):

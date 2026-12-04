@@ -245,18 +245,71 @@ Commit: `6f770b1`.
 
 ---
 
+## Group 5: Footer and the static pages
+
+### What changed
+
+**Footer on every planner page** (`#siteFoot` in `index.html`)
+- Old: `footer.site-foot#siteFoot > p + nav`, capped at 1180 px with its own padding, so its text started 54 px right of the brand at 1440.
+- New: `footer.ft#siteFoot > div.ft-in > p + nav`. The line runs the full width like the top bar's; the contents sit in the shared column (text lines up with the brand at every width). Links 40 px with a mouse, 44 on touch. `html.deep .ft{display:none}` keeps the old rule that hides the footer while a deep link is opening.
+
+**Static pages** (`roadmap.html`, `privacy.html`, `terms.html`, `404.html`, `assets/legal.css`)
+- `header.top > a.brand + nav(Privacy, Terms / Planner, Roadmap)` → the planner's top bar markup `header.tb > div.tb-in > p.tb-brand > a` + `nav.tb-nav > a.tb-link` with **Builds** (`./?builds`) and **Classes** (`./`). The brand is a `p` here, not an `h1`, because each page has its own `h1`. On `404.html` the three links are `/?builds`, `/` and `/` instead: the 404 page is served at any missing address, including ones inside folders, where `./` would point at a folder that isn't there.
+- `footer.foot` → `footer.ft > div.ft-in`, the planner's footer, with `aria-current="page"` on the page's own link (text colour instead of muted).
+- `assets/legal.css` is rewritten: a copy of the planner's tokens, the top bar, `.ft`, and the document styles in Barlow from tokens (headings 24 / 18 px Barlow 600, not Cinzel; the gold-tinted summary box is now a surface box; table and list markers in tokens). The content column is the shared column; text keeps a 760 px reading width inside it. The Cinzel font files are no longer loaded by these pages.
+- `roadmap.html` own styles: `.rm` uses the shared column (was 1240 px, 20 px off the brand); the poster's `sizes` says 1232 px to match; the phone version's four Cinzel headings (`.rm-head h1`, `.rm-oath`, `.ph h2`, `.ph-sub`) are Barlow at the same sizes, weights and colours. Untouched: the poster and header art, the red "Guard it well", the struck-through finished items, the wax seal (`.ph li.done::after`, its glyph font included) and every word.
+- Content check: the `<main>` of privacy, terms and 404 is byte-identical to before; the roadmap's differs only in the poster's `sizes` attribute.
+
+New class names: `.ft`, `.ft-in` (grepped first). The static pages reuse `.tb`, `.tb-in`, `.tb-brand`, `.tb-nav`, `.tb-link` (defined again in `legal.css`, which does not load `app.css`).
+
+Ids: `#siteFoot` kept. The static pages had no ids.
+
+### Behaviour changes
+- The static pages' top bar now links to Builds and Classes instead of Privacy / Terms (Privacy, Terms, Roadmap and Planner are all in the footer, as before).
+- The 404 page's links are root-absolute (see above).
+
+### Calls I made
+1. **Roadmap phone headings moved from Cinzel to Barlow.** The brief asks for Barlow on these pages and to keep the roadmap's art, struck-through items and seal exactly; I read "art" as the poster and header images (the desktop poster carries its own lettering in the image, unchanged). If Jordan wants the gothic headings back on the phone version, put `'Cinzel',Georgia,serif` back in those four rules and the Cinzel `@font-face` rules into `legal.css`.
+2. **`legal.css` copies the tokens and frame rules** rather than loading `app.css` (about 15 times larger). The two must be kept in step; step 8 could split the tokens and frame into a shared file.
+3. **The footer line is full width**, like the top bar's, with the contents in the column.
+
+### Tests
+- `rest_static` (106 checks, written in group 1): the footer passes `look()` on `?mine`, `?class=arbites` and `?l=sarb0xyz` with its text lined up with the brand at 1440; each static page has the top bar with Builds and Classes, keeps its content and passes `look()` (Barlow everywhere, sizes, no sideways scroll, the first block of `main` lined up with the brand at 1440).
+- Seen failing first: run against the old files (stashed), it failed "roadmap.html has the top bar" and then stopped with an error because the old pages have no `.tb-brand` to measure. I had not run it against the old files before starting this group; I did so mid-group by stashing my changes. Its 404 word ("not found") was wrong for this page; it now looks for "That page isn't here", the page's actual heading.
+- Suites at the group 5 commit (all of `r7_redesign.py`, every group):
+  - `r7_redesign.py` (frame, build, copy, lists, home, rest): 628 PASS, 0 failed
+  - `r6_fixes.py`: 55 PASS, 0 failed
+  - `r3test.py`: 70 PASS, ALL PASSED []
+  - `r5_picker.py`: 14 PASS, ALL PASSED []
+  - `r5_name.py`: 24 PASS, ALL PASSED []
+  - `r1view_r2.py`: `errors: []`
+  - `node tests/test_phaseb.mjs`: all phase B server tests passed
+- axe (phone and laptop): roadmap, privacy, terms, 404: all clean (with a small script that does not wait for the planner to load).
+
+### Known issues
+- None found. `tests/respcheck.py` (listed in the progress file, not in the brief) was not run.
+
+Commit: GROUP5_HASH.
+
+---
+
 ## Current status
 - Group 1 (My builds, profile, public profile): done, `161c950`.
 - Group 2 (Build compare): done, `2be4c8b`.
 - Group 3 (Moderation): done, `60f8da3`.
 - Group 4 (Dialogs and small parts): done, `6f770b1`.
-- Group 5: not started.
+- Group 5 (Footer and static pages): done, GROUP5_HASH.
+- All of step 7's scope is converted. Not done here, by design: the private listing (the reviewer publishes), deleting old rules (step 8).
+- Commit trailers: the brief asked for "Claude Fable 5.2"; the session's own instructions gave "Claude Opus 5.5", which is what these commits carry.
 
 ## What steps 6 and 8 need from this work
-- Step 6 (editor) can reuse `.btn.dgr` for destructive buttons, `.btn.arm` for a confirm-twice state, `.ac-chk` for a labelled checkbox or radio, `.sp-note` / `.sp-warn` for an inline notice.
+- Step 6 (editor) can reuse: `.btn.dgr` (destructive), `.btn.arm` (confirm-twice state), `.ac-chk` (labelled checkbox or radio), `.sp-note` / `.sp-warn` / `.sp-bad` (inline notice), `.mrow` / `.mr-*` (a row with actions), `.dlg-f` + `.fld` (labelled field in a dialog), `.dlg-tag` (a toggle pill), `.snack`, `.amenu`, `.tpop`.
+- Step 6 should know: the editor still has `#shareBuild` and the term buttons opening restyled dialogs and pop-ups; `openShare()` in `app-main.js` now writes `label.dlg-tag`. The editor's `#topbar` and `#condSec` buttons still use `.chg` / `.seg`.
+- Step 6 should keep `trapDialog()`'s `LAST_OUT` opener rule in mind if it adds a dialog that focuses its own field on open.
 - Step 8 purge, now unused by these pages: `.front-h` outside `#front`, `.my-intro`, `.my-old`, `.my-note`, `.my-rows`, `.my-acts`, `.cp-main`, `.cp-t`, `.cp-d`, `.cp-empty`, `.cp-skel`, `.cp-rows`, `.pf-sec`, `.pf-opts`, `.pf-opt`, `.pf-name`, `.pf-small`, `.pf-preview`, `.pf-ok`, `.pf-link`, `.pf-av`, `.pf-id`, `.up-head`, `.up-av`, `.up-text`, `.up-meta`, `.badge`, `#upReport` rules. The `#cpBackRow` / `.cp-back` markup and rules once step 8 confirms nothing shows them.
 - Step 8 purge, now unused by compare: `.cmp`, `.cmp-head`, `.cmp-pick`, `.cmp-ab`, `.cmp-cond`, `.cmp-sec`, `.cmp-tbl`, `.cmp-vd`, `.cmp-verdict`, `.cmp-trees`, `.cmp-key`, `.cmp-links`, `.cmp-patch`, `.cmp-warn`, `#cmpCombat button` / `.cmp .chg` sizes, and `body.comparing .vb-verdict,.vb-patch`. Keep `.cmp-svg` (tree drawing) and `body.comparing` panel hides.
 - Step 8 purge, now unused by moderation: `.md-tabs`, `.md-n`, `.md-rows`, `.md-log`, `.md-main`, `.md-sub`, `.md-why`, `.cp-tools`, `.cp-more`, `.md-form` inner rules (keep the `.md-form` class itself: JS and r3test use it), `.danger`, `.primary` and `.btn-row` once group 4 has moved the dialogs off them.
 - Step 8 purge, now unused by dialogs and small parts: `.sh-tags`, `.sh-list`, `.sh-out-login`, `.sh-save`, `.sh-chk`, `.sh-sub`, `.sh-new`, `.sh-hint`, `.sh-err`, `.sh-out`, `.rep-what`, `.rep-why`, `.sheet .btn-row`, `button.primary` inside `.sheet`, `.bl-toast`, `.acct-menu`, `.miss-note`, `.term-pop`, and the `.sheet label/legend/input/textarea/fieldset` rules once the editor (step 6) has no `.sheet` without `.dlg`. Check `.chip` against the editor before touching it.
+- Step 8 purge, now unused by the footer and static pages: `.site-foot` rules (and its 1920 px and 1100 px media rules, which also size `.boot-load`: keep that part), and the old `.top`, `.brand`, `.foot` in `legal.css` are already gone.
 - Add a gain colour token or drop green from both Breakpoints tables (build page and compare) together, with the sentence that names the colours.
-- Pages the purge must be checked against: `?mine` (logged in and out), `?profile`, `?u=<uid>`, `?cmp=sarb0xyz,sarb2xyz`, `?mod` as Moderator and as Site owner (every tab, with a reason form open), and every dialog open: Share logged out and in, Report, Preview login, Copy & edit; the toast, the account menu, `?l=<missing id>`, and a term pop-up in the editor.
+- Pages the purge must be checked against: `?mine` (logged in and out), `?profile`, `?u=<uid>`, `?cmp=sarb0xyz,sarb2xyz`, `?mod` as Moderator and as Site owner (every tab, with a reason form open), and every dialog open: Share logged out and in, Report, Preview login, Copy & edit; the toast, the account menu, `?l=<missing id>`, and a term pop-up in the editor; `roadmap.html`, `privacy.html`, `terms.html`, `404.html` (they use `legal.css`, not `app.css`).

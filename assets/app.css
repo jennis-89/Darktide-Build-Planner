@@ -2599,3 +2599,13 @@ body:has(.sheet-bg:not([hidden])) .snack{top:calc(12px + env(safe-area-inset-top
 .tpop p{margin:0 0 12px;white-space:pre-line;color:var(--c-text)}
 @media (pointer:coarse),(max-width:700px){.amenu button,.snack .btn,.mnote .btn,.tpop .btn{min-height:var(--k3)}}
 @media (max-width:600px){.mnote{flex-direction:column}}
+/* footer: full-width line like the top bar, contents in the shared column */
+.ft{margin:64px 0 0;border-top:1px solid var(--c-line);background:var(--c-bg);font-family:var(--f)}
+html.deep .ft{display:none}
+.ft-in{max-width:calc(var(--col) + 2*var(--gut));margin:0 auto;padding:20px var(--gut) calc(32px + env(safe-area-inset-bottom,0px));display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 24px}
+.ft p{margin:0;max-width:62ch;font:400 var(--t1)/1.5 var(--f);color:var(--c-muted)}
+.ft nav{display:flex;flex-wrap:wrap;gap:0 4px;margin:0 -10px}
+.ft nav a{display:inline-flex;align-items:center;min-height:var(--k2);padding:0 10px;border-radius:var(--r1);font:400 var(--t1)/1 var(--f);color:var(--c-muted);text-decoration:none}
+.ft nav a:hover{color:var(--c-text)}
+.ft nav a:focus-visible{outline:2px solid var(--c-gold);outline-offset:0}
+@media (pointer:coarse),(max-width:700px){.ft nav a{min-height:var(--k3)}}
