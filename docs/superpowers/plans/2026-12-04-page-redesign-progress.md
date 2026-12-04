@@ -1,6 +1,6 @@
 # Page redesign: handover note (branch `page-redesign`)
 
-Read this with `claude/build-planner-handover.md` (the live site, working method, decisions) and `claude/page-redesign-design.md` (the design Jordan approved on 4 Dec). In the repo the same material is under `docs/superpowers/`: `specs/2026-12-04-page-redesign-design.md`, `plans/2026-12-04-page-redesign.md`, `plans/2026-12-04-page-redesign-progress.md`, `plans/2026-12-04-page-redesign-step7-brief.md`, `plans/2026-12-04-page-redesign-step7-changelog.md`.
+Read this with `claude/build-planner-handover.md` (the live site, working method, decisions) and `claude/page-redesign-design.md` (the design Jordan approved on 4 Dec). In the repo the same material is under `docs/superpowers/`: `specs/2026-12-04-page-redesign-design.md`, `plans/2026-12-04-page-redesign.md`, `plans/2026-12-04-page-redesign-progress.md`, `plans/2026-12-04-page-redesign-step7-brief.md`, the three change logs (`…-step7-changelog.md`, `…-step6-changelog.md`, `…-step8-changelog.md`) and the briefs for steps 6 and 8.
 
 **Nothing on this branch is live.** Live is `main` = `26b10ee`.
 
@@ -16,12 +16,18 @@ Read this with `claude/build-planner-handover.md` (the live site, working method
 | Jordan's review comments of 4 Dec, and two faults found after | Done | `c666719`, `f2e7649`, `e68c97e`, `999c4f9` |
 | 7 My builds, profile, public profile, compare, moderation, dialogs, small parts, footer, static pages | **Done, built by Opus, reviewed** | `161c950` … `53077af`, review fix `3a4b270` |
 | 6 Editor, Test view, class filter on All builds | **Done, built by Opus, reviewed** | `c814a3f` … `62ffb19`, review fix `e37eafd` |
-| 8 Purge old rules, full checks, reviewers, Impeccable | **Next. Not started** | waiting for Jordan's review of step 6 and the go-ahead |
+| 8 Clean-up of old rules, named fixes, full checks, eight reviewers, Impeccable | **Done, built by Opus, reviewed; review-round fixes in** | `349b5bf` … `36d7ceb`, review fixes `ed8515e`, `c8a52da` |
 
-- **Private listing:** artifact `3b66ce29-c09d-4ba7-8294-3d8b7df67df1`, version `1796371984-e134` = commit `e37eafd`. Publish with `base_version` set to that. Since step 7 the listing also carries `assets/legal.css`, `roadmap.html`, `privacy.html`, `terms.html`, `404.html`.
+- **Private listing:** artifact `3b66ce29-c09d-4ba7-8294-3d8b7df67df1`, version `1796400877-f4c8` = commit `c8a52da`. Publish with `base_version` set to that. Since step 7 the listing also carries `assets/legal.css`, `roadmap.html`, `privacy.html`, `terms.html`, `404.html`.
 - **Branch:** `page-redesign` on `jennis-89/Darktide-Build-Planner`, pushed. `main` is untouched.
-- **Waiting on Jordan:** his review of step 6 (the editor, the Test view and the class filter) on the private listing; whether the roadmap's phone headings should stay in the poster's lettering (kept for now) or move to Barlow; the go-ahead for step 8.
-- **Still the old look:** nothing whole. Small leftovers for step 8: inside a Breakpoints row's damage breakdown the "Melee / Ranged" heading and the "this hit" card are still gold; the Test view has two gold "Back to the build" buttons (top and bottom).
+- **All eight steps are built.** What is left is Jordan's: his review, the decisions below, and the word to release.
+- **Waiting on Jordan:**
+  1. His review of step 6 (editor, Test view, class filter) and step 8's visible changes on the private listing.
+  2. **The review round's main finding: the redesign did not raise the reviewers' scores** (6.9 against 7.3 for the live site in round three; Impeccable 13/20 against 12, heuristics 28/40 unchanged). No blocker was found and Impeccable says go live. What reviewers say was lost: the number tiles and data-patch line at the top of a shared build (now below the tree), class art and lettering on the working pages, a phone tree that fits the screen, the visible talent list (his own removal), and one-tap Compare and Report. Each is a choice in the approved design; he decides which, if any, to bring back before release. Details: `claude/page-redesign-step8-changelog.md`, "The review round".
+  3. Whether a published copy should say "Based on … by …" (needs a new saved field and a server change).
+  4. Whether the roadmap's phone headings stay in the poster's lettering (kept for now).
+  5. Whether to do the deeper stylesheet consolidation as its own job, or let it fall away with the component rebuild (see section 6).
+- **Still the old look:** nothing.
 
 ## 2. How the work is being done
 
@@ -123,30 +129,39 @@ The full change log is `docs/superpowers/plans/2026-12-04-page-redesign-step6-ch
 6. The all-classes list has no database index of its own. Fine at today's size; add `(vis, hidden, created)` if the table grows.
 7. "Test this build" became "Change conditions" in the Numbers section, and the build stays read-only while testing.
 
-## 6. What the remaining steps need
+## 4c. Step 8 (built by Opus on 4 Dec, reviewed the same night; review round 4 to 5 Dec)
 
-### Step 8: purge, checks, review
-- **Purge:** collect CSS coverage with Playwright across every page, state and width the tests use, then delete rules never matched. Step 7's change log lists the class names it left unused, group by group, and the pages the purge must be re-checked against (every account page logged in and out, compare, moderation as Moderator and as Site owner with a form open, every dialog open, the toast, the account menu, a missing build, the term pop-up, the static pages). Targets: forced overrides under 30, `body[data-cls=…]` rules only setting the accent and art.
-- **Colour:** add a "better" colour to the tokens or drop green from both Breakpoints tables and the sentence that names the colours, together.
-- **Fonts:** remove font files and preloads nothing uses any more. Home still needs the eight class faces; the roadmap needs Cinzel 700.
-- **Checks:** all suites, `tests/respcheck.py`, the accessibility checker on every page, Lighthouse on a phone (home 91, class 76, build 78 are the figures to hold), Safari engine captures, layout shift.
-- **Review:** eight separate reviewers (the viewpoints and rubric are in `claude/build-planner-handover.md`), then the Impeccable score. Fix what they find.
-- **Then:** update both handover docs. Release only on Jordan's word: one pull request from `page-redesign`, after the Novitiate launch has gone out from `main` and `main` has been merged back in.
+Full detail: `docs/superpowers/plans/2026-12-04-page-redesign-step8-changelog.md` (project copy `claude/page-redesign-step8-changelog.md`).
 
-### Also open
-- The staged rewrite plan (React / TypeScript) as its own document, for a decision after the Novitiate launch.
+- **Safety net (keep using it):** `tests/purge_states.py <outdir> [--axe f.json] [--coverage f.json] [--only regex] [--base url]` captures 478 states (156 at 390, 156 at 820, 166 at 1440) with dates, randomness and animation frozen; `tests/purge_diff.py A B` compares two rounds pixel by pixel. Two rounds of the same code give zero differences. A round takes about 27 minutes. `tests/purge_rules.py find|apply` finds and deletes rules that coverage never matched and whose names appear nowhere in the pages or scripts.
+- **Clean-up:** 333 old rules deleted with zero visible change (`app.css` 230,944 → 208,557 bytes, 2,461 → 2,137 rules, 48.6 → 44.4 kB compressed); three unused colour variables and three unreferenced font files removed (84 kB); `--c-good` moved into the tokens block and added to `legal.css`.
+- **Not achieved:** `!important` is 313 (target under 30) and about 1,700 older lines remain that still match and are then overridden. The one attempt to delete those changed 65 phone captures and was put back. It needs each component's styles rewritten in one place and proven with the capture net.
+- **Named fixes:** one gold button in the Test view; the damage breakdown's old gold text gone; the breakdown label is no longer a heading out of order; the tree does not move when the first talent is picked (701 px and wider); `#cpRestoreBtn` is `btn sm`; no dialog can outgrow the screen (sticky button row); the talent box sits inside `<main>`.
+- **Measured:** Lighthouse on a simulated phone, two runs: home 98 / 97, class page 81 / 83, build 76 / 66 (the build page swings ten points between runs on this machine, before and after alike; it was 66 / 73 before the step). Desktop 98 to 100. Accessibility checker: no findings on 322 states. Safari's engine: 12 captures, no sideways scroll.
+- **Review round:** eight separate reviewers and Impeccable, scores and findings in the change log. Nine faults fixed afterwards (`c8a52da`): Forward after Copy & edit, the headline label with weakspot or crit ticked, the older-build warning's wording, the publish message hidden on a phone, focus in the "…" menu, focus under the pinned bars, a swipe hint for the phone tree, 12 px minimum text, the Swap icon.
+
+## 6. What is left
+
+### Before release (Jordan's word only)
+- His decisions in section 1. Any that change the design go through a short brief, the capture net and the `fin`-style checks, as step 8 did.
+- Release is one pull request from `page-redesign`, after the Novitiate launch has gone out from `main` and `main` has been merged back in. Re-run every suite and one capture round after that merge.
+- Not checked anywhere: a real iPhone or iPad, a screen reader, Firefox, the live Discord preview.
+
+### Jobs of their own (not part of this redesign)
+- **Stylesheet consolidation**, component by component with the capture net, or the staged rebuild (React / TypeScript) that would replace it. The rebuild plan is still to be written, for a decision after the Novitiate launch.
+- From the review round, same on the live site: traceable weakspot and crit steps, ranged range, blessing and perk tiers; search in the pickers; the talent tree by keyboard (arrow keys, one Tab stop); plain words for the jargon; conditions that stay changed after the Test view; Back keeping the scroll position.
 - Novitiate (7 Dec) launches on the current look from its own branch off `main`.
 
 ## 7. Tests and checks
 
-- `python3 tests/r7_redesign.py [group …]`: groups `frame`, `build`, `copy`, `lists`, `home`, `rest` (which runs `rest_acct`, `rest_cmp`, `rest_mod`, `rest_dlg`, `rest_static`); `editor` (which runs `ed_bar`, `ed_gear`, `ed_tal`, `ed_ana`, `ed_list`); 1,024 checks, all passing at `e37eafd`. The full run takes about 12 minutes.
+- `python3 tests/r7_redesign.py [group …]`: groups `frame`, `build`, `copy`, `lists`, `home`, `rest` (which runs `rest_acct`, `rest_cmp`, `rest_mod`, `rest_dlg`, `rest_static`); `editor` (which runs `ed_bar`, `ed_gear`, `ed_tal`, `ed_ana`, `ed_list`); and `fin` (step 8's fixes and the review round's); 1,078 checks, all passing at `c8a52da`. The full run takes about 16 minutes.
 - Also `tests/r6_fixes.py` (55), `tests/r3test.py` (70), `tests/r5_picker.py` (14), `tests/r5_name.py` (24), `tests/r1view_r2.py` (last line `errors: []`), `tests/respcheck.py` (nine sizes, slow), `node tests/test_phaseb.mjs`.
-- Servers: `python3 -m http.server 8767` from the repo root for tests; `python3 /home/claude/scripts/serve.py <repo> 8771` for screenshots.
+- Servers: `python3 -m http.server 8767` from the repo root for tests; `python3 /home/claude/scripts/serve.py <repo> 8771` for screenshots and the capture net. A background server is stopped after two hours: start the servers inside the same script as a long test run and stop them at its end.
 - Accessibility: `python3 /home/claude/scripts/axe_one.py http://localhost:8771/index.html "<path>" …`.
 - After any edit to `assets/app.css`, `assets/app-main.js` or `assets/app-community.js`: `python3 tools/stamp.py`.
 - Run two suites on their own, not alongside others: `r5_picker.py` and `r6_fixes.py` (a speed check and a load-order check fail under load).
-- Not yet done on this branch: Lighthouse (targets on a phone: home 91, class 76, build 78), the Safari engine captures, the eight separate reviewers, the Impeccable score.
+- Capture net: `python3 tests/purge_states.py /tmp/out --axe /tmp/out.json`, then `python3 tests/purge_diff.py <earlier round> /tmp/out`.
 
 ## 8. Resume prompt
 
-> Continue the Darktide Build Planner page redesign using `claude/page-redesign-progress.md` (the handover note), `claude/page-redesign-design.md` and `claude/build-planner-handover.md` in this project. Attach and clone `jennis-89/Darktide-Build-Planner`, check out `page-redesign`, and carry on with the next step listed under "Current status" (step 8: purge, checks and the review round). Have Opus build each step from a written brief and review it thoroughly yourself before publishing to the private listing. Nothing goes live until I say. Never ask for secrets. Run impeccable-review with phone, tablet and desktop screenshots before handover, and use separate reviewers for the final review round.
+> Continue the Darktide Build Planner page redesign using `claude/page-redesign-progress.md` (the handover note), `claude/page-redesign-step8-changelog.md` (the review round), `claude/page-redesign-design.md` and `claude/build-planner-handover.md` in this project. Attach and clone `jennis-89/Darktide-Build-Planner` and check out `page-redesign`. All eight steps are built and on the private listing. My decisions on the review round are: [paste]. Make those changes from a written brief, prove them with the capture net (`tests/purge_states.py`, `tests/purge_diff.py`) and every suite, publish to the private listing, and tell me what changed. Nothing goes live until I say. Never ask for secrets. Run impeccable-review with phone, tablet and desktop screenshots before handover.
