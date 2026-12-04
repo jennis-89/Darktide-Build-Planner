@@ -2648,4 +2648,4 @@ body.testing #panel-results section.best{margin-top:16px}
 @media (min-width:701px){body:not(.viewing) #sumbar .sum-verdict{min-height:3em}body:not(.viewing) #sumbar .sum-inner:has(>.tst-delta[hidden])::after{content:"";grid-column:1/-1;order:9;height:calc(var(--t1) * 1.5)}}
 /* no dialog outgrows the screen: the body scrolls inside it and the actions stay in view at its foot */
 .sheet.dlg{max-height:calc(100dvh - 32px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));overflow:auto}
-.sheet.dlg>.dlg-act{position:sticky;bottom:-22px;margin-bottom:-22px;padding:10px 0 22px;background:var(--c-surface)}
+.sheet.dlg>.dlg-act{position:sticky;bottom:-22px;margin:-4px 0 -22px;padding:10px 0 22px;background:var(--c-surface)}

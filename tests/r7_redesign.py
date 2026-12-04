@@ -750,6 +750,13 @@ def fin(br):
     # 7. respcheck looks at the segmented controls that exist
     src = open(__file__.rsplit("/", 1)[0] + "/respcheck.py").read()
     check(".sgm button" in src and ".seg button" not in src, "fin: tests/respcheck.py measures .sgm buttons, not the old .seg")
+    # review: the talent box sits inside the main region (axe "region"), and a short dialog keeps its old spacing above the buttons
+    pg = page(br); pg.goto(B + "?l=sarb0xyz"); ready(pg)
+    check(pg.evaluate("!!document.querySelector('main #nodeTip')"), "fin: the talent box #nodeTip is inside <main>")
+    pg.evaluate("document.getElementById('loginBtn').click()"); pg.wait_for_timeout(600)
+    g = pg.evaluate("""()=>{const s=[...document.querySelectorAll('.sheet.dlg')].find(e=>e.offsetParent), a=s&&s.querySelector('.dlg-act'), b=a&&a.querySelector('.btn'); let p=a&&a.previousElementSibling; while(p&&!p.offsetParent)p=p.previousElementSibling;
+      return s&&b&&p?Math.round(b.getBoundingClientRect().top-p.getBoundingClientRect().bottom):null}""")
+    check(g == 20, f"fin: a dialog's buttons sit 20 px under its last line, as before the sticky row ({g})"); pg.context.close()
 
 with sync_playwright() as p:
     br = p.chromium.launch(executable_path="/usr/bin/google-chrome")
