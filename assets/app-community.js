@@ -361,6 +361,14 @@ $("vbMore").onclick=()=>moreMenu($("vbMenu").hidden);
 $("vbMenu").addEventListener("click",e=>{if(e.target.closest("button"))moreMenu(false)});
 document.addEventListener("pointerdown",e=>{if(!$("vbMenu").hidden&&!e.target.closest(".bh-more"))moreMenu(false)},true);
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("vbMenu").hidden){moreMenu(false); $("vbMore").focus()}});
+/* Tab out of the more-actions menu closes it; a keyboard never leaves it open behind */
+$("vbMenu").addEventListener("focusout",e=>{if(!$("vbMenu").hidden&&e.relatedTarget&&!e.relatedTarget.closest(".bh-more"))moreMenu(false)});
+/* the Share box's result line sits just above its pinned buttons: bring it into view when it appears */
+{const o=$("shOut"); if(o)new MutationObserver(()=>{if(!o.hidden){const s=o.closest(".sheet"); if(s)s.scrollTop=s.scrollHeight}}).observe(o,{attributes:true,attributeFilter:["hidden"],childList:true})}
+/* keyboard focus never sits under the pinned bars: when a control takes focus behind them, the page moves it clear (WCAG 2.4.11) */
+addEventListener("focusin",e=>{const el=e.target; try{if(!el||!el.matches||!el.matches(":focus-visible")||el.closest("#tb,#topbar,#sumbar,.sheet-bg,.amenu,.bh-menu"))return;
+ let cover=0; for(const b of document.querySelectorAll("#tb,#topbar,#sumbar")){if(!b.offsetParent&&getComputedStyle(b).position!=="fixed")continue; const p=getComputedStyle(b).position; if(p!=="sticky"&&p!=="fixed")continue; const r=b.getBoundingClientRect(); if(r.height&&r.top<=cover+1&&r.bottom>cover)cover=r.bottom}
+ const r=el.getBoundingClientRect(); if(cover&&r.top<cover+8&&r.bottom>0)scrollBy(0,Math.round(r.top-cover-12))}catch(x){}});
 $("numChange").onclick=()=>{if(!VIEW||VIEW.preview||VIEW.cmp)return; if(TESTING)exitTest(); else enterTest(true)};
 /* top bar: Classes shows the picker; New build starts one for the class in view, or asks which class */
 function frontHead(t){const h=document.querySelector("#front .front-h"); if(h)h.textContent=t; return h}
@@ -580,7 +588,7 @@ $("shMake").onclick=async()=>{
  try{
   let b; try{b=new URL(await makeShareLink()).searchParams.get("b")}catch(e){throw "Couldn't pack this build."}
   const c=clsId(), ed=SH.edit, upd=ed&&!$("shAsNew").checked&&myBuild(ed); let id, r;
-  let verdict; try{const vt=verdictText(window.LAST_SUM); if(vt)verdict={t:vt,p:DATA_PATCH,c:condText()}}catch(x){}
+  let verdict; try{const vt=verdictText(window.LAST_SUM); if(vt)verdict={t:vt,p:DATA_PATCH,c:condText()+hitText()}}catch(x){}
   if(upd){r=await api("PUT","/api/builds/"+ed,{b,t:m.t,g:m.g,d:m.d,vis:v,verdict}); id=ed}
   else{r=await api("POST","/api/builds",{c,b,t:m.t,g:m.g,d:m.d,vis:v,verdict}); if(r.ok)id=r.j.id}
   if(r.status===401){ME.user=null; paintAcct(); $("shSaveSet").hidden=true; $("shLoggedOut").hidden=false; throw "You've been logged out. Log in again to save."}
@@ -822,6 +830,8 @@ window.addEventListener("popstate",()=>{const q=new URLSearchParams(location.sea
  hideMiss();
  /* stepping into or out of Test this build on the build that is already open */
  if(VIEW&&!VIEW.preview&&!VIEW.cmp&&(VIEW.listed?q.get("l")===VIEW.listed.id:!q.get("l")&&!q.get("class")&&!q.has("builds")&&!q.get("cmp")&&!q.has("mine")&&!q.has("profile")&&!q.has("mod")&&!q.get("u"))&&(TESTING||st.test||q.has("test"))){setTesting(!!(st.test||q.has("test"))); return}
+ /* Forward (or Back) onto an editor step: the editor writes its class into the step (showTab), so it opens again, not the home page */
+ if(!location.search&&st.ed&&CLASSES[st.ed]){if(VIEW)leaveView(); useClass(st.ed); return}
  if(q.has("builds"))showClassPage("",false);
  else if(q.get("class")&&CLASSES[q.get("class")])showClassPage(q.get("class"),false);
  else if(q.has("mine"))showMyPage(false); else if(q.has("profile"))showProfile(false); else if(q.has("mod"))showMod(false);

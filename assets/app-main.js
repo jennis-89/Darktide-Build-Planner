@@ -1377,7 +1377,7 @@ function showTab(t){
  TABS.forEach(x=>{const on=x===t,b=$("tab-"+x);b.setAttribute("aria-selected",on);b.classList.toggle("on",on);b.tabIndex=on?0:-1});
  if(t==="gear")try{drawCurios()}catch(e){}
  if(t==="analysis"&&cls){drawOpenAnalysis(); if(rankDirty){rankHold(); scheduleRank(true)}}
- try{if(!document.body.classList.contains("viewing")&&location.hash.slice(1)!==t)history.replaceState(null,"","#"+t)}catch(e){}
+ try{if(!document.body.classList.contains("viewing")&&location.hash.slice(1)!==t)history.replaceState(cls?{ed:Object.keys(CLASSES).find(k=>CLASSES[k]===cls)}:null,"","#"+t)}catch(e){}
  save(); fitTree();
 }
 for(const id of ["accStats","accSyn"])$(id).addEventListener("toggle",()=>{if($(id).open)drawOpenAnalysis()});
@@ -2608,7 +2608,7 @@ function treeSize(){const svg=$("treeSvg"), box=svg&&svg.closest(".tree-box"); i
   const want=wide?Math.max(TREE_VIEW_LOW/treeSize.unit,Math.min(TREE_VIEW/treeSize.unit,byH)):TREE_VIEW/treeSize.unit;
   const w=Math.round(Math.max(Math.ceil(TREE_VIEW_MIN/treeSize.unit),Math.min(bw,want)));
   box.style.setProperty("--treew",w+"px");
-  if(treeSize.w!==w+"|"+bw+"|r"){treeSize.w=w+"|"+bw+"|r";
+  {const sw=$("thSwipe"); if(sw)sw.hidden=!(w>bw+1)}   if(treeSize.w!==w+"|"+bw+"|r"){treeSize.w=w+"|"+bw+"|r";
    if(w>bw+1){const st=TREE.nodes.find(n=>n.t==="start")||TREE.nodes[0]; box.scrollLeft=Math.max(0,Math.round((st.x-vb.x)/vb.width*w-bw/2))} else box.scrollLeft=0}
   return}
  const minW=Math.ceil(TREE_TAP/treeSize.unit), maxW=Math.floor(TREE_MAX/treeSize.unit);
@@ -2825,11 +2825,13 @@ const recheckText=b=>recheckT(b)?`author re-checked ${fmtDay(recheckT(b))}`:"";
 /* the sentence under an older build: the maths is current, the picks may not be */
 function patchNote(b){if(typeof b==="number")b={updated:b}; const t=b.updated, i=patchInfo(t); if(!i.old)return "";
  if(!isOld(b))return `Saved on ${fmtDay(t)}, before balance patch ${i.since}. Its author looked at it again on ${fmtDay(recheckT(b))} and left the picks as they are. The numbers use current game data (patch ${DATA_PATCH}).`;
- return `Saved on ${fmtDay(t)}, before balance patch ${i.since}. The numbers here use current game data (patch ${DATA_PATCH}), so the maths is right, but some picks may no longer be the best. Test this build lists the best changes on current data.`}
+ return `Saved on ${fmtDay(t)}, before balance patch ${i.since}. The numbers here use current game data (patch ${DATA_PATCH}), so the maths is right, but some picks may no longer be the best. Press Change conditions under Numbers to see the best changes on current data.`}
 
 /* the conditions every number on the page assumes */
 function condText(){const d=$("diff"), c=document.querySelector('#combat button[aria-pressed="true"]');
  return `${d&&d.selectedIndex>=0?d.options[d.selectedIndex].text:""}${c?`, ${c.textContent} buffs`:""}`}
+/* hit conditions that are not the default body hit: said beside the buffs level wherever the headline numbers are labelled */
+function hitText(){try{const w=!!state.weak, c=!!state.crit; return w&&c?", weakspot critical hits":w?", weakspot hits":c?", critical hits":""}catch(e){return ""}}
 /* one plain sentence from the summary numbers */
 function verdictText(L){ if(!L)return "";
  const r=x=>x!=null&&isFinite(x)?(x<1.5?1:x<10?Math.round(x):"10+"):null;
@@ -2860,8 +2862,8 @@ function numLines(){if(!$("numBp"))return; const L=window.LAST_SUM, f=x=>x&&isFi
  $("numBp").innerHTML=L?`Specialists <b>${f(L.sm)}</b> / <b>${f(L.sr)}</b> · Elites <b>${f(L.em)}</b> / <b>${f(L.er)}</b> <i>average hits to kill, melee / ranged</i>`:"";
  $("numStats").innerHTML=L&&L.ehp?`Effective health <b>${Math.round(L.ehp)}</b>`:"";
  {let s=""; try{s=synCountText()}catch(e){} $("numSyn").textContent=s||"None in this build"}
- $("numCond").innerHTML=`Average at ${esc(condText())}. Game data: patch ${DATA_PATCH}${dataPatchDate()}.${assumeHtml()}`}
-function drawVerdict(){try{sumPin()}catch(e){} try{numLines()}catch(e){} const v=verdictText(window.LAST_SUM), c=condText(), as=assumeHtml();
+ $("numCond").innerHTML=`Average at ${esc(condText()+hitText())}. Game data: patch ${DATA_PATCH}${dataPatchDate()}.${assumeHtml()}`}
+function drawVerdict(){try{sumPin()}catch(e){} try{numLines()}catch(e){} const v=verdictText(window.LAST_SUM), c=condText()+hitText(), as=assumeHtml();
  for(const id of ["sumVerdict","vbVerdict"]){const el=$(id); if(!el)continue;
   if(id==="vbVerdict"){el.innerHTML=v?`<span class="vd-main">${esc(v)}</span> <span class="vd-at">At ${esc(c)}.</span>`:""; el.hidden=!v; continue}
   el.innerHTML=v?`<span class="vd-main">${esc(v)}</span> <span class="vd-cond"><span class="vd-lg">Average at ${esc(c)}. Game data: patch ${DATA_PATCH}${dataPatchDate()}.</span><span class="vd-sm">Melee / ranged · ${esc(c.replace(", "," · ").replace(" buffs",""))} · patch ${DATA_PATCH}</span></span>${as}`:""; el.hidden=!v}}

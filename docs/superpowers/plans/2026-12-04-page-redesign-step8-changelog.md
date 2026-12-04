@@ -124,3 +124,59 @@ Accessibility score 100 on all twelve, before and after. The phone build page is
 - **Judged acceptable:** the empty editor's pinned bar is one line taller on tablet and laptop so the tree does not jump (fix 4).
 - **Not achieved, and why it matters:** the clean-up removed 333 rules (10% of the file). The deeper consolidation the plan hoped for did not happen: `!important` is 313 (target under 30) and about 1,700 older lines remain that still match elements and are then overridden. Removing those safely cannot be proven rule by rule (the one attempt changed 65 phone captures); it needs each component's styles rewritten in one place and compared with the screenshot net, component by component. That is a job of its own, or it falls away if the site is rebuilt in components.
 - The screenshot net (`tests/purge_states.py`, `tests/purge_diff.py`) is the lasting gain: any later style change can be proven to move nothing it should not. A full round is 478 captures and about 27 minutes.
+
+## The review round (4 to 5 Dec): eight separate reviewers and Impeccable
+
+Nine independent reviewers (none built the work) used the redesign in a headless browser against a copy of the live site, each as one kind of visitor. Their reports and screenshots were in the session workspace (`/tmp/s8/review/`) and are not kept; this section is the record. They reviewed commit `ed8515e`, before the fixes listed below.
+
+### Scores (1 to 10)
+
+| Criterion | Casual | PC gamer | Theory | Developer | Link-clicker | Author | Returning | Accessibility | **Redesign** | Live (round three) |
+|---|---|---|---|---|---|---|---|---|---|---|
+| First useful answer | 7 | 7 | 7 | 8 | 7 | 8 | 7 | 7 | **7.3** | 7.9 |
+| Clarity | 5 | 6 | 5 | 7 | 7 | 7 | 6 | 7 | **6.3** | 7.0 |
+| Numbers, patch and sources | 7 | 8 | 6 | 7 | 7 | 8 | 6 | 8 | **7.1** | 7.4 |
+| Making and sharing | 7 | 8 | 6 | 7 | 7 | 6 | 7 | 6 | **6.8** | 6.9 |
+| Phone and tablet | 6 | 7 | 6 | 7 | 6 | 6 | 7 | 7 | **6.5** | 6.4 |
+| Speed | 8 | 8 | 7 | 8 | 6 | 9 | 7 | 7 | **7.5** | 7.0 |
+| Freshness and trust | 7 | 8 | 7 | 7 | 7 | 7 | 6 | 7 | **7.0** | 8.0 |
+| Look and identity | 7 | 6 | 7 | 7 | 6 | 8 | 8 | 7 | **7.0** | 8.0 |
+| **All** | 6.8 | 7.3 | 6.4 | 7.3 | 6.6 | 7.4 | 6.8 | 7.0 | **6.9** | 7.3 |
+
+The "Live" column is round three's reviewers on the live site (3 Dec), not these reviewers, so a half-point gap is within noise. The honest reading: **the redesign did not raise the scores.** It is level on making and sharing and on phones, a little quicker, and lower on first useful answer, clarity, trust and look. No reviewer found a blocker (no P0).
+
+**Impeccable:** audit **13/20** (accessibility 3, performance 3, theming 2, responsive 3, implementation 2), up one from the live site's 12 (performance 2 → 3). Usability heuristics **28/40**, unchanged. **Go live: yes; no P0 or P1.** Its verdict: home and roadmap feel made for this game; the working pages read as a generic dark dashboard.
+
+### What the reviewers agree the redesign lost against the live site
+1. **The first screen of a shared build says less.** The number tiles (1.9 / 2.2, 5.6 / 4.0, effective health 492), the "Game data: patch 1.13.4" line and "Counted as active" moved from under the title to the Numbers section below the tree (about 1,575 px down at 1440). The one-sentence result is still at the top. (PC gamer P1; link-clicker, returning player.) This is the approved reading order (header, weapons, curios, talents, numbers).
+2. **Class identity on the working pages.** The class art and class lettering are gone from the build page, editor and compare; reviewers call those pages plain. (Casual, PC gamer, link-clicker, Impeccable.) This is the approved "one quiet system" direction.
+3. **The phone tree on a shared build is wider than the screen** (474 px in a 356 px box) so its edges are cut off until you swipe; the live one fits but with 22 px talents. (Four reviewers.) A swipe hint is added below; fitting it to the width is Jordan's call.
+4. **The by-name talent list is not shown** (Jordan removed it on 4 Dec; screen readers still get it). The casual reviewer wanted it to copy a build into the game.
+5. Compare, Report and More builds are one tap further, inside the "…" menu; the build page has no Larger tree button.
+
+### Faults found and fixed after the round (tested; the reviewers did not re-score these)
+| Fault | Who | Fix |
+|---|---|---|
+| Copy & edit, Back, then Forward landed on the home page, not the editor | Developer (P1) | The editor writes its class into its history step (`showTab`); `popstate` reopens the editor for a step that carries one |
+| Ticking Weakspot hit or Critical hit on a build changed the headline while it still said "Max buffs" | Theorycrafter (P1) | `hitText()`: the headline, the Numbers line and the saved result line now add "weakspot hits", "critical hits" or "weakspot critical hits" |
+| An older build's warning told you to press "Test this build", which no longer exists | Returning player (P1) | It now says "Press Change conditions under Numbers to see the best changes on current data." |
+| On a phone the "Saved and listed… Link copied" line was hidden under the Share box's pinned buttons (caused by this step's fix 6) | Author (P1) | The Share box scrolls its result line into view when it appears |
+| The "…" menu on a build showed almost no keyboard focus, and stayed open when Tab left it | Accessibility (P1) | Gold focus ring as on the account menu; tabbing out closes it |
+| Keyboard focus could sit under the editor's pinned bars (15 of 40 Shift+Tab presses on the Gear tab; WCAG 2.4.11) | Accessibility (P1) | When a control takes keyboard focus behind the pinned bars the page moves it clear; 0 of 31 after |
+| Phone tree cut off with nothing to say it scrolls | Casual (P1), three others | "swipe sideways to see the whole tree" shows beside the Talents heading only when the tree is wider than its box |
+| 41 pieces of text under 12 px on the build page (11 px "was" figures, 11.7 px notes) | Impeccable, developer | 12 px minimum in the breakpoints tables and Survivability |
+| Compare's Swap button used a "⇄" character as an icon | Impeccable | Words only |
+
+Checks for each are in the `fin` group of `tests/r7_redesign.py`.
+
+### Found and not fixed (each needs a decision or is a job of its own)
+- **A published copy drops its credit.** The editor shows "Copy of … by …", but once the copy is published the page names only the new author (author reviewer, P1). By design in step 3 the credit never reaches a link or the server. Showing "Based on … by …" on published copies needs a new saved field and a server change.
+- **Conditions changed in the Test view stay changed** after "Back to the build" (attack choice, unticked talents), so the author's page can show different numbers until reload. The live site does the same (theorycrafter).
+- **Numbers that cannot be traced** (theorycrafter, same on live): the weakspot and crit multipliers are not shown as a step (the page's formula says they add; the figures give ×1.6, ×1.6 and ×2.0 together); ranged figures state no range; blessing tier is stored but never shown or editable; perks always count at the top tier; enemy health has no source.
+- **Jargon** (casual, PC gamer; same on live): Breakpoints, Cold / Flowing / Max, Rending, "3 half built", raw text such as `powermaul_shield_light_smiter` and "Combos S + V + S + S" in the Gear tab.
+- **Pickers have no search** (about 39 weapons, 8 visible at a time; PC gamer, Impeccable).
+- **Wide screens:** the column is 1,232 px, so a 2560 screen is mostly margin and the editor's side panel is mostly empty (PC gamer).
+- **Keyboard on the tree** (accessibility, same on live): tab order jumps around the tree, no arrow keys, 48 key presses for five talents; breakpoint rows open with Enter but announce no role or state; selected tabs and pressed buttons vanish in forced colours; the talent box closes when the mouse moves onto it.
+- **Impeccable's pattern list:** the strip of class art down the left of each page header reads to it as a coloured side bar; small capital labels sit above names (MELEE, BLESSINGS, KEYSTONE); the roadmap numbers its phases 01 to 05. These are parts of the approved design, left for Jordan.
+- **Under the surface** (developer, Impeccable): 313 `!important`, 506 colour values outside the tokens block, two sets of colour variables side by side. See the reviewer's notes above: this needs a component-by-component rewrite, not more deleting.
+- Back loses the scroll position on lists; sort and filter on All builds are not kept in the address; the roadmap still lists "Patch tag on every build" as not done; there is no "what changed" page; a description typed in the Share box is lost if it is closed before saving; changing a weapon empties its blessings without saying so.

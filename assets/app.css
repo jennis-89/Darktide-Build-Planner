@@ -2649,3 +2649,8 @@ body.testing #panel-results section.best{margin-top:16px}
 /* no dialog outgrows the screen: the body scrolls inside it and the actions stay in view at its foot */
 .sheet.dlg{max-height:calc(100dvh - 32px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));overflow:auto}
 .sheet.dlg>.dlg-act{position:sticky;bottom:-22px;margin:-4px 0 -22px;padding:10px 0 22px;background:var(--c-surface)}
+/* ==== step 8: reviewers' round ==== */
+/* the build page's more-actions menu shows keyboard focus with the same gold ring as the account menu */
+.bh-menu button:focus-visible{box-shadow:inset 0 0 0 2px var(--c-gold)}
+/* nothing in the breakpoints tables is smaller than 12 px */
+table.bp2 .was,table.bp small,table.bp2 small,#statOut small,#ehpOut small{font-size:12px}
