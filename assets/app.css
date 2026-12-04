@@ -2658,3 +2658,10 @@ table.bp2 .was,table.bp small,table.bp2 small,#statOut small,#ehpOut small{font-
 #curSlots .roll{min-height:24px}
 #curSlots .roll-hold{visibility:hidden}
 @media (max-width:900px){#curSlots .roll-hold{display:none}}
+
+/* the breakdown's "talents −1" chip is a button: hover, focus or tap shows which talents the breakpoint rests on */
+.det-slot .arm{position:relative}
+.det-slot .arm .meta .bp-why{appearance:none;border:0;min-height:24px;padding:2px 9px;font:600 12px/1.5 var(--f);background:rgba(111,181,127,.15);color:var(--c-good);cursor:help;text-decoration:underline dotted;text-underline-offset:3px}
+.det-slot .arm .meta .bp-why:focus-visible{outline:2px solid var(--c-gold);outline-offset:2px}
+.det-slot .arm .meta .bp-why:hover::after,.det-slot .arm .meta .bp-why:focus::after{content:attr(data-tip);position:absolute;z-index:5;left:-1px;right:-1px;top:calc(100% + 4px);padding:8px 12px;background:var(--c-raise);border:1px solid var(--c-line);border-radius:var(--r2);box-shadow:0 10px 28px rgba(0,0,0,.6);font:400 var(--t1)/1.45 var(--f);color:var(--c-text);text-align:left;text-decoration:none;white-space:normal;pointer-events:none}
+.det-slot .arm.dim:has(.bp-why:hover),.det-slot .arm.dim:has(.bp-why:focus){opacity:1}

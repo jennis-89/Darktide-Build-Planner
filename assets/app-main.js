@@ -1684,7 +1684,7 @@ function calc(){normDiff();
  const slotTd=(sl,h)=>h.replace(/<td /g,`<td data-s="${sl}" `);
  const bpCells=(b,t,tt)=>{const gain=isFinite(b.n)&&t.n<b.n, nb=nextBp(t);
   const dmg=isFinite(t.n)?`${t.hi.dmg!==t.lo.dmg?Math.round(t.hi.dmg).toLocaleString()+"/":""}${Math.round(t.lo.dmg).toLocaleString()}`:"No damage";
-  return `<td class="n sep">${dmg}${nb?`<small class="hits nb">+${Math.max(0.1,(nb-1)*100).toFixed(1)}% for ${t.n-1}</small>`:""}</td><td class="n htk${gain?" gain":""}">${isFinite(t.n)?t.n:"—"}${gain?`<span class="was">↓${b.n}</span>`:""}${tt&&isFinite(tt.ttk)?`<small class="hits">${tt.ttk<10?tt.ttk.toFixed(2):tt.ttk.toFixed(1)}s</small>`:""}</td>`};
+  return `<td class="n sep">${dmg}${nb?`<small class="hits nb">+${Math.max(0.1,(nb-1)*100).toFixed(1)}% for ${t.n-1}</small>`:""}</td><td class="n htk${gain?" gain":""}">${isFinite(t.n)?t.n:"—"}${tt&&isFinite(tt.ttk)?`<small class="hits">${tt.ttk<10?tt.ttk.toFixed(2):tt.ttk.toFixed(1)}s</small>`:""}</td>`};
  for(const g of GROUPS){
   if(!grpOk(g))continue;
   const rows=EN.rows.filter(r=>r.g===g); if(!rows.length)continue;
@@ -1699,7 +1699,19 @@ function calc(){normDiff();
  $("bpBody").innerHTML=html;
  $("bpBody").querySelectorAll("tr[data-k]").forEach(tr=>{tr.tabIndex=0;/* the row whose breakdown is open is the current one (aria-expanded is not allowed on a plain table row) */ if(state.open&&tr.dataset.k===state.enemy)tr.setAttribute("aria-current","true");const go=()=>{if(state.enemy===tr.dataset.k)state.open=!state.open;else{state.enemy=tr.dataset.k;state.open=true}calc()};tr.onclick=go;tr.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();go()}}});
  /* single target readout, once per weapon */
- const detailFor=u=>{
+ /* Which picked talents a breakpoint rests on, for one enemy and hit location: each talent is taken out in turn and the hits counted again.
+   Needed = without it the hits go up. If none is needed alone, the ones that add damage to this hit are named together. Runs inside the slot's state. */
+const bpWhy=(en,head,n1)=>{const hp=enemyHP(en), need=[], add=[], base=state;
+ const run=()=>{const zi=zoneOf(en), c=ectx(en), lo=hit(zi.ai,{tal:true,...c,hp75:false}), hi=hit(zi.ai,{tal:true,...c,hp75:true}); return {n:htk(hp,hi.dmg,lo.dmg),d:lo.dmg+hi.dmg}};
+ let full; try{full=withState({...base,weak:head},run)}catch(e){return ""}
+ for(const i of base.picked){const nd=NODE[i], T=nd&&TAL[nd.k]; if(!T||!T.fx)continue; let w; try{w=withState({...base,weak:head,picked:base.picked.filter(x=>x!==i)},run)}catch(e){continue}
+  if(w.n>n1)need.push({n:T.n,h:w.n}); else if(w.d<full.d-1e-6)add.push(T.n)}
+ const list=a=>{const u=[...new Set(a)]; return u.length>6?u.slice(0,6).join(", ")+` and ${u.length-6} more`:u.length>1?u.slice(0,-1).join(", ")+" and "+u[u.length-1]:u[0]||""};
+ if(need.length===1)return `${need[0].n} gets you this. Without it: ${isFinite(need[0].h)?need[0].h:"no"} hits.`;
+ if(need.length>1)return `Each of these is needed: ${list(need.map(x=>x.n))}. Drop any one and it takes more hits.`;
+ if(add.length)return `No single talent decides it. Together these add the damage: ${list(add)}.`;
+ return "From your talents together."};
+const detailFor=u=>{
  const en=EN.rows.find(r=>r.k===state.enemy)||EN.rows[0], hp=enemyHP(en), ec=ectx(en), main=zoneOf(en).name.toLowerCase();
  const hasDet=!!$("summary"+u); if(!hasDet)return; const ec0=enemyCalc(en,true), ok=isFinite(ec0.n)?Math.round(dealt(hp,ec0.hi.dmg,ec0.lo.dmg,ec0.n)-hp):0;
  $("tgtName"+u).textContent=`${en.n} · ${Math.round(hp).toLocaleString()} HP · ${isFinite(ec0.n)?ec0.n+(ec0.n===1?" hit":" hits"):"no damage"}${ok>0?` · ${ok.toLocaleString()} overkill on the killing blow`:""} · damage by hit location`;
@@ -1715,7 +1727,7 @@ function calc(){normDiff();
  $("out"+u).innerHTML=zones.map(r=>{const isMain=r.head===!!state.weak&&(r.head?!!en.hw:true);
   return `<div class="arm${isMain?" target":" dim"}"><div class="arm-top"><span><span class="arm-name">${r.lab}</span><span class="arm-sub">${esc(r.arm)}${r.m!==1?` · takes ×${r.m}`:""}${isMain?" · this hit":""}</span></span><span class="dmg"><small>${r.b.dmg.toFixed(0)} →</small>${r.t.dmg.toFixed(1)}</span></div>
    <div class="bar"><i style="width:${(r.t.dmg/max*100).toFixed(1)}%"></i></div>
-   <div class="meta"><span>Armour modifier <b>${(r.t.r*100).toFixed(0)}% → ${(r.t.r2*100).toFixed(0)}%</b></span><span>Hits to kill <b>${isFinite(r.n0)?r.n0:"—"} → ${isFinite(r.n1)?r.n1:"—"}</b></span>${isFinite(r.n0)&&r.n1<r.n0?`<span class="tag up">talents −${r.n0-r.n1}</span>`:""}</div></div>`}).join("")+(en.hw?"":`<p class="hint" style="margin:6px 0 0">${esc(en.n)} has no weakspot head.</p>`);
+   <div class="meta"><span>Armour modifier <b>${(r.t.r*100).toFixed(0)}% → ${(r.t.r2*100).toFixed(0)}%</b></span><span>Hits to kill <b>${isFinite(r.n1)?r.n1:"—"}</b></span><span>Without talents <b>${isFinite(r.n0)?r.n0:"—"}</b></span>${isFinite(r.n0)&&r.n1<r.n0?(w=>`<button type="button" class="tag up bp-why" data-tip="${esc(w)}" aria-label="talents −${r.n0-r.n1}: ${esc(w)}">talents −${r.n0-r.n1}</button>`)(bpWhy(en,r.head,r.n1)):""}</div></div>`}).join("")+(en.hw?"":`<p class="hint" style="margin:6px 0 0">${esc(en.n)} has no weakspot head.</p>`);
  if(hasDet)$("cleaveOut"+u).innerHTML=cleaveHtml(en);
  };
  if(SM)withState(SM,()=>detailFor("M")); if(SR)withState(SR,()=>detailFor("R"));

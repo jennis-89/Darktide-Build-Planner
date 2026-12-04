@@ -2,7 +2,7 @@
 #   python3 tests/r7_redesign.py [group ...]     groups: frame build copy lists home rest
 #   rest runs rest_acct rest_cmp rest_mod rest_dlg rest_static; each can also be run alone
 #   editor (step 6) runs ed_bar ed_gear ed_tal ed_ana ed_list; each can also be run alone
-import sys, json
+import sys, json, re
 from playwright.sync_api import sync_playwright
 B = "http://localhost:8767/index.html"
 errs = []
@@ -266,7 +266,7 @@ LOOK = """([root,edge])=>{const R=document.querySelector(root), vis=e=>{if(!e)re
   const all=[...R.querySelectorAll('*'),...document.querySelectorAll('#tb *')].filter(e=>!sr(e));
   const texty=all.filter(e=>vis(e)&&[...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim()));
   const touch=matchMedia('(pointer:coarse)').matches||innerWidth<=700;
-  const ctl=[...R.querySelectorAll('button,select,input,a.btn')].filter(e=>vis(e)&&!sr(e)&&!['checkbox','radio','range','hidden'].includes(e.type)&&!e.matches('.term,.wr-pick'));   /* .term, .wr-pick: an underlined word or name inside text; on touch its tap area is widened by ::after */
+  const ctl=[...R.querySelectorAll('button,select,input,a.btn')].filter(e=>vis(e)&&!sr(e)&&!['checkbox','radio','range','hidden'].includes(e.type)&&!e.matches('.term,.wr-pick,.bp-why'));   /* .term, .wr-pick, .bp-why: an underlined word, name or chip inside text; on touch its tap area is larger */
   const badH=ctl.map(e=>[Math.round(e.getBoundingClientRect().height*2)/2,nm(e)+(e.textContent||'').trim().slice(0,18)]).filter(([h,n],k)=>touch?h<43.5:![32,40,44].includes(Math.round(h))&&!(ctl[k].matches('.wr-ed,.gpick-i')&&h>=43.5));   /* a list row that is pressable (picker item, blessing in a weapon row) may be taller than 44 */
   const scrolly=e=>{for(let p=e.parentElement;p&&p!==document.body;p=p.parentElement){const o=getComputedStyle(p).overflowX; if(o==='auto'||o==='scroll')return true} return false};
   const clip=texty.filter(e=>!scrolly(e)).filter(e=>{const r=e.getBoundingClientRect(); return r.left<-1||r.right>innerWidth+1}).map(nm);
@@ -641,7 +641,7 @@ def ed_ana(br):
         look(pg, dev, "Test view", "#condSec", "#condSec", frame=False)
         look(pg, dev, "Test view tiles", "#sumbar", frame=False)
         look(pg, dev, "Test view numbers", "#panel-results", frame=False)
-        r = pg.evaluate("({ro:document.querySelectorAll('#gCards input,#gCards button,#gCards select,#curSlots select').length, testing:document.body.classList.contains('testing'), bx:(%s)('#condSec'), btn:[...document.querySelectorAll('#condSec button')].filter(b=>b.offsetParent!==null&&!b.closest('.sgm,.filter,.bp-sw')&&!b.classList.contains('term')&&!b.closest('.gpick')).every(b=>b.classList.contains('btn')||b.closest('.bl,.tcard,.cond-ctl')), pri:%s})" % (BOXES, VISPRI))
+        r = pg.evaluate("({ro:document.querySelectorAll('#gCards input,#gCards button,#gCards select,#curSlots select').length, testing:document.body.classList.contains('testing'), bx:(%s)('#condSec'), btn:[...document.querySelectorAll('#condSec button')].filter(b=>b.offsetParent!==null&&!b.closest('.sgm,.filter,.bp-sw')&&!b.classList.contains('term')&&!b.classList.contains('bp-why')&&!b.closest('.gpick')).every(b=>b.classList.contains('btn')||b.closest('.bl,.tcard,.cond-ctl')), pri:%s})" % (BOXES, VISPRI))
         check(r["testing"] and r["ro"] == 0, f"editor: {dev} Test view keeps the build read-only ({r['ro']} controls on weapons and curios)")
         check(r["bx"] == [] and r["btn"], f"editor: {dev} Test view panel: shared buttons, no box inside a box ({r['bx']})")
         check(not pg.pe, f"editor: {dev} Test view: no script errors {pg.pe[:2]}"); pg.context.close()
@@ -831,6 +831,29 @@ def fin(br):
     pg.select_option("#cb0", "stamina"); pg.wait_for_timeout(300)
     h = pg.evaluate("[...document.querySelectorAll('#curSlots .roll-hold')].map(e=>e.getBoundingClientRect().height)")
     check(h and not any(h), f"fin: phone: no empty slider row is kept where the curios stack ({h})"); pg.context.close()
+    # Jordan, 5 Dec: the Breakpoints table lists hits and time only; the breakdown gives the hits without talents and names the talents behind a breakpoint
+    pg = page(br); pg.goto(B + "?l=sarb0xyz"); ready(pg); pg.evaluate("document.getElementById('accBp').open=true"); pg.wait_for_timeout(800)
+    c = pg.evaluate("({was:document.querySelectorAll('#bpBody .was').length, arrow:document.getElementById('bpBody').textContent.includes('↓'), cell:[...document.querySelectorAll('#bpBody td.htk')][1].innerText.replace(/\\s+/g,' ').trim(), legend:document.querySelector('#accBp .hint')?document.querySelector('#accBp').innerText.includes('open the row to see the count without them'):false})")
+    check(c["was"] == 0 and not c["arrow"], f"fin: Breakpoints table: no arrow and no without-talents figure in the cells ({c})")
+    check(re.fullmatch(r"\d+ ?[\d.]+s", c["cell"]) is not None, f"fin: a hits cell is the hits and the time only ({c['cell']!r})")
+    check(c["legend"], "fin: the note under the table says where the without-talents count went")
+    pg.evaluate("[...document.querySelectorAll('#bpBody tr:not(.grp)')][0].click()"); pg.wait_for_timeout(800)
+    d = pg.evaluate("""()=>[...document.querySelectorAll('.det-slot .arm')].filter(e=>e.offsetParent).map(a=>{const m=a.querySelector('.meta'), w=a.querySelector('.bp-why'), b=[...m.querySelectorAll('span')].map(s=>s.textContent);
+      const num=k=>{const s=b.find(x=>x.startsWith(k)); return s?parseInt(s.slice(k.length)):null}; return {hits:num('Hits to kill '), base:num('Without talents '), chip:w?w.textContent:null, tip:w?w.dataset.tip:null, tag:w?w.tagName:null, label:w?w.getAttribute('aria-label'):null}})""")
+    check(len(d) >= 2 and all(x["hits"] is not None and x["base"] is not None for x in d), f"fin: every breakdown card gives the hits to kill and the hits without talents ({d[:2]})")
+    g = [x for x in d if x["base"] > x["hits"]]
+    check(g and all(x["chip"] == f"talents −{x['base'] - x['hits']}" and x["tag"] == "BUTTON" and x["tip"] and x["tip"] in x["label"] for x in g) and all(x["chip"] is None for x in d if x["base"] == x["hits"]), f"fin: a card whose talents take hits off has a talents chip (a button) carrying which talents; others have none ({g[:1]})")
+    # the attribution is true: taking the named talent out really costs the hit; with no single one named, no single removal does
+    v = pg.evaluate("""()=>{const out=[]; for(const r of [...document.querySelectorAll('#bpBody tr:not(.grp)')]){r.click(); for(const w of document.querySelectorAll('.det-slot .bp-why')){if(!w.offsetParent)continue; out.push(w.dataset.tip)}} return out}""")
+    kinds = {"one": sum("gets you this" in x for x in v), "each": sum("Each of these is needed" in x for x in v), "none": sum("No single talent" in x for x in v)}
+    check(len(v) > 20 and kinds["one"] + kinds["each"] + kinds["none"] == len(v) and kinds["one"] > 0, f"fin: every talents chip on the sample build explains itself ({len(v)} chips, {kinds})")
+    one = pg.evaluate("""()=>{for(const r of [...document.querySelectorAll('#bpBody tr:not(.grp)')]){r.click(); for(const a of document.querySelectorAll('.det-slot .arm')){const w=a.querySelector('.bp-why'); if(!w||!w.offsetParent||!w.dataset.tip.includes('gets you this'))continue;
+      const name=w.dataset.tip.split(' gets you this')[0], row=r.querySelector('td').innerText.split('\\n')[0], node=state.picked.find(i=>NODE[i]&&TAL[NODE[i].k]&&TAL[NODE[i].k].n===name); return {name, row, found:node!=null}}} return null}""")
+    check(one and one["found"], f"fin: a talent named as getting a breakpoint is one the build has picked ({one})")
+    w = pg.locator(".det-slot .bp-why").first; w.scroll_into_view_if_needed(); w.hover(); pg.wait_for_timeout(250)
+    tip = pg.evaluate("""()=>{const w=[...document.querySelectorAll('.det-slot .bp-why')].find(e=>e.offsetParent), s=getComputedStyle(w,'::after'), a=w.closest('.arm').getBoundingClientRect(); return {content:s.content.length>10, pos:s.position, left:a.left>=0, right:a.right<=innerWidth, op:getComputedStyle(w.closest('.arm')).opacity}}""")
+    check(tip["content"] and tip["pos"] == "absolute" and tip["left"] and tip["right"] and tip["op"] == "1", f"fin: hovering the talents chip shows the note, inside the card's width and at full strength ({tip})")
+    check(not pg.pe, f"fin: breakpoints: no script errors {pg.pe[:2]}"); pg.context.close()
 
 with sync_playwright() as p:
     br = p.chromium.launch(executable_path="/usr/bin/google-chrome")
