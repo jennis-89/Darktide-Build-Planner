@@ -186,3 +186,8 @@ Checks for each are in the `fin` group of `tests/r7_redesign.py`.
 - Accessibility checker on every state in the capture list at 390 and 1440 (322 states): **no findings**.
 - A full capture round (478) against the round before these fixes: 115 captures differ, all from the fixes above: the swipe hint on phone build pages; 12 px text wherever a Numbers row, the Analysis tab or the Test view shows a table; the reworded note on the older sample build (one line longer, which also moves the page under the copy question); the Swap label on compare. One roadmap capture differs by the known single pixel of a focus ring.
 - Not re-run after these fixes: Lighthouse, the Safari engine captures, layout shift on a slow phone (none of the fixes touch loading).
+
+## Jordan's comment, 5 Dec: curio Perks rows
+- On a tablet or desktop the three curios sit side by side. A curio with a fixed blessing (+3 Stamina, +1 Wound) or none has no value slider, so its Perks row sat one line higher than its neighbours'.
+- Fix: `drawCurios()` writes an empty slider row (`div.roll.roll-hold`, hidden from sight and from screen readers) where there is no slider; `#curSlots .roll{min-height:24px}`. The Perks rows now share one line whatever each blessing is, and choosing a blessing moves nothing. At 900 px and under, where the curios stack, the empty row is not kept.
+- Four checks in the `fin` group (58 checks in the group).

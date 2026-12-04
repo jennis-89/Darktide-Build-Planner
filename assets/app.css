@@ -2654,3 +2654,7 @@ body.testing #panel-results section.best{margin-top:16px}
 .bh-menu button:focus-visible{box-shadow:inset 0 0 0 2px var(--c-gold)}
 /* nothing in the breakpoints tables is smaller than 12 px */
 table.bp2 .was,table.bp small,table.bp2 small,#statOut small,#ehpOut small{font-size:12px}
+/* curios side by side: a blessing with no slider (a fixed value, or none) keeps the slider's row, so the Perks rows line up across the three */
+#curSlots .roll{min-height:24px}
+#curSlots .roll-hold{visibility:hidden}
+@media (max-width:900px){#curSlots .roll-hold{display:none}}

@@ -1069,7 +1069,7 @@ function drawCurios(){
   const B=CUR_BLESS[c.b], bv=B?Math.max(B.min,Math.min(B.max,c.bv??B.max)):null;
   const taken=c.p.map(p=>p.k);
   const perks=c.p.map((p,j)=>`<select class="fld" data-cp="${i}.${j}" aria-label="Curio ${i+1} perk ${j+1}">${opt("","No perk",!p.k)}${Object.entries(CUR_PERKS).filter(([k])=>k===p.k||!taken.includes(k)).map(([k,P])=>opt(k,`${P.n} +${P.t[3]}%`,k===p.k)).join("")}</select>`).join("");
-  const range=B&&B.min!==B.max?`<div class="roll"><span>${B.min}${B.unit}</span><input type="range" data-bv="${i}" min="${B.min}" max="${B.max}" step="${B.step}" value="${bv}" aria-label="Curio ${i+1} blessing value"><span>${B.max}${B.unit}</span><b>+${bv}${B.unit}</b></div>`:"";
+  const range=B&&B.min!==B.max?`<div class="roll"><span>${B.min}${B.unit}</span><input type="range" data-bv="${i}" min="${B.min}" max="${B.max}" step="${B.step}" value="${bv}" aria-label="Curio ${i+1} blessing value"><span>${B.max}${B.unit}</span><b>+${bv}${B.unit}</b></div>`:`<div class="roll roll-hold" aria-hidden="true"></div>`;
   /* one curio is one line like the build page's: what it gives, then its blessing menu (and value) and its three perk menus */
   return `<div class="cur-line"><p class="cur-lab"><b>Curio ${i+1}</b> <span>${B?`+${bv}${B.unit} ${esc(B.d)}`:"No blessing"}</span></p>
    <div class="cur-f"><label for="cb${i}">Blessing</label><select class="fld" id="cb${i}" data-cb="${i}">${opt("","None",!c.b)}${Object.entries(CUR_BLESS).map(([k,b])=>opt(k,b.o,k===c.b)).join("")}</select>${range}</div>
