@@ -1,5 +1,7 @@
 # Page redesign implementation plan
 
+> **Progress and renamed tokens/classes:** see `2026-12-04-page-redesign-progress.md` beside this file. Where this plan says `--s1…`/`--h1…`, `ph-*` or `bl-*`, the code uses `--t1…`/`--k1…`, `pgh-*` and `lst-*`.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Redraw every page of the Darktide Build Planner on one set of design tokens and one page frame, following the peer's build-page mockup, on branch `page-redesign` and the private listing.

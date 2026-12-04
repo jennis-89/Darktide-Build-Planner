@@ -2318,9 +2318,9 @@ body[data-cls=ogryn] .pgh .pgh-name,body[data-cls=hivescum] .pgh .pgh-name,body[
 .br-w{color:var(--c-text)}
 .br-meta{display:flex;flex-direction:column;align-items:flex-end;gap:2px;font:400 var(--t1)/1.45 var(--f);color:var(--c-muted);text-align:right;white-space:nowrap}
 .br-meta .by{display:inline}
-.br-meta .by a{display:inline-flex;align-items:center;gap:4px;vertical-align:bottom;color:var(--c-text);text-decoration:underline;text-decoration-color:var(--c-line);text-underline-offset:3px}
+.br-meta .by a{display:inline;min-height:0;padding:6px 0;color:var(--c-text);text-decoration:underline;text-decoration-color:var(--c-line);text-underline-offset:3px}
 .br-meta .by a:hover{text-decoration-color:var(--c-gold)}
-.br-meta .by img,.br-meta .by svg{width:16px;height:16px;border-radius:50%}
+.br-meta .by img,.br-meta .by svg{display:inline-block;width:16px;height:16px;margin-right:4px;border-radius:50%;vertical-align:-3px}
 .br-when{display:inline-flex;align-items:center;gap:8px}
 .br-when .pchip{font-family:var(--f)}
 .brow .br-cmp[aria-pressed=true]{border-color:var(--c-gold);color:var(--c-gold)}
@@ -2354,7 +2354,6 @@ body[data-cls=ogryn] .pgh .pgh-name,body[data-cls=hivescum] .pgh .pgh-name,body[
   .brow .br-cmp,.lst-tools .sgm button,.lst-tools .fld,.pgh-act .btn{min-height:var(--k3)}
   .lst-tools .fld{height:var(--k3);font-size:16px}
   .lst-tools input.fld{flex:1 1 160px}
-  .pgh-act .btn{flex:1 1 150px}
   .lst-cur{min-height:var(--k3)}
 }
 body.cpage .wrap.top{max-width:none;padding:0}
@@ -2368,3 +2367,4 @@ body[data-cls] .lst .sec-h,body[data-cls] .sec-h{font-family:var(--f);text-trans
 #classGrid .ccard small,#classGrid .ccard .cc-soon{font-family:var(--f)!important}
 #classGrid .ccard.c-novitiate::before{display:none}
 @media (max-width:900px){.lst-skel{height:168px}}
+@media (max-width:700px){.pgh-act .btn{flex:1 1 150px}}
