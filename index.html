@@ -5,7 +5,7 @@
 /* an address that points at a page (a build, a class, a comparison) holds the home picker back and shows a loading line until that page is drawn */
 if(location.search||location.hash.length>1)document.documentElement.classList.add("deep");
 (function(){var q=location.search, h=document.head, L=function(a){var l=document.createElement("link"); for(var k in a)l.setAttribute(k,a[k]); h.appendChild(l)};
- if(q||location.hash.length>1)["assets/db.76ef73b23b.js","assets/app-main.js?v=2fca264cef","assets/app-community.js?v=f4dbad454d"].forEach(function(u){L({rel:"preload",as:"script",href:u})});
+ if(q||location.hash.length>1)["assets/db.76ef73b23b.js","assets/app-main.js?v=611436a93c","assets/app-community.js?v=f4dbad454d"].forEach(function(u){L({rel:"preload",as:"script",href:u})});
  var m=/[?&]class=([a-z]+)/.exec(q), B={arbites:"arbitrator",skitarii:"skitarii",veteran:"veteran",zealot:"zealot",ogryn:"ogryn",psyker:"psyker",hivescum:"hivescum"};
  if(m&&B[m[1]])L({rel:"preload",as:"image",href:"assets/"+B[m[1]]+"_banner.webp",imagesrcset:"assets/"+B[m[1]]+"_banner-560.webp 560w, assets/"+B[m[1]]+"_banner-800.webp 800w, assets/"+B[m[1]]+"_banner.webp 1108w",imagesizes:"(max-width:640px) calc(100vw - 32px), min(1124px, 100vw - 48px)"})})();</script>
 <link rel="preload" as="font" type="font/woff2" crossorigin href="assets/fonts/barlow-latin-400-normal.woff2">
@@ -451,7 +451,7 @@ if(location.search||location.hash.length>1)document.documentElement.classList.ad
    browser between visits. On the home page the class picker is already drawn, so they wait until the browser is idle or
    the visitor first touches the page; on every other address they start at once. They run in this order, one task each. */
 (function(){
- var FILES=["assets/db.76ef73b23b.js","assets/app-main.js?v=2fca264cef","assets/app-community.js?v=f4dbad454d"], started=false;
+ var FILES=["assets/db.76ef73b23b.js","assets/app-main.js?v=611436a93c","assets/app-community.js?v=f4dbad454d"], started=false;
  function fail(){var n=document.getElementById("bootErr"), l=document.getElementById("bootLoad"); if(l)l.style.display="none"; if(n){n.hidden=false; n.scrollIntoView({block:"start"})}}
  function boot(){ if(started)return; started=true;
   FILES.forEach(function(src,k){var s=document.createElement("script"); s.src=src; s.async=false; s.onerror=fail;

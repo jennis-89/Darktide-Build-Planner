@@ -77,6 +77,15 @@ def build(br):
             pg.mouse.move(5, 5); pg.wait_for_timeout(200); check(pg.evaluate("document.getElementById('nodeTip').hidden"), "build: the box goes when the pointer leaves")
             pg.focus('#treeSvg g.tn[data-i="%d"]' % idx); pg.wait_for_timeout(200); check(pg.evaluate("!document.getElementById('nodeTip').hidden"), "build: keyboard focus shows the box too")
             pg.keyboard.press("Escape"); check(pg.evaluate("document.getElementById('nodeTip').hidden"), "build: Escape hides it")
+        # Jordan's review of 4 Dec: the by-name talent list is not shown, and six explanatory lines are gone
+        pg.evaluate("['accBp','accStats','accSyn'].forEach(i=>document.getElementById(i).open=true)"); pg.wait_for_timeout(500)
+        g = pg.evaluate("""()=>{const L=document.getElementById('talList'), r=L.getBoundingClientRect(), t=document.getElementById('app').innerText;
+          return {listSeen:r.width>2&&r.height>2, listSr:L.querySelectorAll('li').length, listBtn:L.querySelectorAll('button,summary').length,
+            gone:['as a list','Effective health is the raw damage','Knocked-down health','while dodging / sliding','Other toughness talents','Numbers in brackets are','Max stamina, sprint and block costs','Sprint speed, sprint cost, dodges and dodge distance come from'].filter(s=>t.includes(s)),
+            kept:['Max health','Max toughness','Max stamina','Moving around: melee vs ranged','Counted at this state'].filter(s=>!t.includes(s)), run:/Run around with|Both weapons move the same/.test(t)}}""")
+        check(not g["listSeen"] and g["listSr"] >= 20 and g["listBtn"] == 0, f"build: {dev} the talent list is not on screen; screen readers still get {g['listSr']} plain lines")
+        check(g["gone"] == [] and g["kept"] == [] and g["run"], f"build: {dev} the removed lines are gone and the figures around them stay (still there: {g['gone']}, missing: {g['kept']})")
+        pg.evaluate("['accBp','accStats','accSyn'].forEach(i=>document.getElementById(i).open=false)")
         # numbers: rows open, and Change conditions opens the test
         pg.click("#accStats summary"); pg.wait_for_timeout(200); check(pg.evaluate("document.getElementById('accStats').open"), f"build: {dev} a Numbers row opens")
         pg.click("#numChange"); pg.wait_for_timeout(1200)

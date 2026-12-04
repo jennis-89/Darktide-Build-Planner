@@ -1125,9 +1125,7 @@ function toughList(maxT){
  const short=d=>{d=d.replace(/\s+/g," ");return d.length>190?d.slice(0,187).replace(/\s\S*$/,"")+"…":d};
  const row=x=>`<div class="syn-row${x.on?" ok":""}"><div class="syn-top"><b>${esc(x.n)}</b><span class="syn-st">${x.cls?"Class passive · in totals":x.on?(x.stat?"Picked · in totals":"Picked · in combat"):"Not picked"}</span></div><div class="syn-d">${esc(toughAmt(short(x.d),maxT))}</div></div>`;
  return `<h3 style="margin-top:14px">Toughness from your talents <small>${on.length}</small></h3>
-  <div class="syn-list">${on.length?on.map(row).join(""):`<p class="hint">None of your picked talents give toughness.</p>`}</div>
-  ${off.length?`<details style="margin-top:10px"><summary>Other toughness talents in the ${esc(cls.name)} tree (${off.length})</summary><div class="syn-list" style="margin-top:8px">${off.map(row).join("")}</div></details>`:""}
-  <p class="hint">Numbers in brackets are the toughness that percentage gives at your current max toughness (${Math.round(maxT)}). "In totals" talents are always on and already counted above. "In combat" ones replenish or reduce toughness on kills, hits, dodges, abilities or coherency, so they aren't in the numbers.</p>`}
+  <div class="syn-list">${on.length?on.map(row).join(""):`<p class="hint">None of your picked talents give toughness.</p>`}</div>`}
 
 /* ---- In-combat defensive talents for the Stats tab ----
    lvl: 0 always (Cold), 1 Flowing (builds in a fight), 2 with the combat ability (Max).
@@ -1257,7 +1255,7 @@ function moveTable(cols,f1,f2){
  const moved=(MOBO.melee!=null||MOBO.ranged!=null)?` <button type="button" class="chg sm" id="mvReset">Back to the build's Mobility</button>`:"";
  return `<section class="eng mv-sec"><div class="eng-top"><h2>Moving around: melee vs ranged</h2></div>
   <div class="mv-box"><table class="mv-tbl"><thead><tr><th><span class="sr-only">Move</span></th>${head}</tr></thead><tbody>${body}</tbody></table></div>${verdict}
-  <p class="hint">Sprint speed, sprint cost, dodges and dodge distance come from the weapon you're holding. Mobility sets dodges, dodge distance and sprint speed; Defences sets the stamina costs (shields dodge on Defences); a cost no stat sets sits halfway. The Mobility sliders are a what-if and aren't saved.${moved}</p></section>`;
+  ${moved?`<p class="hint">${moved}</p>`:""}</section>`;
 }
 /* Revive, pull up and rescue all take 3 s; removing a net takes 1 s (interaction_templates.lua).
    Time = base ÷ (1 + sum of revive_speed_modifier) (interactor_extension.lua calculate_duration; additive_multiplier). */
@@ -1311,7 +1309,6 @@ function drawStats(){
  const html=[
   card("Health",[["Max health",`${Math.round(hp)}`,`Base ${B.hp}${hpPct?` · ${pc(hpPct)} from ${[from("max_health_modifier"),T.bl.health||cp("health")?"curios":"",hvHp?hvName:""].filter(Boolean).join(", ")}`:""}`],
    ["Wounds",`${wounds}`,`Base ${B.w[d]} on ${diffName}`+(wounds>B.w[d]?` · +${wounds-B.w[d]} from ${[from("extra_max_amount_of_wounds"),T.bl.wound?"curios":""].filter(Boolean).join(", ")}`:"")],
-   ["Knocked-down health",`${B.kd}`,""],
    ["Damage reduction",pc(dr),[from("damage_taken_multiplier"),...dsm.on.filter(x=>x.f.dr&&!x.f.only).map(x=>x.n)].filter(Boolean).join(", ")||"None at this combat state"],
    (drMel!==dr?["…against melee",pc(drMel),dsm.on.filter(x=>x.f.only==="melee").map(x=>x.n).join(", ")]:null),
    (drRng!==dr?["…against ranged",pc(drRng),dsm.on.filter(x=>x.f.only==="ranged").map(x=>x.n).join(", ")]:null),
@@ -1324,12 +1321,11 @@ function drawStats(){
    (tdrR!==tdr?["…against ranged",pc(tdrR),from("ranged_toughness_damage_taken_modifier")]:null),
    ["Regen delay",`${f2(tDelay)}s`,tdelayMul!==1?`Base ${B.tdelay}s · curios`:"After taking damage, before coherency regen starts"],
    ["Coherency regen, 1 ally",`${f1(reg1)}/s`,""],["Coherency regen, 3 allies",`${f1(reg3)}/s`,regenMod!==1||cohMul!==1?`Base ${B.treg}/s with 3 allies · ${[from("toughness_regen_rate_modifier","toughness_coherency_regen_rate_multiplier"),curTregen?"curios":"",hvReg?`${hvName} (${pc(hvReg)})`:""].filter(Boolean).join(", ")}`:`Base ${B.treg}/s with 3 allies`],
-   ["Toughness per melee kill",`${f1(killTough*100)}% (${f1(killTough*tough)})`,from("toughness_melee_replenish","toughness_replenish_modifier")||"Of max toughness"],
-   ["Toughness damage while dodging / sliding",`${f1(B.tsm.dodging*100)}% / ${f1(B.tsm.sliding*100)}%`,"Of normal toughness damage taken"]],toughList(tough)),
+   ["Toughness per melee kill",`${f1(killTough*100)}% (${f1(killTough*tough)})`,from("toughness_melee_replenish","toughness_replenish_modifier")||"Of max toughness"]],toughList(tough)),
   card("Stamina",[["Max stamina",`${f1(stam)}`,`Base ${B.stam} · weapon +${wStam}${A.stamina_modifier?` · talents +${A.stamina_modifier}`:""}${T.bl.stamina?` · curios +${T.bl.stamina}`:""}`],
    ["Regen delay",`${f2(sDelay)}s`,`Base ${B.sdelay}s${A.stamina_regeneration_delay?` · ${from("stamina_regeneration_delay")}`:""}`],
    ["Regen rate",`${f2(sReg)}/s`,`Base ${B.sreg}/s${cp("stamregen")?` · +${cp("stamregen")}% curios`:""}`],
-   ["Out-of-stamina sprint speed",`${f1(B.nostam*100)}%`,"Of normal sprint speed"]],"Max stamina, sprint and block costs per weapon are in the movement table below."),
+   ["Out-of-stamina sprint speed",`${f1(B.nostam*100)}%`,"Of normal sprint speed"]]),
   card("Movement",[["Run speed",`${f2(run)} m/s`,A.movement_speed?`Base 4 · ${pc(A.movement_speed)} from ${from("movement_speed")}`:"Base 4"],
    ["Dodge linger time",`${f2(B.dlinger+(A.dodge_linger_time||0))}s`,""]]),
   card("Offence",[["Base crit chance",`${f1(crit*100)}%`,`Class ${f1(B.crit*100)}%${A.critical_strike_chance?` · ${from("critical_strike_chance")}`:""}`],
@@ -1364,8 +1360,7 @@ function drawStats(){
    <div><span>Health layer</span><b>${nf(hLay)}</b><span>${nf(hp)} health at ${f1(dr*100)}% DR</span></div>
 </div>
   ${vsList.length?`<h3 style="margin:18px 0 0;font-size:15px">Adjusted effective health</h3><div class="ehp-sub">${vsList.map(([n,v,why])=>`<div><span>${esc(n)}</span><b>${nf(v)}</b><span>${esc(why)}</span></div>`).join("")}</div>`:""}
-  <p class="hint">Counted at this state: ${onList}</p>
-  <p class="hint">Effective health is the raw damage you can take from full toughness and health before going down: toughness ÷ (1 − TDR) + health ÷ (1 − DR). Some melee damage bleeds through toughness in the game, so real melee survivability is a bit lower. Adjusted figures appear when your curios or talents resist one enemy type.</p>`;
+  <p class="hint">Counted at this state: ${onList}</p>`;
 
 }
 
@@ -2919,6 +2914,10 @@ function drawTalList(){const box=$("talList"); if(!box)return;
  const txt=n=>String(info(n).d||"").replace(/<[^>]+>/g,"");
  const li=(n,desc)=>{const T=info(n); return desc?`<li><b>${esc(T.n)}</b>${T.d?`<span>${esc(txt(n))}</span>`:""}</li>`:`<li><button type="button" class="tl-chip" aria-expanded="false" data-tl="${n.i}">${esc(T.n)}</button></li>`};
  const mods=picked.filter(n=>/modifier/.test(n.t)), rest=picked.filter(n=>!main.has(n.t)&&!/modifier/.test(n.t));
+ /* On a shared build the list is not shown (Jordan, 4 Dec: it adds nothing beside the tree); a plain copy stays for screen readers. */
+ if(document.body.classList.contains("viewing")){box.onclick=null; box.className="tal-list sr-only"; box.hidden=false;
+  box.innerHTML=`<h3>Talents in this build, ${picked.length} picked</h3><ul>${G.map(([k,lab])=>picked.filter(n=>n.t===k).map(n=>`<li>${lab}: ${esc(info(n).n)}${info(n).d?". "+esc(txt(n)):""}</li>`).join("")).join("")}${mods.concat(rest).map(n=>`<li>${esc(info(n).n)}${info(n).d?". "+esc(txt(n)):""}</li>`).join("")}</ul>`; return}
+ box.className="tal-list";
  const open=box.dataset.open==="1";
  box.innerHTML=`<details${open?" open":""}><summary>Talents in this build, as a list <small>${picked.length} picked</small></summary>
   <div class="tl-main">${G.map(([k,lab])=>{const ns=picked.filter(n=>n.t===k); return ns.length?`<div class="tl-g"><h3>${lab}</h3><ul>${ns.map(n=>li(n,true)).join("")}</ul></div>`:""}).join("")}</div>
