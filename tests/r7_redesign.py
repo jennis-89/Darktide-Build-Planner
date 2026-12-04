@@ -1,10 +1,10 @@
 # Page redesign (Dec 2026). Run a static server on :8767 from the repo root first.
-#   python3 tests/r7_redesign.py [group ...]     groups: frame build copy lists
+#   python3 tests/r7_redesign.py [group ...]     groups: frame build copy lists home
 import sys, json
 from playwright.sync_api import sync_playwright
 B = "http://localhost:8767/index.html"
 errs = []
-GROUPS = sys.argv[1:] or ["frame", "build", "copy", "lists"]
+GROUPS = sys.argv[1:] or ["frame", "build", "copy", "lists", "home"]
 def check(c, m):
     print(("PASS " if c else "FAIL ") + m)
     if not c: errs.append(m)
@@ -203,6 +203,26 @@ def lists(br):
         faces[c] = pg.evaluate("(()=>{const T=document.getElementById('cpTitle'), H=getComputedStyle(document.getElementById('cpListH')); return [getComputedStyle(T).fontFamily.split(',')[0].replace(/[\"']/g,''), T.scrollWidth<=T.clientWidth+1, document.documentElement.scrollWidth<=innerWidth+1&&H.textTransform==='none'&&/Barlow/.test(H.fontFamily)]})()")
     check(all(v[0] != "Barlow" and v[1] and v[2] for v in faces.values()) and len({v[0] for v in faces.values()}) >= 3, f"lists: each class page names the class in its own face ({ {k:v[0] for k,v in faces.items()} })")
     check(not pg.pe, f"lists: no script errors {pg.pe[:2]}"); pg.context.close()
+
+def home(br):
+    for dev in ["laptop", "tablet", "phone"]:
+        pg = page(br, dev); pg.goto(B); ready(pg); pg.wait_for_timeout(800)
+        r = pg.evaluate("""()=>{const F=e=>getComputedStyle(e).fontFamily.split(',')[0].replace(/["']/g,''), vis=e=>!!e&&e.offsetParent!==null;
+          const cards=[...document.querySelectorAll('#classGrid .ccard')].filter(vis), own=e=>!!e.closest('.cc-name,.cc-oath')&&!e.closest('small');
+          const texty=[...document.querySelectorAll('#front *, #tb *')].filter(e=>vis(e)&&[...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim()));
+          const g=document.getElementById('classGrid').getBoundingClientRect(), b=document.querySelector('.tb-brand').getBoundingClientRect(), h=document.querySelector('.front-h').getBoundingClientRect(), tb=document.getElementById('tb').getBoundingClientRect();
+          return {n:cards.length, names:cards.map(c=>F(c.querySelector('.cc-name'))), art:cards.filter(c=>{const i=c.querySelector('.cc-art img'); return i&&i.complete&&i.naturalWidth>0}).length,
+            other:[...new Set(texty.filter(e=>!own(e)).map(F))], inner:document.querySelectorAll('#classGrid .ccard a, #classGrid .ccard button, #classGrid .ccard input').length, tags:[...new Set(cards.filter(c=>!c.classList.contains('soon')).map(c=>c.tagName))],
+            edge:[Math.round(g.left),Math.round(b.left),Math.round(innerWidth-g.right)], gap:Math.round(h.top-tb.bottom), over:document.documentElement.scrollWidth>innerWidth+1,
+            lop:cards.filter(c=>{const s=getComputedStyle(c), w=[s.borderTopWidth,s.borderRightWidth,s.borderBottomWidth,s.borderLeftWidth]; const bf=getComputedStyle(c,'::before'); return new Set(w).size>1||(bf.content!=='none'&&bf.position==='absolute'&&parseFloat(bf.width)<=6&&bf.backgroundColor!=='rgba(0, 0, 0, 0)'&&bf.zIndex!=='auto'&&bf.display!=='none')}).length}}""")
+        check(r["n"] == 8 and all(f != "Barlow" for f in r["names"]) and len(set(r["names"])) >= 6, f"home: {dev} eight class cards, each class name in its own face ({sorted(set(r['names']))})")
+        check(r["other"] == ["Barlow"], f"home: {dev} everything outside the class names and mottos is Barlow ({r['other']})")
+        check(r["inner"] == 0 and r["tags"] == ["BUTTON"], f"home: {dev} each card is one button with nothing else to press inside it")
+        check(abs(r["edge"][0] - r["edge"][1]) <= 2 and abs(r["edge"][0] - r["edge"][2]) <= 2 and not r["over"], f"home: {dev} the cards line up with the top bar and nothing scrolls sideways (left {r['edge'][0]}, bar {r['edge'][1]}, right {r['edge'][2]})")
+        check(20 <= r["gap"] <= 48, f"home: {dev} the heading has room under the top bar ({r['gap']} px)")
+        check(r["lop"] == 0, f"home: {dev} no card has a bar down one side ({r['lop']})")
+        if dev == "laptop": check(r["art"] >= 3, f"home: the cards on screen have their art ({r['art']} loaded)")
+        check(not pg.pe, f"home: {dev} no script errors {pg.pe[:2]}"); pg.context.close()
 
 with sync_playwright() as p:
     br = p.chromium.launch(executable_path="/usr/bin/google-chrome")

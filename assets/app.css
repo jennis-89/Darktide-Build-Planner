@@ -2361,3 +2361,10 @@ body.cpage .wrap.top{max-width:none;padding:0}
 @media (max-width:900px){.brow .br-meta{align-items:center}}
 body[data-cls] .lst .sec-h,body[data-cls] .sec-h{font-family:var(--f);text-transform:none;letter-spacing:0}
 @media (max-width:900px){.pgh-in::before{inset:0 0 0 30%;opacity:.28}}
+/* ==== home ==== */
+.wrap.top:has(>#front:not([hidden])){max-width:calc(var(--col) + 2*var(--gut));padding:0 var(--gut)}
+#front .front-h{margin:32px 0 8px;font:600 var(--t4)/1.2 var(--f);letter-spacing:0;text-transform:none;color:var(--c-text)}
+#front .front-line{margin:0 0 20px;max-width:72ch;font:400 var(--t2)/1.5 var(--f);color:var(--c-muted)}
+#classGrid .ccard small,#classGrid .ccard .cc-soon{font-family:var(--f)!important}
+#classGrid .ccard.c-novitiate::before{display:none}
+@media (max-width:900px){.lst-skel{height:168px}}
