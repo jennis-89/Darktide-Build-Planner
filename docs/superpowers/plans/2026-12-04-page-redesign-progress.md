@@ -15,12 +15,12 @@ Read this with `claude/build-planner-handover.md` (the live site, working method
 | 5 Home | Done | `d3c3bfd` |
 | Jordan's review comments of 4 Dec, and two faults found after | Done | `c666719`, `f2e7649`, `e68c97e`, `999c4f9` |
 | 7 My builds, profile, public profile, compare, moderation, dialogs, small parts, footer, static pages | **Done, built by Opus, reviewed** | `161c950` … `53077af`, review fix `3a4b270` |
-| 6 Editor and the Test view | **Next. Not started** | needs one answer from Jordan (below) |
+| 6 Editor and the Test view | **Next. Not started** | talent tapping decided (section 6); waiting for the go-ahead |
 | 8 Purge old rules, full checks, reviewers, Impeccable | Not started | after step 6 |
 
 - **Private listing:** artifact `3b66ce29-c09d-4ba7-8294-3d8b7df67df1`, version `1796358391-8986` = commit `3a4b270`. Publish with `base_version` set to that. Since step 7 the listing also carries `assets/legal.css`, `roadmap.html`, `privacy.html`, `terms.html`, `404.html`.
 - **Branch:** `page-redesign` on `jennis-89/Darktide-Build-Planner`, pushed. `main` is untouched.
-- **Waiting on Jordan:** his review of step 7 on the private listing; the editor question (on a phone, does one tap pick a talent as now, or does a tap open the talent's box with a Pick button?); whether the roadmap's phone headings should stay in the poster's lettering (kept for now) or move to Barlow; the go-ahead for step 6.
+- **Waiting on Jordan:** his review of step 7 on the private listing; whether the roadmap's phone headings should stay in the poster's lettering (kept for now) or move to Barlow; the go-ahead for step 6.
 - **Still the old look:** the editor (weapon cards, curio menus, tree side panel, Analysis tab), the Test view, the Breakpoints table's gold headings, the editor's filter pills.
 
 ## 2. How the work is being done
@@ -110,8 +110,8 @@ The full, page-by-page change log is `docs/superpowers/plans/2026-12-04-page-red
 ## 6. What the remaining steps need
 
 ### Step 6: editor and the Test view (largest, highest risk)
-- **Needs first:** Jordan's answer on tapping a talent on a phone (one tap picks, or tap opens the box with Pick / Remove). The plan assumes the box with Pick / Remove.
-- Scope (plan Task 6): weapon cards become editable rows (`wRow(sl, true)`: the name opens the picker, "Stats" expands the sliders), curio editing in the new look, the talent box gains `#tipAct` (Pick or Remove) when editing, the editor bar (`#topbar`, `#clsLine`), the three tabs, the Analysis tab, and the Test view (`#condSec`, the pinned number tiles).
+- **Decided by Jordan, 4 Dec:** on a phone the first tap on a talent shows its information and a second tap on the same talent picks it. He likes this and it stays. So no Pick / Remove button is needed: the plan's `#tipAct` is dropped. In the new look the information shows in the box beside the talent (`#nodeTip`) in place of the "Selected node" sheet, with the same "Available · tap to pick" line.
+- Scope (plan Task 6): weapon cards become editable rows (`wRow(sl, true)`: the name opens the picker, "Stats" expands the sliders), curio editing in the new look, the talent box shows when editing too (first tap shows it, second tap picks), the editor bar (`#topbar`, `#clsLine`), the three tabs, the Analysis tab, and the Test view (`#condSec`, the pinned number tiles).
 - Reuse from earlier steps: `.btn`, `.btn.dgr`, `.btn.arm`, `.sgm`, `.fld`, `.ac-chk`, `.sp-note`, `.mrow`, `.wrow`, `.crow`, `.tip`, `.sec-h`, `.dlg-f`, `.dlg-tag`.
 - Must keep working: everything in `tests/r6_fixes.py` group `editor`, `tests/r5_picker.py`, `tests/r5_name.py`, the share flow in `tests/r3test.py`, Copy & edit's "Copy of …" line (`#edCopyOf`), the by-name talent list staying off the screen, the six Survivability removals.
 - Known fault to fix here: dimmed "does not apply" talent cards have tags at 2.25:1 contrast (`.cs-tag` on `.tcard`), the same on live.
