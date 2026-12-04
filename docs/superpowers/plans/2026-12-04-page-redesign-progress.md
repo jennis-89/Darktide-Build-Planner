@@ -18,7 +18,7 @@ Read this with `claude/build-planner-handover.md` (the live site, working method
 | 6 Editor, Test view, class filter on All builds | **Done, built by Opus, reviewed** | `c814a3f` … `62ffb19`, review fix `e37eafd` |
 | 8 Clean-up of old rules, named fixes, full checks, eight reviewers, Impeccable | **Done, built by Opus, reviewed; review-round fixes in** | `349b5bf` … `36d7ceb`, review fixes `ed8515e`, `c8a52da` |
 
-- **Private listing:** artifact `3b66ce29-c09d-4ba7-8294-3d8b7df67df1`, version `1796400877-f4c8` = commit `c8a52da`. Publish with `base_version` set to that. Since step 7 the listing also carries `assets/legal.css`, `roadmap.html`, `privacy.html`, `terms.html`, `404.html`.
+- **Private listing:** artifact `3b66ce29-c09d-4ba7-8294-3d8b7df67df1`, version `1796402786-68ec` = commit `60f71d2` (the review-round code `c8a52da` plus the curio fix of 5 Dec). Publish with `base_version` set to that. Since step 7 the listing also carries `assets/legal.css`, `roadmap.html`, `privacy.html`, `terms.html`, `404.html`.
 - **Branch:** `page-redesign` on `jennis-89/Darktide-Build-Planner`, pushed. `main` is untouched.
 - **All eight steps are built.** What is left is Jordan's: his review, the decisions below, and the word to release.
 - **Waiting on Jordan:**
@@ -154,7 +154,7 @@ Full detail: `docs/superpowers/plans/2026-12-04-page-redesign-step8-changelog.md
 
 ## 7. Tests and checks
 
-- `python3 tests/r7_redesign.py [group …]`: groups `frame`, `build`, `copy`, `lists`, `home`, `rest` (which runs `rest_acct`, `rest_cmp`, `rest_mod`, `rest_dlg`, `rest_static`); `editor` (which runs `ed_bar`, `ed_gear`, `ed_tal`, `ed_ana`, `ed_list`); and `fin` (step 8's fixes and the review round's); 1,078 checks, all passing at `c8a52da`. The full run takes about 16 minutes.
+- `python3 tests/r7_redesign.py [group …]`: groups `frame`, `build`, `copy`, `lists`, `home`, `rest` (which runs `rest_acct`, `rest_cmp`, `rest_mod`, `rest_dlg`, `rest_static`); `editor` (which runs `ed_bar`, `ed_gear`, `ed_tal`, `ed_ana`, `ed_list`); and `fin` (step 8's fixes and the review round's); 1,082 checks, all passing at `60f71d2`. The full run takes about 16 minutes.
 - Also `tests/r6_fixes.py` (55), `tests/r3test.py` (70), `tests/r5_picker.py` (14), `tests/r5_name.py` (24), `tests/r1view_r2.py` (last line `errors: []`), `tests/respcheck.py` (nine sizes, slow), `node tests/test_phaseb.mjs`.
 - Servers: `python3 -m http.server 8767` from the repo root for tests; `python3 /home/claude/scripts/serve.py <repo> 8771` for screenshots and the capture net. A background server is stopped after two hours: start the servers inside the same script as a long test run and stop them at its end.
 - Accessibility: `python3 /home/claude/scripts/axe_one.py http://localhost:8771/index.html "<path>" …`.
