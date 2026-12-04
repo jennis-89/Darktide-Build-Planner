@@ -313,3 +313,11 @@ Commit: `53077af`.
 - Step 8 purge, now unused by the footer and static pages: `.site-foot` rules (and its 1920 px and 1100 px media rules, which also size `.boot-load`: keep that part), and the old `.top`, `.brand`, `.foot` in `legal.css` are already gone.
 - Add a gain colour token or drop green from both Breakpoints tables (build page and compare) together, with the sentence that names the colours.
 - Pages the purge must be checked against: `?mine` (logged in and out), `?profile`, `?u=<uid>`, `?cmp=sarb0xyz,sarb2xyz`, `?mod` as Moderator and as Site owner (every tab, with a reason form open), and every dialog open: Share logged out and in, Report, Preview login, Copy & edit; the toast, the account menu, `?l=<missing id>`, and a term pop-up in the editor; `roadmap.html`, `privacy.html`, `terms.html`, `404.html` (they use `legal.css`, not `app.css`).
+
+
+## Reviewer's notes (4 Dec, after the build)
+- Re-ran every suite: `r7_redesign.py` 628 pass, `r6_fixes.py` 55, `r3test.py` 70, `r5_picker.py` 14, `r5_name.py` 24, `r1view_r2.py` `errors: []`, `test_phaseb.mjs` pass, `respcheck.py` no overflow at nine sizes.
+- Accessibility checker clean at phone and laptop sizes on: My builds, profile, public profile, moderation as Site owner, compare, the login, share and report dialogs, and the four static pages.
+- Read the script changes word by word: class renames plus the four behaviour changes listed above. No older style rule was edited or removed.
+- **Changed in review (`3a4b270`):** the roadmap's four phone headings (`.rm-head h1`, `.rm-oath`, `.ph h2`, `.ph-sub`) are back in the poster's lettering (Cinzel 700, one font file), to match the desktop poster. `rest_static` allows those four. Jordan to say if he would rather have Barlow there.
+- Published to the private listing as version `1796358391-8986`.

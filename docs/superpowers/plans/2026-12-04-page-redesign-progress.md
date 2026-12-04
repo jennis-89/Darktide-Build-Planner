@@ -1,52 +1,145 @@
-# Page redesign: progress (branch `page-redesign`)
+# Page redesign: handover note (branch `page-redesign`)
 
-Plan: `docs/superpowers/plans/2026-12-04-page-redesign.md`. Design: `docs/superpowers/specs/2026-12-04-page-redesign-design.md`.
-Nothing here is live. Live is still `main` = `26b10ee`.
+Read this with `claude/build-planner-handover.md` (the live site, working method, decisions) and `claude/page-redesign-design.md` (the design Jordan approved on 4 Dec). In the repo the same material is under `docs/superpowers/`: `specs/2026-12-04-page-redesign-design.md`, `plans/2026-12-04-page-redesign.md`, `plans/2026-12-04-page-redesign-progress.md`, `plans/2026-12-04-page-redesign-step7-brief.md`, `plans/2026-12-04-page-redesign-step7-changelog.md`.
 
-## Done (5 of 8), all on the private listing
+**Nothing on this branch is live.** Live is `main` = `26b10ee`.
 
-| Task | Commit | What |
+## 1. Current status
+
+| Step | State | Where |
 |---|---|---|
-| 1 Tokens, frame, top bar | `6956198` | `--c-*` colours, Barlow, new top bar on every page |
-| 2 Build page | `6928c84` | header, weapon and curio rows, tree with a box beside the talent, Numbers rows |
-| 3 Copy & edit | `db3373b` | copies the open build into the visitor's editor, asks before replacing, Undo, "Copy of …" label |
-| 4 Class page and Builds | `d19b667` | compact class header, one-line filters, dense rows, `/?builds` for every class, API `c` optional |
-| 5 Home | `d3c3bfd` + follow-up | shared column, shared type outside the class names and mottos |
+| 1 Tokens, frame, top bar | Done | `6956198` |
+| 2 Build page | Done | `6928c84` |
+| 3 Copy & edit | Done | `db3373b` |
+| 4 Class page and the all-classes Builds list | Done | `d19b667`, `5879d0b` |
+| 5 Home | Done | `d3c3bfd` |
+| Jordan's review comments of 4 Dec, and two faults found after | Done | `c666719`, `f2e7649`, `e68c97e`, `999c4f9` |
+| 7 My builds, profile, public profile, compare, moderation, dialogs, small parts, footer, static pages | **Done, built by Opus, reviewed** | `161c950` … `53077af`, review fix `3a4b270` |
+| 6 Editor and the Test view | **Next. Not started** | needs one answer from Jordan (below) |
+| 8 Purge old rules, full checks, reviewers, Impeccable | Not started | after step 6 |
 
-Private listing: artifact `3b66ce29-c09d-4ba7-8294-3d8b7df67df1`, see the last line of this file for the version.
+- **Private listing:** artifact `3b66ce29-c09d-4ba7-8294-3d8b7df67df1`, version `1796358391-8986` = commit `3a4b270`. Publish with `base_version` set to that. Since step 7 the listing also carries `assets/legal.css`, `roadmap.html`, `privacy.html`, `terms.html`, `404.html`.
+- **Branch:** `page-redesign` on `jennis-89/Darktide-Build-Planner`, pushed. `main` is untouched.
+- **Waiting on Jordan:** his review of step 7 on the private listing; the editor question (on a phone, does one tap pick a talent as now, or does a tap open the talent's box with a Pick button?); whether the roadmap's phone headings should stay in the poster's lettering (kept for now) or move to Barlow; the go-ahead for step 6.
+- **Still the old look:** the editor (weapon cards, curio menus, tree side panel, Analysis tab), the Test view, the Breakpoints table's gold headings, the editor's filter pills.
 
-## Left
+## 2. How the work is being done
 
-6. **Editor** (largest): weapon cards → editable rows, curios, talent box with Pick/Remove, test mode's look. Known: dimmed "does not apply" talent cards have tags at 2.25:1 (same on live).
-7. **My builds, profile, public profile, compare, moderation, dialogs, footer, legal pages.** The profile list already uses the new rows inside the old frame.
-8. **Purge old rules, full checks** (Lighthouse against 91 / 76 / 78 on a phone, Safari engine, every width), independent reviewer round, Impeccable, handover. Release only on Jordan's word.
+- Jordan asked on 4 Dec for **Opus to build each remaining step and for me (the session model) to review it thoroughly** before it reaches the private listing, to save usage. Order: step 7, then 6, then 8.
+- Each step gets a brief in `docs/superpowers/plans/` that a builder who has not seen the code can follow. The builder writes a change log as it goes and saves to the branch after each page group.
+- The review of each step: every test suite, the step's new checks, phone, tablet and desktop screenshots of each changed page, a line-by-line read of the changes, the accessibility checker on every changed page, then publish to the private listing. Small faults are fixed by the reviewer; larger ones go back to the builder.
+- Jordan reviews on his phone through comments on the private listing. He may ask for comments to be **held** until he says go: reply in the thread that it is noted, change nothing, then action the batch on his word and reply "done" in each thread. Leave threads for him to resolve.
+- Background test servers stop whenever the workspace restarts (it did several times on 4 Dec). Check with `curl` and restart before testing.
 
-Also open: the staged rewrite plan (React/TypeScript) as its own document, for a decision after the Novitiate launch.
+## 3. Change log, steps 1 to 5 and Jordan's review
 
-## Names that differ from the plan text
+Sizes before step 7: 15 files changed against `main`, about 1,250 lines added and 180 removed. Step 7 added about 980 lines and removed 210 across 12 files. `tests/r7_redesign.py` is new.
 
-- Sizes are `--t1..--t4` (13/15/18/24 px) and control heights `--k1..--k3` (32/40/44 px). `--s2` was already taken.
-- Page header classes are `pgh-*`, list classes `lst-*`, rows `.brow` / `br-*`, segmented control `.sgm`, field `.fld`. `.ph`, `.ph-note` and `.bl` were already taken.
+### Step 1: tokens, page frame, top bar (`6956198`)
+- **Tokens** at the top of `assets/app.css`: `--c-bg #0e1116`, `--c-surface #141920`, `--c-raise #1a2029`, `--c-line #232b35`, `--c-text #e7eaf0`, `--c-muted #a3adbb`, `--c-faint #8792a2`, `--c-gold #dcb56a`, `--c-gold-ink #17130a`, `--c-red #ff6f61`, `--c-amber #e0a94a`, `--c-accent` (set per class on `body[data-cls=…]`), `--f` Barlow, `--t1..--t4` 13/15/18/24 px, `--k1..--k3` 32/40/44 px, `--r1..--r3` 4 px / 6 px / pill, `--col` 1232 px, `--gut` 24 px (16 px at 700 px and under).
+- **Top bar** `header.tb#tb` before `#topbar` in `index.html`: `.tb-in` holds `h1.tb-brand > a#homeLink`, `nav.tb-nav` with `.tb-link` buttons, and `.tb-acct#acct` (login button, account button and menu moved here). On phones it is two rows, 85 px tall.
+- `#topbar` (the editor's own bar) became a `div` with `role="region"` and is hidden when it has nothing to show.
+- **Shared parts:** `.btn`, `.btn.sm`, `.btn.pri`, `.col`. CSS section `/* ==== frame ==== */`.
+- JS (`app-community.js`): `frontHead(text)`, `#tbClasses` and `#tbNew` handlers. New build starts one for the class in view, or goes home with the heading "Choose a class for your new build".
+- Tests: group `frame`.
 
-## Calls made while building (each is small to reverse)
+### Step 2: build page (`6928c84`)
+- `#viewBar` rebuilt as the build header `div.bh`: `.bh-art` (class art slice), `.bh-in` → `.bh-text` (`h2#vbTitle`, `p.bh-meta#vbClass`, `.bh-tags#vbTags`, `p.bh-desc#vbDesc`, `p.bh-result#vbVerdict`, `p.bh-note#vbPatch`) and `.bh-act` (`#vbVote`, `#vbEdit`, `#vbLink`, `#copyEdit`, `.bh-more` with `#vbMore` and menu `#vbMenu` holding `#vbCmp`, `#vbReport`, `#viewClose`).
+- Reading order on a shared build: header, Weapons, Curios, Talents, Numbers. Panels reordered in `index.html`; `.v-only` / `.e-only` show content only when viewing or only when editing.
+- **Weapons:** `wRow(sl)` in `app-main.js` returns `article.wrow` with `.wr-pic`, `.wr-id` (`.wr-slot`, `h3.wr-name`, `p.wr-stats`), `.wr-bl`, `.wr-perks`. `gCard(sl)` returns `wRow(sl)` while `body.viewing`. A build always has two weapons (`syncLo` fills the other slot).
+- **Curios:** `drawCurios` renders `.crow` lines, or "No curios are set on this build."
+- **Talents:** no side panel on a shared build. `treeSize()` has a reading branch: talents follow the window height, 36 to 50 px on wide screens, at least 33 px on phones where the tree scrolls sideways. Constants `TREE_VIEW`, `TREE_VIEW_LOW`, `TREE_VIEW_MIN`. The talent box is `#nodeTip.tip`: `showTip(i,g)`, `hideTip()`, `wireTips()`; shown on hover, keyboard focus or tap; Escape, scroll or a tap elsewhere hides it.
+- **Numbers:** `.num-head` with `#numCond` (conditions, data patch, what is counted) and `#numChange` ("Change conditions", which opens the Test view). The three accordions `#accBp`, `#accStats`, `#accSyn` start closed and show a one-line summary: `numLines()` fills `#numBp`, `#numStats`, `#numSyn`.
+- `enterView` / `leaveView` / `setTesting` updated; the build stays read-only in the Test view.
+- CSS section `/* ==== build page ==== */`. Tests: group `build`; `tests/r6_fixes.py` and `tests/r3test.py` updated for the new elements.
 
-1. Talents on a shared build follow the window height, 36–50 px on wide screens; a flat 50 px made the tree 1,281 px tall on a 900 px laptop. One constant (`TREE_VIEW_LOW`).
-2. The by-name talent list stays under the tree but starts closed; the box beside each talent does that job and the open list added about 900 px on a phone.
-3. Copy & edit asks only when the editor holds a different build for that class with talents picked or a saved build open. It always keeps the earlier build for Undo.
-4. The share box does not reuse the original's title on a copy; tags carry over.
-5. The big class banner and the "All classes" back row are gone from the class page. The banner still exists in the editor.
-6. Mottos on the home cards stay in each class's own face, so home still loads eight display faces. Captions and counts moved to Barlow.
-7. The all-classes list has no index of its own. Fine at today's size; add `(vis, hidden, created)` if the table grows.
+### Step 3: Copy & edit (`db3373b`)
+- `#copyEdit` is now **Copy & edit** (it reads "Back to the build" while testing, and "Back to editing" in a preview of your own build).
+- `app-community.js`: `copyAsk()` decides whether to ask; `copyToEditor()` backs up the visitor's current build (`backupBuild`), writes the open build to their editor with `copyOf: {t, by, id}`, clears the saved-build link for that class, pushes a history step so Back returns to the original, and shows an Undo toast. `sameBuild`, `buildSig`, `canon` compare builds. `copyOfLine()` fills `p.ed-copy#edCopyOf` in the editor bar ("Copy of <title> by <author>", linking to the original).
+- It asks (`#copyDlg`, `.sheet.dlg`, focus on "Keep mine") only when the editor already holds a **different** build for that class with talents picked or a saved build open.
+- `copyOf` is in `SHARE_DROP`, so it never reaches a link or the server. The share box does not reuse the original's title.
+- Also fixed here: the more menu stays on screen on a phone; the editor bar is a landmark again.
+- Tests: group `copy`.
 
-## Tests
+### Step 4: class page and Builds (`d19b667`, `5879d0b`)
+- **Server:** `functions/api/builds/index.js`: `c` is optional on `GET /api/builds`. With a class the `builds_list` index is used as before. Sample server in `app-community.js` matches. Server tests added to `tests/test_phaseb.mjs`.
+- **Class page** `#clsPage`: `header.pgh#cpHead` (`.pgh-in` with the art slice as `::before`, `.pgh-text` with `h1.pgh-name#cpTitle` in the class's own face via `--f-cls`, `p.pgh-sub#cpSub`; `.pgh-act` with `#cpNew`, `#cpContinue`, `p.pgh-note#cpContMeta`; `p.pgh-under` notes). The big banner and the "All classes" back row no longer show here.
+- **List:** `section.lst` with `.lst-head`, `.lst-mode`, `.lst-tools` (`.sgm#cpSort`, `select.fld#cpTag`, `input.fld#cpQ`, `label.lst-cur`), `ol.lst-rows#cpRows`, `.lst-cmpbar`, `.lst-empty`, `.lst-more`, loading rows `.lst-skel`.
+- **Rows:** `rowHtml(b, o)` returns `li.brow` with `.br-vote`, `a.br-main` (`.br-top` with `.br-t` and `.br-tags`; `.br-sub` with `.br-cls`, `.br-w`, `.br-d`), `.br-meta` (author, `.br-when`), and `button.br-cmp`. `o` is `{cls, by, cmp}`; `true` means a profile page.
+- **Builds** (`/?builds`): `showClassPage("")` shows every class in one list; `#tbBuilds` in the top bar; `navCur(id)` marks the current link; `body.allcls`. Router and Back/Forward handle `?builds`.
+- CSS section `/* ==== lists ==== */`. Tests: group `lists`.
 
-`python3 tests/r7_redesign.py [frame build copy lists home]` (165 checks), plus `r6_fixes.py` 55, `r3test.py` 70, `r5_picker.py` 14, `r5_name.py` 24, `r1view_r2.py`, `respcheck.py`, `node tests/test_phaseb.mjs`. All pass at the commit below. axe is clean on home, class, Builds, build, editor and My builds at phone and laptop sizes. Lighthouse has not been re-run yet.
+### Step 5: home (`d3c3bfd`)
+- CSS only (`/* ==== home ==== */`): the picker sits on the shared column, the heading and intro use the shared type, captions and counts inside the cards use Barlow, the coming-soon card lost its side bar. Card markup is unchanged, so the first-paint copy still matches (`tests/r5_picker.py`).
+- Tests: group `home`.
 
-## Jordan's review comments, 4 Dec (done, `c666719`)
-On a shared build: the by-name talent list is no longer shown (a plain copy stays for screen readers); the same in the editor and the test view (`f2e7649`). Removed from Survivability: the effective health explanation, knocked-down health, toughness damage while dodging / sliding, "Other toughness talents" with its note, the stamina note, and the paragraph under the run-around line. These also apply in the editor's Analysis tab, which shares the code.
+### Jordan's review comments, 4 Dec (`c666719`, `f2e7649`)
+- The by-name talent list is no longer shown anywhere: shared builds, the editor and the Test view. `drawTalList()` now writes a plain list into `#talList.sr-only` for screen readers.
+- Removed from Survivability (this also applies in the editor's Analysis tab, which shares the code): the effective health explanation paragraph, the knocked-down health line, the toughness damage while dodging / sliding line, the "Other toughness talents" list with its note, the stamina note, and the paragraph under the run-around line. The "Back to the build's Mobility" button still appears when a Mobility slider has moved.
 
-Also fixed (`e68c97e`): the closed Synergies row said "None found" until the section had been opened; it now counts the synergies itself.
+### Faults found and fixed after that (`e68c97e`, `999c4f9`)
+- The closed Synergies row said "None found" until the section had been opened. `synCountText()` now counts them directly.
+- The synergy key keeps each label beside its explanation on a phone (`.eng-key .ek`).
 
-Also (`999c4f9`): the synergy key keeps each label beside its explanation on a phone.
+## 4. Step 7 (built by Opus on 4 Dec, reviewed the same day)
 
-Private listing version `1796349444-bf48` = commit `999c4f9` (files identical at later doc-only commits). Publish with base_version set to that.
+The full, page-by-page change log is `docs/superpowers/plans/2026-12-04-page-redesign-step7-changelog.md` in the repo and `claude/page-redesign-step7-changelog.md` in the project. In short:
+
+- **Account pages** (`#myPage`, `#profilePage`, `#userPage`, `#modPage`): each has a `header.pgh` like the Builds page (tinted, no art) and sits on the shared column. My builds rows are `.my-row.mrow` with `.mr-main`, `.mr-t`, `.mr-sub`, `.mr-st` (state pill) and `.mr-act` (buttons built by a small `B()` helper). The profile is two `.ac-sec` sections with `.ac-opt`, `.ac-chk`, `.ac-name`, `.ac-act`. New shared parts: `.btn.dgr` (destructive), `.btn.arm` (confirm-twice state), `.sp-note` / `.sp-warn` / `.sp-bad` (inline notices).
+- **Build compare:** `.cx`, `.cx-head`, `.cx-pick`, `.cx-ab`, `.cx-cond`, `.cx-sec`, `.cx-tbl`, `.cx-trees`, `.cx-key`, `.cx-links`. The two trees stay side by side on a phone.
+- **Moderation:** `.mo-tabs` (a `.sgm`), `.mo-rows`, `.mo-what`, `.mo-sub`, `.mo-why`, `.mo-form` (the `.md-form` class stays because the script and `r3test.py` use it).
+- **Dialogs:** Share, Report and Preview login use `.sheet.dlg` with `.dlg-f`, `.fld`, `.dlg-tag` (tag pills), `.dlg-act`.
+- **Small parts:** toast `.snack`, account menu `.amenu`, missing-build note, term pop-up `.tpop`. The "All classes" back row no longer shows on these pages.
+- **Footer:** full-width line, contents on the shared column.
+- **Static pages:** `assets/legal.css` rewritten with its own copy of the tokens, a static top bar (`.tb`, links to Builds and Classes) and footer (`.ft`). It must be kept in step with `app.css` by hand. `404.html` links from the site root.
+- **Behaviour changes:** (1) the back row is gone from account and moderation pages; (2) the compare page no longer shows build A's Numbers and result as if they were the comparison (a fault from step 2); (3) focus returns to where it came from when the Preview login and Report dialogs close (`LAST_OUT` in `trapDialog`); (4) the 404 page's links.
+- **Reviewer's change:** the roadmap's four phone headings keep the poster's lettering (Cinzel), matching the desktop poster. Opus had moved them to Barlow.
+- **Review done:** every suite re-run by the reviewer (below), all changed pages looked at on phone and desktop, the script changes read word by word (class renames plus the four behaviour changes above; no older style rule was edited or removed), accessibility checker clean on every page and dialog at phone and laptop sizes, nine-size overflow check clean.
+- **Known and left for later:** green "better" values on compare are the one colour not from the tokens (the Breakpoints table shares it); the Share dialog is taller than a phone screen when logged in and scrolls inside itself, as before.
+
+## 5. Calls made while building steps 1 to 5 (each is small to reverse)
+
+1. Talents on a shared build follow the window height (36 to 50 px) on wide screens. A flat 50 px made the tree taller than a 900 px laptop screen.
+2. Copy & edit asks only when the editor holds a different build with talents picked or a saved build open, and always keeps the earlier build for Undo.
+3. The share box does not reuse the original's title on a copy; tags carry over.
+4. The big class banner and the "All classes" back row are gone from the class page.
+5. Mottos on the home cards stay in each class's own face, so home still loads eight display faces.
+6. The all-classes list has no database index of its own. Fine at today's size; add `(vis, hidden, created)` if the table grows.
+7. "Test this build" became "Change conditions" in the Numbers section, and the build stays read-only while testing.
+
+## 6. What the remaining steps need
+
+### Step 6: editor and the Test view (largest, highest risk)
+- **Needs first:** Jordan's answer on tapping a talent on a phone (one tap picks, or tap opens the box with Pick / Remove). The plan assumes the box with Pick / Remove.
+- Scope (plan Task 6): weapon cards become editable rows (`wRow(sl, true)`: the name opens the picker, "Stats" expands the sliders), curio editing in the new look, the talent box gains `#tipAct` (Pick or Remove) when editing, the editor bar (`#topbar`, `#clsLine`), the three tabs, the Analysis tab, and the Test view (`#condSec`, the pinned number tiles).
+- Reuse from earlier steps: `.btn`, `.btn.dgr`, `.btn.arm`, `.sgm`, `.fld`, `.ac-chk`, `.sp-note`, `.mrow`, `.wrow`, `.crow`, `.tip`, `.sec-h`, `.dlg-f`, `.dlg-tag`.
+- Must keep working: everything in `tests/r6_fixes.py` group `editor`, `tests/r5_picker.py`, `tests/r5_name.py`, the share flow in `tests/r3test.py`, Copy & edit's "Copy of …" line (`#edCopyOf`), the by-name talent list staying off the screen, the six Survivability removals.
+- Known fault to fix here: dimmed "does not apply" talent cards have tags at 2.25:1 contrast (`.cs-tag` on `.tcard`), the same on live.
+- A new dialog that focuses its own field on open must respect `trapDialog()`'s `LAST_OUT` rule.
+- Write a brief like `2026-12-04-page-redesign-step7-brief.md` before handing it to the builder; that brief's method, rules and "running things" sections carry over unchanged.
+
+### Step 8: purge, checks, review
+- **Purge:** collect CSS coverage with Playwright across every page, state and width the tests use, then delete rules never matched. Step 7's change log lists the class names it left unused, group by group, and the pages the purge must be re-checked against (every account page logged in and out, compare, moderation as Moderator and as Site owner with a form open, every dialog open, the toast, the account menu, a missing build, the term pop-up, the static pages). Targets: forced overrides under 30, `body[data-cls=…]` rules only setting the accent and art.
+- **Colour:** add a "better" colour to the tokens or drop green from both Breakpoints tables and the sentence that names the colours, together.
+- **Fonts:** remove font files and preloads nothing uses any more. Home still needs the eight class faces; the roadmap needs Cinzel 700.
+- **Checks:** all suites, `tests/respcheck.py`, the accessibility checker on every page, Lighthouse on a phone (home 91, class 76, build 78 are the figures to hold), Safari engine captures, layout shift.
+- **Review:** eight separate reviewers (the viewpoints and rubric are in `claude/build-planner-handover.md`), then the Impeccable score. Fix what they find.
+- **Then:** update both handover docs. Release only on Jordan's word: one pull request from `page-redesign`, after the Novitiate launch has gone out from `main` and `main` has been merged back in.
+
+### Also open
+- The staged rewrite plan (React / TypeScript) as its own document, for a decision after the Novitiate launch.
+- Novitiate (7 Dec) launches on the current look from its own branch off `main`.
+
+## 7. Tests and checks
+
+- `python3 tests/r7_redesign.py [group …]`: groups `frame`, `build`, `copy`, `lists`, `home`, `rest` (which runs `rest_acct`, `rest_cmp`, `rest_mod`, `rest_dlg`, `rest_static`); 628 checks, all passing at `3a4b270`.
+- Also `tests/r6_fixes.py` (55), `tests/r3test.py` (70), `tests/r5_picker.py` (14), `tests/r5_name.py` (24), `tests/r1view_r2.py` (last line `errors: []`), `tests/respcheck.py` (nine sizes, slow), `node tests/test_phaseb.mjs`.
+- Servers: `python3 -m http.server 8767` from the repo root for tests; `python3 /home/claude/scripts/serve.py <repo> 8771` for screenshots.
+- Accessibility: `python3 /home/claude/scripts/axe_one.py http://localhost:8771/index.html "<path>" …`.
+- After any edit to `assets/app.css`, `assets/app-main.js` or `assets/app-community.js`: `python3 tools/stamp.py`.
+- Run two suites on their own, not alongside others: `r5_picker.py` and `r6_fixes.py` (a speed check and a load-order check fail under load).
+- Not yet done on this branch: Lighthouse (targets on a phone: home 91, class 76, build 78), the Safari engine captures, the eight separate reviewers, the Impeccable score.
+
+## 8. Resume prompt
+
+> Continue the Darktide Build Planner page redesign using `claude/page-redesign-progress.md` (the handover note), `claude/page-redesign-design.md` and `claude/build-planner-handover.md` in this project. Attach and clone `jennis-89/Darktide-Build-Planner`, check out `page-redesign`, and carry on with the next step listed under "Current status". Have Opus build each step from a written brief and review it thoroughly yourself before publishing to the private listing. Nothing goes live until I say. Never ask for secrets. Run impeccable-review with phone, tablet and desktop screenshots before handover, and use separate reviewers for the final review round.
