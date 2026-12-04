@@ -15,13 +15,13 @@ Read this with `claude/build-planner-handover.md` (the live site, working method
 | 5 Home | Done | `d3c3bfd` |
 | Jordan's review comments of 4 Dec, and two faults found after | Done | `c666719`, `f2e7649`, `e68c97e`, `999c4f9` |
 | 7 My builds, profile, public profile, compare, moderation, dialogs, small parts, footer, static pages | **Done, built by Opus, reviewed** | `161c950` … `53077af`, review fix `3a4b270` |
-| 6 Editor and the Test view | **Next. Not started** | talent tapping decided (section 6); waiting for the go-ahead |
-| 8 Purge old rules, full checks, reviewers, Impeccable | Not started | after step 6 |
+| 6 Editor, Test view, class filter on All builds | **Done, built by Opus, reviewed** | `c814a3f` … `62ffb19`, review fix `e37eafd` |
+| 8 Purge old rules, full checks, reviewers, Impeccable | **Next. Not started** | waiting for Jordan's review of step 6 and the go-ahead |
 
-- **Private listing:** artifact `3b66ce29-c09d-4ba7-8294-3d8b7df67df1`, version `1796358391-8986` = commit `3a4b270`. Publish with `base_version` set to that. Since step 7 the listing also carries `assets/legal.css`, `roadmap.html`, `privacy.html`, `terms.html`, `404.html`.
+- **Private listing:** artifact `3b66ce29-c09d-4ba7-8294-3d8b7df67df1`, version `1796371984-e134` = commit `e37eafd`. Publish with `base_version` set to that. Since step 7 the listing also carries `assets/legal.css`, `roadmap.html`, `privacy.html`, `terms.html`, `404.html`.
 - **Branch:** `page-redesign` on `jennis-89/Darktide-Build-Planner`, pushed. `main` is untouched.
-- **Waiting on Jordan:** his review of step 7 on the private listing; whether the roadmap's phone headings should stay in the poster's lettering (kept for now) or move to Barlow; the go-ahead for step 6.
-- **Still the old look:** the editor (weapon cards, curio menus, tree side panel, Analysis tab), the Test view, the Breakpoints table's gold headings, the editor's filter pills.
+- **Waiting on Jordan:** his review of step 6 (the editor, the Test view and the class filter) on the private listing; whether the roadmap's phone headings should stay in the poster's lettering (kept for now) or move to Barlow; the go-ahead for step 8.
+- **Still the old look:** nothing whole. Small leftovers for step 8: inside a Breakpoints row's damage breakdown the "Melee / Ranged" heading and the "this hit" card are still gold; the Test view has two gold "Back to the build" buttons (top and bottom).
 
 ## 2. How the work is being done
 
@@ -97,6 +97,22 @@ The full, page-by-page change log is `docs/superpowers/plans/2026-12-04-page-red
 - **Review done:** every suite re-run by the reviewer (below), all changed pages looked at on phone and desktop, the script changes read word by word (class renames plus the four behaviour changes above; no older style rule was edited or removed), accessibility checker clean on every page and dialog at phone and laptop sizes, nine-size overflow check clean.
 - **Known and left for later:** green "better" values on compare are the one colour not from the tokens (the Breakpoints table shares it); the Share dialog is taller than a phone screen when logged in and scrolls inside itself, as before.
 
+## 4b. Step 6 (built by Opus on 4 Dec, reviewed the same day)
+
+The full change log is `docs/superpowers/plans/2026-12-04-page-redesign-step6-changelog.md` in the repo and `claude/page-redesign-step6-changelog.md` in the project. The brief is `2026-12-04-page-redesign-step6-brief.md`. In short:
+
+- **Jordan's decisions for this step (4 Dec):** on touch the first tap on a talent shows its box and a second tap on the same talent picks or removes it (no Pick button); the weapons follow the plan (rows, not the orange game-style card); a class filter on All builds, no patch filter.
+- **Editor bar, pinned bar, tabs:** `.btn` buttons, Share build is the one gold button, difficulty is a `.fld`, Cold / Flowing / Max is a `.sgm`; the selected tab has a gold line.
+- **Weapons:** `wRow(sl, edit)`. In the editor the row carries `button.wr-pick` (the name) and a Change weapon button (both `data-pickw`), an Edit stats button (`data-edstats`) that opens the sliders `div.wr-sl#wsl-<slot>` under the row, and each blessing and perk as a `button.wr-ed` (`data-bless`, `data-perk`). Whether the sliders are open is remembered per weapon for the visit (`WR_OPEN`), not saved. `gCard(sl)` now just calls `wRow`.
+- **Curios:** one `.cur-line` per curio, starting "Curio 1 / 2 / 3", with `.fld` menus. The curio pictures went with the old cards.
+- **Talents:** the "Selected node" panel and phone sheet are gone; `#nodeTip` shows in the editor too, with the state line ("Available · tap to pick", "Picked · click to remove", "Locked" or the reason). `TAP` records the last pointer and whether the talent's box was already showing; `pickFromTree(i)` picks or removes and redraws the box.
+- **Analysis and Test view:** the Breakpoints table `.bp` restyled once for the editor, the build page and compare; new token `--c-good` (`#6fb57f`) for "better" values, used in `.bp` and compare; Best changes, Survivability, Synergies and `#condSec` from tokens.
+- **All builds:** `select.fld#cpCls` ("All classes") before the tags, shown only on All builds; `BL.fc` holds the choice and is sent as `c`. Not kept in the address.
+- **Fixed:** the dimmed buff-card tags now reach 4.5:1.
+- **Numbers:** the sample build's tiles, Breakpoints and Survivability were recorded before the work (`tests/r7_editor_numbers.json`) and a test compares them text for text; they are unchanged.
+- **Reviewer's change:** the box says "click" with a mouse and "tap" on touch.
+- **Review done:** every suite re-run, all states looked at on phone, tablet and desktop, tapping checked by hand on touch and mouse, every other class's editor opened, script changes read, accessibility checker clean, nine-size overflow check clean.
+
 ## 5. Calls made while building steps 1 to 5 (each is small to reverse)
 
 1. Talents on a shared build follow the window height (36 to 50 px) on wide screens. A flat 50 px made the tree taller than a 900 px laptop screen.
@@ -108,17 +124,6 @@ The full, page-by-page change log is `docs/superpowers/plans/2026-12-04-page-red
 7. "Test this build" became "Change conditions" in the Numbers section, and the build stays read-only while testing.
 
 ## 6. What the remaining steps need
-
-### Step 6: editor and the Test view (largest, highest risk)
-- **Decided by Jordan, 4 Dec:** on a phone the first tap on a talent shows its information and a second tap on the same talent picks it. He likes this and it stays. So no Pick / Remove button is needed: the plan's `#tipAct` is dropped. In the new look the information shows in the box beside the talent (`#nodeTip`) in place of the "Selected node" sheet, with the same "Available · tap to pick" line.
-- **Decided by Jordan, 4 Dec:** stick with the plan for the weapons. The orange game-style weapon card goes; the editor uses the same rows as a shared build, with the sliders behind an "Edit stats" button. (He was offered keeping the card in the editor only and chose the plan.)
-- **Added by Jordan, 4 Dec:** a class filter on the All builds page (`/?builds`): an "All classes" drop-down beside the tags. The list endpoint already accepts `c`. No patch filter: the existing tick box stays as it is.
-- Scope (plan Task 6): weapon cards become editable rows (`wRow(sl, true)`: the name opens the picker, "Stats" expands the sliders), curio editing in the new look, the talent box shows when editing too (first tap shows it, second tap picks), the editor bar (`#topbar`, `#clsLine`), the three tabs, the Analysis tab, and the Test view (`#condSec`, the pinned number tiles).
-- Reuse from earlier steps: `.btn`, `.btn.dgr`, `.btn.arm`, `.sgm`, `.fld`, `.ac-chk`, `.sp-note`, `.mrow`, `.wrow`, `.crow`, `.tip`, `.sec-h`, `.dlg-f`, `.dlg-tag`.
-- Must keep working: everything in `tests/r6_fixes.py` group `editor`, `tests/r5_picker.py`, `tests/r5_name.py`, the share flow in `tests/r3test.py`, Copy & edit's "Copy of …" line (`#edCopyOf`), the by-name talent list staying off the screen, the six Survivability removals.
-- Known fault to fix here: dimmed "does not apply" talent cards have tags at 2.25:1 contrast (`.cs-tag` on `.tcard`), the same on live.
-- A new dialog that focuses its own field on open must respect `trapDialog()`'s `LAST_OUT` rule.
-- Write a brief like `2026-12-04-page-redesign-step7-brief.md` before handing it to the builder; that brief's method, rules and "running things" sections carry over unchanged.
 
 ### Step 8: purge, checks, review
 - **Purge:** collect CSS coverage with Playwright across every page, state and width the tests use, then delete rules never matched. Step 7's change log lists the class names it left unused, group by group, and the pages the purge must be re-checked against (every account page logged in and out, compare, moderation as Moderator and as Site owner with a form open, every dialog open, the toast, the account menu, a missing build, the term pop-up, the static pages). Targets: forced overrides under 30, `body[data-cls=…]` rules only setting the accent and art.
@@ -134,7 +139,7 @@ The full, page-by-page change log is `docs/superpowers/plans/2026-12-04-page-red
 
 ## 7. Tests and checks
 
-- `python3 tests/r7_redesign.py [group …]`: groups `frame`, `build`, `copy`, `lists`, `home`, `rest` (which runs `rest_acct`, `rest_cmp`, `rest_mod`, `rest_dlg`, `rest_static`); 628 checks, all passing at `3a4b270`.
+- `python3 tests/r7_redesign.py [group …]`: groups `frame`, `build`, `copy`, `lists`, `home`, `rest` (which runs `rest_acct`, `rest_cmp`, `rest_mod`, `rest_dlg`, `rest_static`); `editor` (which runs `ed_bar`, `ed_gear`, `ed_tal`, `ed_ana`, `ed_list`); 1,024 checks, all passing at `e37eafd`. The full run takes about 12 minutes.
 - Also `tests/r6_fixes.py` (55), `tests/r3test.py` (70), `tests/r5_picker.py` (14), `tests/r5_name.py` (24), `tests/r1view_r2.py` (last line `errors: []`), `tests/respcheck.py` (nine sizes, slow), `node tests/test_phaseb.mjs`.
 - Servers: `python3 -m http.server 8767` from the repo root for tests; `python3 /home/claude/scripts/serve.py <repo> 8771` for screenshots.
 - Accessibility: `python3 /home/claude/scripts/axe_one.py http://localhost:8771/index.html "<path>" …`.
@@ -144,4 +149,4 @@ The full, page-by-page change log is `docs/superpowers/plans/2026-12-04-page-red
 
 ## 8. Resume prompt
 
-> Continue the Darktide Build Planner page redesign using `claude/page-redesign-progress.md` (the handover note), `claude/page-redesign-design.md` and `claude/build-planner-handover.md` in this project. Attach and clone `jennis-89/Darktide-Build-Planner`, check out `page-redesign`, and carry on with the next step listed under "Current status". Have Opus build each step from a written brief and review it thoroughly yourself before publishing to the private listing. Nothing goes live until I say. Never ask for secrets. Run impeccable-review with phone, tablet and desktop screenshots before handover, and use separate reviewers for the final review round.
+> Continue the Darktide Build Planner page redesign using `claude/page-redesign-progress.md` (the handover note), `claude/page-redesign-design.md` and `claude/build-planner-handover.md` in this project. Attach and clone `jennis-89/Darktide-Build-Planner`, check out `page-redesign`, and carry on with the next step listed under "Current status" (step 8: purge, checks and the review round). Have Opus build each step from a written brief and review it thoroughly yourself before publishing to the private listing. Nothing goes live until I say. Never ask for secrets. Run impeccable-review with phone, tablet and desktop screenshots before handover, and use separate reviewers for the final review round.
