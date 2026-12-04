@@ -268,9 +268,62 @@ Old rules overridden: `.bp .grp td` (two), `.bp2 th.bp-slot{color:gold}`, `.bp t
 
 ---
 
+## Group 5: class filter on All builds
+
+### What changed
+- `index.html`, the class page's filter line (`.lst-tools`): new `select.fld#cpCls` ("Filter by class"), before `#cpTag`, `hidden` in the markup. First option "All classes" (value ""), then one option per class in `CLASSES`, named with `cname()` (Arbites, Skitarii, Hive Scum, Ogryn, Veteran, Zealot, Psyker). No Novitiate (not in `CLASSES` yet).
+- `assets/app-community.js`:
+  - `BL` gains `fc` (the chosen class on All builds; "" = all).
+  - `showClassPage(c)`: when the page changes (`BL.c!==c`) `BL.fc` is reset with the tag and search; `#cpCls` is shown only when `c` is empty (All builds) and is refilled with `BL.fc` selected.
+  - `loadList(more)`: on All builds sends `c=<fc>` to `GET /api/builds` when a class is chosen (the endpoint and the sample server already take `c`; neither was changed). Rows are still drawn in the all-classes mode, so each keeps naming its class. A chosen class counts as a filter (count says "found"; the empty state is the filtered one). The empty state names the class: "No Ogryn builds match." and "Try another class, tag or search…".
+  - Clear filters resets `BL.fc` and `#cpCls` with the tag, search and tick box.
+  - `#cpCls` change handler: sets `BL.fc` and calls `loadList(false)`, which starts from the first page of results (offset 0), as the tag menu does.
+- CSS: `.lst-tools #cpCls` takes the width of its longest name (an old `select{width:100%}` rule stretched it across the line).
+- The address stays `/?builds` and the heading "Builds" / "All builds". The "Hide builds not saved or re-checked since patch 1.13.0" box is untouched. No patch filter.
+
+New class names: none. New id: `cpCls`. JS functions touched: `showClassPage`, `loadList`, the Clear filters handler inside it, `BL`.
+
+### Behaviour changes
+- New: the All classes menu on All builds.
+- Leaving All builds (to a class page or anywhere that changes the list's class) and coming back starts on All classes again, the way the tag and search already reset. Not kept in the address (the brief: same address).
+
+### Calls I made
+1. **The choice is not in the address.** The brief says the page stays All builds at the same address; so a reload or a shared link shows all classes. Adding `?builds&c=ogryn` later is small.
+2. **Class names are the short ones** (`cname`: "Arbites", "Hive Scum"), as the rows name them.
+
+### Tests
+- Added `ed_list` (34 checks): `look()` on All builds with the menu at three sizes (lines up with the brand at 1440); `#cpCls` is a `select.fld` before the tags, first "All classes", one option per class; choosing Ogryn lists only Ogryn rows, fewer than before, and the address and heading stay; a search with no matches says "No Ogryn builds match."; Clear filters resets the class and the full list returns; the menu is not shown on a class page; coming back to All builds starts on all classes; no script errors.
+- Seen failing first: 3 failures (no `#cpCls`; the later checks in each size were skipped because the menu was missing).
+- The existing `lists` group still passes (its "filters on one line at 1440" check included).
+- Suites at the group 5 commit (the full default run, every group):
+  - `r7_redesign.py` (frame, build, copy, lists, home, rest, editor): 1024 PASS, 0 failed
+  - `r6_fixes.py`: 55 PASS, 0 failed (run alone)
+  - `r3test.py`: 70 PASS, ALL PASSED []
+  - `r5_picker.py`: 14 PASS, ALL PASSED [] (run alone)
+  - `r5_name.py`: 24 PASS, ALL PASSED []
+  - `r1view_r2.py`: `errors: []`
+  - `node tests/test_phaseb.mjs`: all phase B server tests passed
+- axe (phone 390 and laptop 1440): the 16 states of `axe6.sh` (editor Talents, Gear, Analysis for the empty and the copied build, the Test view, All builds), All builds with Ogryn chosen, the open weapon picker, both weapons' sliders open: all clean.
+
+### Known issues
+- None found.
+
+
+---
+
 ## Current status
 - Group 1 (editor bar, pinned bar, tabs): done, `c814a3f`.
 - Group 2 (Gear tab): done, `edf6b4f`.
 - Group 3 (Talents tab): done, `ca8717c`.
-- Group 4 (Analysis tab and Test view): done.
-- Group 5: not started.
+- Group 4 (Analysis tab, Breakpoints table, Test view): done, `4c0f611`.
+- Group 5 (class filter on All builds): done, in the commit that carries this line.
+- All of step 6's scope is converted. Not done here, by design: the private listing (the reviewer publishes), deleting old rules (step 8). `tests/respcheck.py` (nine sizes) was not run.
+- The numbers: the copied sample build's tiles, Breakpoints and Survivability were compared with the recording at the end of every group (laptop) and equal it, text for text (`ed_*` "numbers equal" checks, all passing in the last run).
+- Commit trailers: "Claude Opus 5.5", from this session's instructions (the step 7 brief's "Fable 5.2" line was not used, as in step 7).
+
+## What step 8 needs from this work
+- **Tokens:** `--c-good` lives in the step 6 section as its own `:root` rule; move it into the tokens block at the top (and into `assets/legal.css`'s copy if the static pages ever need it). `--won` is now unused by converted pages except through old rules.
+- **Old rules now unused by the editor** (check against the pages below before deleting): the whole game-style weapon card: `.gcard`, `.gcard.on`, `.gc-top`, `.gc-tag`, `.gc-name`, `.gc-rar`, `.gc-img`, `.gc-swap`, `.gc-mid`, `.gc-bars`, `.gc-bar` (and its range-thumb rules, including the touch ones near the end of the polish layer), `.gc-perks`, `.gc-bls`, `.gc-bl`, `.gc-warn`, `.gc-none`, `.gcards` grid (the editor now uses `.gcards.rows`); keep `.gc-noic` only if the picker still needs it (hidden there now). The curio card: `.cur-card`, `.cur-card.gstyle` and its `::before/::after`, `.cur-perk`, `.roll-fixed`, the `.cur-grid` 3-column rule for the editor. The Selected node panel: `#nodeSec` rules, `.tree-info`, `.node-x`, `body.node-sheet …`, `.warnTxt` (the `#nodeSec` markup itself can go once `showInfo` and `useClass` stop writing `#treeInfo`). The editor bar: `.topbar .chg`, `.topbar select`, `.topbar .seg`, `#clsName` per-class colours, `.cls-name` size, `.hdr-diff` fonts, `#combat` / `.seg.seg-sm` sizes. Tabs: `.tabs` box and mask, `.tabs button.on` gradient and `::after`. Tiles: `.st`, `.st.main`, `.st b` display font, `.st.ehp-st b` gold. Buff cards: `.bl` box, `.bl.on`, `.bl.na{opacity}`, `.bl>input.vh-cb`, `.bl-kind` gold pill, `.cs-tag` filled pills, `.bl-ic` float. Gear: `.radio-row`, `.chip` inside it, `.mod input/select`, `.btn-add`, `.atk-slot` sizes, `.slotbar`. Picker: every `.gpick*` rule from about line 704 to 721 and the 1958 focus rule (the step 6 section restyles all of it). Analysis: `.bp .grp td` (both), `.bp2 th.bp-slot` gold, `.bp td.htk` display font, `.best`, `.best h2`, `.best-slot`, `.bcard.na`, `.ehp`, `.ehp-big`, `.ehp-sub div`, `.formula` monospace and box, `section.fold`, `.filter`, `.filter button`, `#wGrid input`, `details.prio summary`, `.acc section/.eng/.ehp` overrides from line ~1228. Test view: `.cond`, `.cond-strip`, `.cond-build`, `.cond-box`, `.tst-left` box, `.tst-sw` sticky bar, `.tst-end button`, `.atk-pick` box, `.cond .tier-h`, `.stp button`, `.primary` on `#tstToCond`, `.chg` on `#condBack`, `#condReset`, the steppers, `#mvReset`, `#restoreMine`. Compare: `.cx-tbl td.win{color:var(--won)}` (step 7's) is now overridden by `--c-good`.
+- **`.chg`, `.seg`, `.primary`:** after this step nothing in the editor, the Test view or the build page uses `.chg` or `.seg` (checked by grep of `index.html` and the two scripts; `respcheck.py` still queries `.seg button`, which now matches nothing, so update that selector to `.sgm button` when purging). `.primary` remains only where step 7 left it, if anywhere.
+- **Pages and states the purge must be checked against (step 6):** the editor's Talents, Gear and Analysis tabs, each with an empty build (`/?resume=arbites`, fresh browser) and the copied sample (`/?l=sarb0xyz` → Copy & edit), at 390, 820 and 1440; the weapon, blessing and perk pickers open; both weapons' sliders open; a talent's box on touch after one tap (available) and after a second tap on a locked talent (the red reason); Larger tree at 1440; Analysis with all three rows open and a Breakpoints row's damage breakdown open; a custom row added under Other buffs; a curio with a blessing that has a value slider (Max Health); the Test view's Conditions and Results sides below 1100 px and the two columns at 1100 and above, with a stack stepper visible; the build page with Numbers open; compare; All builds with a class chosen and with no matches. Also Skitarii and Ogryn in the editor (other trees, other weapon pictures), which these tests did not open.
+- **Open questions for Jordan or step 8:** the Test view's two gold buttons (build header and end line); the gold breakdown headings and "this hit" card inside a Breakpoints row; the build page's `heading-order` axe note in the breakdown (`.det-slot > h4`); the 25 px move of the editor's tree at 1440 when the first talent is picked (the pinned plain-words line grows to two lines; pre-existing); whether the state line should say "click" with a mouse.

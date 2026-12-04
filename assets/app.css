@@ -2961,3 +2961,5 @@ body:not(.viewing) #panel-results details.acc[open]{padding-bottom:20px}
 }
 body.testing #panel-results section.best{margin-top:16px}
 #condSec .cond-slot.sgm button{min-height:var(--k3);padding:4px 12px}
+/* All builds: the class menu sits before the tags, as wide as its longest name */
+.lst-tools #cpCls{flex:0 0 auto;width:auto;min-width:0}

@@ -236,7 +236,7 @@ async function drawCounts(){const r=await api("GET","/api/builds/counts"); if(!r
 function setUrl(q,push){try{const u=location.pathname+(q?"?"+q:""); if(push&&location.search!=="?"+q)history.pushState({dbp:q},"",u); else history.replaceState(history.state,"",u+(q||!location.hash?"":location.hash))}catch(e){}}
 
 /* ---- class page ---- */
-const BL={c:null,sort:"top",tag:"",q:"",offset:0,seq:0};
+const BL={c:null,sort:"top",tag:"",q:"",fc:"",offset:0,seq:0};
 function savedFor(c){try{const x=JSON.parse(localStorage.getItem(CLASSES[c].key)); return x&&x.v===1&&Array.isArray(x.picked)?x:null}catch(e){return null}}
 function showClassPage(c,push){
  c=c||""; if(c&&!CLASSES[c])return;   /* no class: the Builds page, every class in one list */
@@ -251,7 +251,9 @@ function showClassPage(c,push){
  $("cpSub").textContent=c?(CLASSES[c].blurb||""):"Every build listed on the site, from every class.";
  $("cpListH").textContent=c?"Community builds":"All builds";
  document.title=`${c?cname(c)+" builds":"Builds"} · ${BASE_TITLE}`; focusTo($("cpTitle")); navCur(c?"":"tbBuilds");
- if(BL.c!==c){BL.c=c; BL.tag=""; BL.q=""; $("cpQ").value="";}
+ if(BL.c!==c){BL.c=c; BL.tag=""; BL.q=""; BL.fc=""; $("cpQ").value="";}
+ /* All builds only: a class menu before the tags (the page stays All builds; the list asks the server for that class) */
+ $("cpCls").hidden=!!c; if(!c)$("cpCls").innerHTML=`<option value="">All classes</option>`+Object.keys(CLASSES).map(k=>`<option value="${k}"${BL.fc===k?" selected":""}>${esc(cname(k))}</option>`).join("");
  $("cpTag").innerHTML=`<option value="">All tags</option>`+SHARE_TAGS.map(([k,nm])=>`<option value="${k}"${BL.tag===k?" selected":""}>${esc(nm)}</option>`).join("");
  $("cpSort").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.sort===BL.sort));
  setUrl(c?"class="+c:"builds",push); loadList(false)}
@@ -266,17 +268,17 @@ async function loadList(more){
  $("cpMode").hidden=m!=="sample";
  $("cpMode").textContent=m==="sample"?"Preview copy: these are sample builds saved in this browser, and logging in uses a pretend Discord account. Nothing here reaches the real site.":"";
  if(m==="off"){$("cpRows").innerHTML=""; $("cpCount").textContent=""; $("cpEmpty").innerHTML=`<b>Community builds are coming soon.</b><span>You can still make a build and share it with a link.</span>`; $("cpEmpty").hidden=false; return}
- const q=new URLSearchParams({sort:BL.sort,offset:BL.offset}); if(c)q.set("c",c); if(BL.tag)q.set("tag",BL.tag); if(BL.q)q.set("q",BL.q);
+ const fc=c?"":BL.fc||"", q=new URLSearchParams({sort:BL.sort,offset:BL.offset}); if(c||fc)q.set("c",c||fc); if(BL.tag)q.set("tag",BL.tag); if(BL.q)q.set("q",BL.q);
  const r=await api("GET","/api/builds?"+q); if(seq!==BL.seq||BL.c!==c)return;
  if(!more)$("cpRows").innerHTML="";
  if(!r.ok){$("cpEmpty").innerHTML=`<b>Couldn't load builds.</b><span>${esc(r.j.error||"Try again in a moment.")}</span><button type="button" id="cpRetry">Try again</button>`; $("cpEmpty").hidden=false; $("cpRetry").onclick=()=>loadList(false); return}
  {const cur=$("cpCur").checked, shown=r.j.builds.filter(b=>!cur||!isOld(b));
   $("cpRows").insertAdjacentHTML("beforeend",shown.map(b=>rowHtml(b,c?null:{cls:true,by:true,cmp:false})).join("")); BL.curHidden=(more?BL.curHidden||0:0)+(r.j.builds.length-shown.length)}
  BL.offset+=r.j.builds.length; $("cpMore").hidden=!r.j.more;
- const curOn=$("cpCur").checked, filtered=BL.tag||BL.q||curOn, none=!$("cpRows").children.length;
+ const curOn=$("cpCur").checked, filtered=BL.tag||BL.q||curOn||fc, none=!$("cpRows").children.length;
  {const n=$("cpRows").children.length; $("cpCount").textContent=none?"No builds":`${n}${r.j.more?"+":""} build${n===1&&!r.j.more?"":"s"}${filtered?" found":""}${curOn&&BL.curHidden?` · ${BL.curHidden} older hidden`:""}`}
- if(none){$("cpEmpty").innerHTML=filtered?`<b>No builds match.</b><span>Try another tag or search${curOn?`, or untick “${$("cpCur").nextElementSibling.textContent}”`:""}.</span><button type="button" id="cpClear">Clear filters</button>`:(ME.login?`<b>No ${c?esc(cname(c))+" ":""}builds listed yet.</b><span>Make one, then choose Share build and save it publicly to be the first.</span>`:`<b>No ${c?esc(cname(c))+" ":""}builds listed yet.</b><span>You can make a build and share it with a link.</span>`)+`<button type="button" id="cpFirst">Start a build</button>`;
-  $("cpEmpty").hidden=false; const cl=$("cpClear"); if(cl)cl.onclick=()=>{BL.tag=""; BL.q=""; $("cpQ").value=""; $("cpTag").value=""; $("cpCur").checked=false; loadList(false)}; const f=$("cpFirst"); if(f)f.onclick=()=>$("cpNew").click()}}
+ if(none){$("cpEmpty").innerHTML=filtered?`<b>No ${fc?esc(cname(fc))+" ":""}builds match.</b><span>Try another ${fc?"class, ":""}tag or search${curOn?`, or untick “${$("cpCur").nextElementSibling.textContent}”`:""}.</span><button type="button" id="cpClear">Clear filters</button>`:(ME.login?`<b>No ${c?esc(cname(c))+" ":""}builds listed yet.</b><span>Make one, then choose Share build and save it publicly to be the first.</span>`:`<b>No ${c?esc(cname(c))+" ":""}builds listed yet.</b><span>You can make a build and share it with a link.</span>`)+`<button type="button" id="cpFirst">Start a build</button>`;
+  $("cpEmpty").hidden=false; const cl=$("cpClear"); if(cl)cl.onclick=()=>{BL.tag=""; BL.q=""; BL.fc=""; $("cpQ").value=""; $("cpTag").value=""; $("cpCls").value=""; $("cpCur").checked=false; loadList(false)}; const f=$("cpFirst"); if(f)f.onclick=()=>$("cpNew").click()}}
 const ARW=d=>`<svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="${d?"M4 7.5 10 13.5 16 7.5":"M4 12.5 10 6.5 16 12.5"}" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 function voteHtml(b){const v=LS.get(VOTES,{})[b.id]||0, t=esc(b.t), tip=`${b.up} up, ${b.down} down`;
  return `<button type="button" class="vup" data-vote="1" data-id="${b.id}" aria-pressed="${v===1}" aria-label="Upvote ${t}">${ARW(0)}</button><b class="vscore" title="${tip}" aria-label="Score ${b.up-b.down}: ${tip}">${b.up-b.down}</b><button type="button" class="vdn" data-vote="-1" data-id="${b.id}" aria-pressed="${v===-1}" aria-label="Downvote ${t}">${ARW(1)}</button>`}
@@ -303,6 +305,7 @@ document.addEventListener("click",e=>{
  const op=e.target.closest("a[data-open]"); if(op&&plain){e.preventDefault(); openListed(op.dataset.open,true)}});
 $("cpSort").onclick=e=>{const b=e.target.closest("button[data-sort]"); if(!b)return; BL.sort=b.dataset.sort; $("cpSort").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b)); loadList(false)};
 $("cpTag").onchange=()=>{BL.tag=$("cpTag").value; loadList(false)};
+$("cpCls").onchange=()=>{BL.fc=$("cpCls").value; loadList(false)};   /* a new class starts the list from its first page */
 $("cpCur").onchange=()=>loadList(false);
 /* the box hides builds saved before the last balance patch (and not re-checked since), so it says exactly that */
 try{const b=lastBal(); if(b)$("cpCur").nextElementSibling.textContent=`Hide builds not saved or re-checked since patch ${b.v}`}catch(e){}
