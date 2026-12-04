@@ -1,0 +1,96 @@
+# Step 7 change log: the remaining pages
+
+Brief: `docs/superpowers/plans/2026-12-04-page-redesign-step7-brief.md`. Branch `page-redesign`. Nothing here is live.
+
+All new CSS is in one section at the end of `assets/app.css`, starting `/* ==== rest: account pages, compare, moderation, dialogs, footer ==== */`. No older rule was edited or deleted; where an old rule leaked onto new markup it is overridden in that section (each override is listed below so step 8 can delete the old rule and then the override).
+
+Tests: `python3 tests/r7_redesign.py rest` runs five sub-groups that can also be run alone: `rest_acct`, `rest_cmp`, `rest_mod`, `rest_dlg`, `rest_static`. They share one check, `look()`, run on every page and open dialog at phone 390×844 (touch), tablet 820×1180 (touch) and laptop 1440×900:
+
+- top bar shown, old "All classes" back row not shown (pages only, not dialogs)
+- every visible text element's first computed font is Barlow
+- every visible button, select, input (not checkbox, radio, range or textarea) is 32, 40 or 44 px tall with a mouse; 44 px or more when `(pointer:coarse)` matches or the window is 700 px or narrower
+- no sideways scroll; no visible text element sticks out of the window (elements inside a sideways-scrolling box are skipped)
+- at 1440, the page's first block lines up with the brand in the top bar within 2 px
+- no script errors
+
+Helper scripts used while building (not in the repo): `/tmp/s7/shot.py` (screenshots at 390, 820, 1440 for each state), `/tmp/s7/axe7.py` (axe after logging in), `/tmp/s7/suites.sh` (all suites).
+
+---
+
+## Group 1: My builds, own profile, public profile
+
+### What changed
+
+**All three pages (and Moderation, which shares the switch)**
+- `showSub()` in `assets/app-community.js` no longer unhides `#cpBackRow`. The row and its `#cpBack` handler are still in the page (step 8 can remove them once nothing shows the row); `pages()` still hides it.
+- They now sit in the shared column the way the class page does: `body.mypage .wrap.top{max-width:none;padding:0}`, and each page draws its own column through `.pgh`, `.lst` or the new `.sp-body`.
+- Each page starts with the shared page header `.pgh > .pgh-in > .pgh-text > h2.pgh-name`, drawn like the Builds (all classes) header: surface tint, no class art, grey left edge (`body.mypage .pgh-in`, `body.mypage .pgh-in::before`, `body.mypage .pgh .pgh-name`). The headings stay `h2` with the same ids and `tabindex="-1"` (focus still goes to them).
+
+**My builds** (`#myPage`)
+- Old: `h2.front-h#myTitle`, `p.my-intro#myIntro`, `p.my-old#myOld`, `div.cp-empty#myOut`, `p.my-note#myNote`, `ol.my-rows#myRows`, `div.cp-empty#myEmpty`.
+- New: `header.pgh` holding `#myTitle` and `#myIntro` (as `.pgh-sub`); then `section.lst` holding `p.sp-warn#myOld` (amber: out of date), `div.lst-empty#myOut` (its login button is now `btn pri login-btn`, the one gold button on the logged-out view), `p.sp-note#myNote`, `ol.lst-rows#myRows`, `div.lst-empty#myEmpty`.
+- Rows (`drawMine()`): old `li.my-row > div.cp-main(span.cp-t, span.cp-d) + div.my-acts(button…)`. New `li.my-row.mrow > div.mr-main(span.mr-t, span.mr-sub) + div.mr-act(button.btn.sm…)`. The status is a pill `span.mr-st` (Private, Public) or `b.mr-st.mr-bad` (red: hidden or deleted by a moderator). Facts are `span.mr-i` items plus the existing patch chip. Delete is `btn sm dgr` (red text). `.my-row` and every `data-my` stay, so the click handler and the tests are unchanged.
+- Skeleton rows: `li.cp-skel` → `li.lst-skel` (in `showMyPage()`).
+
+**Own profile** (`#profilePage`)
+- Old: `h2.front-h`, `p.my-note` ×2, `section.pf-sec` with `h3`, `div.pf-opts`, `div.pf-opt`, `label.sh-chk`, `div.pf-name`, `small.pf-small`, `p.pf-preview`, `p.sh-err`, `p.pf-ok`, `div.btn-row` with `button.primary`, `a.pf-link`, `button.danger`.
+- New: `header.pgh` with `#pfTitle`; `div.sp-body` (the column) holding `p.sp-note.sp-bad#pfBanned` (red), `p.sp-note#pfLocked`, and two `section.ac-sec` with `h3.sec-h`, `div.ac-opts`, `div.ac-opt`, `label.ac-chk`, `div.ac-name` with `input.fld#pfName`, `small.ac-small`, `p.ac-preview`, `p.ac-err#pfErr`, `p.ac-ok#pfOk`, `div.ac-act`, `a.ac-link#pfPublic`. Buttons: `#pfSave` is `btn pri` (the one gold button); `#pfLogout`, `#pfLogoutAll` are `btn`; `#pfDelete` is `btn dgr`.
+- The avatar checkbox now sits in its own `div.ac-opt` so its note lines up under it like the radio notes.
+- `#pfNameMsg` keeps its JS-set `ok` / `bad` classes; restyled from tokens (`bad` red, `ok` plain text).
+- The sections are not boxes any more (the old corner-bracket panels): a heading and space, 720 px reading width.
+
+**Public profile** (`#userPage`)
+- Old: `div.up-head` (`span.up-av#upAv`, `div.up-text` with `h2.front-h#upName`, `p.up-meta#upMeta`, `button.chg#upReport`), `ol.cp-rows#upRows`, `div.cp-empty#upEmpty`.
+- New: `header.pgh` with `div.pgh-text.pgh-who` (`span.pgh-av#upAv`, `#upName`, `p.pgh-sub#upMeta`) and `div.pgh-act` with `button.btn#upReport`; `section.lst` with `ol.lst-rows#upRows` (rows were already `.brow`), `div.lst-empty#upEmpty`.
+- Skeleton row `li.cp-skel` → `li.lst-skel` (in `showUser()`).
+
+**Account button in the top bar** (`#acctBtn`, a small part, fixed here because axe failed on every logged-in page)
+- It had `aria-label="<name>, account menu"` while showing the letter avatar and the name, which axe reports as `label-content-name-mismatch` (serious). The `aria-label` is gone (from `index.html` and from `paintAcct()`); the button now carries `<span class="sr-only">, account menu</span>` after the name, so it is read as "Tester, account menu" as before.
+
+New class names (each grepped first; none existed): `.mrow`, `.mr-main`, `.mr-t`, `.mr-sub`, `.mr-i`, `.mr-st`, `.mr-bad`, `.mr-act`, `.sp-body`, `.sp-warn`, `.sp-note`, `.sp-bad`, `.ac-sec`, `.ac-opts`, `.ac-opt`, `.ac-chk`, `.ac-name`, `.ac-small`, `.ac-preview`, `.ac-err`, `.ac-ok`, `.ac-act`, `.ac-link`, `.pgh-who`, `.pgh-av`, `.btn.dgr`, `.btn.arm`.
+
+Ids: all kept. None renamed or removed.
+
+Old rules overridden in the new section (delete in step 8, then the override): `section` box-shadow / corner brackets on `.lst` and `.ac-sec` inside `body.mypage`; `#myPage,#profilePage,#userPage,#modPage{padding:8px 0 72px}`; `#pfNameMsg.ok/.bad` colours; `#pfDelete.arm{background:#5a1f17!important…}`; label margin on `.ac-chk`.
+
+### Behaviour changes
+- The "All classes" back row no longer shows on My builds, Profile, a public profile or Moderation (the brief: the top bar has Builds and Classes now). Back still works through the browser.
+- The account button's spoken name is the same, built from text instead of `aria-label` (fixes an axe failure).
+- No other behaviour changed: every button, its `data-my` action, the confirm-twice delete and "Mark as checked", the live name check and Save are as before.
+
+### Calls I made
+1. **Account pages use the Builds-page header** (surface tint, grey left edge, no art) rather than a plain heading. They are not class pages, and the Builds page is the existing non-class precedent. Reverse: drop the three `body.mypage .pgh…` rules and the `.pgh` wrapper.
+2. **No dots between the facts in a My builds row.** With dots, a wrapped line on a phone started with "·". Items are spaced 12 px instead. Reverse: one rule.
+3. **No gold button on My builds when logged in.** Each row's Open is the main action, and gold on every row would break "one primary per view". Logged out, the login button is gold.
+4. **Profile buttons stack full width on a phone** (`.ac-act .btn{flex:1 1 100%}` at 700 px and under) so "Delete my account" is never squeezed next to "Log out". My builds row buttons keep their own widths and wrap.
+5. **"Mark as checked" confirm state** uses a gold border (`.btn.arm`), Delete's confirm state a red border (`.btn.dgr.arm`). Before, both had the old site's look.
+
+### Tests
+- Added `rest_acct` (88 checks): `look()` on My builds (logged in and logged out), Profile, Public profile at three sizes; My builds lists both saved builds with `.btn` buttons, Make public works, Delete asks to confirm, Open opens the build, Edit opens the editor; Profile saves a name and has exactly one `.btn.pri`; the public profile lists the player's builds and a row opens the build; logged-out My builds offers the login.
+- Seen failing first: 28 failures before the build (back row shown on every page, 36/37/28 px buttons, nothing lined up with the brand, no `.pri` on Save).
+- Suites at the group 1 commit:
+  - `r7_redesign.py frame build copy lists home rest_acct`: 253 PASS, 0 failed
+  - `r6_fixes.py`: 55 PASS, 0 failed
+  - `r3test.py`: 70 PASS, ALL PASSED []
+  - `r5_picker.py`: 14 PASS, ALL PASSED [] (it once threw `showFront is not defined` when run in parallel with the other six suites; alone it passes. I now run it after the others.)
+  - `r5_name.py`: 24 PASS, ALL PASSED []
+  - `r1view_r2.py`: `errors: []`
+  - `node tests/test_phaseb.mjs`: all phase B server tests passed
+- axe (phone 390 and laptop 1440): `?mine`, `?profile`, `?u=seedUsr1` logged in, `?mine` and `?u=seedUsr1` logged out: all clean.
+
+### Known issues
+- The tablet profile (820 wide, `has_touch` without `is_mobile`) does not match `(pointer:coarse)` in Playwright, so its buttons draw at 32 / 40 px there. Real touch tablets match `(pointer:coarse)` and get 44 px. Same for the class page and Builds list from step 4.
+- The footer is not aligned yet (group 5).
+
+Commit: see the group 1 commit on `page-redesign` (hash listed under Current status).
+
+---
+
+## Current status
+- Group 1 (My builds, profile, public profile): done.
+- Groups 2 to 5: not started.
+
+## What steps 6 and 8 need from this work
+- Step 6 (editor) can reuse `.btn.dgr` for destructive buttons, `.btn.arm` for a confirm-twice state, `.ac-chk` for a labelled checkbox or radio, `.sp-note` / `.sp-warn` for an inline notice.
+- Step 8 purge, now unused by these pages: `.front-h` outside `#front`, `.my-intro`, `.my-old`, `.my-note`, `.my-rows`, `.my-acts` (still used by moderation until group 3), `.cp-main`, `.cp-t`, `.cp-d`, `.cp-empty` (still used by moderation until group 3), `.cp-skel`, `.cp-rows`, `.pf-sec`, `.pf-opts`, `.pf-opt`, `.pf-name`, `.pf-small`, `.pf-preview`, `.pf-ok`, `.pf-link`, `.pf-av`, `.pf-id`, `.up-head`, `.up-av`, `.up-text`, `.up-meta`, `.badge` (still used by moderation), `#upReport` rules. The `#cpBackRow` / `.cp-back` markup and rules once step 8 confirms nothing shows them.
+- Pages the purge must be checked against: `?mine` (logged in and out), `?profile`, `?u=<uid>`.

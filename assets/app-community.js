@@ -166,7 +166,7 @@ const selfLabel=u=>u.name_mode==="anon"?"Anonymous":u.name_mode==="discord"&&u.d
 function paintAcct(){const u=ME.user; $("acct").classList.remove("wait");
  $("loginBtn").hidden=!!u||!ME.login; $("acctBtn").hidden=!u; $("acct").hidden=!u&&!ME.login;
 /* the chip shows the name the player chose to go by (custom, Discord or anonymous), the same rule as authorOf */
- if(u){const nm=selfLabel(u); $("acctName").textContent=nm; $("acctBtn").setAttribute("aria-label",nm+", account menu"); $("acctAv").innerHTML=u.show_avatar&&u.has_avatar&&u.name_mode!=="anon"?avatarHtml({uid:u.uid,name:nm,avatar:true},24):`<span class="av av-i" aria-hidden="true">${esc(nm[0].toUpperCase())}</span>`;
+ if(u){const nm=selfLabel(u); $("acctName").textContent=nm; $("acctAv").innerHTML=u.show_avatar&&u.has_avatar&&u.name_mode!=="anon"?avatarHtml({uid:u.uid,name:nm,avatar:true},24):`<span class="av av-i" aria-hidden="true">${esc(nm[0].toUpperCase())}</span>`;
   $("modBtn").hidden=!(u.role==="mod"||u.role==="owner")}
  menu(false)}
 /* the top bar clips overflow, so the menu is placed against the window, under the button */
@@ -224,7 +224,7 @@ function focusTo(el){try{el.focus({preventScroll:true})}catch(e){}}
 function leaveCurrent(){if(document.body.classList.contains("viewing"))leaveView(); else if(cls&&!$("app").hidden)save()}
 function showSub(id,q,push,title,focusEl){leaveCurrent(); pages();
  $("app").hidden=true; $("front").hidden=true; $("hero").hidden=true; $("clsLine").hidden=true;
- document.body.classList.add("mypage"); document.body.dataset.cls="front"; $(id).hidden=false; $("cpBackRow").hidden=false;
+ document.body.classList.add("mypage"); document.body.dataset.cls="front"; $(id).hidden=false;
  setUrl(q,push); document.title=`${title} · ${BASE_TITLE}`; focusTo(focusEl); window.scrollTo(0,0); return NAV}
 function refreshPage(){const q=new URLSearchParams(location.search);
  if(!$("myPage").hidden)showMyPage(false); else if(!$("profilePage").hidden)showProfile(false); else if(!$("modPage").hidden)showMod(false);
@@ -598,15 +598,16 @@ async function showMyPage(push){const nav=showSub("myPage","mine",push,"My build
  if(!ME.ready)await loadMe(); if(nav!==NAV)return;
  $("myOut").hidden=!!ME.user; $("myIntro").hidden=!ME.user;
  if(!ME.user){$("myOutText").textContent=ME.login?"Log in with Discord to keep builds on your account, privately or on the class pages, and get them on any device.":"Saving builds to an account isn't switched on yet. Your builds in progress are kept in this browser."; $("myLogin").hidden=!ME.login; return}
- $("myRows").innerHTML=`<li class="cp-skel"></li><li class="cp-skel"></li>`;
+ $("myRows").innerHTML=`<li class="lst-skel"></li><li class="lst-skel"></li>`;
  await loadMyBuilds(); if(nav!==NAV)return; drawMine()}
 function drawMine(){const l=ME.builds||[]; $("myEmpty").hidden=!!l.length;
  {const old=l.filter(x=>isOld(x)).length, b=lastBal(), el=$("myOld");
   el.textContent=old?`${old} of your builds ${old===1?"was":"were"} saved before balance patch ${b.v}. Open ${old===1?"it":"them"} to check the picks still suit you, then edit or use “Mark as checked”.`:""; el.hidden=!old}
  if(ME.user&&ME.user.banned)myNote("Your account can't save builds."+(ME.user.ban_reason?" Reason: "+ME.user.ban_reason:"")+" You can still open and delete the builds here.");
- $("myRows").innerHTML=l.map(x=>{const st=x.delete_at?`<b class="badge bad">A moderator deleted this. ${x.delete_at<=nowS()?"It's being removed.":"It goes on "+esc(dateOf(x.delete_at))+"."}</b>`:x.hidden?`<b class="badge bad">Hidden by a moderator</b>`:x.vis==="private"?`<span class="badge">Private</span>`:`<span class="badge pub">Public</span>`;
-  return `<li class="my-row" data-id="${x.id}"><div class="cp-main"><span class="cp-t">${esc(x.t)}</span><span class="cp-d">${st} ${esc(cname(x.c))} · ${patchChip(x)} saved ${patchInfo(x.updated).old?fmtDay(x.updated):ago(x.updated)}${recheckT(x)?` · re-checked ${ago(recheckT(x))}`:""}${x.vis==="public"&&!x.hidden?` · ${x.up-x.down} score · ${x.opens} views`:""}</span></div>
-  <div class="my-acts"><button type="button" data-my="open">Open</button>${x.hidden?"":`${isOld(x)?`<button type="button" data-my="check" title="You have looked at this build since the last balance patch and it still stands. Its saved date stays as it is.">Mark as checked</button>`:recheckT(x)?`<button type="button" data-my="uncheck" title="Take the re-checked mark off this build">Undo re-check</button>`:""}<button type="button" data-my="edit">Edit</button><button type="button" data-my="vis">${x.vis==="public"?"Make private":"Make public"}</button>`}<button type="button" class="danger" data-my="drop">Delete</button></div></li>`}).join("")}
+ $("myRows").innerHTML=l.map(x=>{const st=x.delete_at?`<b class="mr-st mr-bad">A moderator deleted this. ${x.delete_at<=nowS()?"It's being removed.":"It goes on "+esc(dateOf(x.delete_at))+"."}</b>`:x.hidden?`<b class="mr-st mr-bad">Hidden by a moderator</b>`:x.vis==="private"?`<span class="mr-st">Private</span>`:`<span class="mr-st">Public</span>`;
+  const B=(a,t,c,tip)=>`<button type="button" class="btn sm${c?" "+c:""}" data-my="${a}"${tip?` title="${tip}"`:""}>${t}</button>`;
+  return `<li class="my-row mrow" data-id="${x.id}"><div class="mr-main"><span class="mr-t">${esc(x.t)}</span><span class="mr-sub">${st}<span class="mr-i">${esc(cname(x.c))}</span>${patchChip(x)}<span class="mr-i">saved ${patchInfo(x.updated).old?fmtDay(x.updated):ago(x.updated)}</span>${recheckT(x)?`<span class="mr-i">re-checked ${ago(recheckT(x))}</span>`:""}${x.vis==="public"&&!x.hidden?`<span class="mr-i">${x.up-x.down} score</span><span class="mr-i">${x.opens} views</span>`:""}</span></div>
+  <div class="mr-act">${B("open","Open")}${x.hidden?"":`${isOld(x)?B("check","Mark as checked","","You have looked at this build since the last balance patch and it still stands. Its saved date stays as it is."):recheckT(x)?B("uncheck","Undo re-check","","Take the re-checked mark off this build"):""}${B("edit","Edit")}${B("vis",x.vis==="public"?"Make private":"Make public")}`}${B("drop","Delete","dgr")}</div></li>`}).join("")}
 function myNote(t){$("myNote").textContent=t; $("myNote").hidden=!t}
 $("myRows").onclick=async e=>{const b=e.target.closest("button[data-my]"); if(!b)return; const id=b.closest(".my-row").dataset.id, x=myBuild(id); if(!x)return;
  const a=b.dataset.my;
@@ -693,7 +694,7 @@ $("profileBtn").onclick=()=>showProfile(true);
 /* ---- a player's public profile ---- */
 async function showUser(uid,push){if(!ID_OK.test(uid||""))return;
  const nav=showSub("userPage","u="+uid,push,"Player",$("upName"));
- $("upName").textContent=""; $("upMeta").textContent=""; $("upAv").innerHTML=""; $("upRows").innerHTML=`<li class="cp-skel"></li>`; $("upEmpty").hidden=true; $("upReport").hidden=true;
+ $("upName").textContent=""; $("upMeta").textContent=""; $("upAv").innerHTML=""; $("upRows").innerHTML=`<li class="lst-skel"></li>`; $("upEmpty").hidden=true; $("upReport").hidden=true;
  const r=await api("GET","/api/users/"+uid); if(nav!==NAV)return;
  $("upRows").innerHTML="";
  if(!r.ok){$("upName").textContent="Player not found"; $("upEmpty").innerHTML=`<b>${esc(r.j.error||"That player isn't here.")}</b><span>They may have deleted their account or chosen to stay anonymous.</span>`; $("upEmpty").hidden=false; return}

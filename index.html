@@ -5,7 +5,7 @@
 /* an address that points at a page (a build, a class, a comparison) holds the home picker back and shows a loading line until that page is drawn */
 if(location.search||location.hash.length>1)document.documentElement.classList.add("deep");
 (function(){var q=location.search, h=document.head, L=function(a){var l=document.createElement("link"); for(var k in a)l.setAttribute(k,a[k]); h.appendChild(l)};
- if(q||location.hash.length>1)["assets/db.76ef73b23b.js","assets/app-main.js?v=78dacc86f9","assets/app-community.js?v=f4dbad454d"].forEach(function(u){L({rel:"preload",as:"script",href:u})});
+ if(q||location.hash.length>1)["assets/db.76ef73b23b.js","assets/app-main.js?v=78dacc86f9","assets/app-community.js?v=a7bc0a2ca5"].forEach(function(u){L({rel:"preload",as:"script",href:u})});
  var m=/[?&]class=([a-z]+)/.exec(q), B={arbites:"arbitrator",skitarii:"skitarii",veteran:"veteran",zealot:"zealot",ogryn:"ogryn",psyker:"psyker",hivescum:"hivescum"};
  if(m&&B[m[1]])L({rel:"preload",as:"image",href:"assets/"+B[m[1]]+"_banner.webp",imagesrcset:"assets/"+B[m[1]]+"_banner-560.webp 560w, assets/"+B[m[1]]+"_banner-800.webp 800w, assets/"+B[m[1]]+"_banner.webp 1108w",imagesizes:"(max-width:640px) calc(100vw - 32px), min(1124px, 100vw - 48px)"})})();</script>
 <link rel="preload" as="font" type="font/woff2" crossorigin href="assets/fonts/barlow-latin-400-normal.woff2">
@@ -19,7 +19,7 @@ if(location.search||location.hash.length>1)document.documentElement.classList.ad
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#11151b">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2311151b'/%3E%3Crect x='10' y='10' width='12' height='12' fill='none' stroke='%23c9a24f' stroke-width='2.5' transform='rotate(45 16 16)'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="assets/app.css?v=90618c55ec">
+<link rel="stylesheet" href="assets/app.css?v=3426bf11a9">
 </head>
 <body>
 
@@ -87,7 +87,7 @@ if(location.search||location.hash.length>1)document.documentElement.classList.ad
   <nav class="tb-nav" aria-label="Main"><button type="button" class="tb-link" id="tbBuilds">Builds</button><button type="button" class="tb-link" id="tbClasses">Classes</button><button type="button" class="tb-link" id="tbNew">New build</button></nav>
   <div class="tb-acct wait" id="acct">
     <button type="button" id="loginBtn" class="btn sm login-btn" aria-label="Log in with Discord"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M19.5 5.3A16.6 16.6 0 0 0 15.4 4l-.5 1a15.4 15.4 0 0 0-5.8 0L8.6 4a16.6 16.6 0 0 0-4.1 1.3C1.9 9.2 1.2 13 1.5 16.8a16.8 16.8 0 0 0 5.1 2.6l1.1-1.8a10.8 10.8 0 0 1-1.7-.8l.4-.3a11.9 11.9 0 0 0 11.2 0l.4.3c-.5.3-1.1.6-1.7.8l1.1 1.8a16.7 16.7 0 0 0 5.1-2.6c.4-4.4-.7-8.2-3-11.5ZM8.7 14.5c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2Zm6.6 0c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2Z"/></svg><span>Log in<span class="lb-long"> with Discord</span></span></button>
-    <button type="button" id="acctBtn" class="btn sm acct-btn" aria-haspopup="true" aria-expanded="false" aria-controls="acctMenu" aria-label="Account menu" hidden><span class="acct-av" id="acctAv"></span><span class="acct-name" id="acctName"></span><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button>
+    <button type="button" id="acctBtn" class="btn sm acct-btn" aria-haspopup="true" aria-expanded="false" aria-controls="acctMenu" hidden><span class="acct-av" id="acctAv"></span><span class="acct-name" id="acctName"></span><span class="sr-only">, account menu</span><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button>
     <div class="acct-menu" id="acctMenu" hidden>
       <button type="button" id="myBuildsBtn">My builds</button>
       <button type="button" id="profileBtn">Profile and privacy</button>
@@ -156,43 +156,48 @@ if(location.search||location.hash.length>1)document.documentElement.classList.ad
   </section>
 </div>
 <div id="myPage" hidden>
-  <h2 class="front-h" id="myTitle" tabindex="-1">My builds</h2>
-  <p class="my-intro" id="myIntro">Builds saved to your account, public and private. They're on every device you log in on.</p>
-  <p class="my-old" id="myOld" role="status" hidden></p>
-  <div class="cp-empty" id="myOut" hidden><b>Keep your builds on your account</b><span id="myOutText"></span><button type="button" class="chg login-btn" id="myLogin">Log in with Discord</button></div>
-  <p class="my-note" id="myNote" role="status" hidden></p>
-  <ol class="my-rows" id="myRows"></ol>
-  <div class="cp-empty" id="myEmpty" hidden><b>You haven't saved a build yet.</b><span>Open a class, make a build, then choose Share build and save it, privately or on the class page.</span></div>
+  <header class="pgh"><div class="pgh-in"><div class="pgh-text"><h2 class="pgh-name" id="myTitle" tabindex="-1">My builds</h2><p class="pgh-sub" id="myIntro">Builds saved to your account, public and private. They're on every device you log in on.</p></div></div></header>
+  <section class="lst" aria-labelledby="myTitle">
+    <p class="sp-warn" id="myOld" role="status" hidden></p>
+    <div class="lst-empty" id="myOut" hidden><b>Keep your builds on your account</b><span id="myOutText"></span><button type="button" class="btn pri login-btn" id="myLogin">Log in with Discord</button></div>
+    <p class="sp-note" id="myNote" role="status" hidden></p>
+    <ol class="lst-rows" id="myRows"></ol>
+    <div class="lst-empty" id="myEmpty" hidden><b>You haven't saved a build yet.</b><span>Open a class, make a build, then choose Share build and save it, privately or on the class page.</span></div>
+  </section>
 </div>
 <div id="profilePage" hidden>
-  <h2 class="front-h" id="pfTitle" tabindex="-1">Profile and privacy</h2>
-  <p class="my-note" id="pfBanned" hidden></p>
-  <p class="my-note" id="pfLocked" hidden>A moderator has locked your name, so it can't be changed right now.</p>
-  <section class="pf-sec" aria-labelledby="pfNameH">
-    <h3 id="pfNameH">Name on your builds</h3>
-    <div class="pf-opts" role="radiogroup" aria-labelledby="pfNameH">
-      <div class="pf-opt"><label class="sh-chk"><input type="radio" name="pfMode" value="custom"> <b>A name you choose</b></label>
-        <div class="pf-name"><input id="pfName" maxlength="24" placeholder="Pick a name" autocomplete="off" spellcheck="false" aria-label="Your name" aria-describedby="pfNameMsg pfNameRule"><small id="pfNameRule">3 to 24 letters, numbers, spaces, dots, dashes or underscores. Names are unique.</small><small id="pfNameMsg" aria-live="polite"></small></div></div>
-      <div class="pf-opt"><label class="sh-chk"><input type="radio" name="pfMode" value="discord"> <b>Your Discord name</b></label><small id="pfDiscordName"></small></div>
-      <div class="pf-opt"><label class="sh-chk"><input type="radio" name="pfMode" value="anon"> <b>Anonymous</b></label><small>Your builds show as “Anonymous Zealot” and so on, and you don't get a public profile page.</small></div>
+  <header class="pgh"><div class="pgh-in"><div class="pgh-text"><h2 class="pgh-name" id="pfTitle" tabindex="-1">Profile and privacy</h2></div></div></header>
+  <div class="sp-body">
+  <p class="sp-note sp-bad" id="pfBanned" hidden></p>
+  <p class="sp-note" id="pfLocked" hidden>A moderator has locked your name, so it can't be changed right now.</p>
+  <section class="ac-sec" aria-labelledby="pfNameH">
+    <h3 class="sec-h" id="pfNameH">Name on your builds</h3>
+    <div class="ac-opts" role="radiogroup" aria-labelledby="pfNameH">
+      <div class="ac-opt"><label class="ac-chk"><input type="radio" name="pfMode" value="custom"> <b>A name you choose</b></label>
+        <div class="ac-name"><input class="fld" id="pfName" maxlength="24" placeholder="Pick a name" autocomplete="off" spellcheck="false" aria-label="Your name" aria-describedby="pfNameMsg pfNameRule"><small id="pfNameRule">3 to 24 letters, numbers, spaces, dots, dashes or underscores. Names are unique.</small><small id="pfNameMsg" aria-live="polite"></small></div></div>
+      <div class="ac-opt"><label class="ac-chk"><input type="radio" name="pfMode" value="discord"> <b>Your Discord name</b></label><small id="pfDiscordName"></small></div>
+      <div class="ac-opt"><label class="ac-chk"><input type="radio" name="pfMode" value="anon"> <b>Anonymous</b></label><small>Your builds show as “Anonymous Zealot” and so on, and you don't get a public profile page.</small></div>
     </div>
-    <label class="sh-chk pf-av"><input type="checkbox" id="pfAvatar"> Show my Discord avatar</label><small class="pf-small" id="pfAvNote"></small>
-    <p class="pf-preview" id="pfPreview"></p>
-    <p class="sh-err" id="pfErr" role="alert" hidden></p><p class="pf-ok" id="pfOk" role="status" hidden></p>
-    <div class="btn-row"><button type="button" class="primary" id="pfSave">Save changes</button><a id="pfPublic" class="pf-link" href="#" hidden>See your public profile</a></div>
+    <div class="ac-opt"><label class="ac-chk"><input type="checkbox" id="pfAvatar"> <b>Show my Discord avatar</b></label><small class="ac-small" id="pfAvNote"></small></div>
+    <p class="ac-preview" id="pfPreview"></p>
+    <p class="ac-err" id="pfErr" role="alert" hidden></p><p class="ac-ok" id="pfOk" role="status" hidden></p>
+    <div class="ac-act"><button type="button" class="btn pri" id="pfSave">Save changes</button><a id="pfPublic" class="ac-link" href="#" hidden>See your public profile</a></div>
   </section>
-  <section class="pf-sec" aria-labelledby="pfAcctH">
-    <h3 id="pfAcctH">Account</h3>
-    <p class="pf-small">The site only gets your Discord ID, name and avatar from Discord, never your email or servers. Other players never see your Discord account unless you choose to show your Discord name.</p>
-    <div class="btn-row"><button type="button" id="pfLogout">Log out</button><button type="button" id="pfLogoutAll">Log out on every device</button><button type="button" class="danger" id="pfDelete">Delete my account</button></div>
-    <p class="pf-small">Deleting your account removes it and every build saved to it, public and private. Builds in progress in this browser stay. To stop the site using your Discord login entirely, also remove it under Discord's Settings, Authorized Apps.</p>
-    <p class="pf-small pf-id" id="pfId"></p>
+  <section class="ac-sec" aria-labelledby="pfAcctH">
+    <h3 class="sec-h" id="pfAcctH">Account</h3>
+    <p class="ac-small">The site only gets your Discord ID, name and avatar from Discord, never your email or servers. Other players never see your Discord account unless you choose to show your Discord name.</p>
+    <div class="ac-act"><button type="button" class="btn" id="pfLogout">Log out</button><button type="button" class="btn" id="pfLogoutAll">Log out on every device</button><button type="button" class="btn dgr" id="pfDelete">Delete my account</button></div>
+    <p class="ac-small">Deleting your account removes it and every build saved to it, public and private. Builds in progress in this browser stay. To stop the site using your Discord login entirely, also remove it under Discord's Settings, Authorized Apps.</p>
+    <p class="ac-small" id="pfId"></p>
   </section>
+  </div>
 </div>
 <div id="userPage" hidden>
-  <div class="up-head"><span class="up-av" id="upAv"></span><div class="up-text"><h2 class="front-h" id="upName" tabindex="-1"></h2><p class="up-meta" id="upMeta"></p></div><button type="button" class="chg" id="upReport" hidden>Report player</button></div>
-  <ol class="cp-rows" id="upRows"></ol>
-  <div class="cp-empty" id="upEmpty" hidden></div>
+  <header class="pgh"><div class="pgh-in"><div class="pgh-text pgh-who"><span class="pgh-av" id="upAv"></span><div><h2 class="pgh-name" id="upName" tabindex="-1"></h2><p class="pgh-sub" id="upMeta"></p></div></div><div class="pgh-act"><button type="button" class="btn" id="upReport" hidden>Report player</button></div></div></header>
+  <section class="lst" aria-labelledby="upName">
+    <ol class="lst-rows" id="upRows"></ol>
+    <div class="lst-empty" id="upEmpty" hidden></div>
+  </section>
 </div>
 <div id="modPage" hidden>
   <h2 class="front-h" id="mdTitle" tabindex="-1">Moderation</h2>
@@ -451,7 +456,7 @@ if(location.search||location.hash.length>1)document.documentElement.classList.ad
    browser between visits. On the home page the class picker is already drawn, so they wait until the browser is idle or
    the visitor first touches the page; on every other address they start at once. They run in this order, one task each. */
 (function(){
- var FILES=["assets/db.76ef73b23b.js","assets/app-main.js?v=78dacc86f9","assets/app-community.js?v=f4dbad454d"], started=false;
+ var FILES=["assets/db.76ef73b23b.js","assets/app-main.js?v=78dacc86f9","assets/app-community.js?v=a7bc0a2ca5"], started=false;
  function fail(){var n=document.getElementById("bootErr"), l=document.getElementById("bootLoad"); if(l)l.style.display="none"; if(n){n.hidden=false; n.scrollIntoView({block:"start"})}}
  function boot(){ if(started)return; started=true;
   FILES.forEach(function(src,k){var s=document.createElement("script"); s.src=src; s.async=false; s.onerror=fail;

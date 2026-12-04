@@ -1,10 +1,11 @@
 # Page redesign (Dec 2026). Run a static server on :8767 from the repo root first.
-#   python3 tests/r7_redesign.py [group ...]     groups: frame build copy lists home
+#   python3 tests/r7_redesign.py [group ...]     groups: frame build copy lists home rest
+#   rest runs rest_acct rest_cmp rest_mod rest_dlg rest_static; each can also be run alone
 import sys, json
 from playwright.sync_api import sync_playwright
 B = "http://localhost:8767/index.html"
 errs = []
-GROUPS = sys.argv[1:] or ["frame", "build", "copy", "lists", "home"]
+GROUPS = sys.argv[1:] or ["frame", "build", "copy", "lists", "home", "rest"]
 def check(c, m):
     print(("PASS " if c else "FAIL ") + m)
     if not c: errs.append(m)
@@ -244,6 +245,182 @@ def home(br):
         check(r["lop"] == 0, f"home: {dev} no card has a bar down one side ({r['lop']})")
         if dev == "laptop": check(r["art"] >= 3, f"home: the cards on screen have their art ({r['art']} loaded)")
         check(not pg.pe, f"home: {dev} no script errors {pg.pe[:2]}"); pg.context.close()
+
+# ---- step 7: account pages, compare, moderation, dialogs, small parts, footer, static pages ----
+def login7(pg, name="Tester", role="user"):
+    pg.evaluate("document.getElementById('loginBtn').click()"); pg.wait_for_timeout(300)
+    pg.fill("#fkName", name); pg.select_option("#fkRole", role); pg.evaluate("document.getElementById('fkGo').click()"); pg.wait_for_timeout(5000)
+# two builds of the player's own (one private, one public and old), a build report, a player report and a hidden build
+SEED7 = """()=>{const db=JSON.parse(localStorage.getItem('dbp.sample.v4')), me=JSON.parse(localStorage.getItem('dbp.sample.session')), t=Math.floor(Date.now()/1000);
+ if(!db.builds.some(b=>b.owner===me)){db.builds.push({...db.builds.find(b=>b.id==='sarb0xyz'),id:'mine1xyz',owner:me,t:'My private shock maul',vis:'private',opens:0,up:0,down:0});
+  db.builds.push({...db.builds.find(b=>b.id==='sarb2xyz'),id:'mine2xyz',owner:me,t:'Old public build with a much longer title to see how it wraps',vis:'public'});
+  db.reports.unshift({id:db.seq++,kind:'build',target:'sarb0xyz',reason:'offensive',note:'rude title',at:t-300,status:'open'});
+  db.reports.unshift({id:db.seq++,kind:'user',target:'seedUsr2',reason:'impersonation',note:'',at:t-900,status:'open'}); db.builds.find(b=>b.id==='sogr1xyz').hidden=1}
+ localStorage.setItem('dbp.sample.v4',JSON.stringify(db))}"""
+# One look-and-frame check for a page or an open dialog. root: the page or dialog; edge: what must line up with the brand at 1440.
+LOOK = """([root,edge])=>{const R=document.querySelector(root), vis=e=>{if(!e)return false; const r=e.getBoundingClientRect(), s=getComputedStyle(e); return r.width>0&&r.height>0&&s.visibility!=='hidden'&&s.display!=='none'&&s.opacity!=='0'};
+  const F=e=>getComputedStyle(e).fontFamily.split(',')[0].replace(/["']/g,'').trim(), nm=e=>'#'+(e.id||'')+'.'+String(e.className&&e.className.baseVal!==undefined?e.className.baseVal:e.className).split(' ')[0]+'<'+e.tagName.toLowerCase()+'>';
+  const sr=e=>!!e.closest('.sr-only,.mv-vh,svg');
+  const all=[...R.querySelectorAll('*'),...document.querySelectorAll('#tb *')].filter(e=>!sr(e));
+  const texty=all.filter(e=>vis(e)&&[...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim()));
+  const touch=matchMedia('(pointer:coarse)').matches||innerWidth<=700;
+  const ctl=[...R.querySelectorAll('button,select,input,a.btn')].filter(e=>vis(e)&&!sr(e)&&!['checkbox','radio','range','hidden'].includes(e.type));
+  const badH=ctl.map(e=>[Math.round(e.getBoundingClientRect().height*2)/2,nm(e)+(e.textContent||'').trim().slice(0,18)]).filter(([h])=>touch?h<43.5:![32,40,44].includes(Math.round(h)));
+  const scrolly=e=>{for(let p=e.parentElement;p&&p!==document.body;p=p.parentElement){const o=getComputedStyle(p).overflowX; if(o==='auto'||o==='scroll')return true} return false};
+  const clip=texty.filter(e=>!scrolly(e)).filter(e=>{const r=e.getBoundingClientRect(); return r.left<-1||r.right>innerWidth+1}).map(nm);
+  const E=edge&&[...document.querySelectorAll(edge)].find(vis), b=document.querySelector('.tb-brand').getBoundingClientRect();
+  return {tb:vis(document.getElementById('tb')), back:vis(document.getElementById('cpBackRow')), fonts:[...new Set(texty.filter(e=>F(e)!=='Barlow').map(e=>F(e)+' '+nm(e)))].slice(0,6),
+    badH:badH.slice(0,6), over:document.documentElement.scrollWidth>innerWidth+1, clip:clip.slice(0,5), edge:E?Math.round(E.getBoundingClientRect().left-b.left):null, n:texty.length}}"""
+def look(pg, dev, name, root, edge=None, frame=True):
+    r = pg.evaluate(LOOK, [root, edge])
+    if frame: check(r["tb"] and not r["back"], f"rest: {dev} {name}: top bar shown, no back row")
+    check(r["n"] > 0 and r["fonts"] == [], f"rest: {dev} {name}: every text is Barlow ({r['fonts']})")
+    check(r["badH"] == [], f"rest: {dev} {name}: controls are {'44 px or more' if dev != 'laptop' else '32, 40 or 44 px'} tall ({r['badH']})")
+    check(not r["over"] and r["clip"] == [], f"rest: {dev} {name}: no sideways scroll, nothing cut off ({r['clip']})")
+    if dev == "laptop" and edge: check(r["edge"] is not None and abs(r["edge"]) <= 2, f"rest: {name}: lines up with the brand at 1440 ({r['edge']} px off)")
+def acct_page(br, dev, role="user"):
+    pg = page(br, dev); pg.goto(B); ready(pg); login7(pg, "Tester", role); pg.evaluate(SEED7); return pg
+TRAP = """(id)=>{const bg=document.getElementById(id); return {open:!bg.hidden, inside:bg.contains(document.activeElement)}}"""
+def dialog(pg, dev, name, bg, opener_js, opener_id):
+    pg.evaluate(opener_js); pg.wait_for_timeout(500)
+    d = pg.evaluate(TRAP, bg); check(d["open"] and d["inside"], f"rest: {dev} {name} dialog opens with focus inside")
+    sh = pg.evaluate("(id)=>{const s=document.querySelector('#'+id+' .sheet'), r=s.getBoundingClientRect(); return {dlg:s.classList.contains('dlg'), inside:r.left>=0&&r.right<=innerWidth+0.5, top:r.top>=-0.5}}", bg)
+    check(sh["dlg"] and sh["inside"] and sh["top"], f"rest: {dev} {name} dialog uses the shared dialog look and fits the screen ({sh})")
+    look(pg, dev, name + " dialog", "#" + bg + " .sheet", frame=False)
+    for _ in range(18): pg.keyboard.press("Tab")
+    check(pg.evaluate(TRAP, bg)["inside"], f"rest: {dev} {name} dialog keeps focus inside")
+    pg.keyboard.press("Escape"); pg.wait_for_timeout(300)
+    r = pg.evaluate("([id,o])=>({hidden:document.getElementById(id).hidden, back:document.activeElement&&document.activeElement.id===o})", [bg, opener_id])
+    check(r["hidden"] and r["back"], f"rest: {dev} {name} dialog closes on Escape and gives focus back to {opener_id} ({r})")
+
+def rest_acct(br):
+    for dev in ["phone", "tablet", "laptop"]:
+        pg = acct_page(br, dev)
+        # My builds
+        pg.goto(B + "?mine"); ready(pg); pg.wait_for_timeout(900)
+        look(pg, dev, "My builds", "#myPage", "#myPage .pgh-in")
+        r = pg.evaluate("({n:document.querySelectorAll('#myRows .my-row').length, t:document.getElementById('myRows').innerText, btn:[...document.querySelectorAll('#myRows button')].every(b=>b.classList.contains('btn'))})")
+        check(r["n"] == 2 and "My private shock maul" in r["t"] and "Private" in r["t"] and r["btn"], f"rest: {dev} My builds lists both saved builds with the shared buttons ({r['n']} rows)")
+        pg.click('#myRows .my-row[data-id=mine1xyz] button[data-my=vis]'); pg.wait_for_timeout(900)
+        check("now public" in pg.inner_text("#myNote") and "Make private" in pg.inner_text('#myRows .my-row[data-id=mine1xyz]'), f"rest: {dev} My builds: Make public works")
+        pg.click('#myRows .my-row[data-id=mine1xyz] button[data-my=drop]'); pg.wait_for_timeout(200)
+        check(pg.inner_text('#myRows .my-row[data-id=mine1xyz] button[data-my=drop]') == "Confirm delete", f"rest: {dev} My builds: Delete asks to confirm")
+        pg.click('#myRows .my-row[data-id=mine1xyz] button[data-my=open]'); pg.wait_for_timeout(1500)
+        check("l=mine1xyz" in pg.url and pg.evaluate("document.body.classList.contains('viewing')"), f"rest: {dev} My builds: Open opens the build")
+        pg.goto(B + "?mine"); ready(pg); pg.wait_for_timeout(900); pg.click('#myRows .my-row[data-id=mine1xyz] button[data-my=edit]'); pg.wait_for_timeout(1500)
+        check(pg.evaluate("!document.getElementById('app').hidden && !document.body.classList.contains('viewing')"), f"rest: {dev} My builds: Edit opens the editor")
+        # own profile
+        pg.goto(B + "?profile"); ready(pg); pg.wait_for_timeout(900)
+        look(pg, dev, "Profile", "#profilePage", "#profilePage .pgh-in")
+        pg.fill("#pfName", "Tester Prime"); pg.wait_for_timeout(700); pg.click("#pfSave"); pg.wait_for_timeout(800)
+        check(pg.is_visible("#pfOk") and "Tester Prime" in pg.inner_text("#acctName"), f"rest: {dev} Profile saves a name")
+        check(pg.evaluate("document.getElementById('pfSave').classList.contains('pri') && document.querySelectorAll('#profilePage .btn.pri').length===1"), f"rest: {dev} Profile has one gold button, Save changes")
+        # public profile
+        pg.goto(B + "?u=seedUsr1"); ready(pg); pg.wait_for_timeout(900)
+        look(pg, dev, "Public profile", "#userPage", "#userPage .pgh-in")
+        check(pg.evaluate("document.querySelectorAll('#upRows .brow').length") >= 2 and pg.inner_text("#upName") == "Kasrkin Kev", f"rest: {dev} Public profile lists the player's builds")
+        pg.click("#upRows .br-main"); pg.wait_for_timeout(1500)
+        check("l=" in pg.url and pg.evaluate("document.body.classList.contains('viewing')"), f"rest: {dev} Public profile opens a build")
+        # logged out My builds
+        pq = page(br, dev); pq.goto(B + "?mine"); ready(pq); pq.wait_for_timeout(700)
+        look(pq, dev, "My builds logged out", "#myPage", "#myPage .pgh-in")
+        check(pq.is_visible("#myOut") and pq.is_visible("#myLogin"), f"rest: {dev} My builds logged out offers the login")
+        check(not pq.pe, f"rest: {dev} logged-out My builds: no script errors {pq.pe[:2]}"); pq.context.close()
+        check(not pg.pe, f"rest: {dev} account pages: no script errors {pg.pe[:2]}"); pg.context.close()
+
+def rest_cmp(br):
+    for dev in ["phone", "tablet", "laptop"]:
+        pg = page(br, dev); pg.goto(B + "?cmp=sarb0xyz,sarb2xyz"); ready(pg); pg.wait_for_timeout(1500)
+        look(pg, dev, "Compare", "#cmpSec", "#viewBar .bh-in")
+        r = pg.evaluate("""()=>{const v=e=>!!e&&e.offsetParent!==null; return {trees:[...document.querySelectorAll('#cmpOut2 svg.cmp-svg')].filter(v).length,
+          num:v(document.getElementById('panel-results')), verdict:v(document.getElementById('vbVerdict')), secs:[...document.querySelectorAll('#cmpOut2 .sec-h')].map(h=>h.textContent),
+          boxes:[...document.querySelectorAll('#cmpSec, #cmpSec .cmp-head, #cmpOut2 section')].filter(e=>{const s=getComputedStyle(e); return parseFloat(s.borderTopWidth)>0&&parseFloat(s.borderLeftWidth)>0}).length}}""")
+        check(r["trees"] == 2, f"rest: {dev} Compare shows two trees ({r['trees']})")
+        check(not r["num"] and not r["verdict"], f"rest: {dev} Compare does not show build A's Numbers or result as if they were the comparison's")
+        check(len(r["secs"]) >= 4 and r["boxes"] == 0, f"rest: {dev} Compare sections are headings and space, not boxes ({r['secs']}, {r['boxes']} boxes)")
+        if dev == "laptop":
+            t = pg.evaluate("(()=>{const f=[...document.querySelectorAll('#cmpOut2 .cmp-trees figure')].map(e=>e.getBoundingClientRect()); return f.length===2&&Math.abs(f[0].top-f[1].top)<2})()")
+            check(t, "rest: laptop Compare puts the two trees side by side")
+        pg.click("#cmpCombat button[data-cs=cold]"); pg.wait_for_timeout(900)
+        check(pg.evaluate("document.querySelector('#cmpCombat button[data-cs=cold]').getAttribute('aria-pressed')") == "true", f"rest: {dev} Compare conditions still switch")
+        (pg.tap if dev != "laptop" else pg.click)("#cmpOut2 .cmp-links a[data-open]"); pg.wait_for_timeout(1500)
+        check("l=sarb0xyz" in pg.url and pg.evaluate("document.body.classList.contains('viewing') && !document.body.classList.contains('comparing')"), f"rest: {dev} Compare: Open A opens build A")
+        check(not pg.pe, f"rest: {dev} Compare: no script errors {pg.pe[:2]}"); pg.context.close()
+
+def rest_mod(br):
+    for dev in ["phone", "tablet", "laptop"]:
+        for role in ["mod", "owner"]:
+            pg = acct_page(br, dev, role); pg.goto(B + "?mod"); ready(pg); pg.wait_for_timeout(1000)
+            look(pg, dev, f"Moderation ({role})", "#modPage", "#modPage .pgh-in")
+            tabs = pg.evaluate("[...document.querySelectorAll('#mdTabs button')].filter(b=>b.offsetParent!==null).map(b=>b.dataset.md)")
+            check(pg.evaluate("document.getElementById('mdTabs').classList.contains('sgm')") and tabs == (["reports", "hidden"] if role == "mod" else ["reports", "hidden", "users", "log"]), f"rest: {dev} {role} sees the right tabs as a segmented control ({tabs})")
+            check(pg.locator("#mdBody .md-row").count() >= 1 and "Shock maul crowd control" in pg.inner_text("#mdBody"), f"rest: {dev} {role} sees the build report")
+            pg.click("#mdBody .md-row button[data-md-act=hide-build]"); pg.wait_for_timeout(300)
+            check(pg.is_visible("#mdBody .md-form") and pg.evaluate("document.activeElement.classList.contains('md-reason')"), f"rest: {dev} {role}: Hide asks for a reason")
+            look(pg, dev, f"Moderation form ({role})", "#modPage", frame=False)
+            pg.click("#mdBody [data-md-cancel]"); pg.wait_for_timeout(200)
+            if role == "owner":
+                for tab in ["hidden", "users", "log"]:
+                    pg.click(f"#mdTabs button[data-md={tab}]"); pg.wait_for_timeout(900)
+                    look(pg, dev, f"Moderation {tab} tab", "#modPage", frame=False)
+                check(pg.locator("#mdLog .md-row").count() >= 0 and pg.evaluate("document.querySelector('#mdTabs button[data-md=log]').getAttribute('aria-pressed')") == "true", f"rest: {dev} owner: the tabs switch")
+                pg.click("#mdTabs button[data-md=reports]"); pg.wait_for_timeout(400)
+            pg.click("#mdBody .md-row a[data-open]"); pg.wait_for_timeout(1500)
+            check("l=sarb0xyz" in pg.url and pg.evaluate("document.body.classList.contains('viewing')"), f"rest: {dev} {role} opens the reported build")
+            check(not pg.pe, f"rest: {dev} {role} Moderation: no script errors {pg.pe[:2]}"); pg.context.close()
+
+def rest_dlg(br):
+    for dev in ["phone", "tablet", "laptop"]:
+        pg = page(br, dev); pg.goto(B + "?l=sarb0xyz"); ready(pg)
+        dialog(pg, dev, "Pretend login", "fakeDlg", "document.getElementById('loginBtn').focus(); document.getElementById('loginBtn').click()", "loginBtn")
+        dialog(pg, dev, "Report", "repDlg", "document.getElementById('vbMore').click(); document.getElementById('vbReport').focus(); document.getElementById('vbReport').click()", "vbReport")
+        # toast
+        pg.evaluate("toast('Thanks. A moderator will look at it.',0)"); pg.wait_for_timeout(200)
+        look(pg, dev, "toast", "#blToast", frame=False)
+        t = pg.evaluate("(()=>{const r=document.getElementById('blToast').getBoundingClientRect(); return r.left>=0&&r.right<=innerWidth&&r.bottom<=innerHeight})()")
+        check(t, f"rest: {dev} the toast sits inside the screen"); pg.evaluate("toast('')")
+        pg.goto(B + "?resume=arbites"); ready(pg)
+        dialog(pg, dev, "Share", "shareDlg", "document.getElementById('shareBuild').focus(); document.getElementById('shareBuild').click()", "shareBuild")
+        # term pop-up
+        pg.evaluate("(()=>{const b=[...document.querySelectorAll('[data-term]')].find(e=>e.offsetParent!==null); b.focus(); b.click()})()"); pg.wait_for_timeout(300)
+        check(pg.evaluate("!document.getElementById('termPop').hidden"), f"rest: {dev} the term pop-up opens")
+        look(pg, dev, "term pop-up", "#termPop", frame=False)
+        pg.click("#termPop .term-x"); pg.wait_for_timeout(200); check(pg.evaluate("document.getElementById('termPop').hidden"), f"rest: {dev} the term pop-up closes")
+        # missing build note
+        pg.goto(B + "?l=nopexyzq"); ready(pg); pg.wait_for_timeout(1200)
+        check(pg.evaluate("!document.getElementById('missNote').hidden"), f"rest: {dev} a missing build shows the note")
+        look(pg, dev, "missing-build note", "#missNote", "#missNote", frame=False)
+        pg.click("#missX"); pg.wait_for_timeout(200); check(pg.evaluate("document.getElementById('missNote').hidden"), f"rest: {dev} the missing-build note dismisses")
+        check(not pg.pe, f"rest: {dev} dialogs: no script errors {pg.pe[:2]}"); pg.context.close()
+        # account menu
+        pg = acct_page(br, dev); pg.goto(B + "?class=arbites"); ready(pg)
+        pg.click("#acctBtn"); pg.wait_for_timeout(250)
+        check(pg.is_visible("#acctMenu"), f"rest: {dev} the account menu opens")
+        look(pg, dev, "account menu", "#acctMenu", frame=False)
+        m = pg.evaluate("(()=>{const r=document.getElementById('acctMenu').getBoundingClientRect(); return r.left>=0&&r.right<=innerWidth})()")
+        check(m, f"rest: {dev} the account menu is on screen")
+        pg.click("#myBuildsBtn"); pg.wait_for_timeout(900); check("mine" in pg.url and pg.is_visible("#myPage"), f"rest: {dev} the account menu opens My builds")
+        check(not pg.pe, f"rest: {dev} account menu: no script errors {pg.pe[:2]}"); pg.context.close()
+
+STATIC = [("roadmap.html", "Roadmap"), ("privacy.html", "Privacy"), ("terms.html", "Terms"), ("404.html", "not found")]
+def rest_static(br):
+    root = B.rsplit("/", 1)[0] + "/"
+    for dev in ["phone", "tablet", "laptop"]:
+        # the footer on the app pages
+        for path in ["?mine", "?class=arbites", "?l=sarb0xyz"]:
+            pg = page(br, dev); pg.goto(B + path); ready(pg); pg.wait_for_timeout(600)
+            look(pg, dev, f"footer on {path}", "#siteFoot", "#siteFoot p", frame=False)
+            pg.context.close()
+        for f, word in STATIC:
+            pg = page(br, dev); pg.goto(root + f); pg.wait_for_timeout(900)
+            r = pg.evaluate("""()=>{const v=e=>!!e&&e.offsetParent!==null, t=document.querySelector('.tb'); return {tb:v(t), links:t?[...t.querySelectorAll('a')].map(a=>a.textContent.trim()+'>'+a.getAttribute('href')):[], text:document.body.innerText}}""")
+            check(r["tb"] and any(x.startswith("Builds>./?builds") for x in r["links"]) and any(x.startswith("Classes>./") for x in r["links"]), f"rest: {dev} {f} has the top bar with Builds and Classes ({r['links']})")
+            check(word.lower() in r["text"].lower(), f"rest: {dev} {f} keeps its content")
+            look(pg, dev, f, "body", "main, .lg-main, .col", frame=False)
+            check(not pg.pe, f"rest: {dev} {f}: no script errors {pg.pe[:2]}"); pg.context.close()
+
+def rest(br):
+    for g in [rest_acct, rest_cmp, rest_mod, rest_dlg, rest_static]: g(br)
 
 with sync_playwright() as p:
     br = p.chromium.launch(executable_path="/usr/bin/google-chrome")
