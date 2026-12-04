@@ -5,7 +5,7 @@
 /* an address that points at a page (a build, a class, a comparison) holds the home picker back and shows a loading line until that page is drawn */
 if(location.search||location.hash.length>1)document.documentElement.classList.add("deep");
 (function(){var q=location.search, h=document.head, L=function(a){var l=document.createElement("link"); for(var k in a)l.setAttribute(k,a[k]); h.appendChild(l)};
- if(q||location.hash.length>1)["assets/db.76ef73b23b.js","assets/app-main.js?v=611436a93c","assets/app-community.js?v=f4dbad454d"].forEach(function(u){L({rel:"preload",as:"script",href:u})});
+ if(q||location.hash.length>1)["assets/db.76ef73b23b.js","assets/app-main.js?v=b34c175e25","assets/app-community.js?v=f4dbad454d"].forEach(function(u){L({rel:"preload",as:"script",href:u})});
  var m=/[?&]class=([a-z]+)/.exec(q), B={arbites:"arbitrator",skitarii:"skitarii",veteran:"veteran",zealot:"zealot",ogryn:"ogryn",psyker:"psyker",hivescum:"hivescum"};
  if(m&&B[m[1]])L({rel:"preload",as:"image",href:"assets/"+B[m[1]]+"_banner.webp",imagesrcset:"assets/"+B[m[1]]+"_banner-560.webp 560w, assets/"+B[m[1]]+"_banner-800.webp 800w, assets/"+B[m[1]]+"_banner.webp 1108w",imagesizes:"(max-width:640px) calc(100vw - 32px), min(1124px, 100vw - 48px)"})})();</script>
 <link rel="preload" as="font" type="font/woff2" crossorigin href="assets/fonts/barlow-latin-400-normal.woff2">
@@ -336,7 +336,7 @@ if(location.search||location.hash.length>1)document.documentElement.classList.ad
     <a class="skip-tree" href="#treeEnd">Skip the talent tree</a>
     <div class="tree-box"><svg id="treeSvg" viewBox="400 270 1400 2440" role="group" aria-label="Talent tree"></svg></div>
     <span id="treeEnd" tabindex="-1"></span>
-    <div class="tal-list" id="talList" hidden></div>
+    <div class="tal-list sr-only" id="talList" hidden></div>
     <div class="tree-key"><span><i class="k-on"></i>Picked</span><span><i class="k-av"></i>Available</span><span><i class="k-lk"></i>Locked</span><span><i class="k-dmg"></i>Changes damage</span></div>
     <div class="tree-key" id="shapeKey"><span><i class="k-c" style="background:#4d7fc4"></i>Passive</span><span><i class="k-c" style="background:#c9a24f"></i>Modifier</span><span><i class="k-c" style="background:#9a5fd0"></i>Keystone</span><span><i class="k-c" style="background:#e0582f"></i>Combat ability</span><span><i class="k-c" style="background:#5fae63"></i>Blitz</span><span><i class="k-c" style="background:#5fb7b0"></i>Aura</span><span><i class="k-c" style="background:#7f8a99"></i>Stat</span></div>
   </section>
@@ -451,7 +451,7 @@ if(location.search||location.hash.length>1)document.documentElement.classList.ad
    browser between visits. On the home page the class picker is already drawn, so they wait until the browser is idle or
    the visitor first touches the page; on every other address they start at once. They run in this order, one task each. */
 (function(){
- var FILES=["assets/db.76ef73b23b.js","assets/app-main.js?v=611436a93c","assets/app-community.js?v=f4dbad454d"], started=false;
+ var FILES=["assets/db.76ef73b23b.js","assets/app-main.js?v=b34c175e25","assets/app-community.js?v=f4dbad454d"], started=false;
  function fail(){var n=document.getElementById("bootErr"), l=document.getElementById("bootLoad"); if(l)l.style.display="none"; if(n){n.hidden=false; n.scrollIntoView({block:"start"})}}
  function boot(){ if(started)return; started=true;
   FILES.forEach(function(src,k){var s=document.createElement("script"); s.src=src; s.async=false; s.onerror=fail;

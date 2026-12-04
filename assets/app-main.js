@@ -2908,25 +2908,10 @@ document.addEventListener("pointerdown",e=>{if(!document.body.classList.contains
  if(e.target.closest("#nodeX")||!e.target.closest("#nodeSec,#treeSvg"))setTimeout(()=>document.body.classList.remove("node-sheet"),0)},true);
 /* the picked talents as words, under the tree: names are otherwise only on the icons */
 function drawTalList(){const box=$("talList"); if(!box)return;
+ /* The by-name list is not shown anywhere (Jordan, 4 Dec: it adds nothing beside the tree). A plain copy stays for screen readers. */
  const picked=state.picked.map(i=>NODE[i]).filter(Boolean);
  if(!picked.length){box.hidden=true; box.innerHTML=""; return}
  const G=[["ability","Combat ability"],["tactical","Blitz"],["aura","Aura"],["keystone","Keystone"]], main=new Set(G.map(g=>g[0]));
- const txt=n=>String(info(n).d||"").replace(/<[^>]+>/g,"");
- const li=(n,desc)=>{const T=info(n); return desc?`<li><b>${esc(T.n)}</b>${T.d?`<span>${esc(txt(n))}</span>`:""}</li>`:`<li><button type="button" class="tl-chip" aria-expanded="false" data-tl="${n.i}">${esc(T.n)}</button></li>`};
- const mods=picked.filter(n=>/modifier/.test(n.t)), rest=picked.filter(n=>!main.has(n.t)&&!/modifier/.test(n.t));
- /* On a shared build the list is not shown (Jordan, 4 Dec: it adds nothing beside the tree); a plain copy stays for screen readers. */
- if(document.body.classList.contains("viewing")){box.onclick=null; box.className="tal-list sr-only"; box.hidden=false;
-  box.innerHTML=`<h3>Talents in this build, ${picked.length} picked</h3><ul>${G.map(([k,lab])=>picked.filter(n=>n.t===k).map(n=>`<li>${lab}: ${esc(info(n).n)}${info(n).d?". "+esc(txt(n)):""}</li>`).join("")).join("")}${mods.concat(rest).map(n=>`<li>${esc(info(n).n)}${info(n).d?". "+esc(txt(n)):""}</li>`).join("")}</ul>`; return}
- box.className="tal-list";
- const open=box.dataset.open==="1";
- box.innerHTML=`<details${open?" open":""}><summary>Talents in this build, as a list <small>${picked.length} picked</small></summary>
-  <div class="tl-main">${G.map(([k,lab])=>{const ns=picked.filter(n=>n.t===k); return ns.length?`<div class="tl-g"><h3>${lab}</h3><ul>${ns.map(n=>li(n,true)).join("")}</ul></div>`:""}).join("")}</div>
-  ${mods.length?`<div class="tl-g"><h3>Ability and keystone upgrades</h3><ul class="tl-chips" aria-live="polite">${mods.map(n=>li(n,false)).join("")}</ul></div>`:""}
-  ${rest.length?`<div class="tl-g"><h3>Other talents</h3><ul class="tl-chips" aria-live="polite">${rest.map(n=>li(n,false)).join("")}</ul></div>`:""}</details>`;
- /* a name on its own says little: tapping one shows what the talent does, under its group */
- box.onclick=e=>{const b=e.target.closest(".tl-chip"); if(!b)return; const was=b.getAttribute("aria-expanded")==="true";
-  box.querySelectorAll('.tl-chip[aria-expanded="true"]').forEach(x=>x.setAttribute("aria-expanded","false")); box.querySelectorAll(".tl-desc").forEach(x=>x.remove());
-  if(was)return; const n=NODE[+b.dataset.tl]; if(!n)return; b.setAttribute("aria-expanded","true");
-  /* the description sits straight after the tapped name, on its own line, so it is on screen where the finger is */
-  const out=document.createElement("li"); out.className="tl-desc"; out.innerHTML=`<b>${esc(info(n).n)}</b> ${esc(txt(n))||"No description in the game data."}`; b.closest("li").after(out)};
- box.hidden=false; const d=box.querySelector("details"); d.addEventListener("toggle",()=>{box.dataset.open=d.open?"1":"0"})}
+ const txt=n=>String(info(n).d||"").replace(/<[^>]+>/g,""), line=(n,lab)=>`<li>${lab?lab+": ":""}${esc(info(n).n)}${info(n).d?". "+esc(txt(n)):""}</li>`;
+ box.className="tal-list sr-only"; box.hidden=false;
+ box.innerHTML=`<h3>Talents in this build, ${picked.length} picked</h3><ul>${G.map(([k,lab])=>picked.filter(n=>n.t===k).map(n=>line(n,lab)).join("")).join("")}${picked.filter(n=>!main.has(n.t)).map(n=>line(n)).join("")}</ul>`}

@@ -86,6 +86,11 @@ def build(br):
         check(not g["listSeen"] and g["listSr"] >= 20 and g["listBtn"] == 0, f"build: {dev} the talent list is not on screen; screen readers still get {g['listSr']} plain lines")
         check(g["gone"] == [] and g["kept"] == [] and g["run"], f"build: {dev} the removed lines are gone and the figures around them stay (still there: {g['gone']}, missing: {g['kept']})")
         pg.evaluate("['accBp','accStats','accSyn'].forEach(i=>document.getElementById(i).open=false)")
+        # ...and the list is off the screen in the editor too
+        pe = page(br, dev); pe.goto(B + "?l=sarb0xyz"); ready(pe); (pe.tap if dev == "phone" else pe.click)("#copyEdit"); pe.wait_for_timeout(1300)
+        e = pe.evaluate("(()=>{const L=document.getElementById('talList'), r=L.getBoundingClientRect(); return {seen:r.width>2&&r.height>2, li:L.querySelectorAll('li').length, ctl:L.querySelectorAll('button,summary,details').length, txt:document.getElementById('app').innerText.includes('as a list'), viewing:document.body.classList.contains('viewing')}})()")
+        check(not e["viewing"] and not e["seen"] and e["li"] >= 20 and e["ctl"] == 0 and not e["txt"], f"build: {dev} the talent list is off the screen in the editor too ({e['li']} lines kept for screen readers)")
+        check(not pe.pe, f"build: {dev} editor has no script errors after the list change {pe.pe[:2]}"); pe.context.close()
         # numbers: rows open, and Change conditions opens the test
         pg.click("#accStats summary"); pg.wait_for_timeout(200); check(pg.evaluate("document.getElementById('accStats').open"), f"build: {dev} a Numbers row opens")
         pg.click("#numChange"); pg.wait_for_timeout(1200)
