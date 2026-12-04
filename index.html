@@ -5,7 +5,7 @@
 /* an address that points at a page (a build, a class, a comparison) holds the home picker back and shows a loading line until that page is drawn */
 if(location.search||location.hash.length>1)document.documentElement.classList.add("deep");
 (function(){var q=location.search, h=document.head, L=function(a){var l=document.createElement("link"); for(var k in a)l.setAttribute(k,a[k]); h.appendChild(l)};
- if(q||location.hash.length>1)["assets/db.76ef73b23b.js","assets/app-main.js?v=be2b83838b","assets/app-community.js?v=71afa3f97f"].forEach(function(u){L({rel:"preload",as:"script",href:u})});
+ if(q||location.hash.length>1)["assets/db.76ef73b23b.js","assets/app-main.js?v=2fca264cef","assets/app-community.js?v=609a644505"].forEach(function(u){L({rel:"preload",as:"script",href:u})});
  var m=/[?&]class=([a-z]+)/.exec(q), B={arbites:"arbitrator",skitarii:"skitarii",veteran:"veteran",zealot:"zealot",ogryn:"ogryn",psyker:"psyker",hivescum:"hivescum"};
  if(m&&B[m[1]])L({rel:"preload",as:"image",href:"assets/"+B[m[1]]+"_banner.webp",imagesrcset:"assets/"+B[m[1]]+"_banner-560.webp 560w, assets/"+B[m[1]]+"_banner-800.webp 800w, assets/"+B[m[1]]+"_banner.webp 1108w",imagesizes:"(max-width:640px) calc(100vw - 32px), min(1124px, 100vw - 48px)"})})();</script>
 <link rel="preload" as="font" type="font/woff2" crossorigin href="assets/fonts/barlow-latin-400-normal.woff2">
@@ -19,7 +19,7 @@ if(location.search||location.hash.length>1)document.documentElement.classList.ad
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#11151b">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2311151b'/%3E%3Crect x='10' y='10' width='12' height='12' fill='none' stroke='%23c9a24f' stroke-width='2.5' transform='rotate(45 16 16)'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="assets/app.css?v=3e07ba8bab">
+<link rel="stylesheet" href="assets/app.css?v=684a079194">
 </head>
 <body>
 
@@ -45,6 +45,13 @@ if(location.search||location.hash.length>1)document.documentElement.classList.ad
     <p class="sh-err" id="shErr" role="alert" hidden></p>
     <p class="sh-out" id="shOut" role="status" hidden></p>
     <div class="btn-row"><button type="button" class="primary" id="shMake">Copy link</button><button type="button" id="shPreview">Preview</button><button type="button" id="shClose">Close</button></div>
+  </div>
+</div>
+<div class="sheet-bg" id="copyDlg" hidden>
+  <div class="sheet dlg" role="dialog" aria-modal="true" aria-labelledby="copyH" aria-describedby="copyWhat">
+    <h2 id="copyH">Replace the build in your editor?</h2>
+    <p id="copyWhat"></p>
+    <div class="dlg-act"><button type="button" class="btn pri" id="copyGo">Copy and replace</button><button type="button" class="btn" id="copyStay">Keep mine</button></div>
   </div>
 </div>
 <div class="sheet-bg" id="repDlg" hidden>
@@ -90,14 +97,15 @@ if(location.search||location.hash.length>1)document.documentElement.classList.ad
   </div>
 </div>
 </header>
-<div class="topbar" id="topbar">
+<div class="topbar" id="topbar" role="region" aria-label="Class and combat settings">
 <div class="mast">
   <div class="cls" id="clsLine" hidden><button type="button" id="clsName" class="cls-name" aria-expanded="false" title="Show or hide the full class banner"></button><button type="button" id="changeClass" class="chg">Change class</button><button type="button" id="shareBuild" class="chg" title="Copy a link to this build, or list it for others to find">Share build</button><span id="shareMsg" hidden style="font:500 13px var(--f-body);color:var(--ink-2);display:inline-flex;gap:8px;align-items:center;flex-wrap:wrap"></span>
     <span class="hdr-diff"><label for="diff">Difficulty</label><select id="diff" aria-label="Difficulty">
       <option value="4">Damnation / Auric</option><option value="h">Havoc</option></select>
     <span id="rankWrap" class="hdr-rank" hidden><label for="rank">Rank <b id="rankLbl"></b></label><input type="range" id="rank" min="1" max="40" value="40"></span></span>
     <span class="hdr-diff"><label id="csLbl"><button type="button" class="term" data-term="combat" aria-haspopup="dialog">Combat</button></label><span class="seg seg-sm" id="combat" role="group" aria-labelledby="csLbl"><button type="button" data-cs="cold" title="Only always-on bonuses">Cold</button><button type="button" data-cs="flow" title="Stacks, keystones and on-hit/on-kill effects running">Flowing</button><button type="button" data-cs="max" title="Everything, including your combat ability">Max</button></span></span></div>
-</div>
+    <p class="ed-copy" id="edCopyOf" hidden></p>
+  </div>
 </div>
 <main id="mainWrap">
 <div class="wrap top">
@@ -197,7 +205,7 @@ if(location.search||location.hash.length>1)document.documentElement.classList.ad
   <div class="bh-art" aria-hidden="true"></div>
   <div class="bh-in">
     <div class="bh-text"><h2 id="vbTitle" tabindex="-1"></h2><p class="bh-meta" id="vbClass"></p><div class="bh-tags" id="vbTags"></div><p class="bh-desc" id="vbDesc"></p><p class="bh-result" id="vbVerdict" hidden></p><p class="bh-note" id="vbPatch" role="note" hidden></p></div>
-    <div class="bh-act"><span class="vote vb-vote" id="vbVote" role="group" aria-label="Votes" hidden></span><button type="button" class="btn vb-edit" id="vbEdit" hidden>Edit your build</button><button type="button" class="btn vb-link" id="vbLink" hidden>Copy link</button><button type="button" class="btn pri" id="copyEdit">Customise</button><div class="bh-more"><button type="button" class="btn" id="vbMore" aria-haspopup="true" aria-expanded="false" aria-controls="vbMenu" aria-label="More actions"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="3" cy="8" r="1.4" fill="currentColor"/><circle cx="8" cy="8" r="1.4" fill="currentColor"/><circle cx="13" cy="8" r="1.4" fill="currentColor"/></svg></button><div class="bh-menu" id="vbMenu" hidden><button type="button" class="vb-cmp" id="vbCmp" hidden>Compare with…</button><button type="button" class="vb-report" id="vbReport" hidden>Report</button><button type="button" class="vb-close" id="viewClose">Close</button></div></div></div>
+    <div class="bh-act"><span class="vote vb-vote" id="vbVote" role="group" aria-label="Votes" hidden></span><button type="button" class="btn vb-edit" id="vbEdit" hidden>Edit your build</button><button type="button" class="btn vb-link" id="vbLink" hidden>Copy link</button><button type="button" class="btn pri" id="copyEdit">Copy &amp; edit</button><div class="bh-more"><button type="button" class="btn" id="vbMore" aria-haspopup="true" aria-expanded="false" aria-controls="vbMenu" aria-label="More actions"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="3" cy="8" r="1.4" fill="currentColor"/><circle cx="8" cy="8" r="1.4" fill="currentColor"/><circle cx="13" cy="8" r="1.4" fill="currentColor"/></svg></button><div class="bh-menu" id="vbMenu" hidden><button type="button" class="vb-cmp" id="vbCmp" hidden>Compare with…</button><button type="button" class="vb-report" id="vbReport" hidden>Report</button><button type="button" class="vb-close" id="viewClose">Close</button></div></div></div>
   </div>
 </div>
 <div class="sumbar" id="sumbar">
@@ -420,7 +428,7 @@ if(location.search||location.hash.length>1)document.documentElement.classList.ad
 </div>
 </div>
 </div>
-<div class="view-end" id="viewEnd" hidden><div class="ve-in"><p>That's the whole build. <span id="veHint">Test this build lets you change the combat conditions and lists the best changes to make.</span></p><div class="ve-act"><button type="button" class="btn pri" id="veTest">Test this build</button><button type="button" class="btn" id="veMore">More builds</button><button type="button" class="btn" id="veTop">Back to top</button></div></div></div>
+<div class="view-end" id="viewEnd" hidden><div class="ve-in"><p>That's the whole build. <span id="veHint">Copy &amp; edit puts it in your own editor, and the original stays as it is.</span></p><div class="ve-act"><button type="button" class="btn pri" id="veTest">Copy &amp; edit</button><button type="button" class="btn" id="veMore">More builds</button><button type="button" class="btn" id="veTop">Back to top</button></div></div></div>
 
 </div>
 
@@ -438,7 +446,7 @@ if(location.search||location.hash.length>1)document.documentElement.classList.ad
    browser between visits. On the home page the class picker is already drawn, so they wait until the browser is idle or
    the visitor first touches the page; on every other address they start at once. They run in this order, one task each. */
 (function(){
- var FILES=["assets/db.76ef73b23b.js","assets/app-main.js?v=be2b83838b","assets/app-community.js?v=71afa3f97f"], started=false;
+ var FILES=["assets/db.76ef73b23b.js","assets/app-main.js?v=2fca264cef","assets/app-community.js?v=609a644505"], started=false;
  function fail(){var n=document.getElementById("bootErr"), l=document.getElementById("bootLoad"); if(l)l.style.display="none"; if(n){n.hidden=false; n.scrollIntoView({block:"start"})}}
  function boot(){ if(started)return; started=true;
   FILES.forEach(function(src,k){var s=document.createElement("script"); s.src=src; s.async=false; s.onerror=fail;

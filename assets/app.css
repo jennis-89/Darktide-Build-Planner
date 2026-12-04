@@ -2237,3 +2237,13 @@ body.viewing .tree-head h2 small{display:inline-block}
 html{background:var(--c-bg)}
 .th-tap{display:none}
 @media (hover:none),(pointer:coarse){.th-hov{display:none}.th-tap{display:inline}}
+/* ==== copy & edit ==== */
+.sheet.dlg{width:min(460px,100%);gap:12px;padding:22px;background:var(--c-surface);border:1px solid var(--c-line);border-radius:var(--r2);font:400 var(--t2)/1.5 var(--f);color:var(--c-text)}
+.sheet.dlg h2{margin:0;font:600 var(--t3)/1.25 var(--f)!important;color:var(--c-text)}
+.sheet.dlg p{margin:0;color:var(--c-muted)}
+.dlg-act{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+.ed-copy{flex:0 1 auto;min-width:0;margin:0 0 0 auto;font:400 var(--t1)/1.4 var(--f);color:var(--c-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ed-copy[hidden]{display:none}
+.ed-copy a{color:var(--c-text);text-decoration:underline;text-underline-offset:2px}
+@media(max-width:700px){.dlg-act .btn{flex:1 1 140px}}
+@media(max-width:900px){.ed-copy{flex:1 0 100%;margin:0;white-space:normal}}

@@ -59,7 +59,7 @@ def editor(br):
 def best(br):
     pg = page(br); pg.goto(B + "?l=sarb0xyz"); ready(pg)
     pg.evaluate("window.__lt=[]; new PerformanceObserver(l=>{for(const e of l.getEntries())__lt.push(Math.round(e.duration))}).observe({entryTypes:['longtask']})")
-    pg.click("#copyEdit")
+    pg.click("#numChange")
     pg.wait_for_function("document.querySelectorAll('.bcards:not(.rank-skel) .bcard').length>0 && !document.querySelector('.rank-busy')", timeout=90000)
     lt = pg.evaluate("__lt"); check(max(lt + [0]) < 200 and sum(lt) < 1500, f"best: Test this build no longer locks the page (long tasks {lt})")
     bad = pg.evaluate("""()=>[...document.querySelectorAll('.bcards:not(.rank-skel) .bcard')].map(c=>{const n=+c.querySelector('.bc-big b').textContent;
@@ -101,14 +101,14 @@ def view(br):
     check("No curios" in r["cur"] or "+" in r["cur"], f"view: empty curios collapse to one line ({r['cur']!r})")
     check(r["end"] and "Arbites builds" in r["close"] and r["more"] == r["close"], f"view: the way to other builds is named, top and bottom ({r['close']!r})")
     pg.tap("#gCards .wrow"); pg.wait_for_timeout(300); check(not pg.query_selector("#gpick"), "view: tapping a weapon card on a shared build opens nothing")
-    pg.tap("#copyEdit"); pg.wait_for_timeout(1200)
+    pg.tap("#numChange"); pg.wait_for_timeout(1200)
     r2 = pg.evaluate("({testing:document.body.classList.contains('testing'), ctl:document.querySelectorAll('#gCards input,#gCards button,#curSlots select').length, cond:[...document.querySelectorAll('#condSec select,#condSec input,#condSec button')].filter(e=>e.offsetParent&&!e.disabled).length})")
     check(r2["testing"] and r2["ctl"] == 0 and r2["cond"] >= 3, f"view: Test this build opens the conditions; the build itself stays read-only ({r2})")
     check(not pg.pe, f"view: no script errors {pg.pe[:2]}"); pg.context.close()
 
 def nav(br):
     pg = page(br, "phone"); pg.goto("about:blank"); pg.goto(B + "?l=sarb0xyz"); ready(pg)
-    pg.tap("#copyEdit"); pg.wait_for_timeout(1200)
+    pg.tap("#numChange"); pg.wait_for_timeout(1200)
     check("test=1" in pg.url and pg.evaluate("document.body.classList.contains('testing')"), f"nav: Test this build has its own address ({pg.url.split('/')[-1]})")
     pg.go_back(); pg.wait_for_timeout(900)
     check("l=sarb0xyz" in pg.url and "test" not in pg.url and pg.evaluate("document.body.classList.contains('viewing')&&!document.body.classList.contains('testing')"), f"nav: Back returns to the build, not out of the site ({pg.url.split('/')[-1]})")

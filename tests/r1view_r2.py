@@ -41,7 +41,7 @@ async def main():
         await pg2.screenshot(path="/home/claude/shots/r1_view.png")
         await pg2.screenshot(path="/home/claude/shots/r1_view_full.png",full_page=True)
         # Test this build (replaced Customise on 2 Dec): a sandbox, nothing saved over the visitor's own build
-        await pg2.locator("#copyEdit").click(); await pg2.wait_for_timeout(1500)
+        await pg2.locator("#numChange").click(); await pg2.wait_for_timeout(1500)
         print("test this build:",await pg2.evaluate("({viewing:document.body.classList.contains('viewing'),testing:document.body.classList.contains('testing'),btn:document.getElementById('copyEdit').textContent,cond:!document.getElementById('condSec').hidden,ownUntouched:localStorage.getItem(CLASSES.veteran.key)===%s})" % json.dumps(visitor_before)))
         # preview from share dialog in first page
         await pg.locator("#shareBuild").click(); await pg.locator("#shPreview").click(); await pg.wait_for_timeout(800)

@@ -337,14 +337,15 @@ async function openListed(id,push){OPEN_ERR="";
  setUrl("l="+id,push); document.title=`${B.t} · ${cname(u.c)} build · ${BASE_TITLE}`; focusTo($("vbTitle")); return true}
 /* the same two ways on, repeated where the build ends */
 function paintViewEnd(){const el=$("viewEnd"); if(!el)return; const on=!!(VIEW&&!VIEW.preview&&!VIEW.cmp); el.hidden=!on; if(!on)return;
- $("veMore").textContent=$("viewClose").textContent; $("veTest").textContent=TESTING?"Back to the build":"Test this build"}
-$("veMore").onclick=()=>$("viewClose").click(); $("veTest").onclick=()=>{$("copyEdit").click(); if(!TESTING)window.scrollTo(0,0)}; $("veTop").onclick=()=>{window.scrollTo(0,0); focusTo($("vbTitle"))};
+ $("veMore").textContent=$("viewClose").textContent; $("veTest").textContent=TESTING?"Back to the build":"Copy & edit"}
+$("veMore").onclick=()=>$("viewClose").click(); $("veTest").onclick=()=>$("copyEdit").click(); $("veTop").onclick=()=>{window.scrollTo(0,0); focusTo($("vbTitle"))};
 new MutationObserver(()=>{try{paintViewEnd()}catch(e){}}).observe(document.body,{attributes:true,attributeFilter:["class"]});
 /* Leaving a view hides the editor straight away, so nothing on the way out can save the viewed build as the visitor's own. */
 {const _lv=leaveView; leaveView=function(){const v=_lv.apply(this,arguments); if(v)$("app").hidden=true; ["vbVote","vbEdit","vbLink","vbReport"].forEach(id=>$(id).hidden=true); return v}}
 /* build header: the class name leads to that class's builds; the "more" button holds the rarely used actions */
 document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest(".bh-cls"))$("viewClose").click()});
-function moreMenu(open){const b=$("vbMore"), m=$("vbMenu"); m.hidden=!open; b.setAttribute("aria-expanded",String(open)); if(open){const f=m.querySelector("button:not([hidden])"); if(f)f.focus()}}
+function moreMenu(open){const b=$("vbMore"), m=$("vbMenu"); m.hidden=!open; b.setAttribute("aria-expanded",String(open)); if(open){m.style.right="0"; m.style.left="auto"; m.style.transform="";
+  {let r=m.getBoundingClientRect(); if(r.left<8){m.style.left="0"; m.style.right="auto"; r=m.getBoundingClientRect(); if(r.right>innerWidth-8)m.style.transform=`translateX(${Math.round(innerWidth-8-r.right)}px)`}}const f=m.querySelector("button:not([hidden])"); if(f)f.focus()}}
 $("vbMore").onclick=()=>moreMenu($("vbMenu").hidden);
 $("vbMenu").addEventListener("click",e=>{if(e.target.closest("button"))moreMenu(false)});
 document.addEventListener("pointerdown",e=>{if(!$("vbMenu").hidden&&!e.target.closest(".bh-more"))moreMenu(false)},true);
@@ -615,14 +616,29 @@ $("myRows").onclick=async e=>{const b=e.target.closest("button[data-my]"); if(!b
   else {b.disabled=false; myNote(r.j.error||"Couldn't delete it.")}}};
 $("myBuildsBtn").onclick=()=>showMyPage(true);
 $("myLogin").onclick=()=>logIn(location.pathname+"?mine");
-{const _ce=$("copyEdit").onclick; $("copyEdit").onclick=e=>{if(!VIEW||VIEW.preview)return _ce(e);
- if(TESTING)exitTest(); else enterTest(true); return;
- /* Customise (copy into your own editor) is parked until "Import into my builds" ships (roadmap). */
- const v=leaveView(), key=CLASSES[v.c].key, had=backupBuild(v.c);
- try{localStorage.setItem(key,JSON.stringify({...v.s,tab:"talents"})); const all=JSON.parse(localStorage.getItem(META_KEY)||"{}"); all[key]={t:v.meta.t||"",d:v.meta.d||"",g:v.meta.g||[]}; localStorage.setItem(META_KEY,JSON.stringify(all))}catch(x){}
- const ed=LS.get(EDITING,{}); delete ed[v.c]; LS.set(EDITING,ed); setUrl("",false);
- useClass(v.c); showTab("talents"); window.scrollTo(0,0);
- if(had)undoToast(v.c,"This build is now yours to edit. Your old one is kept on the class page."); else toast("This build is now yours to edit.",5000)}}
+/* ---- Copy & edit (4 Dec): the open build becomes the visitor's own unsaved build for that class. Nothing is sent to the
+   server, and state.copyOf only labels the editor (SHARE_DROP keeps it out of links and saved builds). ---- */
+const canon=v=>Array.isArray(v)?v.map(canon):v&&typeof v==="object"?Object.fromEntries(Object.keys(v).sort().map(k=>[k,canon(v[k])])):v;
+function buildSig(s){const d={...s}; for(const k of [...SHARE_DROP,"slot"])delete d[k]; d.picked=[...(d.picked||[])].sort((a,b)=>a-b); return JSON.stringify(canon(d))}
+function sameBuild(a,b){try{return buildSig(a)===buildSig(b)}catch(e){return false}}
+function copyOfLine(){const el=$("edCopyOf"); if(!el)return; const k=typeof state==="object"&&state&&state.copyOf;
+ el.hidden=!k; el.innerHTML=k?`Copy of ${k.id?`<a href="?l=${encodeURIComponent(k.id)}">${esc(k.t||"an untitled build")}</a>`:esc(k.t||"a shared build")}${k.by?" by "+esc(k.by):""}`:""}
+{const _u=useClass; useClass=function(){const r=_u.apply(this,arguments); try{copyOfLine()}catch(e){} return r}}
+function copyToEditor(){const v=leaveView(); if(!v)return; const c=v.c, key=CLASSES[c].key, had=backupBuild(c), L=v.listed, by=L&&L.author&&L.author.uid?L.author.name:"";
+ try{localStorage.setItem(key,JSON.stringify({...v.s,tab:"talents",copyOf:{t:v.meta.t||"",by:by||"",id:L&&L.id||""}}));
+  const all=JSON.parse(localStorage.getItem(META_KEY)||"{}"); all[key]={t:"",d:"",g:v.meta.g||[]}; localStorage.setItem(META_KEY,JSON.stringify(all))}catch(x){}
+ const ed=LS.get(EDITING,{}); delete ed[c]; LS.set(EDITING,ed); setUrl("",true);
+ useClass(c); showTab("talents"); window.scrollTo(0,0);
+ if(had)undoToast(c,"This copy is yours to edit. The build you had before is kept."); else toast("This copy is yours to edit. The original stays as it is.",6000)}
+function closeCopy(){$("copyDlg").hidden=true; if(VIEW)try{$("copyEdit").focus()}catch(e){}}
+function copyAsk(){if(!VIEW||VIEW.preview||VIEW.cmp)return; const c=VIEW.c, mine=savedFor(c), ed=LS.get(EDITING,{})[c], em=ed&&myBuild(ed);
+ if(!mine||!(mine.picked.length||ed)||sameBuild(mine,VIEW.s)){copyToEditor(); return}
+ const n=mine.picked.length, what=[em?`“${em.t}”`:"",`${n} talent${n===1?"":"s"}`,mine.family||""].filter(Boolean).join(", ");
+ $("copyH").textContent=`Replace your ${cname(c)} build?`;
+ $("copyWhat").textContent=`Your editor already holds ${/^[AEIOU]/.test(cname(c))?"an":"a"} ${cname(c)} build (${what}). Copying “${VIEW.meta.t||"this build"}” takes its place. Your build is kept, so you can undo straight after.`;
+ $("copyDlg").hidden=false; $("copyStay").focus()}
+$("copyStay").onclick=closeCopy; $("copyGo").onclick=()=>{closeCopy(); copyToEditor()};
+{const _ce=$("copyEdit").onclick; $("copyEdit").onclick=e=>{if(!VIEW||VIEW.preview)return _ce(e); if(TESTING){exitTest(); return} copyAsk()}}
 
 /* ---- Profile and privacy ---- */
 async function showProfile(push){const nav=showSub("profilePage","profile",push,"Profile and privacy",$("pfTitle"));
@@ -767,7 +783,7 @@ function trapDialog(bgId,close){const bg=$(bgId); let opener=null;
   const f=[...bg.querySelectorAll('button,input,select,textarea,a[href],[tabindex]:not([tabindex="-1"])')].filter(x=>!x.disabled&&x.offsetParent!==null); if(!f.length)return;
   const first=f[0], last=f[f.length-1]; if(e.shiftKey&&document.activeElement===first){e.preventDefault(); last.focus()} else if(!e.shiftKey&&document.activeElement===last){e.preventDefault(); first.focus()}});
  bg.addEventListener("mousedown",e=>{if(e.target===bg)close()})}
-trapDialog("shareDlg",()=>closeShare()); trapDialog("repDlg",closeReport); trapDialog("fakeDlg",closeFake);
+trapDialog("shareDlg",()=>closeShare()); trapDialog("repDlg",closeReport); trapDialog("copyDlg",closeCopy); trapDialog("fakeDlg",closeFake);
 $("fkName").addEventListener("keydown",e=>{if(e.key==="Enter")$("fkGo").click()});
 
 /* ---- links: ?l=<id> build, ?class=<id>, ?mine, ?profile, ?u=<uid>, ?mod, ?login=<result>, ?resume=<class>&share=1 ---- */

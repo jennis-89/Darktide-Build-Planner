@@ -2532,7 +2532,7 @@ try{if(!startCls&&localStorage.getItem("dt-arbites-bp-v5"))startCls="arbites"}ca
 /* ---- Share links: the whole build (class, talents, both weapons, blessings, perks, curios, buffs, settings)
    is packed into ?b= on the link. No server: the build lives in the link itself.
    "z" + deflate-raw + base64url where the browser can compress, else "j" + base64url JSON. ---- */
-const SHARE_DROP=["snaps","gameImport","tab","open"];
+const SHARE_DROP=["snaps","gameImport","tab","open","copyOf"];
 const b64e=u=>{let s="";for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")};
 const b64d=t=>{t=t.replace(/-/g,"+").replace(/_/g,"/");while(t.length%4)t+="=";const s=atob(t),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u};
 async function zipU(u,mode){const cs=mode?new CompressionStream("deflate-raw"):new DecompressionStream("deflate-raw");const w=cs.writable.getWriter();w.write(u).catch(()=>{});w.close().catch(()=>{});return new Uint8Array(await new Response(cs.readable).arrayBuffer())}
@@ -2688,7 +2688,7 @@ function enterView(c,s,meta,preview){
  $("vbTitle").textContent=meta.t||`${CLASSES[c].name||c} build`;
  $("vbTags").innerHTML=(meta.g||[]).map(k=>tagName(k)).filter(Boolean).map(n=>`<span class="tag">${esc(n)}</span>`).join("");
  $("vbDesc").textContent=meta.d||""; $("vbDesc").hidden=!meta.d;
- $("copyEdit").textContent=preview?"Back to editing":"Test this build"; $("copyEdit").setAttribute("aria-pressed","false"); $("viewClose").textContent=preview?"Close":"All classes"; {const ve=$("viewEnd"); if(ve)ve.hidden=true}
+ $("copyEdit").textContent=preview?"Back to editing":"Copy & edit"; $("copyEdit").removeAttribute("aria-pressed"); $("viewClose").textContent=preview?"Close":"All classes"; {const ve=$("viewEnd"); if(ve)ve.hidden=true}
  ["accBp","accStats","accSyn"].forEach(id=>{const d=$(id); if(d)d.open=false});
  $("viewBar").hidden=false; showTab("talents"); try{drawCurios()}catch(e){} $("treeInfo").textContent=matchMedia("(pointer:coarse)").matches?"Tap a talent to read what it does.":"Hover or focus a talent to read what it does."; window.scrollTo(0,0)}
 function leaveView(){if(!VIEW)return; setTesting(false); {const d=$("accBp"); if(d)d.open=true} try{hideTip()}catch(e){} document.body.classList.remove("viewing"); $("viewBar").hidden=true; const v=VIEW; VIEW=null; return v}
@@ -2745,7 +2745,7 @@ function setTesting(on){
  else while(MOVED.length){const [ph,n]=MOVED.pop(); ph.replaceWith(n)}
  $("condSec").hidden=!on; condTop();
  {const b=$("numChange"); if(b)b.textContent=on?"Back to the build":"Change conditions"; ["accBp","accStats","accSyn"].forEach((id,k)=>{const d=$(id); if(d)d.open=on&&k===0}); try{hideTip()}catch(e){}}
- if(VIEW&&!VIEW.preview){$("copyEdit").textContent=on?"Back to the build":"Test this build"; $("copyEdit").setAttribute("aria-pressed",String(on))}
+ if(VIEW&&!VIEW.preview)$("copyEdit").textContent=on?"Back to the build":"Copy & edit";
  if(on){{const au=document.querySelector("#vbClass .by a,#vbClass .by"); $("condWho").textContent=au&&au.textContent.trim()?au.textContent.replace(/^by\s+/i,"").trim():"The author"} $("condBuild").innerHTML=buildLine(); try{drawSlotSeg();drawActive();drawBlessings();addSteppers();drawAtkPick();drawGCards();drawCurios()}catch(e){console.error(e)} calc(); BASE_SUM=window.LAST_SUM?{...LAST_SUM}:null; drawDelta(); try{drawOpenAnalysis()}catch(e){} try{rankHold(); scheduleRank(true)}catch(e){}
   $("condSec").scrollIntoView({block:"start"}); $("condH").focus({preventScroll:true})}
  else {try{drawActive();drawBlessings();drawGCards();drawCurios()}catch(e){} drawDelta(); document.body.classList.remove("tst-res"); window.scrollTo(0,0)}

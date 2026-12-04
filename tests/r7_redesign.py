@@ -1,10 +1,10 @@
 # Page redesign (Dec 2026). Run a static server on :8767 from the repo root first.
-#   python3 tests/r7_redesign.py [group ...]     groups: frame build
+#   python3 tests/r7_redesign.py [group ...]     groups: frame build copy
 import sys, json
 from playwright.sync_api import sync_playwright
 B = "http://localhost:8767/index.html"
 errs = []
-GROUPS = sys.argv[1:] or ["frame", "build"]
+GROUPS = sys.argv[1:] or ["frame", "build", "copy"]
 def check(c, m):
     print(("PASS " if c else "FAIL ") + m)
     if not c: errs.append(m)
@@ -103,6 +103,57 @@ def build(br):
     check(r["rows"] == 2 and r["t"].count("None") >= 1 and r["empty"] == 0, f"build: a weapon with nothing on it says None rather than leaving a gap ({r['t'].count('None')} 'None', {r['empty']} empty lists)")
     check("No curios" in pg.inner_text("#curSlots"), "build: no curios is one line")
     pg.context.close()
+
+SIG = """(s)=>{const d={...s}; for(const k of [...SHARE_DROP,'copyOf','slot'])delete d[k]; d.picked=[...(d.picked||[])].sort((a,b)=>a-b); return JSON.stringify(d,Object.keys(d).sort())}"""
+def copy(br):
+    for dev in ["laptop", "phone"]:
+        pg = page(br, dev); pg.goto(B + "?l=sarb0xyz"); ready(pg)
+        check(pg.inner_text("#copyEdit").strip() == "Copy & edit", f"copy: {dev} the header's main button says Copy & edit ({pg.inner_text('#copyEdit')!r})")
+        before = pg.evaluate("(()=>{const f=%s; return {sig:f(VIEW.s), t:VIEW.meta.t, n:VIEW.s.picked.length, w:[...document.querySelectorAll('.wr-name')].map(e=>e.textContent)}})()" % SIG)
+        (pg.tap if dev == "phone" else pg.click)("#copyEdit"); pg.wait_for_timeout(1500)
+        r = pg.evaluate("(()=>{const f=%s, e=document.getElementById('edCopyOf'); return {viewing:document.body.classList.contains('viewing'), testing:document.body.classList.contains('testing'), sig:f(state), n:state.picked.length, line:e&&e.offsetParent?e.innerText:'', url:location.search, dlg:!document.getElementById('copyDlg').hidden, ctl:document.querySelectorAll('#gCards button').length, stored:!!localStorage.getItem(CLASSES.arbites.key)}})()" % SIG)
+        check(not r["viewing"] and not r["testing"] and not r["dlg"] and r["ctl"] > 0, f"copy: {dev} with no build of your own it goes straight to the editor ({r['url']!r})")
+        check(r["sig"] == before["sig"] and r["n"] == before["n"], f"copy: {dev} talents, weapons, blessings, perks and curios all come across ({r['n']} talents)")
+        check(before["t"] in r["line"] and "Kasrkin Kev" in r["line"] and r["line"].startswith("Copy of"), f"copy: {dev} the editor says what it is a copy of ({r['line']!r})")
+        check("l=" not in r["url"] and r["stored"], f"copy: {dev} the address no longer points at the original and the copy is kept ({r['url']!r})")
+        pg.reload(); ready(pg); pg.goto(B + "?resume=arbites"); ready(pg)
+        check("Copy of" in pg.evaluate("(document.getElementById('edCopyOf')||{}).innerText||''") and pg.evaluate("state.picked.length") == before["n"], f"copy: {dev} the copy and its label survive a reload")
+        # a build of your own already in the editor: ask first
+        pg.goto(B + "?l=sarb2xyz"); ready(pg); mine = pg.evaluate("localStorage.getItem(CLASSES.arbites.key)")
+        (pg.tap if dev == "phone" else pg.click)("#copyEdit"); pg.wait_for_timeout(500)
+        d = pg.evaluate("(()=>{const d=document.getElementById('copyDlg'), s=d.querySelector('.sheet').getBoundingClientRect(); return {open:!d.hidden, txt:d.innerText, focus:document.activeElement.id, inside:s.left>=0&&s.right<=innerWidth&&s.top>=0&&s.bottom<=innerHeight, viewing:document.body.classList.contains('viewing')}})()")
+        check(d["open"] and d["viewing"] and d["inside"] and "Arbites" in d["txt"] and d["focus"] == "copyStay", f"copy: {dev} with a build already in the editor it asks first, focus on the safe choice ({d['txt'][:70]!r})")
+        pg.keyboard.press("Escape"); pg.wait_for_timeout(300)
+        check(pg.evaluate("document.getElementById('copyDlg').hidden && document.body.classList.contains('viewing') && document.activeElement.id==='copyEdit'") and pg.evaluate("localStorage.getItem(CLASSES.arbites.key)") == mine and "l=sarb2xyz" in pg.url, f"copy: {dev} Escape leaves the page and your build untouched")
+        (pg.tap if dev == "phone" else pg.click)("#copyEdit"); pg.wait_for_timeout(400); (pg.tap if dev == "phone" else pg.click)("#copyStay"); pg.wait_for_timeout(300)
+        check(pg.evaluate("document.body.classList.contains('viewing')") and pg.evaluate("localStorage.getItem(CLASSES.arbites.key)") == mine, f"copy: {dev} Keep mine does the same")
+        (pg.tap if dev == "phone" else pg.click)("#copyEdit"); pg.wait_for_timeout(400); (pg.tap if dev == "phone" else pg.click)("#copyGo"); pg.wait_for_timeout(1500)
+        r = pg.evaluate("({viewing:document.body.classList.contains('viewing'), line:document.getElementById('edCopyOf').innerText, undo:!!document.getElementById('blUndo')})")
+        check(not r["viewing"] and "Copy of" in r["line"] and r["undo"], f"copy: {dev} Copy and replace opens the new copy and offers Undo ({r['line']!r})")
+        pg.click("#blUndo"); pg.wait_for_timeout(1200)
+        check(pg.evaluate("(()=>{const a=JSON.parse(localStorage.getItem(CLASSES.arbites.key)), b=JSON.parse(%s); return JSON.stringify(a.picked)===JSON.stringify(b.picked)&&(a.copyOf||{}).t===(b.copyOf||{}).t})()" % json.dumps(mine)), f"copy: {dev} Undo brings the earlier build back")
+        check(not pg.pe, f"copy: {dev} no script errors {pg.pe[:2]}"); pg.context.close()
+    # Back from the copy returns to the original
+    pg = page(br, "phone"); pg.goto("about:blank"); pg.goto(B + "?l=sarb0xyz"); ready(pg); pg.tap("#copyEdit"); pg.wait_for_timeout(1200); pg.go_back(); pg.wait_for_timeout(2500)
+    check("l=sarb0xyz" in pg.url and pg.evaluate("document.body.classList.contains('viewing')"), f"copy: Back from the copy returns to the original build ({pg.url.split('/')[-1]})"); pg.context.close()
+    # copying the same build you already have open in the editor does not ask
+    pg = page(br); pg.goto(B + "?l=sarb0xyz"); ready(pg); pg.click("#copyEdit"); pg.wait_for_timeout(1200); pg.goto(B + "?l=sarb0xyz"); ready(pg); pg.click("#copyEdit"); pg.wait_for_timeout(1000)
+    check(pg.evaluate("document.getElementById('copyDlg').hidden && !document.body.classList.contains('viewing')"), "copy: copying a build you already hold unchanged does not ask")
+    # saving the copy makes a new build and leaves the original alone; the label is not sent
+    pg.click("#loginBtn"); pg.wait_for_timeout(400); pg.fill("#fkName", "Copier"); pg.click("#fkGo"); pg.wait_for_timeout(5000)
+    link = pg.evaluate("(async()=>{const had=!!state.copyOf, p=new URL(await makeShareLink()).searchParams.get('b'), body=b64d(p.slice(1)), json=new TextDecoder().decode(p[0]==='z'?await zipU(body,false):body); return had?('copyOf' in JSON.parse(json).s):null})()")
+    check(link is False, "copy: the 'copy of' label is not packed into a shared link or a saved build")
+    pg.click("#shareBuild"); pg.wait_for_timeout(500); title = pg.input_value("#shTitle")
+    check(title == "", f"copy: the share box does not reuse the original's title ({title!r})")
+    pg.fill("#shTitle", "My take on the shock maul"); pg.evaluate("(()=>{const r=document.querySelector('input[name=shSave][value=public]')||document.querySelector('input[name=shSave]:not([value=none])'); if(r){r.checked=true; r.dispatchEvent(new Event('change',{bubbles:true}))}})()")
+    pg.click("#shMake"); pg.wait_for_timeout(1800)
+    out = pg.inner_text("#shOut") if pg.is_visible("#shOut") else ""
+    pg.goto(B + "?mine"); ready(pg); pg.wait_for_timeout(1200)
+    rows = pg.evaluate("[...document.querySelectorAll('#myRows .my-row')].map(r=>r.innerText.replace(/\\s+/g,' ').slice(0,60))")
+    pg.goto(B + "?l=sarb0xyz"); ready(pg)
+    o = pg.evaluate("({t:document.getElementById('vbTitle').textContent, by:document.getElementById('vbClass').innerText, edit:!document.getElementById('vbEdit').hidden})")
+    check(len(rows) == 1 and "My take on the shock maul" in rows[0] and o["t"] == "Shock maul crowd control" and "Kasrkin Kev" in o["by"] and not o["edit"], f"copy: saving the copy makes a new build of yours; the original is unchanged and still its author's ({rows}, {o['t']!r})")
+    check(not pg.pe, f"copy: no script errors {pg.pe[:2]}"); pg.context.close()
 
 with sync_playwright() as p:
     br = p.chromium.launch(executable_path="/usr/bin/google-chrome")
