@@ -40,9 +40,11 @@ Also open: the staged rewrite plan (React/TypeScript) as its own document, for a
 
 ## Tests
 
-`python3 tests/r7_redesign.py [frame build copy lists home]` (161 checks), plus `r6_fixes.py` 55, `r3test.py` 70, `r5_picker.py` 14, `r5_name.py` 24, `r1view_r2.py`, `respcheck.py`, `node tests/test_phaseb.mjs`. All pass at the commit below. axe is clean on home, class, Builds, build, editor and My builds at phone and laptop sizes. Lighthouse has not been re-run yet.
+`python3 tests/r7_redesign.py [frame build copy lists home]` (163 checks), plus `r6_fixes.py` 55, `r3test.py` 70, `r5_picker.py` 14, `r5_name.py` 24, `r1view_r2.py`, `respcheck.py`, `node tests/test_phaseb.mjs`. All pass at the commit below. axe is clean on home, class, Builds, build, editor and My builds at phone and laptop sizes. Lighthouse has not been re-run yet.
 
 ## Jordan's review comments, 4 Dec (done, `c666719`)
 On a shared build: the by-name talent list is no longer shown (a plain copy stays for screen readers); the same in the editor and the test view (`f2e7649`). Removed from Survivability: the effective health explanation, knocked-down health, toughness damage while dodging / sliding, "Other toughness talents" with its note, the stamina note, and the paragraph under the run-around line. These also apply in the editor's Analysis tab, which shares the code.
 
-Private listing version `1796347939-61c5` = commit `f2e7649` (files identical at later doc-only commits). Publish with base_version set to that.
+Also fixed (`e68c97e`): the closed Synergies row said "None found" until the section had been opened; it now counts the synergies itself.
+
+Private listing version `1796348953-0d9b` = commit `e68c97e` (files identical at later doc-only commits). Publish with base_version set to that.
