@@ -65,10 +65,85 @@ Old rules overridden in the new section (delete in step 8, then the override): `
 ### Known issues
 - The tabs' contents (Gear, Talents, Analysis) and `#condSec` are still the old look: groups 2 to 4.
 
+Commit: `c814a3f`.
+
+---
+
+## Group 2: Gear tab
+
+### What changed
+
+**Weapons** (`wRow`, `gCard`, `drawGCards` in `assets/app-main.js`)
+- The orange game-style card is gone. `gCard(sl)` is now one line: `return wRow(sl, !viewing)`. The old card markup (`article.gcard`, `.gc-top`, `.gc-bars`, `.gc-bar`, `.gc-perks`, `.gc-bls`, `.gc-bl`, `.gc-swap`, `.gc-warn`, `.gc-none`) is no longer produced anywhere.
+- `wRow(sl, edit)`: with `edit` false the output is byte-for-byte what step 2 drew (the build page and the Test view use it). With `edit` true the same `article.wrow` gets the class `wr-edit` (and `on` for the weapon being edited) and carries the controls:
+  - `.wr-slot` reads "Melee · editing" / "Ranged" exactly as the card's tag did, so which weapon the numbers are for is as clear as before.
+  - The name is `h3.wr-name > button.wr-pick[data-pickw]` (opens the picker), and `div.wr-act` under the stats holds `button.btn.sm[data-pickw]` "Change weapon" (with a hidden ": melee" / ": ranged" for screen readers) and `button.btn.sm[data-edstats]` "Edit stats" (`aria-expanded`, `aria-controls="wsl-<slot>"`).
+  - Stats show as figures (`.wr-stats`, as on the build page). The sliders sit in `div.wr-sl#wsl-<slot>` at the end of the row, spanning its width, `hidden` until Edit stats is pressed. Each is `label.wr-slr > span (name) + input[type=range][data-stat] (min 0, max 80, step 1, same aria-label) + em (value %)`, Damage first (`dmgFirst`, as before). Open or closed is kept per weapon in `WR_OPEN` (new constant), so a slider change, which redraws the rows, leaves them open.
+  - Blessings: two `button.wr-ed[data-bless=0|1]` (icon, name, text; "Select a blessing" when empty, dashed border), the same pickers as before. Perks: two `button.wr-ed[data-perk=0|1]`. More than two blessings switched on still shows the warning, now `p.wr-warn` (red text).
+- `drawGCards`: always adds `rows` to `#gCards`; wires `[data-pickw]` (both buttons), `[data-edstats]` (toggles `hidden` and `aria-expanded`, no redraw), and the existing `[data-perk]`, `[data-bless]`, `[data-stat]` handlers unchanged. `FOCUS_ATTRS` gains `data-edstats` so focus survives a redraw there too.
+- `#panel-gear`'s "Weapons" heading (`h2.sec-h`) now shows in the editor too (it was `v-only`).
+
+**Attack choice** (`drawBothAttacks`): the combo-step `select` gets `fld`. The attack-type radios keep their markup (`div.radio-row > label.chip > input[type=radio]`); restyled in the new section as the shared segmented look (1 px dividers, raised and gold-underlined when checked, the radio covering its label so the label is the target, focus ring on the label).
+
+**Buff cards** (`drawBlessings` here, `drawActive` on the Talents tab, both again in the Test view): the inline `style` on each card's label is replaced by `class="bl-lab"`. Restyled in the new section as rows with a line between them (no boxes, no gold fill): a visible checkbox (the blessing card's checkbox was visually hidden before; now both kinds show it), name, kind and combat-state pills, text, Details, stack slider.
+- **Known fault fixed:** "does not apply" cards (`.bl.na`) were drawn at `opacity:.5`, which put their small tags at about 2.25:1. Now the card is fully opaque; its name drops to `--c-muted` regular weight, its pills turn dashed and muted, its checkbox is at 0.6, and the "Doesn't apply to this weapon slot." line is unchanged. Every text on those cards is 4.5:1 or more (the test measures it).
+
+**Other buffs** (`drawMods`): the name, effect, target and value fields get `fld`; Remove gets `btn sm`. `#addMod` gets `btn sm` (dashed border kept as the "add" cue).
+
+**Curios** (`drawCurios`, editing branch)
+- Old: three `section.cur-card.gstyle` cards (orange top with the curio picture and the blessing as a title, green body with a "Blessing" select, value slider, "Perks" and three selects).
+- New: three `div.cur-line`, side by side on wide screens, stacked with a line between them at 900 px and under: `p.cur-lab` (`b` "Curio 1/2/3" and, as before, the blessing in words or "No blessing"), `div.cur-f` with `label[for=cb<i>]` "Blessing", `select.fld#cb<i>[data-cb]` and the value slider `div.roll` (now with an `aria-label`), and `div.cur-f[role=group]` labelled by `span.cur-pl#cpl<i>` "Perks" holding the three `select.fld[data-cp]`. Same menus, same options, same words; the "fixed-value" spacer row is gone because the lines no longer need to line up.
+- The read-only branch (build page) is untouched.
+
+**Picker** (`openPicker`): `.gpick-l` gets `aria-labelledby="gpickT"` (axe: the list box had no name). Restyled from tokens as the shared dialog: surface, one border, 6 px corners, title in Barlow 18 px, Close as a 32 / 44 px square button, items as rows with a line between, the current item raised with a gold edge, hover and focus raised with a gold ring.
+
+**Sections**: in the editor `#app > .wrap` now sits on the shared column (`--col` plus gutters), so the panels line up with the brand. On the Gear tab the sections (Attack profiles, Blessing stacks, Other buffs, Curios) are a heading and space (no box, no corner brackets); hints and leads are 13 px muted Barlow.
+
+New class names (each grepped first; none existed): `.wr-edit`, `.wr-pick`, `.wr-act`, `.wr-ed`, `.wr-warn`, `.wr-sl`, `.wr-slr`, `.bl-lab`, `.cur-line`, `.cur-lab`, `.cur-f`, `.cur-pl`.
+
+Ids: all kept. New ids: `wsl-melee`, `wsl-ranged` (the slider panels), `cpl0`–`cpl2` (the Perks labels).
+
+JS functions touched: `wRow` (new `edit` argument), `gCard` (now one line), `drawGCards`, `drawBlessings` and `drawActive` (label class only), `drawMods` (classes only), `drawBothAttacks` (one class), `drawCurios` (editing branch markup), `openPicker` (one attribute), `FOCUS_ATTRS`. No number-producing code was touched.
+
+Old rules overridden in the new section (delete in step 8, then the override): `section{…}` and the reskin's `section,.ehp{…}` corner brackets on Gear and Curios sections, `.syn-intro`, `.grid` gap, `.radio-row` / `.radio-row .chip` / `.chip:has(input:checked)`, `.bl`, `.bl.on`, `.bl.na{opacity:.5}`, `.bl>input.vh-cb` (hidden checkbox), `.bl-kind`, `.cs-tag`, `.cs-tag.off`, `.cs-tag.syn`, `.bl-ic` float, `.bl-more>summary`, `.mod input,.mod select`, `.btn-add`, `.roll`, `.gpick*` (every rule from line ~704 to ~721 and `.gpick-i:focus-visible` at ~1958), `.wrap` max-width and padding in the editor.
+
+### Behaviour changes
+1. **Stat sliders are behind Edit stats** (Jordan's decision, the plan). Closed by default; open per weapon until closed again, including across slider changes and redraws. Within a page visit only (not saved with the build).
+2. **The weapon's name is a second way to open the picker**, next to Change weapon (the brief).
+3. **The blessing stack cards show their checkbox.** Before, the blessing card's checkbox was visually hidden and the card's gold fill showed "on"; with the fill gone, the tick is the visible state. Clicking the name still toggles it.
+4. Nothing else: same pickers, same handlers, same menus.
+
+### Calls I made
+1. **"Best changes" is done in group 4, not here.** The brief lists the Best changes lists under the Gear tab, but they live in the Analysis tab and the Test view (`#panel-results .best`), so they are restyled with that tab. Cost: none.
+2. **Blessings and perks in the row are bordered buttons** (`.wr-ed`), not plain text with a small Change button: the whole item is the target, which is what the old card did, and a row with nine small Change buttons read badly at 390. Reverse: CSS only.
+3. **The control-height check allows taller list-row buttons.** `look()` now accepts a `.wr-ed` or a picker item (`.gpick-i`) taller than 44 px with a mouse (a blessing with its two-line text, a picker row with a picture), and skips `.wr-pick` (the weapon's name, an underlined name inside the row like `.term`; on touch its tap area is widened by `::after` to about 44 px, and Change weapon beside it is 44 px). Single-line `.wr-ed` are 44 px.
+4. **No search in the picker.** The brief's "the weapon picker's search" refers to something the picker does not have (it never had a search box on this branch or on `main`); nothing was added or removed.
+5. **Curios name themselves "Curio 1/2/3"** above the blessing line, so three "No blessing" lines can be told apart without the pictures. Reverse: drop the `b` in `.cur-lab`.
+6. **The class art in the old curio cards is gone** with the cards (the build page's curio lines have none either).
+
+### Tests
+- Added `ed_gear` (108 checks): `look()` on the Gear and Curios panels (empty build and the copied build), the open weapon picker and the open sliders at three sizes; no box inside a box on Gear and Curios; weapons are two `.wrow` rows, no `.gcard`, sliders closed, exactly one row says "editing", still one gold button; Change weapon opens the picker and a pick changes the row and the tiles; Edit stats opens labelled 0–80 sliders with Damage first, moving one changes the figure and the tiles and they stay open, and it closes again; a blessing and a perk can be changed; curios are three lines of 12 shared menus and changing one changes the tiles; dimmed buff-card text is at least 4.5:1; no script errors; the copied build's numbers equal the recording.
+- `tests/r6_fixes.py` group `editor` found the sliders and the blessing button by `.gcard`; now `.wrow`, and it presses Edit stats before focusing a slider. Same assertions.
+- Seen failing first: before the build `ed_gear` failed on every behaviour check and stopped at "Change weapon" (no `.wrow` in the editor).
+- Suites at the group 2 commit:
+  - `r7_redesign.py frame build copy lists home rest ed_bar ed_gear`: 819 PASS, 0 failed
+  - `r6_fixes.py`: 55 PASS, 0 failed (run alone; `editor` group re-run after the last aria fix: 0 failed)
+  - `r3test.py`: 70 PASS, ALL PASSED []
+  - `r5_picker.py`: 14 PASS, ALL PASSED [] (run alone)
+  - `r5_name.py`: 24 PASS, ALL PASSED []
+  - `r1view_r2.py`: `errors: []`
+  - `node tests/test_phaseb.mjs`: all phase B server tests passed
+- axe (phone 390 and laptop 1440): all group 1 states, plus the open weapon picker, the open blessing picker, and both weapons' sliders open: clean. (First run found `label-content-name-mismatch` on Change weapon, which then had an `aria-label`, and `aria-input-field-name` on the picker's list; both fixed as above.)
+
+### Known issues
+- The picker still has its own small focus trap (`openPicker`), not `trapDialog()`; unchanged behaviour.
+- At 820 the curio menus are full width up to 520 px; fine, but a two-column layout could come in step 8 if wanted.
+
 Commit: see Current status.
 
 ---
 
 ## Current status
-- Group 1 (editor bar, pinned bar, tabs): done.
-- Groups 2 to 5: not started.
+- Group 1 (editor bar, pinned bar, tabs): done, `c814a3f`.
+- Group 2 (Gear tab): done.
+- Groups 3 to 5: not started.

@@ -21,7 +21,8 @@ def ready(pg):
 def editor(br):
     pg = page(br); pg.goto(B + "?resume=arbites"); ready(pg); pg.click("#tab-gear"); pg.wait_for_timeout(600)
     # stat sliders keep keyboard focus across the redraw
-    pg.focus('#gCards .gcard[data-sl="melee"] [data-stat]')
+    pg.click('#gCards .wrow[data-sl="melee"] [data-edstats]'); pg.wait_for_timeout(200)   # step 6: the sliders sit behind Edit stats
+    pg.focus('#gCards .wrow[data-sl="melee"] [data-stat]')
     name = pg.evaluate("document.activeElement.dataset.stat"); v0 = pg.evaluate("+document.activeElement.value")
     for _ in range(15): pg.keyboard.press("ArrowLeft"); pg.wait_for_timeout(120)
     a = pg.evaluate("({stat:document.activeElement.dataset&&document.activeElement.dataset.stat, v:+document.activeElement.value, tag:document.activeElement.tagName})")
@@ -35,7 +36,7 @@ def editor(br):
     check(pg.evaluate("document.activeElement.dataset.cb")=="0", "editor: curio blessing dropdown keeps focus after a change")
     pg.select_option('#curSlots [data-cb="0"]', index=0); pg.wait_for_timeout(200)
     # picker: focused option has a visible ring, and focus returns to the same button after a pick
-    pg.focus('#gCards .gcard[data-sl="melee"] [data-bless="0"]'); pg.keyboard.press("Enter"); pg.wait_for_timeout(400)
+    pg.focus('#gCards .wrow[data-sl="melee"] [data-bless="0"]'); pg.keyboard.press("Enter"); pg.wait_for_timeout(400)
     pg.keyboard.press("Tab"); pg.wait_for_timeout(100)
     o = pg.evaluate("(()=>{const e=document.activeElement, s=getComputedStyle(e); return {cls:e.className, w:s.outlineWidth, st:s.outlineStyle}})()")
     check("gpick" in o["cls"] and o["st"] != "none" and o["w"] != "0px", f"editor: focused picker option shows an outline ({o})")

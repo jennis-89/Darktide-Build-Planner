@@ -265,8 +265,8 @@ LOOK = """([root,edge])=>{const R=document.querySelector(root), vis=e=>{if(!e)re
   const all=[...R.querySelectorAll('*'),...document.querySelectorAll('#tb *')].filter(e=>!sr(e));
   const texty=all.filter(e=>vis(e)&&[...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim()));
   const touch=matchMedia('(pointer:coarse)').matches||innerWidth<=700;
-  const ctl=[...R.querySelectorAll('button,select,input,a.btn')].filter(e=>vis(e)&&!sr(e)&&!['checkbox','radio','range','hidden'].includes(e.type)&&!e.classList.contains('term'));   /* .term: an underlined word inside a sentence; its touch area is widened by ::after */
-  const badH=ctl.map(e=>[Math.round(e.getBoundingClientRect().height*2)/2,nm(e)+(e.textContent||'').trim().slice(0,18)]).filter(([h])=>touch?h<43.5:![32,40,44].includes(Math.round(h)));
+  const ctl=[...R.querySelectorAll('button,select,input,a.btn')].filter(e=>vis(e)&&!sr(e)&&!['checkbox','radio','range','hidden'].includes(e.type)&&!e.matches('.term,.wr-pick'));   /* .term, .wr-pick: an underlined word or name inside text; on touch its tap area is widened by ::after */
+  const badH=ctl.map(e=>[Math.round(e.getBoundingClientRect().height*2)/2,nm(e)+(e.textContent||'').trim().slice(0,18)]).filter(([h,n],k)=>touch?h<43.5:![32,40,44].includes(Math.round(h))&&!(ctl[k].matches('.wr-ed,.gpick-i')&&h>=43.5));   /* a list row that is pressable (picker item, blessing in a weapon row) may be taller than 44 */
   const scrolly=e=>{for(let p=e.parentElement;p&&p!==document.body;p=p.parentElement){const o=getComputedStyle(p).overflowX; if(o==='auto'||o==='scroll')return true} return false};
   const clip=texty.filter(e=>!scrolly(e)).filter(e=>{const r=e.getBoundingClientRect(); return r.left<-1||r.right>innerWidth+1}).map(nm);
   const E=edge&&[...document.querySelectorAll(edge)].find(vis), b=document.querySelector('.tb-brand').getBoundingClientRect();

@@ -76,7 +76,7 @@ function drawBothAttacks(){const el=$("atkBoth"); if(!el)return; syncLo();
   const radios=groups.map(g=>{const lab=GROUP_LABEL[g]+((g==="primary"||g==="secondary")&&sub[g]?` · ${sub[g].l.replace(/ · special shell$/,"")}`:"");
    return `<label class="chip"><input type="radio" name="atkT-${sl}" value="${g}"${g===cur.g?" checked":""}> ${esc(lab)}</label>`}).join("");
   const inGroup=x.map((a,i)=>({a,i})).filter(q=>q.a.g===cur.g&&vis(q.a,q.i));
-  const step=inGroup.length>1?`<select data-step="${sl}" aria-label="${sl==="melee"?"Melee":"Ranged"} attack in the combo">${inGroup.map(q=>`<option value="${q.i}"${q.i===ai?" selected":""}>${esc(q.a.l)}</option>`).join("")}</select>`:"";
+  const step=inGroup.length>1?`<select class="fld" data-step="${sl}" aria-label="${sl==="melee"?"Melee":"Ranged"} attack in the combo">${inGroup.map(q=>`<option value="${q.i}"${q.i===ai?" selected":""}>${esc(q.a.l)}</option>`).join("")}</select>`:"";
   return `<div class="atk-slot"><h3>${sl==="melee"?"Melee":"Ranged"} · ${esc(w.n)}</h3>
    <div class="radio-row" role="radiogroup" aria-label="${sl==="melee"?"Melee":"Ranged"} attack type" data-sl="${sl}">${radios}</div>${step}
    <p class="hint">Damage profile: ${esc(cur.p||"")}${cur.pel?` · ${cur.pel} pellets per shot`:""}${esc(spInfo(cur))}</p>
@@ -428,7 +428,7 @@ function drawActive(){
   const noDog=DOG_DMG.has(n.k)&&pk(LONE), wrong=T.fx.every(f=>!applies(f))||noDog, kinds=[...new Set(T.fx.map(f=>KIND_LABEL[f.t]+(f.w?" · "+f.w:"")))].join(", ");
   const ctl=T.mode==="stack"?`<div class="bl-ctl"><input type="range" id="ts-${n.k}" min="0" max="${T.max}" step="1" value="${a.s??T.max}" aria-label="${esc(T.n)} stacks"><span id="tl-${n.k}"></span></div>`:"";
   return head+`<div class="bl${on&&!wrong?" on":""}${wrong?" na":""}" id="tcard-${n.k}"><input type="checkbox" id="tc-${n.k}"${on?" checked":""}>
-   <div><label for="tc-${n.k}" style="display:inline;text-transform:none;letter-spacing:0;color:var(--ink);font-size:14px"><span class="bl-name">${esc(T.n)}</span></label><span class="bl-kind">${kinds}</span>${promoTag("tal",n.k)||`<span class="cs-tag${talTier(n.k)>csLevel()?" off":""}">${CS_NAME[talTier(n.k)]}${talTier(n.k)>csLevel()?" · off in this combat state":""}</span>`}${concPicked()&&synTal(n.k)==="ws"?synTagHtml("ws"):""}
+   <div><label for="tc-${n.k}" class="bl-lab"><span class="bl-name">${esc(T.n)}</span></label><span class="bl-kind">${kinds}</span>${promoTag("tal",n.k)||`<span class="cs-tag${talTier(n.k)>csLevel()?" off":""}">${CS_NAME[talTier(n.k)]}${talTier(n.k)>csLevel()?" · off in this combat state":""}</span>`}${concPicked()&&synTal(n.k)==="ws"?synTagHtml("ws"):""}
    ${noDog||wrong?`<div class="bl-txt">${noDog?"Off: Lone Wolf means you have no Mastiff.":"Doesn't apply to this weapon slot."}</div>`:""}<details class="bl-more"><summary>Details</summary><div class="bl-txt">${esc(T.d)}</div></details></div>${ctl}</div>`}).join("");
  list.forEach(n=>{const T=TAL[n.k];
   $("tc-"+n.k).onchange=e=>{state.act[n.k]={...(state.act[n.k]||{}),on:e.target.checked};$("tcard-"+n.k).classList.toggle("on",e.target.checked);calc()};
@@ -1068,14 +1068,12 @@ function drawCurios(){
  $("curSlots").innerHTML=C.map((c,i)=>{
   const B=CUR_BLESS[c.b], bv=B?Math.max(B.min,Math.min(B.max,c.bv??B.max)):null;
   const taken=c.p.map(p=>p.k);
-  const perks=c.p.map((p,j)=>`<div class="cur-perk"><select data-cp="${i}.${j}" aria-label="Curio ${i+1} perk ${j+1}">${opt("","No perk",!p.k)}${Object.entries(CUR_PERKS).filter(([k])=>k===p.k||!taken.includes(k)).map(([k,P])=>opt(k,`${P.n} +${P.t[3]}%`,k===p.k)).join("")}</select></div>`).join("");
-  const range=B&&B.min!==B.max?`<div class="roll"><span>${B.min}${B.unit}</span><input type="range" data-bv="${i}" min="${B.min}" max="${B.max}" step="${B.step}" value="${bv}"><span>${B.max}${B.unit}</span><b>+${bv}${B.unit}</b></div>`:
-   /* fixed-value blessings (+3 Stamina, +1 Wound) and "None" keep an empty row the slider's height, so all three cards line up */
-   `<div class="roll roll-fixed" aria-hidden="true"></div>`;
-  const CI=["Blessed Bullet","Gilded Inquisitorial Rosette","Saintly Fragment"][i%3], cimg=GL_ART.cur[CI];
-  return `<section class="cur-card gstyle"><div class="gc-top"><div class="gc-name">${B?`+${bv}${B.unit} ${esc(B.d)}`:"No blessing"}</div>${cimg?`<img class="gc-img cur" loading="lazy" decoding="async" src="assets/curios/curio_${cimg}.webp" alt="">`:""}</div><div class="stack gc-body">
-   <div><label for="cb${i}">Blessing</label><select id="cb${i}" data-cb="${i}">${opt("","None",!c.b)}${Object.entries(CUR_BLESS).map(([k,b])=>opt(k,b.o,k===c.b)).join("")}</select>${range}</div>
-   <div><label>Perks</label><div class="stack">${perks}</div></div></div></section>`}).join("");
+  const perks=c.p.map((p,j)=>`<select class="fld" data-cp="${i}.${j}" aria-label="Curio ${i+1} perk ${j+1}">${opt("","No perk",!p.k)}${Object.entries(CUR_PERKS).filter(([k])=>k===p.k||!taken.includes(k)).map(([k,P])=>opt(k,`${P.n} +${P.t[3]}%`,k===p.k)).join("")}</select>`).join("");
+  const range=B&&B.min!==B.max?`<div class="roll"><span>${B.min}${B.unit}</span><input type="range" data-bv="${i}" min="${B.min}" max="${B.max}" step="${B.step}" value="${bv}" aria-label="Curio ${i+1} blessing value"><span>${B.max}${B.unit}</span><b>+${bv}${B.unit}</b></div>`:"";
+  /* one curio is one line like the build page's: what it gives, then its blessing menu (and value) and its three perk menus */
+  return `<div class="cur-line"><p class="cur-lab"><b>Curio ${i+1}</b> <span>${B?`+${bv}${B.unit} ${esc(B.d)}`:"No blessing"}</span></p>
+   <div class="cur-f"><label for="cb${i}">Blessing</label><select class="fld" id="cb${i}" data-cb="${i}">${opt("","None",!c.b)}${Object.entries(CUR_BLESS).map(([k,b])=>opt(k,b.o,k===c.b)).join("")}</select>${range}</div>
+   <div class="cur-f" role="group" aria-labelledby="cpl${i}"><span class="cur-pl" id="cpl${i}">Perks</span>${perks}</div></div>`}).join("");
  const T=curTotals(); $("curNote").textContent=T.used?`${T.used} of 3 blessed`:"";
  const hook=(sel,fn)=>$("curSlots").querySelectorAll(sel).forEach(el=>el.oninput=el.onchange=()=>{fn(el);save();drawCurios();try{drawSummary()}catch(e){}});
  hook("[data-cb]",el=>{const c=C[+el.dataset.cb];c.b=el.value;c.bv=null});
@@ -1412,7 +1410,7 @@ function drawBlessings(){
  $("blessings").innerHTML=dmg.map((b,i)=>{const [n,txt,t,mode,v,max]=b, st=state.bl[n]||{on:false,s:max};
   const ctl=mode==="on"?"":`<div class="bl-ctl"><input type="range" id="bs-${i}" min="0" max="${max}" step="1" value="${st.s??max}" aria-label="${esc(n)} stacks"><span id="bl-${i}-lbl"></span></div>`;
   return `<div class="bl${st.on?" on":""}" id="card-${i}"><input type="checkbox" id="bc-${i}"${st.on?" checked":""} class="vh-cb">
-   <div>${blIcon(n,state.family)?`<img class="bl-ic" loading="lazy" decoding="async" src="${blIcon(n,state.family)}" alt="">`:""}<label for="bc-${i}" style="display:inline;text-transform:none;letter-spacing:0;color:var(--ink);font-size:14px"><span class="bl-name">${esc(n)}</span></label><span class="bl-kind">${KIND_LABEL[blType(b)]}</span>${promoTag("bl",n)||`<span class="cs-tag${blTier(n)>csLevel()?" off":""}">${CS_NAME[blTier(n)]}${blTier(n)>csLevel()?" · off in this combat state":""}</span>`}${concPicked()&&synBl(b)==="ws"?synTagHtml("ws"):""}
+   <div>${blIcon(n,state.family)?`<img class="bl-ic" loading="lazy" decoding="async" src="${blIcon(n,state.family)}" alt="">`:""}<label for="bc-${i}" class="bl-lab"><span class="bl-name">${esc(n)}</span></label><span class="bl-kind">${KIND_LABEL[blType(b)]}</span>${promoTag("bl",n)||`<span class="cs-tag${blTier(n)>csLevel()?" off":""}">${CS_NAME[blTier(n)]}${blTier(n)>csLevel()?" · off in this combat state":""}</span>`}${concPicked()&&synBl(b)==="ws"?synTagHtml("ws"):""}
    <div class="bl-txt">${esc(txt)}</div></div>${ctl}</div>`}).join("")||`<p class="hint" style="margin:0">${weapon().nb?"Blessings for this weapon aren't in yet. Add a blessing's effect as a custom row under Other buffs.":chosen.length?"Your blessings don't change hit damage, so there's nothing to set here.":"Pick blessings on the weapon card above. Any that stack get a slider here."}</p>`;
  $("utility").innerHTML=util.map(b=>`<div>${blIcon(b[0],state.family)?`<img class="bl-ic sm" loading="lazy" decoding="async" src="${blIcon(b[0],state.family)}" alt="">`:""}<b>${esc(b[0])}</b> · ${esc(b[1])}</div>`).join("")||`<div>None</div>`;
  dmg.forEach((b,i)=>{const n=b[0],max=b[5];
@@ -1432,11 +1430,11 @@ function drawPerks(){const p=weapon().p;
 $("quickPerk").onchange=e=>{if(e.target.value==="")return;const p=weapon().p[+e.target.value];state.mods.push({name:p[0],type:p[1],target:p[2],val:p[4]});e.target.value="";drawMods();calc()};
 function drawMods(){
  $("mods").innerHTML=state.mods.map((m,i)=>m.perk?"":`
- <div class="mod"><input class="m-name" id="mn-${i}" aria-label="Name" value="${esc(m.name)}" placeholder="Name">
-  <select id="mt-${i}" aria-label="Effect">${Object.entries(TYPES).map(([k,v])=>`<option value="${k}"${k===m.type?" selected":""}>${v}</option>`).join("")}</select>
-  <select id="mg-${i}" aria-label="Applies to">${Object.entries(TARGETS).map(([k,v])=>`<option value="${k}"${k===m.target?" selected":""}>${v}</option>`).join("")}</select>
-  <input id="mv-${i}" aria-label="Value" type="number" inputmode="decimal" value="${m.val}">
-  <button class="btn-x" type="button" aria-label="Remove" data-i="${i}">✕</button></div>`).join("")||`<p class="hint" style="margin:0">No other buffs added.</p>`;
+ <div class="mod"><input class="m-name fld" id="mn-${i}" aria-label="Name" value="${esc(m.name)}" placeholder="Name">
+  <select class="fld" id="mt-${i}" aria-label="Effect">${Object.entries(TYPES).map(([k,v])=>`<option value="${k}"${k===m.type?" selected":""}>${v}</option>`).join("")}</select>
+  <select class="fld" id="mg-${i}" aria-label="Applies to">${Object.entries(TARGETS).map(([k,v])=>`<option value="${k}"${k===m.target?" selected":""}>${v}</option>`).join("")}</select>
+  <input class="fld" id="mv-${i}" aria-label="Value" type="number" inputmode="decimal" value="${m.val}">
+  <button class="btn-x btn sm" type="button" aria-label="Remove" data-i="${i}">✕</button></div>`).join("")||`<p class="hint" style="margin:0">No other buffs added.</p>`;
  state.mods.forEach((m,i)=>{if(m.perk)return;$("mn-"+i).oninput=e=>{m.name=e.target.value;save()};$("mt-"+i).onchange=e=>{m.type=e.target.value;calc()};
   $("mg-"+i).onchange=e=>{m.target=e.target.value;calc()};$("mv-"+i).oninput=e=>{m.val=+e.target.value||0;calc()}});
  $("mods").querySelectorAll(".btn-x").forEach(b=>b.onclick=()=>{state.mods.splice(+b.dataset.i,1);drawMods();calc()});
@@ -2337,7 +2335,7 @@ const perkMods=o=>(o.mods||[]).filter(m=>m.perk);
 function onSlot(sl,fn){if(sl!==state.slot){loadSlot(sl)} fn(); redrawAll(); calc()}
 
 /* a card that redraws itself hands keyboard focus back to the same control */
-const FOCUS_ATTRS=["data-stat","data-perk","data-bless","data-pickw","data-cb","data-bv","data-cp"];
+const FOCUS_ATTRS=["data-edstats","data-stat","data-perk","data-bless","data-pickw","data-cb","data-bv","data-cp"];
 function focusKey(el,root){if(!el||!root||!root.contains(el))return null; const a=FOCUS_ATTRS.find(k=>el.hasAttribute(k)); if(!a)return null;
  const c=el.closest("[data-sl]"); return {a,v:el.getAttribute(a),sl:c?c.dataset.sl:null}}
 function focusBack(root,k){if(!k||!root)return false;
@@ -2353,7 +2351,7 @@ function openPicker(title,items,onPick,cur){
   if(e.shiftKey&&document.activeElement===first){e.preventDefault(); last.focus()} else if(!e.shiftKey&&document.activeElement===last){e.preventDefault(); first.focus()}
   else if(!d.contains(document.activeElement)){e.preventDefault(); first.focus()}});
  d.innerHTML=`<div class="gpick" role="dialog" aria-modal="true" aria-labelledby="gpickT"><div class="gpick-h"><span id="gpickT">${esc(title)}</span><button type="button" class="gpick-x" aria-label="Close">✕</button></div>
-  <div class="gpick-l" role="listbox">${items.map((it,i)=>`<button type="button" role="option" class="gpick-i${it.v===cur?" cur":""}${it.img?"":" noimg"}" data-i="${i}" aria-selected="${it.v===cur}">${it.img?`<img src="${it.img}" alt="" loading="lazy" decoding="async">`:it.icon===false?"":`<span class="gc-noic"></span>`}<span><b>${esc(it.n)}</b>${it.d?`<small>${esc(it.d)}</small>`:""}</span></button>`).join("")}</div></div>`;
+  <div class="gpick-l" role="listbox" aria-labelledby="gpickT">${items.map((it,i)=>`<button type="button" role="option" class="gpick-i${it.v===cur?" cur":""}${it.img?"":" noimg"}" data-i="${i}" aria-selected="${it.v===cur}">${it.img?`<img src="${it.img}" alt="" loading="lazy" decoding="async">`:it.icon===false?"":`<span class="gc-noic"></span>`}<span><b>${esc(it.n)}</b>${it.d?`<small>${esc(it.d)}</small>`:""}</span></button>`).join("")}</div></div>`;
  document.body.appendChild(d);
  const prev=document.activeElement, pk_=focusKey(prev,$("gCards"));
  const back=()=>{if(!(pk_&&focusBack($("gCards"),pk_))&&prev&&prev.isConnected&&prev.focus)prev.focus()};
@@ -2395,47 +2393,38 @@ function pickPerk(sl,j){
   state.mods=mods}),(P[j]||{}).name||"");
 }
 
-/* Build page: one weapon is one row of plain text (picture, name, stats as numbers, blessings, perks). No controls. */
-function wRow(sl){
+/* One weapon is one row: picture, slot, name, the stats as figures, blessings, perks. On a shared build it is plain text.
+   In the editor (edit=true) the same row carries the controls: the name and Change weapon open the picker, each blessing and
+   perk is a button that opens its picker, and Edit stats opens the stat sliders in place under the row (closed by default). */
+const WR_OPEN={melee:false,ranged:false};
+function wRow(sl,edit){
  const o=sl===state.slot?pickW(state):(state.lo||{})[sl]; if(!o||!o.mark)return "";
- const img=wImg(o.mark), w=DB.find(x=>x.n===o.mark)||{b:[]}, sel=chosenBl(o).filter(Boolean).slice(0,2), P=perkMods(o).filter(Boolean);
- const stats=dmgFirst(barsOf(o.mark)).map(b=>`<span>${esc(b)} <b>${Math.round(statOf(o,b))}</b></span>`).join("");
- const bl=sel.map(n=>{const b=w.b.find(x=>x[0]===n), ic=blIcon(n,o.family);
-  return `<li>${ic?`<img src="${ic}" alt="" width="28" height="28" loading="lazy" decoding="async">`:`<span class="wr-noic" aria-hidden="true"></span>`}<span><b>${esc(n)}</b>${b?`<small>${esc(b[1])}</small>`:""}</span></li>`}).join("");
- return `<article class="wrow" data-sl="${sl}">
+ const img=wImg(o.mark), w=DB.find(x=>x.n===o.mark)||{b:[]}, all=chosenBl(o), sel=all.filter(Boolean).slice(0,2), P=perkMods(o).filter(Boolean);
+ const bars=dmgFirst(barsOf(o.mark)), stats=bars.map(b=>`<span>${esc(b)} <b>${Math.round(statOf(o,b))}</b></span>`).join("");
+ const blLi=(n,j)=>{const b=n&&w.b.find(x=>x[0]===n), ic=n&&blIcon(n,o.family), inner=`${ic?`<img src="${ic}" alt="" width="28" height="28" loading="lazy" decoding="async">`:`<span class="wr-noic" aria-hidden="true"></span>`}<span><b>${n?esc(n):"Select a blessing"}</b>${b?`<small>${esc(b[1])}</small>`:""}</span>`;
+  return edit?`<li><button type="button" class="wr-ed${n?"":" empty"}" data-bless="${j}">${inner}</button></li>`:`<li>${inner}</li>`};
+ const bl=edit?[0,1].map(j=>blLi(all[j],j)).join(""):sel.map(n=>blLi(n)).join("");
+ const AP=perkMods(o), perks=edit?[0,1].map(j=>{const m=AP[j]; return `<li><button type="button" class="wr-ed${m?"":" empty"}" data-perk="${j}">${m?esc(perkTxt(m)):"Select a perk"}</button></li>`}).join(""):P.map(m=>`<li>${esc(perkTxt(m))}</li>`).join("");
+ const open=edit&&WR_OPEN[sl], lab=sl==="melee"?"Melee":"Ranged";
+ const sliders=edit?`<div class="wr-sl" id="wsl-${sl}"${open?"":" hidden"}>${bars.map(b=>{const v=Math.round(statOf(o,b)); return `<label class="wr-slr"><span>${esc(b)}</span><input type="range" min="0" max="80" step="1" value="${Math.min(80,v)}" data-stat="${esc(b)}" aria-label="${esc(b)} stat"><em>${v}%</em></label>`}).join("")}</div>`:"";
+ return `<article class="wrow${edit?" wr-edit":""}${edit&&sl===state.slot?" on":""}" data-sl="${sl}">
   <div class="wr-pic">${img?`<img src="${img}" alt="" loading="lazy" decoding="async">`:""}</div>
-  <div class="wr-id"><p class="wr-slot">${sl==="melee"?"Melee":"Ranged"}</p><h3 class="wr-name">${esc(o.mark)}</h3><p class="wr-stats">${stats}</p></div>
-  <div class="wr-bl"><p class="wr-h">Blessings</p>${bl?`<ul>${bl}</ul>`:`<p class="wr-none">None</p>`}</div>
-  <div class="wr-perks"><p class="wr-h">Perks</p>${P.length?`<ul>${P.map(m=>`<li>${esc(perkTxt(m))}</li>`).join("")}</ul>`:`<p class="wr-none">None</p>`}</div></article>`}
-function gCard(sl){
- if(document.body.classList.contains("viewing"))return wRow(sl);
- const o=sl===state.slot?pickW(state):(state.lo||{})[sl]; if(!o||!o.mark)return "";
- const img=wImg(o.mark);
- /* a shared build is read, not edited: plain text and meters, no buttons or sliders (sliders come back in Test this build) */
- const V=document.body.classList.contains("viewing"), RO=V&&!document.body.classList.contains("testing");
- const bars=dmgFirst(barsOf(o.mark)).map(b=>{const v=Math.round(statOf(o,b)); if(RO)return `<div class="gc-bar ro"><span>${esc(b)}</span><i><b style="width:${Math.min(100,v/0.8)}%"></b></i><em>${v}%</em></div>`; return `<label class="gc-bar"><span>${esc(b)}</span><input type="range" min="0" max="80" step="1" value="${Math.min(80,v)}" data-stat="${esc(b)}" style="--v:${Math.min(100,v/0.8)}%" aria-label="${esc(b)} stat"><em>${v}%</em></label>`}).join("");
- const P=perkMods(o);
- const perks=[0,1].map(j=>{const m=P[j]; if(V)return m?`<li class="ro">${esc(perkTxt(m))}</li>`:""; return `<li><button type="button" data-perk="${j}" class="${m?"":"none"}">${m?esc(perkTxt(m)):"Select a perk"}</button></li>`}).join("")||(V?`<li class="ro none">No perks</li>`:"");
- const w=DB.find(x=>x.n===o.mark)||{b:[]}, sel=chosenBl(o);
- const bl=[0,1].map(j=>{const n=sel[j], b=n&&w.b.find(x=>x[0]===n), ic=n&&blIcon(n,o.family);
-  if(V)return n?`<div class="gc-bl ro">${ic?`<img src="${ic}" alt="" loading="lazy" decoding="async">`:`<span class="gc-noic q">?</span>`}<span><b>${esc(n)}</b>${b?`<small>${esc(b[1])}</small>`:""}</span></div>`:"";
-  return `<button type="button" class="gc-bl${n?"":" empty"}" data-bless="${j}">${ic?`<img src="${ic}" alt="" loading="lazy" decoding="async">`:`<span class="gc-noic q">?</span>`}<span><b>${n?esc(n):"Select a blessing"}</b>${b?`<small>${esc(b[1])}</small>`:""}</span></button>`}).join("")+(V&&!sel.filter(Boolean).length?`<p class="gc-none">No blessings</p>`:"")+
-  (sel.length>2?`<p class="gc-warn">${sel.length} blessings switched on; a weapon only holds 2.</p>`:"");
- return `<article class="gcard${sl===state.slot?" on":""}" data-sl="${sl}">
-  ${V?`<div class="gc-top"><span class="gc-tag">${sl==="melee"?"Melee":"Ranged"}</span><h3 class="gc-name">${esc(o.mark)}</h3><span class="gc-rar">Transcendant</span>${img?`<img class="gc-img" loading="lazy" decoding="async" src="${img}" alt="">`:""}</div>`:
-  `<button type="button" class="gc-top" data-pickw><span class="gc-tag">${sl==="melee"?"Melee":"Ranged"}${sl===state.slot?" · editing":""}</span><span class="gc-name">${esc(o.mark)}</span><span class="gc-rar">Transcendant</span>${img?`<img class="gc-img" loading="lazy" decoding="async" src="${img}" alt="">`:""}<span class="gc-swap">Change weapon</span></button>`}
-  <div class="gc-mid"><div class="gc-bars">${bars}</div></div>
-  <ul class="gc-perks">${perks}</ul>
-  <div class="gc-bls">${bl}</div></article>`}
+  <div class="wr-id"><p class="wr-slot">${lab}${edit&&sl===state.slot?" · editing":""}</p><h3 class="wr-name">${edit?`<button type="button" class="wr-pick" data-pickw>${esc(o.mark)}</button>`:esc(o.mark)}</h3><p class="wr-stats">${stats}</p>
+   ${edit?`<div class="wr-act"><button type="button" class="btn sm" data-pickw>Change weapon<span class="sr-only">: ${lab.toLowerCase()}</span></button><button type="button" class="btn sm" data-edstats aria-expanded="${open}" aria-controls="wsl-${sl}">Edit stats</button></div>`:""}</div>
+  <div class="wr-bl"><p class="wr-h">Blessings</p>${bl?`<ul>${bl}</ul>`:`<p class="wr-none">None</p>`}${edit&&all.length>2?`<p class="wr-warn">${all.length} blessings switched on; a weapon only holds 2.</p>`:""}</div>
+  <div class="wr-perks"><p class="wr-h">Perks</p>${perks?`<ul>${perks}</ul>`:`<p class="wr-none">None</p>`}</div>${sliders}</article>`}
+/* the old game-style weapon card is gone: the editor and the build page both draw rows */
+function gCard(sl){return wRow(sl,!document.body.classList.contains("viewing"))}
 function migratePerks(o){if(!o||!o.mods||o.mods.some(m=>m.perk))return; const w=DB.find(x=>x.n===o.mark); if(!w||!w.p)return; let n=0;
  for(const m of o.mods)if(n<2&&w.p.some(p=>p[0]===m.name)){m.perk=true;n++}}
 function capRoll(o){if(!o)return; if(o.roll==null||o.roll>80)o.roll=80; if(o.stats)for(const k in o.stats)if(o.stats[k]>80)o.stats[k]=80}
 function drawGCards(){const el=$("gCards"); if(!el)return; syncLo(); capRoll(state); capRoll((state.lo||{}).melee); capRoll((state.lo||{}).ranged); migratePerks(state); migratePerks((state.lo||{}).melee); migratePerks((state.lo||{}).ranged);
  const fk=focusKey(document.activeElement,el);
- el.classList.toggle("rows",document.body.classList.contains("viewing"));
+ el.classList.add("rows");
  el.innerHTML=gCard("melee")+gCard("ranged");
- el.querySelectorAll(".gcard").forEach(c=>{const sl=c.dataset.sl;
-  {const pw=c.querySelector("[data-pickw]"); if(pw)pw.onclick=()=>pickWeapon(sl)}
+ el.querySelectorAll(".wrow").forEach(c=>{const sl=c.dataset.sl;
+  c.querySelectorAll("[data-pickw]").forEach(pw=>pw.onclick=()=>pickWeapon(sl));
+  {const es=c.querySelector("[data-edstats]"), box=c.querySelector(".wr-sl"); if(es&&box)es.onclick=()=>{WR_OPEN[sl]=box.hidden; box.hidden=!WR_OPEN[sl]; es.setAttribute("aria-expanded",String(WR_OPEN[sl]))}}
   c.querySelectorAll("[data-perk]").forEach(b=>b.onclick=()=>pickPerk(sl,+b.dataset.perk));
   c.querySelectorAll("[data-bless]").forEach(b=>b.onclick=()=>pickBlessing(sl,+b.dataset.bless));
   c.querySelectorAll("[data-stat]").forEach(r=>{

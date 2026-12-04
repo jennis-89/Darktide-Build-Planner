@@ -2661,3 +2661,143 @@ body:not(.viewing) #sumbar,body.testing #sumbar{background:var(--c-bg)!important
   #sumbar .tabs button{flex:1 1 0}
   #sumbar .sum-stats .st{padding:6px 10px}
 }
+/* the editor's panels sit on the shared column; sections are a heading and space, not boxes */
+body:not(.viewing) #app>.wrap{max-width:calc(var(--col) + 2*var(--gut))!important;padding:0 var(--gut) 72px!important;font-family:var(--f);color:var(--c-text)}
+body:not(.viewing) #panel-gear,body:not(.viewing) #panel-curios{margin:24px 0 0;padding:0;border:0;background:none}
+body:not(.viewing) #panel-curios{margin-top:40px}
+:is(#panel-gear,#panel-curios) section{margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none}
+:is(#panel-gear,#panel-curios) section::before,:is(#panel-gear,#panel-curios) section::after{content:none}
+:is(#panel-gear,#panel-curios) section>h2,#panel-curios .syn-intro h2{display:block;margin:0 0 12px;padding:0;border:0;font:600 var(--t3)/1.2 var(--f)!important;letter-spacing:0!important;text-transform:none!important;color:var(--c-text)}
+:is(#panel-gear,#panel-curios) section>h2 small{margin-left:8px;font:400 var(--t1) var(--f);letter-spacing:0;text-transform:none;color:var(--c-muted)}
+:is(#panel-gear,#panel-curios) section>h2 small.warn{color:var(--c-red)}
+#app :is(#panel-gear,#panel-curios,#panel-talents,#panel-results,#condSec) .hint,#app :is(#panel-gear,#panel-curios,#panel-results) .lead{font:400 var(--t1)/1.5 var(--f);color:var(--c-muted)}
+#panel-curios .syn-intro{margin:0 0 4px}
+#panel-curios .syn-intro .lead{margin:0}
+body:not(.viewing) #panel-gear>.grid{gap:32px 48px;margin-top:40px}
+body:not(.viewing) #panel-gear>.grid>.stack{gap:40px}
+/* weapons: the build page's rows, with their controls */
+.wr-pick{display:inline;min-height:0!important;padding:0;border:0;background:none;color:var(--c-text);font:inherit;text-align:left;cursor:pointer;text-decoration:underline;text-decoration-color:var(--c-faint);text-underline-offset:4px}
+.wr-pick:hover{text-decoration-color:var(--c-gold)}
+.wr-pick:focus-visible,.wr-ed:focus-visible{outline:2px solid var(--c-gold);outline-offset:2px}
+.wrow.wr-edit .wr-slot{color:var(--c-faint)}
+.wrow.wr-edit.on .wr-slot{color:var(--c-text)}
+.wr-act{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.wr-act [data-edstats][aria-expanded=true]{border-color:var(--c-gold)}
+.wrow.wr-edit ul{gap:6px}
+.wr-ed{display:flex;align-items:flex-start;gap:10px;width:100%;min-height:var(--k2);padding:6px 10px;border:1px solid var(--c-line);border-radius:var(--r2);background:none;color:var(--c-text);font:400 var(--t2)/1.4 var(--f);text-align:left;cursor:pointer}
+.wr-ed:hover{border-color:var(--c-muted)}
+.wr-ed>span{min-width:0}
+.wr-ed b{display:block;font:600 var(--t2)/1.3 var(--f);color:var(--c-text)}
+.wr-ed small{display:block;font:400 var(--t1)/1.4 var(--f);color:var(--c-muted)}
+.wr-ed img,.wr-ed .wr-noic{flex:none;width:28px;height:28px;margin-top:1px}
+.wr-ed.empty,.wr-ed.empty b{color:var(--c-muted);font-weight:400}
+.wr-ed.empty{border-style:dashed}
+.wr-perks .wr-ed{align-items:center}
+.wr-warn{margin:6px 0 0;font:400 var(--t1)/1.4 var(--f);color:var(--c-red)}
+.wr-sl{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:4px 28px;padding:4px 0 4px}
+.wr-sl[hidden]{display:none}
+.wr-slr{display:grid;grid-template-columns:minmax(0,1fr) 48px;grid-template-areas:"n v" "r r";align-items:center;gap:0 8px;margin:0;font:400 var(--t1)/1.3 var(--f);color:var(--c-muted)}
+.wr-slr span{grid-area:n}
+.wr-slr em{grid-area:v;font-style:normal;font-weight:600;color:var(--c-text);text-align:right;font-variant-numeric:tabular-nums}
+.wr-slr input[type=range]{grid-area:r;width:100%;height:var(--k1);min-height:0;margin:0;padding:0;background:none;border:0;accent-color:var(--c-gold)}
+/* attack choice: the shared segmented look for the attack type, a field for the step in the combo */
+#atkBoth .atk-slot h3{margin:0 0 8px;font:600 var(--t2)/1.3 var(--f);letter-spacing:0;text-transform:none;color:var(--c-text);border:0;padding:0}
+#atkBoth .atk-slot+.atk-slot{margin-top:12px}
+#app .radio-row{display:inline-flex;flex-wrap:wrap;gap:0;padding:0;border:1px solid var(--c-line);border-radius:var(--r2);background:none;overflow:hidden}
+#app .radio-row .chip{position:relative;display:inline-flex;align-items:center;min-height:var(--k1);margin:0;padding:0 14px;border:0;border-radius:0;background:none;color:var(--c-muted);font:500 var(--t1)/1 var(--f)}
+#app .radio-row .chip+.chip{border-left:1px solid var(--c-line)}
+#app .radio-row .chip:hover{color:var(--c-text)}
+#app .radio-row .chip:has(input:checked){background:var(--c-raise);color:var(--c-text);box-shadow:inset 0 -2px 0 var(--c-gold)}
+#app .radio-row .chip input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+#app .radio-row .chip:has(input:focus-visible){outline:2px solid var(--c-gold);outline-offset:-2px}
+#atkBoth select.fld{display:block;width:min(100%,360px);margin-top:8px;padding-right:28px}
+#atkBoth .hint{margin-top:6px}
+/* buff cards (blessing stacks here, talents on the Talents tab, both in the Test view): rows with a line between them */
+#app .bl{display:grid;grid-template-columns:20px minmax(0,1fr);gap:4px 12px;align-items:start;margin:0;padding:12px 0;border:0;border-radius:0;background:none;box-shadow:none;opacity:1;font:400 var(--t2)/1.4 var(--f);color:var(--c-text)}
+#app .bl+.bl{border-top:1px solid var(--c-line)}
+#app .bl>input[type=checkbox]{position:static;opacity:1;width:18px;height:18px;min-height:0;margin:1px 0 0;accent-color:var(--c-gold)}
+#app .bl:has(>input.vh-cb:focus-visible){outline:0}
+#app .bl>input:focus-visible{outline:2px solid var(--c-gold);outline-offset:2px}
+#app .bl .bl-lab{display:inline;margin:0;font:inherit;letter-spacing:0;text-transform:none;color:inherit;cursor:pointer}
+#app .bl .bl-name{font:600 var(--t2)/1.4 var(--f);color:var(--c-text)}
+#app .bl .bl-ic{width:28px;height:28px;margin:0 10px 0 0;float:left}
+#app .bl .bl-kind,#app .bl .cs-tag{display:inline-block;margin:0 0 0 6px;padding:1px 8px;border:1px solid var(--c-line);border-radius:var(--r3);background:none;font:400 12px/1.5 var(--f);color:var(--c-muted);white-space:nowrap}
+#app .bl .cs-tag.off{border-color:var(--c-red);color:var(--c-red)}
+#app .bl .cs-tag.syn{color:var(--c-text);border-color:var(--c-muted)}
+#app .bl .bl-txt{margin-top:2px;font:400 var(--t1)/1.45 var(--f);color:var(--c-muted)}
+#app .bl .bl-more>summary{display:inline-flex;align-items:center;min-height:0;margin-top:2px;font:400 var(--t1) var(--f);color:var(--c-muted)}
+#app .bl .bl-more>summary:focus-visible{outline:2px solid var(--c-gold);outline-offset:2px}
+#app .bl .bl-ctl{grid-column:2;margin-top:6px;font:400 var(--t1) var(--f);color:var(--c-muted)}
+#app .bl .bl-ctl input[type=range]{accent-color:var(--c-gold);min-height:0}
+/* "does not apply": the card says so in words and its text is quieter, but still 4.5:1 (it was opacity .5, about 2.25:1) */
+#app .bl.na .bl-name{color:var(--c-muted);font-weight:400}
+#app .bl.na .bl-kind,#app .bl.na .cs-tag{color:var(--c-muted);border-style:dashed}
+#app .bl.na>input{opacity:.6}
+#app #utility,#app .util{font:400 var(--t1)/1.5 var(--f);color:var(--c-muted)}
+/* custom rows */
+#mods{display:grid;gap:8px}
+#mods .mod .fld{width:100%;min-width:0;height:var(--k1);min-height:var(--k1);padding:0 8px;font:400 var(--t1) var(--f)}
+#mods .mod select.fld{padding-right:24px}
+#mods .btn-x{width:var(--k1);padding:0}
+#panel-gear .btn-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+#addMod.btn{border-style:dashed;color:var(--c-text);background:none}
+/* curios: one line each like the build page's, side by side on wide screens */
+body:not(.viewing) #curSlots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 28px;align-items:start;margin-top:16px}
+.cur-line{display:grid;gap:10px;min-width:0;font-family:var(--f)}
+.cur-lab{margin:0;font:400 var(--t1)/1.4 var(--f);color:var(--c-muted)}
+.cur-lab b{display:block;font:600 var(--t2)/1.4 var(--f);color:var(--c-text)}
+.cur-f{display:grid;gap:6px;min-width:0}
+.cur-f label,.cur-pl{margin:0;font:400 var(--t1)/1.3 var(--f);letter-spacing:0;text-transform:none;color:var(--c-muted)}
+.cur-f .fld{width:100%;min-width:0;padding-right:28px}
+#curSlots .roll{display:flex;align-items:center;gap:10px;font:400 var(--t1) var(--f);color:var(--c-muted)}
+#curSlots .roll input{flex:1;min-width:0;min-height:0;accent-color:var(--c-gold)}
+#curSlots .roll b{color:var(--c-text)}
+#panel-curios .stack>.hint{margin-top:16px}
+/* the weapon, blessing and perk picker: the shared dialog look */
+.gpick-back{background:rgba(5,7,10,.7)}
+.gpick{position:relative;border:1px solid var(--c-line)!important;outline:0!important;border-radius:var(--r2);background:var(--c-surface)!important;box-shadow:0 20px 50px rgba(0,0,0,.6)!important;overflow:hidden;font-family:var(--f);color:var(--c-text)}
+.gpick::before,.gpick::after{content:none!important}
+.gpick-h{justify-content:space-between;padding:12px 12px 12px 20px;background:none!important;border-bottom:1px solid var(--c-line)!important;font:600 var(--t3)/1.25 var(--f)!important;letter-spacing:0!important;text-transform:none!important;color:var(--c-text)!important;text-shadow:none!important}
+.gpick-x{position:static;transform:none;display:inline-flex;align-items:center;justify-content:center;width:var(--k1);height:var(--k1);min-height:0;padding:0;border:1px solid var(--c-line);border-radius:var(--r1);background:var(--c-bg);color:var(--c-text);font:400 var(--t2) var(--f);cursor:pointer}
+.gpick-x:hover{border-color:var(--c-muted)}
+.gpick-x:focus-visible{outline:2px solid var(--c-gold);outline-offset:2px}
+.gpick-l{background:none!important;padding:6px}
+.gpick-i{grid-template-columns:120px minmax(0,1fr);gap:14px;padding:10px 12px;border-radius:var(--r1);color:var(--c-text);font-family:var(--f)}
+.gpick-i+.gpick-i{box-shadow:0 -1px 0 var(--c-line)}
+.gpick-i img{max-width:120px;max-height:72px;filter:none}
+.gpick-i b{font:600 var(--t2)/1.3 var(--f)!important;color:var(--c-text)!important}
+.gpick-i small{font:400 var(--t1)/1.4 var(--f)!important;color:var(--c-muted)!important}
+.gpick-i:hover{background:var(--c-raise)}
+.gpick-i:focus-visible{background:var(--c-raise);outline:2px solid var(--c-gold)!important;outline-offset:-2px}
+.gpick-i.cur{background:var(--c-raise);box-shadow:inset 3px 0 0 var(--c-gold)}
+.gpick-i .gc-noic{display:none}
+.gpick-i:has(.gc-noic){grid-template-columns:minmax(0,1fr)}
+@media (max-width:900px){
+  body:not(.viewing) #curSlots{grid-template-columns:minmax(0,1fr);gap:0}
+  .cur-line{padding:16px 0}
+  .cur-line+.cur-line{border-top:1px solid var(--c-line)}
+  .wrow.wr-edit .wr-act{grid-column:auto}
+  body:not(.viewing) #panel-gear>.grid{grid-template-columns:minmax(0,1fr)}
+  #mods .mod{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 64px var(--k1)}
+}
+@media (max-width:520px){.gpick-i{grid-template-columns:88px minmax(0,1fr)}.gpick-i img{max-width:88px}}
+@media (pointer:coarse),(max-width:700px){
+  .wr-ed{min-height:var(--k3)}
+  .wr-slr input[type=range]{height:var(--k3)}
+  #app .radio-row .chip{min-height:var(--k3)}
+  #atkBoth select.fld,.cur-f .fld,#mods .mod .fld{height:var(--k3);min-height:var(--k3);font-size:16px}
+  #mods .btn-x{width:var(--k3)}
+  .gpick-x{width:var(--k3);height:var(--k3)}
+  #app .bl>input[type=checkbox]{width:22px;height:22px}
+  #app .bl{grid-template-columns:24px minmax(0,1fr)}
+}
+#app .radio-row{gap:1px;background:var(--c-line)}
+#app .radio-row .chip{flex:1 1 auto;justify-content:center;background:var(--c-bg)}
+#app .radio-row .chip+.chip{border-left:0}
+#app .bl .bl-ic{float:none;display:inline-block;width:24px;height:24px;margin:0 8px 0 0;vertical-align:-6px}
+#app .bl .cs-tag{white-space:normal}
+@media (max-width:900px){body:not(.viewing) #curSlots{margin-top:4px}}
+.wr-ed{min-height:var(--k3)}
+.wr-pick{position:relative}
+@media (pointer:coarse){.wr-pick::after{content:"";position:absolute;inset:-12px -4px}}
+@media (max-width:900px){.cur-f .fld{max-width:520px}}
