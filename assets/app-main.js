@@ -2650,7 +2650,7 @@ function readMetaForm(){return {t:$("shTitle").value.trim().slice(0,60),g:[...$(
 function openShare(){
  let m={}; try{m=JSON.parse(localStorage.getItem(META_KEY)||"{}")[cls.key]||{}}catch(e){}
  $("shTitle").value=m.t||""; $("shDesc").value=m.d||"";
- $("shTags").innerHTML=SHARE_TAGS.map(([k,n])=>`<label class="chip"><input type="checkbox" value="${k}"${(m.g||[]).includes(k)?" checked":""}> ${n}</label>`).join("");
+ $("shTags").innerHTML=SHARE_TAGS.map(([k,n])=>`<label class="dlg-tag"><input type="checkbox" value="${k}"${(m.g||[]).includes(k)?" checked":""}> ${n}</label>`).join("");
  const lim=()=>{const on=$("shTags").querySelectorAll("input:checked").length; $("shTags").querySelectorAll("input").forEach(x=>x.disabled=!x.checked&&on>=3)};
  $("shTags").onchange=lim; lim(); $("shOut").hidden=true; $("shareDlg").hidden=false; $("shTitle").focus()}
 function keepMeta(m){try{const all=JSON.parse(localStorage.getItem(META_KEY)||"{}"); all[cls.key]=m; localStorage.setItem(META_KEY,JSON.stringify(all))}catch(e){}}
@@ -2886,7 +2886,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-term]"), p
  e.preventDefault(); e.stopPropagation();
  if(b.getAttribute("aria-expanded")==="true"){closeTerm(); return}
  closeTerm(); const T=TERMS[b.dataset.term]; if(!T)return; const [h,t]=T();
- p.innerHTML=`<b id="termH" tabindex="-1">${esc(h)}</b><p>${esc(t)}</p><button type="button" class="term-x">Close</button>`; p.setAttribute("aria-labelledby","termH"); p.removeAttribute("aria-label"); p.hidden=false; b.setAttribute("aria-expanded","true");
+ p.innerHTML=`<b id="termH" tabindex="-1">${esc(h)}</b><p>${esc(t)}</p><button type="button" class="btn sm term-x">Close</button>`; p.setAttribute("aria-labelledby","termH"); p.removeAttribute("aria-label"); p.hidden=false; b.setAttribute("aria-expanded","true");
  const r=b.getBoundingClientRect(), w=Math.min(340,innerWidth-16); p.style.width=w+"px";
  p.style.left=Math.round(Math.max(8,Math.min(r.left,innerWidth-w-8)))+"px";
  const below=r.bottom+8, h2=p.offsetHeight; p.style.top=Math.round(below+h2>innerHeight-8?Math.max(8,r.top-h2-8):below)+"px";

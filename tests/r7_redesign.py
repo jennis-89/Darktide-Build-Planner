@@ -373,12 +373,14 @@ def rest_dlg(br):
     for dev in ["phone", "tablet", "laptop"]:
         pg = page(br, dev); pg.goto(B + "?l=sarb0xyz"); ready(pg)
         dialog(pg, dev, "Pretend login", "fakeDlg", "document.getElementById('loginBtn').focus(); document.getElementById('loginBtn').click()", "loginBtn")
-        dialog(pg, dev, "Report", "repDlg", "document.getElementById('vbMore').click(); document.getElementById('vbReport').focus(); document.getElementById('vbReport').click()", "vbReport")
-        # toast
-        pg.evaluate("toast('Thanks. A moderator will look at it.',0)"); pg.wait_for_timeout(200)
+        # log in for real through the dialog: its toast is the one to check
+        pg.evaluate("document.getElementById('loginBtn').click()"); pg.wait_for_timeout(300); pg.fill("#fkName", "Tester"); pg.evaluate("document.getElementById('fkGo').click()"); pg.wait_for_timeout(700)
+        check(pg.evaluate("!document.getElementById('blToast').hidden") and "Logged in" in pg.inner_text("#blToast"), f"rest: {dev} logging in shows the toast")
         look(pg, dev, "toast", "#blToast", frame=False)
         t = pg.evaluate("(()=>{const r=document.getElementById('blToast').getBoundingClientRect(); return r.left>=0&&r.right<=innerWidth&&r.bottom<=innerHeight})()")
-        check(t, f"rest: {dev} the toast sits inside the screen"); pg.evaluate("toast('')")
+        check(t, f"rest: {dev} the toast sits inside the screen"); pg.wait_for_timeout(4500)
+        # Report sits in the build's "more" menu, which closes as the dialog opens: focus goes back to the menu's button
+        dialog(pg, dev, "Report", "repDlg", "document.getElementById('vbMore').focus(); document.getElementById('vbMore').click(); document.getElementById('vbReport').focus(); document.getElementById('vbReport').click()", "vbMore")
         pg.goto(B + "?resume=arbites"); ready(pg)
         dialog(pg, dev, "Share", "shareDlg", "document.getElementById('shareBuild').focus(); document.getElementById('shareBuild').click()", "shareBuild")
         # term pop-up

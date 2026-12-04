@@ -187,16 +187,76 @@ Commit: `60f8da3`.
 
 ---
 
+## Group 4: Dialogs and small parts
+
+### What changed
+
+**Share** (`#shareDlg`), **Report** (`#repDlg`), **Preview login** (`#fakeDlg`) in `index.html`
+- `div.sheet` → `div.sheet.dlg` (the Copy & edit dialog's look); `div.btn-row` → `div.dlg-act`; `button.primary` → `button.btn.pri` (the one gold button in each); the other buttons → `button.btn`.
+- Each label + field pair is wrapped in `div.dlg-f`; inputs, the textarea and the select get `.fld`.
+- Share: `fieldset.sh-tags` → `fieldset.dlg-tags`; `div.sh-list` → `div.dlg-list`; `div.sh-out-login` → `div.dlg-login` (its button `chg login-btn` → `btn login-btn`); `fieldset.sh-save` → `fieldset.dlg-set`; `label.sh-chk` → `label.ac-chk` (the profile's checkbox row); `span.sh-sub` → `span.dlg-sub`; `label.sh-new` → `label.dlg-new`; `p.sh-hint` → `p.dlg-hint`; `p.sh-err` → `p.dlg-err`; `p.sh-out` → `p.dlg-out`.
+- Report: `p.rep-what` → `p.dlg-what`; `fieldset.rep-why` → `fieldset.dlg-set`; radios `label.sh-chk` → `label.ac-chk`; `p.sh-err` → `p.dlg-err`.
+- `openShare()` in `assets/app-main.js`: each tag is now `label.dlg-tag` (was `label.chip`; `.chip` is still used by other filters in the editor, so the share tags no longer share their look). A chosen tag gets a gold border (`:has(input:checked)`), the rest fade when three are chosen.
+
+**Toast** `#blToast`: class `bl-toast` → `snack`. Same place (bottom centre; top while a dialog is open), now raised surface, token type. Its Undo button (`undoToast()`) `chg` → `btn sm`.
+
+**Account menu** `#acctMenu`: class `acct-menu` → `amenu`. Same JS placement; items 40 px with a mouse, 44 on touch, raised surface, gold focus ring.
+
+**"That build isn't available" note** `#missNote`: class `miss-note` → `mnote`; Dismiss `chg` → `btn sm`. Neutral surface box (was a brown-gold one), heading 18 px Barlow, lines up with the column.
+
+**Term pop-up** `#termPop`: class `term-pop` → `tpop`; its Close button (built in `app-main.js`) `term-x` → `btn sm term-x` (`.term-x` kept: the keyboard trap and `tests/r6_fixes.py` use it). The heading is plain text colour, not gold (gold means selected).
+
+**Focus return from dialogs** (`trapDialog()` in `assets/app-community.js`): see Behaviour changes.
+
+New class names (grepped first): `.dlg-f`, `.dlg-tags`, `.dlg-tag`, `.dlg-set`, `.dlg-sub`, `.dlg-list`, `.dlg-login`, `.dlg-new`, `.dlg-hint`, `.dlg-err`, `.dlg-out`, `.dlg-what`, `.snack`, `.amenu`, `.mnote`, `.tpop`.
+
+Ids: all kept.
+
+Old rules overridden in the new section: `.sheet label,.sheet legend{font…}`, `.sheet input,.sheet textarea{width:100%}` (radios and checkboxes inside `.sheet.dlg` reset), `.sheet fieldset{margin}`.
+
+### Behaviour changes
+- **Focus now comes back after the Preview login and Report dialogs close.** Both put focus into their first field as they open, before the dialog trap recorded the opener, so the trap recorded the dialog's own field and gave focus back to nothing. The trap now remembers the last thing focused outside any dialog (`LAST_OUT`, a `focusin` listener). Report is chosen from the build's "more" menu, which has closed by then, so focus goes to the "more" button (`#vbMore`). Share and Copy & edit already did this and are unchanged.
+- Everything else as before: the 3-tag limit, save choices and their labels, errors, the link output, Escape and backdrop close.
+
+### Calls I made
+1. **Share tags keep a visible checkbox inside the pill**, so it is clear they toggle; gold border when on.
+2. **The missing-build note is neutral, not amber or red.** It is information about a link, not a problem with the visitor's build or an out-of-date build.
+3. **The term pop-up's heading is text-coloured**, not gold.
+4. **Toast, menu and pop-up keep their old positions and timings**; only their look changed.
+
+### Tests
+- Added `rest_dlg` (133 checks): at three sizes, Preview login, Report and Share each open with focus inside, use `.sheet.dlg`, fit the screen, pass `look()`, keep focus inside after 18 Tabs, close on Escape and give focus back (login → `#loginBtn`, Report → `#vbMore`, Share → `#shareBuild`); the toast after a real login; the term pop-up opens, passes `look()`, closes; the missing-build note shows, lines up with the brand at 1440 and dismisses; the account menu opens on screen, passes `look()`, and opens My builds.
+- Seen failing first: Preview login and Report not `.sheet.dlg`, a 35 px name field, and focus not returned after either dialog; the toast check could not start (the old test called `toast()`, which is private to the script, so the test now logs in through the dialog instead).
+- Suites at the group 4 commit:
+  - `r7_redesign.py frame build copy lists home rest_acct rest_cmp rest_mod rest_dlg`: 522 PASS, 0 failed
+  - `r6_fixes.py`: 55 PASS, 0 failed
+  - `r3test.py`: 70 PASS, ALL PASSED []
+  - `r5_picker.py`: 14 PASS, ALL PASSED []
+  - `r5_name.py`: 24 PASS, ALL PASSED []
+  - `r1view_r2.py`: `errors: []`
+  - `node tests/test_phaseb.mjs`: all phase B server tests passed
+- axe (phone and laptop): Share (before and after saving), Preview login, Report, the toast, the missing-build note, the term pop-up, the account menu: all clean.
+
+### Known issues
+- On a phone the Share dialog is taller than the screen when logged in (eleven tags at 44 px plus the save choices) and scrolls inside itself, as it did before.
+- The term pop-up is opened from the editor and the build page, which are out of scope; only the pop-up itself was restyled.
+
+Commit: GROUP4_HASH.
+
+---
+
 ## Current status
 - Group 1 (My builds, profile, public profile): done, `161c950`.
 - Group 2 (Build compare): done, `2be4c8b`.
 - Group 3 (Moderation): done, `60f8da3`.
-- Groups 4 and 5: not started.
+- Group 4 (Dialogs and small parts): done, GROUP4_HASH.
+- Group 5: not started.
 
 ## What steps 6 and 8 need from this work
 - Step 6 (editor) can reuse `.btn.dgr` for destructive buttons, `.btn.arm` for a confirm-twice state, `.ac-chk` for a labelled checkbox or radio, `.sp-note` / `.sp-warn` for an inline notice.
 - Step 8 purge, now unused by these pages: `.front-h` outside `#front`, `.my-intro`, `.my-old`, `.my-note`, `.my-rows`, `.my-acts`, `.cp-main`, `.cp-t`, `.cp-d`, `.cp-empty`, `.cp-skel`, `.cp-rows`, `.pf-sec`, `.pf-opts`, `.pf-opt`, `.pf-name`, `.pf-small`, `.pf-preview`, `.pf-ok`, `.pf-link`, `.pf-av`, `.pf-id`, `.up-head`, `.up-av`, `.up-text`, `.up-meta`, `.badge`, `#upReport` rules. The `#cpBackRow` / `.cp-back` markup and rules once step 8 confirms nothing shows them.
 - Step 8 purge, now unused by compare: `.cmp`, `.cmp-head`, `.cmp-pick`, `.cmp-ab`, `.cmp-cond`, `.cmp-sec`, `.cmp-tbl`, `.cmp-vd`, `.cmp-verdict`, `.cmp-trees`, `.cmp-key`, `.cmp-links`, `.cmp-patch`, `.cmp-warn`, `#cmpCombat button` / `.cmp .chg` sizes, and `body.comparing .vb-verdict,.vb-patch`. Keep `.cmp-svg` (tree drawing) and `body.comparing` panel hides.
 - Step 8 purge, now unused by moderation: `.md-tabs`, `.md-n`, `.md-rows`, `.md-log`, `.md-main`, `.md-sub`, `.md-why`, `.cp-tools`, `.cp-more`, `.md-form` inner rules (keep the `.md-form` class itself: JS and r3test use it), `.danger`, `.primary` and `.btn-row` once group 4 has moved the dialogs off them.
+- Step 8 purge, now unused by dialogs and small parts: `.sh-tags`, `.sh-list`, `.sh-out-login`, `.sh-save`, `.sh-chk`, `.sh-sub`, `.sh-new`, `.sh-hint`, `.sh-err`, `.sh-out`, `.rep-what`, `.rep-why`, `.sheet .btn-row`, `button.primary` inside `.sheet`, `.bl-toast`, `.acct-menu`, `.miss-note`, `.term-pop`, and the `.sheet label/legend/input/textarea/fieldset` rules once the editor (step 6) has no `.sheet` without `.dlg`. Check `.chip` against the editor before touching it.
 - Add a gain colour token or drop green from both Breakpoints tables (build page and compare) together, with the sentence that names the colours.
-- Pages the purge must be checked against: `?mine` (logged in and out), `?profile`, `?u=<uid>`, `?cmp=sarb0xyz,sarb2xyz`, `?mod` as Moderator and as Site owner (every tab, with a reason form open).
+- Pages the purge must be checked against: `?mine` (logged in and out), `?profile`, `?u=<uid>`, `?cmp=sarb0xyz,sarb2xyz`, `?mod` as Moderator and as Site owner (every tab, with a reason form open), and every dialog open: Share logged out and in, Report, Preview login, Copy & edit; the toast, the account menu, `?l=<missing id>`, and a term pop-up in the editor.

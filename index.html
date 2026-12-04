@@ -5,7 +5,7 @@
 /* an address that points at a page (a build, a class, a comparison) holds the home picker back and shows a loading line until that page is drawn */
 if(location.search||location.hash.length>1)document.documentElement.classList.add("deep");
 (function(){var q=location.search, h=document.head, L=function(a){var l=document.createElement("link"); for(var k in a)l.setAttribute(k,a[k]); h.appendChild(l)};
- if(q||location.hash.length>1)["assets/db.76ef73b23b.js","assets/app-main.js?v=78dacc86f9","assets/app-community.js?v=94fdf0cb59"].forEach(function(u){L({rel:"preload",as:"script",href:u})});
+ if(q||location.hash.length>1)["assets/db.76ef73b23b.js","assets/app-main.js?v=d7d7544263","assets/app-community.js?v=f047470b61"].forEach(function(u){L({rel:"preload",as:"script",href:u})});
  var m=/[?&]class=([a-z]+)/.exec(q), B={arbites:"arbitrator",skitarii:"skitarii",veteran:"veteran",zealot:"zealot",ogryn:"ogryn",psyker:"psyker",hivescum:"hivescum"};
  if(m&&B[m[1]])L({rel:"preload",as:"image",href:"assets/"+B[m[1]]+"_banner.webp",imagesrcset:"assets/"+B[m[1]]+"_banner-560.webp 560w, assets/"+B[m[1]]+"_banner-800.webp 800w, assets/"+B[m[1]]+"_banner.webp 1108w",imagesizes:"(max-width:640px) calc(100vw - 32px), min(1124px, 100vw - 48px)"})})();</script>
 <link rel="preload" as="font" type="font/woff2" crossorigin href="assets/fonts/barlow-latin-400-normal.woff2">
@@ -19,32 +19,30 @@ if(location.search||location.hash.length>1)document.documentElement.classList.ad
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#11151b">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2311151b'/%3E%3Crect x='10' y='10' width='12' height='12' fill='none' stroke='%23c9a24f' stroke-width='2.5' transform='rotate(45 16 16)'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="assets/app.css?v=2fb0d6c2d2">
+<link rel="stylesheet" href="assets/app.css?v=dbb2e45138">
 </head>
 <body>
 
-<div class="bl-toast" id="blToast" role="status" aria-live="polite" hidden></div>
+<div class="snack" id="blToast" role="status" aria-live="polite" hidden></div>
 <div class="sheet-bg" id="shareDlg" hidden>
-  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="shareH">
+  <div class="sheet dlg" role="dialog" aria-modal="true" aria-labelledby="shareH">
     <h2 id="shareH">Share this build</h2>
-    <label for="shTitle">Title</label>
-    <input id="shTitle" maxlength="60" placeholder="e.g. Shock Maul crowd control">
-    <fieldset class="sh-tags"><legend>Tags <small>up to 3</small></legend><div id="shTags"></div></fieldset>
-    <label for="shDesc">Short description <small>optional</small></label>
-    <textarea id="shDesc" maxlength="140" rows="2" placeholder="One line on how to play it"></textarea>
-    <div class="sh-list" id="shListRow" hidden>
-      <div class="sh-out-login" id="shLoggedOut" hidden><p>Log in with Discord to save builds to your account, privately or on the class page.</p><button type="button" class="chg login-btn" id="shLogin">Log in with Discord</button></div>
-      <fieldset class="sh-save" id="shSaveSet" hidden><legend>Save to your account</legend>
-        <label class="sh-chk"><input type="radio" name="shSave" value="none" checked> Don't save, just copy a link</label>
-        <label class="sh-chk"><input type="radio" name="shSave" value="private"> <span>Save privately <span class="sh-sub">only you can see it</span></span></label>
-        <label class="sh-chk"><input type="radio" name="shSave" value="public"> <span>Save and list it on the <span id="shClsName"></span> page <span class="sh-sub">anyone can find it and vote</span></span></label>
-        <label class="sh-chk sh-new" id="shNewRow" hidden><input type="checkbox" id="shAsNew"> <span>Save as a new build instead of updating “<span id="shEditName"></span>”</span></label>
+    <div class="dlg-f"><label for="shTitle">Title</label><input class="fld" id="shTitle" maxlength="60" placeholder="e.g. Shock Maul crowd control"></div>
+    <fieldset class="dlg-tags"><legend>Tags <small>up to 3</small></legend><div id="shTags"></div></fieldset>
+    <div class="dlg-f"><label for="shDesc">Short description <small>optional</small></label><textarea class="fld" id="shDesc" maxlength="140" rows="2" placeholder="One line on how to play it"></textarea></div>
+    <div class="dlg-list" id="shListRow" hidden>
+      <div class="dlg-login" id="shLoggedOut" hidden><p>Log in with Discord to save builds to your account, privately or on the class page.</p><button type="button" class="btn login-btn" id="shLogin">Log in with Discord</button></div>
+      <fieldset class="dlg-set" id="shSaveSet" hidden><legend>Save to your account</legend>
+        <label class="ac-chk"><input type="radio" name="shSave" value="none" checked> Don't save, just copy a link</label>
+        <label class="ac-chk"><input type="radio" name="shSave" value="private"> <span>Save privately <span class="dlg-sub">only you can see it</span></span></label>
+        <label class="ac-chk"><input type="radio" name="shSave" value="public"> <span>Save and list it on the <span id="shClsName"></span> page <span class="dlg-sub">anyone can find it and vote</span></span></label>
+        <label class="ac-chk dlg-new" id="shNewRow" hidden><input type="checkbox" id="shAsNew"> <span>Save as a new build instead of updating “<span id="shEditName"></span>”</span></label>
       </fieldset>
-      <p class="sh-hint" id="shBanned" hidden></p>
+      <p class="dlg-hint" id="shBanned" hidden></p>
     </div>
-    <p class="sh-err" id="shErr" role="alert" hidden></p>
-    <p class="sh-out" id="shOut" role="status" hidden></p>
-    <div class="btn-row"><button type="button" class="primary" id="shMake">Copy link</button><button type="button" id="shPreview">Preview</button><button type="button" id="shClose">Close</button></div>
+    <p class="dlg-err" id="shErr" role="alert" hidden></p>
+    <p class="dlg-out" id="shOut" role="status" hidden></p>
+    <div class="dlg-act"><button type="button" class="btn pri" id="shMake">Copy link</button><button type="button" class="btn" id="shPreview">Preview</button><button type="button" class="btn" id="shClose">Close</button></div>
   </div>
 </div>
 <div class="sheet-bg" id="copyDlg" hidden>
@@ -55,30 +53,29 @@ if(location.search||location.hash.length>1)document.documentElement.classList.ad
   </div>
 </div>
 <div class="sheet-bg" id="repDlg" hidden>
-  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="repH">
+  <div class="sheet dlg" role="dialog" aria-modal="true" aria-labelledby="repH">
     <h2 id="repH">Report this build</h2>
-    <p class="rep-what" id="repWhat"></p>
-    <fieldset class="rep-why"><legend>What's wrong?</legend>
-      <label class="sh-chk"><input type="radio" name="repWhy" value="offensive"> Offensive title, description or name</label>
-      <label class="sh-chk"><input type="radio" name="repWhy" value="spam"> Spam or junk</label>
-      <label class="sh-chk"><input type="radio" name="repWhy" value="impersonation"> Pretending to be someone else</label>
-      <label class="sh-chk"><input type="radio" name="repWhy" value="broken"> Broken or misleading build</label>
-      <label class="sh-chk"><input type="radio" name="repWhy" value="other"> Something else</label>
+    <p class="dlg-what" id="repWhat"></p>
+    <fieldset class="dlg-set"><legend>What's wrong?</legend>
+      <label class="ac-chk"><input type="radio" name="repWhy" value="offensive"> Offensive title, description or name</label>
+      <label class="ac-chk"><input type="radio" name="repWhy" value="spam"> Spam or junk</label>
+      <label class="ac-chk"><input type="radio" name="repWhy" value="impersonation"> Pretending to be someone else</label>
+      <label class="ac-chk"><input type="radio" name="repWhy" value="broken"> Broken or misleading build</label>
+      <label class="ac-chk"><input type="radio" name="repWhy" value="other"> Something else</label>
     </fieldset>
-    <label for="repNote">Anything to add? <small>optional</small></label>
-    <textarea id="repNote" maxlength="300" rows="2"></textarea>
-    <p class="sh-err" id="repErr" role="alert" hidden></p>
-    <div class="btn-row"><button type="button" class="primary" id="repSend">Send report</button><button type="button" id="repClose">Cancel</button></div>
+    <div class="dlg-f"><label for="repNote">Anything to add? <small>optional</small></label><textarea class="fld" id="repNote" maxlength="300" rows="2"></textarea></div>
+    <p class="dlg-err" id="repErr" role="alert" hidden></p>
+    <div class="dlg-act"><button type="button" class="btn pri" id="repSend">Send report</button><button type="button" class="btn" id="repClose">Cancel</button></div>
   </div>
 </div>
 <div class="sheet-bg" id="fakeDlg" hidden>
-  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="fkH">
+  <div class="sheet dlg" role="dialog" aria-modal="true" aria-labelledby="fkH">
     <h2 id="fkH">Preview login</h2>
     <p>This preview copy isn't connected to Discord. Pick a pretend account to try the logged-in pages.</p>
-    <label for="fkName">Discord name</label><input id="fkName" maxlength="24" placeholder="Preview Player">
-    <label for="fkRole">Account type</label><select id="fkRole"><option value="user">Player</option><option value="mod">Moderator</option><option value="owner">Site owner</option></select>
-    <p class="sh-err" id="fkErr" role="alert" hidden></p>
-    <div class="btn-row"><button type="button" class="primary" id="fkGo">Log in</button><button type="button" id="fkClose">Cancel</button></div>
+    <div class="dlg-f"><label for="fkName">Discord name</label><input class="fld" id="fkName" maxlength="24" placeholder="Preview Player"></div>
+    <div class="dlg-f"><label for="fkRole">Account type</label><select class="fld" id="fkRole"><option value="user">Player</option><option value="mod">Moderator</option><option value="owner">Site owner</option></select></div>
+    <p class="dlg-err" id="fkErr" role="alert" hidden></p>
+    <div class="dlg-act"><button type="button" class="btn pri" id="fkGo">Log in</button><button type="button" class="btn" id="fkClose">Cancel</button></div>
   </div>
 </div>
 <header class="tb" id="tb">
@@ -88,7 +85,7 @@ if(location.search||location.hash.length>1)document.documentElement.classList.ad
   <div class="tb-acct wait" id="acct">
     <button type="button" id="loginBtn" class="btn sm login-btn" aria-label="Log in with Discord"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M19.5 5.3A16.6 16.6 0 0 0 15.4 4l-.5 1a15.4 15.4 0 0 0-5.8 0L8.6 4a16.6 16.6 0 0 0-4.1 1.3C1.9 9.2 1.2 13 1.5 16.8a16.8 16.8 0 0 0 5.1 2.6l1.1-1.8a10.8 10.8 0 0 1-1.7-.8l.4-.3a11.9 11.9 0 0 0 11.2 0l.4.3c-.5.3-1.1.6-1.7.8l1.1 1.8a16.7 16.7 0 0 0 5.1-2.6c.4-4.4-.7-8.2-3-11.5ZM8.7 14.5c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2Zm6.6 0c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2Z"/></svg><span>Log in<span class="lb-long"> with Discord</span></span></button>
     <button type="button" id="acctBtn" class="btn sm acct-btn" aria-haspopup="true" aria-expanded="false" aria-controls="acctMenu" hidden><span class="acct-av" id="acctAv"></span><span class="acct-name" id="acctName"></span><span class="sr-only">, account menu</span><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button>
-    <div class="acct-menu" id="acctMenu" hidden>
+    <div class="amenu" id="acctMenu" hidden>
       <button type="button" id="myBuildsBtn">My builds</button>
       <button type="button" id="profileBtn">Profile and privacy</button>
       <button type="button" id="modBtn" hidden>Moderation</button>
@@ -115,7 +112,7 @@ if(location.search||location.hash.length>1)document.documentElement.classList.ad
 <div class="boot-load" id="bootLoad" role="status"><span class="bl-t" id="bootLoadT">Opening…</span><span class="bl-bar"></span><span class="bl-bar s"></span></div>
 <script>(function(){var q=location.search,t=document.getElementById("bootLoadT");t.textContent=/[?&](l|b)=/.test(q)?"Opening the build…":/[?&]cmp=/.test(q)?"Opening the comparison…":/[?&]class=/.test(q)?"Opening the class page…":"Opening…"})();</script>
 <div id="front" hidden>
-  <div class="miss-note" id="missNote" role="alert" hidden><div><h2 id="missHead" tabindex="-1">That build isn't available any more.</h2><p id="missText"></p><p>Pick a class below to see the builds that are.</p></div><button type="button" class="chg" id="missX">Dismiss</button></div>
+  <div class="mnote" id="missNote" role="alert" hidden><div><h2 id="missHead" tabindex="-1">That build isn't available any more.</h2><p id="missText"></p><p>Pick a class below to see the builds that are.</p></div><button type="button" class="btn sm" id="missX">Dismiss</button></div>
   <h2 class="front-h">Choose your class</h2>
   <p class="sub" id="mastSub" hidden></p>
   <p class="front-line">Real hits-to-kill numbers for Auric and Havoc, from game data patch 1.13.4. No ads, and no login needed to browse or test a build.</p>
@@ -451,13 +448,13 @@ if(location.search||location.hash.length>1)document.documentElement.classList.ad
   <nav aria-label="Site"><a href="/">Planner</a><a href="/roadmap">Roadmap</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></nav>
 </footer>
 <div id="nodeTip" class="tip" role="tooltip" hidden></div>
-<div class="term-pop" id="termPop" role="dialog" aria-label="Explanation" hidden></div>
+<div class="tpop" id="termPop" role="dialog" aria-label="Explanation" hidden></div>
 <script>
 /* Start-up. The planner is three files: its data (about half a megabyte compressed) and two script files, all kept by the
    browser between visits. On the home page the class picker is already drawn, so they wait until the browser is idle or
    the visitor first touches the page; on every other address they start at once. They run in this order, one task each. */
 (function(){
- var FILES=["assets/db.76ef73b23b.js","assets/app-main.js?v=78dacc86f9","assets/app-community.js?v=94fdf0cb59"], started=false;
+ var FILES=["assets/db.76ef73b23b.js","assets/app-main.js?v=d7d7544263","assets/app-community.js?v=f047470b61"], started=false;
  function fail(){var n=document.getElementById("bootErr"), l=document.getElementById("bootLoad"); if(l)l.style.display="none"; if(n){n.hidden=false; n.scrollIntoView({block:"start"})}}
  function boot(){ if(started)return; started=true;
   FILES.forEach(function(src,k){var s=document.createElement("script"); s.src=src; s.async=false; s.onerror=fail;

@@ -146,7 +146,7 @@ function restoreBuild(c){const key=CLASSES[c].key; try{const p=localStorage.getI
  const cur=localStorage.getItem(key), curEd=LS.get(EDITING,{})[c]||null, pe=LS.get(key+"-prevEdit",null);
  localStorage.setItem(key,p); if(cur){localStorage.setItem(key+"-prev",cur); LS.set(key+"-prevEdit",curEd)} else {localStorage.removeItem(key+"-prev"); localStorage.removeItem(key+"-prevEdit")}
  const ed=LS.get(EDITING,{}); if(pe)ed[c]=pe; else delete ed[c]; LS.set(EDITING,ed); return true}catch(e){return false}}
-function undoToast(c,msg){toast(`${esc(msg)} <button type="button" class="chg" id="blUndo">Undo</button>`,15000);
+function undoToast(c,msg){toast(`${esc(msg)} <button type="button" class="btn sm" id="blUndo">Undo</button>`,15000);
  const u=$("blUndo"); if(u)u.onclick=()=>{if(restoreBuild(c)){useClass(c); showTab("talents"); toast("Your previous build is back.",3000)}}}
 const listUrl=id=>location.origin+location.pathname+"?l="+id;
 
@@ -787,8 +787,11 @@ async function mdRun(a,d,reason,hideBuilds,btn){btn.disabled=true; let r;
 $("modBtn").onclick=()=>showMod(true);
 
 /* ---- dialogs: focus stays inside while open, Escape or a click on the backdrop closes, focus returns to the opener ---- */
+/* the opener is the last thing focused outside any dialog: a dialog that moves focus into itself as it opens (login, report)
+   used to record its own field as the opener and so gave focus back to nothing. A choice in the build's "more" menu returns to the menu's button. */
+let LAST_OUT=null; document.addEventListener("focusin",e=>{if(!e.target.closest(".sheet-bg"))LAST_OUT=e.target},true);
 function trapDialog(bgId,close){const bg=$(bgId); let opener=null;
- new MutationObserver(()=>{if(!bg.hidden){opener=document.activeElement} else if(opener&&opener.isConnected&&document.activeElement&&(document.activeElement===document.body||bg.contains(document.activeElement))){try{opener.focus()}catch(e){}}}).observe(bg,{attributes:true,attributeFilter:["hidden"]});
+ new MutationObserver(()=>{if(!bg.hidden){opener=bg.contains(document.activeElement)?LAST_OUT:document.activeElement; if(opener&&opener.closest&&opener.closest("#vbMenu"))opener=$("vbMore")} else if(opener&&opener.isConnected&&document.activeElement&&(document.activeElement===document.body||bg.contains(document.activeElement))){try{opener.focus()}catch(e){}}}).observe(bg,{attributes:true,attributeFilter:["hidden"]});
  bg.addEventListener("keydown",e=>{if(e.key==="Escape"){e.stopPropagation(); close(); return} if(e.key!=="Tab")return;
   const f=[...bg.querySelectorAll('button,input,select,textarea,a[href],[tabindex]:not([tabindex="-1"])')].filter(x=>!x.disabled&&x.offsetParent!==null); if(!f.length)return;
   const first=f[0], last=f[f.length-1]; if(e.shiftKey&&document.activeElement===first){e.preventDefault(); last.focus()} else if(!e.shiftKey&&document.activeElement===last){e.preventDefault(); first.focus()}});
