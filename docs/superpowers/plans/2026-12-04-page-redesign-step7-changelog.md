@@ -183,14 +183,14 @@ Old rules overridden: `.md-form{…border, background…}` and `.md-form label{d
 ### Known issues
 - None found.
 
-Commit: GROUP3_HASH.
+Commit: `60f8da3`.
 
 ---
 
 ## Current status
 - Group 1 (My builds, profile, public profile): done, `161c950`.
 - Group 2 (Build compare): done, `2be4c8b`.
-- Group 3 (Moderation): done, GROUP3_HASH.
+- Group 3 (Moderation): done, `60f8da3`.
 - Groups 4 and 5: not started.
 
 ## What steps 6 and 8 need from this work
