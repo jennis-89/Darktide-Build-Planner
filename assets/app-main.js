@@ -397,8 +397,8 @@ function drawTree(){
  $("treeSvg").classList.toggle("icons",!!cls.icons); $("shapeKey").hidden=!!cls.icons;
  $("treeSvg").innerHTML=defs+`<g class="links">${lines}</g>`+TREE.nodes.map(n=>nodeSvg(n,P)).join("");
  $("treeSvg").querySelectorAll("g.tn").forEach(g=>{const i=+g.dataset.i;
-  g.onclick=()=>toggleNode(i);
-  g.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();toggleNode(i)}};
+  g.onclick=()=>{if(TAP.type!=="mouse"&&TAP.armed!==i){const t=document.querySelector(`#treeSvg g.tn[data-i="${i}"]`); if(t)showTip(i,t); TAP.armed=i; return} pickFromTree(i)};
+  g.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();pickFromTree(i)}};
   g.onmouseenter=()=>showInfo(i); g.onfocus=()=>showInfo(i)});
  $("ptsNote").textContent=`${spent()} / ${TREE.tp} points`;
  $("ptsNote").className=spent()>=TREE.tp?"warn":"";
@@ -721,7 +721,7 @@ function buildFrom(keys){state.picked=[];
   const path=pathTo(t.i), cost=path.reduce((a,i)=>a+NODE[i].c,0); if(spent()+cost>TREE.tp)continue;
   for(const i of path){const n=NODE[i]; if(canPick(n,pickedSet()))state.picked.push(i)} prune()}}
 function drawPresets(){
- $("treeTools").innerHTML=`<button type="button" data-p="x">Clear tree</button><button type="button" class="tree-zoom" aria-pressed="${!!document.querySelector(".tree-box.zoom")}">${document.querySelector(".tree-box.zoom")?"Fit tree":"Zoom tree"}</button>`;
+ $("treeTools").innerHTML=`<button type="button" class="btn sm" data-p="x">Clear tree</button><button type="button" class="tree-zoom btn sm" aria-pressed="${!!document.querySelector(".tree-box.zoom")}">${document.querySelector(".tree-box.zoom")?"Fit tree":"Zoom tree"}</button>`;
  $("treeTools").querySelectorAll("button[data-p]").forEach(b=>b.onclick=()=>{if(b.dataset.p==="x")state.picked=[];else cls.presets[+b.dataset.p][1]();drawTree();drawActive();calc()});
 }
 
@@ -2562,8 +2562,10 @@ document.addEventListener("click",e=>{const z=e.target.closest(".tree-zoom"); if
 const TREE_TAP=44, TREE_MAX=72, TREE_VIEW=50, TREE_VIEW_LOW=36, TREE_VIEW_MIN=33;
 /* Build page: a talent's type, name and text show in a small box right beside it, on hover, keyboard focus or tap. */
 const tipNums=t=>esc(t).replace(/([+\-−]?\d+(?:\.\d+)?(?:%|(?= ?(?:s|m|seconds?|metres?|stacks?)\b))?)/g,"<b>$1</b>");
-function showTip(i,g){const tip=$("nodeTip"), n=NODE[i]; if(!tip||!n||!g)return; if(n.t==="start"){hideTip(); return} const it=info(n), P=pickedSet();
- tip.innerHTML=`<p class="tip-k">${esc(TYPE_LABEL[n.t]||"Talent")}${n.t==="start"?"":P.has(i)?" · picked":" · not picked"}</p><p class="tip-n">${esc(it.n)}</p>${it.d?`<p class="tip-d">${tipNums(String(it.d).replace(/<[^>]+>/g,""))}</p>`:""}`;
+function showTip(i,g,warn){const tip=$("nodeTip"), n=NODE[i]; if(!tip||!n||!g)return; if(n.t==="start")return; const it=info(n), P=pickedSet();
+ const ed=!document.body.classList.contains("viewing"), st=P.has(i)?"Picked · tap to remove":canPick(n,P)?"Available · tap to pick":"Locked";
+ tip.innerHTML=`<p class="tip-k">${esc(TYPE_LABEL[n.t]||"Talent")}${ed?"":P.has(i)?" · picked":" · not picked"}</p><p class="tip-n">${esc(it.n)}</p>${it.d?`<p class="tip-d">${tipNums(String(it.d).replace(/<[^>]+>/g,""))}</p>`:""}${ed&&it.g?`<p class="tip-src" title="Descriptive name. The English name isn't in the game scripts.">${esc(n.k.replace(/^(adamant|cryptic)_/,""))}</p>`:""}${ed?`<p class="tip-s${warn?" tip-w":""}">${esc(warn||st)}</p>`:""}`;
+ tip.classList.toggle("tip-ed",ed);
  tip.hidden=false; tip.dataset.i=i; tip.style.left="0px"; tip.style.top="0px";
  const r=g.getBoundingClientRect(), tw=tip.offsetWidth, th=tip.offsetHeight, vw=document.documentElement.clientWidth, vh=innerHeight; let x, y;
  if(vw>700){x=r.right+12; if(x+tw>vw-8)x=r.left-12-tw; y=Math.min(Math.max(r.top+r.height/2-22,8),vh-th-8)}
@@ -2572,7 +2574,15 @@ function showTip(i,g){const tip=$("nodeTip"), n=NODE[i]; if(!tip||!n||!g)return;
  document.querySelectorAll('#treeSvg g.tn[aria-describedby="nodeTip"]').forEach(o=>o.removeAttribute("aria-describedby")); g.setAttribute("aria-describedby","nodeTip")}
 function hideTip(){const tip=$("nodeTip"); if(!tip||tip.hidden)return; tip.hidden=true;
  document.querySelectorAll('#treeSvg g.tn[aria-describedby="nodeTip"]').forEach(o=>o.removeAttribute("aria-describedby"))}
-const tipOn=()=>document.body.classList.contains("viewing")&&!document.body.classList.contains("testing");
+/* the box shows wherever the tree is: the build page, the Test view and the editor */
+const tipOn=()=>true;
+/* which pointer pressed a talent last, and whether that talent's box was already showing when it was pressed */
+const TAP={type:"mouse",armed:null};
+document.addEventListener("pointerdown",e=>{TAP.type=e.pointerType||"mouse"; const g=e.target.closest&&e.target.closest("#treeSvg g.tn"), t=$("nodeTip");
+ TAP.armed=g&&t&&!t.hidden&&t.dataset.i===g.dataset.i?+g.dataset.i:null},true);
+/* pick or remove a talent, then show its box with the new state (or why it can't be picked) */
+function pickFromTree(i){const n=NODE[i]; if(!n||n.t==="start")return; const P=pickedSet(), why=!P.has(i)&&!canPick(n,P)?whyNot(n,P):"";
+ toggleNode(i); TAP.armed=null; const g=document.querySelector(`#treeSvg g.tn[data-i="${i}"]`); if(g)showTip(i,g,why)}
 function wireTips(){if(!tipOn()){hideTip(); return}
  $("treeSvg").querySelectorAll("g.tn").forEach(g=>{const i=+g.dataset.i; g.onmouseenter=()=>showTip(i,g); g.onmouseleave=hideTip; g.onfocus=()=>showTip(i,g); g.onblur=hideTip})}
 document.addEventListener("pointerup",e=>{if(!tipOn()||e.pointerType==="mouse")return; const g=e.target.closest&&e.target.closest("#treeSvg g.tn"); if(g)showTip(+g.dataset.i,g)},true);
@@ -2896,7 +2906,7 @@ function lockView(){const lock=document.body.classList.contains("viewing")&&!doc
 document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest(".skip-tree"); if(!a)return; e.preventDefault(); e.stopPropagation();
  const end=$("treeEnd"); end.focus({preventScroll:true}); end.scrollIntoView({block:"start"})},true);
 /* phones and tablets: the Selected node box sits below the tree, so a tapped node brings it up as a sheet over the bottom of the screen */
-document.addEventListener("pointerup",e=>{if(e.target.closest&&e.target.closest("#treeSvg g.tn")&&matchMedia("(max-width:1100px)").matches&&!document.body.classList.contains("viewing"))document.body.classList.add("node-sheet")},true);
+/* (step 6: the Selected node sheet is gone; the talent's box beside it shows instead) */
 document.addEventListener("pointerdown",e=>{if(!document.body.classList.contains("node-sheet"))return;
  if(e.target.closest("#nodeX")||!e.target.closest("#nodeSec,#treeSvg"))setTimeout(()=>document.body.classList.remove("node-sheet"),0)},true);
 /* the picked talents as words, under the tree: names are otherwise only on the icons */

@@ -2801,3 +2801,30 @@ body:not(.viewing) #curSlots{display:grid;grid-template-columns:repeat(3,minmax(
 .wr-pick{position:relative}
 @media (pointer:coarse){.wr-pick::after{content:"";position:absolute;inset:-12px -4px}}
 @media (max-width:900px){.cur-f .fld{max-width:520px}}
+/* Talents tab: the tree as on the build page, its tools above it, the picked damage talents beside it; no Selected node panel */
+body:not(.viewing) #panel-talents{margin:24px 0 0;padding:0;border:0;background:none}
+body:not(.viewing) #nodeSec{display:none!important}
+body:not(.viewing) .tal-layout{gap:24px 40px}
+body:not(.viewing) .tal-layout .side{position:static}
+#panel-talents section{margin:0;padding:0!important;border:0!important;border-radius:0;background:none!important;box-shadow:none!important;outline:0!important}
+#panel-talents section::before,#panel-talents section::after{content:none!important}
+body:not(.viewing) .tree-head{position:static!important;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin:0 0 12px!important;padding:0!important;background:none!important;pointer-events:auto}
+body:not(.viewing) .tree-head h2,#panel-talents .side h2{margin:0;font:600 var(--t3)/1.2 var(--f)!important;letter-spacing:0!important;text-transform:none!important;color:var(--c-text)}
+body:not(.viewing) .tree-head h2 small{margin-left:8px;font:400 var(--t1) var(--f);letter-spacing:0;text-transform:none;color:var(--c-muted)}
+body:not(.viewing) .tree-head h2 small.warn{color:var(--c-text)}
+body:not(.viewing) .tree-tools{display:flex;gap:8px;margin:0}
+body:not(.viewing) .tree-tools .btn[aria-pressed=true]{background:var(--c-bg);border-color:var(--c-gold);color:var(--c-text)}
+body:not(.viewing) .tree-box{border:1px solid var(--c-line)!important;border-radius:var(--r2);background:#0b0d11!important;background-image:none!important;padding:16px 0}
+body:not(.viewing) .tree-box::before,body:not(.viewing) .tree-box::after{content:none!important}
+body:not(.viewing) #treeSvg .links line{stroke:#2b333f!important;stroke-width:3!important;filter:none!important}
+body:not(.viewing) #treeSvg .links line.lon{stroke:var(--c-gold)!important;stroke-width:4!important;filter:none!important}
+body:not(.viewing) .tree-key{gap:6px 16px;margin-top:10px;font:400 var(--t1)/1.4 var(--f);color:var(--c-muted)}
+body:not(.viewing) .skip-tree{font-family:var(--f)}
+#panel-talents .side .hint{margin:8px 0 4px}
+/* the talent's box in the editor: its state line (Available · tap to pick, Picked · tap to remove, Locked, or why not) */
+.tip-s{margin-top:8px!important;padding-top:8px;border-top:1px solid var(--c-line);font:600 var(--t1)/1.4 var(--f);color:var(--c-text)}
+.tip-s.tip-w{color:var(--c-red)}
+.tip-src{margin-top:4px!important;font:400 12px/1.4 var(--f);color:var(--c-faint)}
+@media (pointer:coarse),(max-width:700px){body:not(.viewing) .tree-tools .btn{min-height:var(--k3)}}
+#app .bl .bl-more>summary::before{margin-right:4px}
+#panel-talents .side h2{margin:0 0 4px!important}

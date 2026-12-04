@@ -261,7 +261,7 @@ SEED7 = """()=>{const db=JSON.parse(localStorage.getItem('dbp.sample.v4')), me=J
 # One look-and-frame check for a page or an open dialog. root: the page or dialog; edge: what must line up with the brand at 1440.
 LOOK = """([root,edge])=>{const R=document.querySelector(root), vis=e=>{if(!e)return false; const r=e.getBoundingClientRect(), s=getComputedStyle(e); return r.width>0&&r.height>0&&s.visibility!=='hidden'&&s.display!=='none'&&s.opacity!=='0'};
   const F=e=>getComputedStyle(e).fontFamily.split(',')[0].replace(/["']/g,'').trim(), nm=e=>'#'+(e.id||'')+'.'+String(e.className&&e.className.baseVal!==undefined?e.className.baseVal:e.className).split(' ')[0]+'<'+e.tagName.toLowerCase()+'>';
-  const sr=e=>!!e.closest('.sr-only,.mv-vh,svg')||(location.pathname.includes('roadmap.html')&&!!e.closest('.rm-head h1,.rm-oath,.ph h2,.ph-sub'));   /* the roadmap's phone headings keep the poster's lettering */
+  const sr=e=>!!e.closest('.sr-only,.mv-vh,svg,.skip-tree:not(:focus)')||(location.pathname.includes('roadmap.html')&&!!e.closest('.rm-head h1,.rm-oath,.ph h2,.ph-sub'));   /* the roadmap's phone headings keep the poster's lettering */
   const all=[...R.querySelectorAll('*'),...document.querySelectorAll('#tb *')].filter(e=>!sr(e));
   const texty=all.filter(e=>vis(e)&&[...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim()));
   const touch=matchMedia('(pointer:coarse)').matches||innerWidth<=700;
@@ -577,6 +577,7 @@ def ed_tal(br):
                 pg.tap(f'#treeSvg g.tn[data-i="{lk}"]'); pg.wait_for_timeout(250); pg.tap(f'#treeSvg g.tn[data-i="{lk}"]'); pg.wait_for_timeout(300); r = pg.evaluate(TIP)
                 check(r["n"] == n0 and not r["hidden"] and ("first" in r["txt"] or "Locked" in r["txt"] or "points" in r["txt"]), f"editor: {dev} a locked talent says why ({r['txt'][-60:]!r})")
             pg.tap("#tab-gear"); pg.wait_for_timeout(300); check(pg.evaluate("document.getElementById('nodeTip').hidden"), f"editor: {dev} a tap elsewhere hides the box")
+            pg.tap("#tab-talents"); pg.wait_for_timeout(300)
         else:
             pg.hover(g); pg.wait_for_timeout(250); r = pg.evaluate(TIP)
             check(not r["hidden"] and r["i"] == i and r["n"] == n0 and "pick" in r["txt"], f"editor: laptop hover shows the box ({r['txt'][:70]!r})")
@@ -591,12 +592,13 @@ def ed_tal(br):
             check(pg.evaluate("document.getElementById('nodeTip').hidden") and pg.evaluate("document.activeElement.dataset.i") == str(j), "editor: laptop Escape hides the box and keeps focus on the talent")
             pg.keyboard.press(" "); pg.wait_for_timeout(400); check(pg.evaluate("state.picked.length") == n0, "editor: laptop Space removes it")
             # Larger tree / Fit tree, Clear tree
-            w0 = pg.evaluate("document.getElementById('treeSvg').getBoundingClientRect().width")
-            pg.click(".tree-zoom"); pg.wait_for_timeout(500)
-            w1 = pg.evaluate("document.getElementById('treeSvg').getBoundingClientRect().width"); col = pg.evaluate("document.querySelector('#panel-talents').getBoundingClientRect().width")
-            check(w1 > w0 * 1.2 and w1 <= 2 * w0 + 2 and w1 <= col + 2, f"editor: laptop Larger tree grows the tree within the page, up to twice ({w0:.0f} -> {w1:.0f}, page {col:.0f})")
+            # sizes measured on the talents themselves (the svg box is the page width either way; its drawing is capped by height)
+            NW = "(()=>{const g=document.querySelector('#treeSvg g.tn.t-start'), r=g.getBoundingClientRect(), b=document.getElementById('treeSvg').getBoundingClientRect(); return [r.width, b.width]})()"
+            w0 = pg.evaluate(NW); pg.click(".tree-zoom"); pg.wait_for_timeout(500)
+            w1 = pg.evaluate(NW); col = pg.evaluate("document.querySelector('#panel-talents').getBoundingClientRect().width")
+            check(w1[0] > w0[0] * 1.2 and w1[0] <= 2 * w0[0] + 1 and w1[1] >= col - 4, f"editor: laptop Larger tree is the full page width and its talents up to twice the size ({w0[0]:.0f} -> {w1[0]:.0f} px, tree {w1[1]:.0f} of {col:.0f})")
             pg.click(".tree-zoom"); pg.wait_for_timeout(400)
-            check(abs(pg.evaluate("document.getElementById('treeSvg').getBoundingClientRect().width") - w0) < 2, "editor: laptop Fit tree puts it back")
+            check(abs(pg.evaluate(NW)[0] - w0[0]) < 1, "editor: laptop Fit tree puts it back")
         # the buff cards and the talent list
         r = pg.evaluate("({tact:(()=>{const e=document.getElementById('tActive'); return !!e&&e.offsetParent!==null})(), list:(()=>{const L=document.getElementById('talList'), r=L.getBoundingClientRect(); return L.classList.contains('sr-only')&&r.width<=2})()})")
         check(r["tact"] and r["list"], f"editor: {dev} the picked talents that change damage are still on the Talents tab; the by-name list stays off the screen ({r})")

@@ -139,11 +139,73 @@ Old rules overridden in the new section (delete in step 8, then the override): `
 - The picker still has its own small focus trap (`openPicker`), not `trapDialog()`; unchanged behaviour.
 - At 820 the curio menus are full width up to 520 px; fine, but a two-column layout could come in step 8 if wanted.
 
-Commit: see Current status.
+Commit: `edf6b4f`.
+
+---
+
+## Group 3: Talents tab
+
+### What changed
+
+**The "Selected node" panel and its phone sheet are gone.** `#nodeSec` (with `#treeInfo` and `#nodeX`) stays in the page because `showInfo()` and `useClass()` still write to `#treeInfo`, but it is never shown in the editor (`body:not(.viewing) #nodeSec{display:none!important}`). The pointer-up listener that added `body.node-sheet` on phones and tablets is removed (a comment marks the spot); the old `body.node-sheet …` rules no longer match anything.
+
+**The talent's box (`#nodeTip.tip`) now shows in the editor too** (`assets/app-main.js`)
+- `tipOn()` now returns true everywhere the tree is (editor, build page, Test view). `wireTips()` therefore wires hover, focus and blur on every talent in the editor too.
+- `showTip(i, g, warn)`: new optional `warn`. In the editor (`body` without `viewing`) the box carries, under the description:
+  - `p.tip-src`: the descriptive key, for talents whose English name is not in the game scripts (what `.src` showed in the panel);
+  - `p.tip-s`: the same state line the panel had: "Available · tap to pick", "Picked · tap to remove", "Locked", or why it can't be picked ("Pick a connected node above it first.", "No talent points left.", …) in red (`.tip-w`) after an attempt.
+  The type line drops its "· picked / · not picked" in the editor (the state line says it). On a shared build and in the Test view the box is exactly as before. The box gets the class `tip-ed` in the editor.
+- A start node no longer hides the box on hover (`showTip` returns early instead of calling `hideTip`): after a pick the tree redraws under a still pointer, and the start node's large hit circle could steal the "enter" and hide the box that had just been updated.
+- **Picking:** new `TAP` (`{type, armed}`), filled by a capture-phase `pointerdown` listener: the pointer type, and whether that talent's box was already showing when it was pressed. A talent's `onclick` (in `drawTree`): with a mouse it picks or removes at once; with touch or pen, if the box was not already showing for this talent it only shows the box (and picks nothing); if it was, it picks or removes. Enter or Space (`onkeydown`) pick or remove. All three go through new `pickFromTree(i)`: it works out why a locked talent can't be picked, calls the unchanged `toggleNode(i)`, then shows the box again on the redrawn talent with its new state (or the reason, in red).
+- Keyboard: focus shows the box (existing `wireTips`), Enter or Space picks or removes and focus stays on the talent (the existing `drawTree` wrapper restores it), Escape hides the box and focus stays (existing `keydown` listener).
+- A tap anywhere that is not a talent hides the box (existing listener). Scrolling the tree sideways or resizing hides it (existing).
+
+**Layout and look** (new section)
+- The tree, its heading ("Talent tree · N / 30 points") and its tools (Clear tree, Larger tree / Fit tree, now `button.btn.sm` from `drawPresets`) sit on the shared column with no box around the section; the tree box is the build page's (`--c-line` border, `#0b0d11`, no class art, links grey and gold as on the build page; the red "changes damage" dots stay in the editor, they are what its key explains). The key under the tree is 13 px muted Barlow.
+- The side column now holds only "Picked talents that change damage, speed or crits" (`#tActive`), not sticky any more (it ran under the pinned bar). Its cards are the group 2 rows. On phones and tablets it follows the tree, as before.
+- Larger tree keeps Jordan's rule (unchanged code): the tree goes the full page width and the side list moves below it; the drawing is capped at twice the fitted height, so talents grow up to twice their fitted size.
+- The by-name list stays `#talList.sr-only` (checked).
+
+New class names (grepped first): `.tip-s`, `.tip-w`, `.tip-src`, `.tip-ed`.
+
+Ids: all kept.
+
+JS functions touched: `drawTree` (the click and key handlers only), `showTip` (state line, early return on the start node), `tipOn`, `drawPresets` (button classes), new `pickFromTree`, new `TAP` and its listener; the `node-sheet` listener removed.
+
+Old rules overridden: `section` boxes and corner brackets in `#panel-talents`, `.tal-layout .side{position:sticky}`, `.tal-layout .tree-head{position:absolute}` (≥901 px), `.tree-box` per-class backgrounds and `::before` art, `#treeSvg .links line` glow, `.tree-tools button`, `.tree-zoom[aria-pressed=true]` gold fill, `.tree-key` font, `.h2s`. Unused now: `#nodeSec`, `#treeInfo`, `.node-x`, `body.node-sheet …`, `.tree-info`, `.warnTxt`.
+
+### Behaviour changes
+1. **Touch: the first tap on a talent shows its box; a second tap on the same talent picks or removes it.** Before this step the first tap picked at once and opened the Selected node sheet. Jordan decided this on 4 Dec. A tap on a different talent moves the box and picks nothing.
+2. Mouse: hover shows the box, one click picks or removes (as before, but the information is beside the talent instead of in the side panel).
+3. The side list of damage talents is no longer sticky.
+
+### Calls I made
+1. **The state line keeps the word "tap" with a mouse too** ("Available · tap to pick"), because the brief asks for the same line as today, which said "tap" everywhere. Changing it to "click" with a mouse is one ternary in `showTip`.
+2. **The descriptive talent key is in the box** (small, faint), so nothing the panel showed is lost. The panel's general help text ("Click a talent to pick it. Hover or focus one to read it. Talents with a red dot change damage…") is not shown; the key under the tree already says what the red dot means.
+3. **Nothing had to stay behind in a panel:** the Selected node panel showed name, type, the descriptive key, description and the state line; all are in the box. Choices inside a talent and stack settings were never in that panel (they live in the "Picked talents that change damage" list, which stays).
+4. The `.skip-tree` link ("Skip the talent tree", off-screen until focused) is ignored by `look()`'s clipping check unless focused.
+
+### Tests
+- Added `ed_tal` (57 checks): `look()` on the Talents panel (empty and copied build) at three sizes; no Selected node panel; on touch talents are at least 44 px, the first tap shows the box with "tap to pick" and picks nothing, a tap on another talent moves the box and picks nothing, a second tap picks and the box says "tap to remove", another tap removes, a locked talent says why, a tap elsewhere hides the box; with a mouse hover shows it, one click picks, a second click removes; keyboard focus shows it, Enter picks with focus staying, Escape hides it and keeps focus, Space removes; Larger tree is the full page width and its talents at most twice the size, Fit tree puts it back; the picked-damage list is still on the tab and the by-name list off screen; Clear tree empties the tree; no script errors; the copied build's numbers equal the recording.
+- Seen failing first: the first run against this group's own first build found two real faults (the box vanished after a mouse click because the start node took the hover; see above) and two test faults (the test left the Talents tab before checking it; the Larger tree width was measured on the svg box, which is the page width either way), all fixed.
+- Suites at the group 3 commit:
+  - `r7_redesign.py frame build copy lists home rest ed_bar ed_gear ed_tal`: 876 PASS, 0 failed
+  - `r6_fixes.py`: 55 PASS, 0 failed (run alone)
+  - `r3test.py`: 70 PASS, ALL PASSED []
+  - `r5_picker.py`: 14 PASS, ALL PASSED [] (run alone)
+  - `r5_name.py`: 24 PASS, ALL PASSED []
+  - `r1view_r2.py`: `errors: []`
+  - `node tests/test_phaseb.mjs`: all phase B server tests passed
+- axe (phone 390 and laptop 1440): editor Talents, Gear, Analysis (empty build and the copied build), the Test view, All builds: all clean. The copied build's Talents tab, which failed on the dimmed tags at group 1, is clean since group 2.
+
+### Known issues
+- **Picking the first talent moves the tree down about 25 px at 1440** (the plain-words line in the pinned bar grows from one to two lines, 148 → 175 px). The same happens at the group 2 commit, so it is not new in this group; on a phone that line scrolls away (`sumPin`) and does not move the tree. Step 8 could reserve two lines for it at desktop widths.
+
 
 ---
 
 ## Current status
 - Group 1 (editor bar, pinned bar, tabs): done, `c814a3f`.
-- Group 2 (Gear tab): done.
-- Groups 3 to 5: not started.
+- Group 2 (Gear tab): done, `edf6b4f`.
+- Group 3 (Talents tab): done.
+- Groups 4 and 5: not started.
