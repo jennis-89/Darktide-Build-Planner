@@ -55,3 +55,19 @@ New group `fin` in `tests/r7_redesign.py` (33 checks; it is in the default group
 5. **`#cpRestoreBtn`** is `btn sm` (was `chg`) in `index.html`.
 6. **No dialog outgrows the screen.** Every `.sheet.dlg` has a height limit (the screen less 32 px and the safe areas) and scrolls inside itself; its `.dlg-act` row is `position:sticky` at the foot with the dialog's own background, so the buttons are on screen without scrolling the page or the dialog. At 390x664 logged in, Share: before, the buttons were below the dialog's visible part; after, all three are in view. Visible cost on every dialog: the button row has 10 px more space above it (its own padding), so short dialogs are about 10 px taller.
 7. **`tests/respcheck.py`** measures `.sgm button`, not `.seg button`.
+
+### Captures after part C (against `base1`)
+One capture round of passes 1-2, pass 6 and part C together (`/tmp/s8/pc`): 478 captures, **163 differ, every one from a named fix**, and one more (`st_roadmap_focus@1440`, 1 pixel of a focus ring) that matched `base1` exactly when re-taken. By cause:
+- **Fix 2 (breakdown colours)**, the states with a Breakpoints breakdown on screen: `b0_bp`, `b0_stats`, `b0_all`, `b0_breakdown`, `b2_all`, `b2_breakdown`, `bx_*_all` (six classes; the sample builds open a breakdown with the Breakpoints row), `edf_ana`, `edf_breakdown`, `tv_best`, `tv_breakdown`, `tv_results`, at the widths where a breakdown shows.
+- **Fix 1 (one gold button)**: `tv`, `tv_changed`, `tv_prio` (the end button is plain); also in `tv_results`, `tv_best`, `tv_breakdown`.
+- **Fix 4 (tree stays put)**, 820 and 1440 only: every editor state, empty or filled (`ede_*`, `edf_*`, `ed_<class>`, `ed_<class>_gear`, `edc_*_gear`, `share_in`, `share_in_err`, `copy_undo`): the pinned bar keeps one more line's room, so the page below moves down 27.5 px (47 px at 820 where the plain-words line was one line). Phone editor states are unchanged.
+- **Fix 5**: `cls_restore` at every width (Bring it back is a small shared button).
+- **Fix 6 (dialogs)**: `login_dlg`, `report`, `report_up`, `copy_ask`, `ede_share_out`, `share_in`, `share_in_err` (the action row's own padding, sticky at the foot).
+- Fix 3 changes nothing visible (checked by measurement, above); fix 7 is a test file.
+- Not differing: every home, class-page, list, account, moderation, compare and static-page capture.
+
+## Part D: fonts
+- Loaded per page (`fonts_used.py` on 8771): home: Barlow 400/500/600/700 and the eight class faces (Alfa Slab One, Big Shoulders Stencil, Capo Ecclesia, Cinzel 700, Cormorant, Grenze Gotisch, Rubik Wet Paint, Sedgwick Ave); each class page: Barlow 400/500/600 (700 on some) plus that class's face; All builds, a build, the editor: Barlow only. (The static pages carry their own faces in `legal.css`; `fonts_used.py` waits for the app and timed out on them.)
+- Deleted: `CaslonAntique.woff2`, `CaslonAntique-Bold.woff2`, `sharetechmono.woff2` (84,420 bytes): no `@font-face` in either stylesheet points at them, so no page could load them. 21 → 18 files in `assets/fonts`.
+- Kept, though no page in the list loaded them: the `@font-face` rules for Barlow 400 italic and Cinzel 500 and 600. A state outside the list could still use them (an `<em>` would otherwise get a synthesised slant), and there was no time for the capture round that would prove otherwise.
+- Preloads: `index.html` preloads Barlow 400 and 600, both used on the home page's first screen. The console on `/`, a class page, a build and the roadmap at 390 and 1440 shows no "preloaded but not used" warning (only the sample mode's expected 404s for `/api`).

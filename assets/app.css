@@ -2642,7 +2642,7 @@ body.testing #panel-results section.best{margin-top:16px}
 /* the damage breakdown inside a Breakpoints row: the Melee / Ranged heading (a plain line now: as an h4 it skipped a heading level) takes the text colour;
    the "this hit" card is marked by its gold outline only, its text from the tokens */
 .det-slot>.det-h{margin:0 0 6px;font:600 14px/21px var(--f);letter-spacing:0;text-transform:none;font-style:normal;color:var(--c-text)}
-.det-slot .arm-sub{color:var(--c-muted)}
+.det-slot .arm-sub,.det-slot .arm .dmg small,.det-slot .arm .meta span{color:var(--c-muted)}
 .det-slot .arm.target{border-color:var(--c-gold);box-shadow:none}
 /* the editor's pinned bar keeps room for a two-line plain-words line and the "talents add" line (#tstDelta) before the first talent is picked, so the tree does not move (wider screens only) */
 @media (min-width:701px){body:not(.viewing) #sumbar .sum-verdict{min-height:3em}body:not(.viewing) #sumbar .sum-inner:has(>.tst-delta[hidden])::after{content:"";grid-column:1/-1;order:9;height:calc(var(--t1) * 1.5)}}
