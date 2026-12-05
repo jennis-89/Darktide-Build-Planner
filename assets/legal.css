@@ -7,7 +7,7 @@
 :root{
   --c-bg:#0e1116;--c-surface:#141920;--c-raise:#1a2029;--c-line:#232b35;
   --c-text:#e7eaf0;--c-muted:#a3adbb;--c-faint:#8792a2;
-  --c-gold:#dcb56a;--c-gold-ink:#17130a;--c-red:#ff6f61;--c-amber:#e0a94a;--c-good:#6fb57f;
+  --c-gold:#dcb56a;--c-gold-ink:#17130a;--c-red:#ff6f61;--c-amber:#e0a94a;--c-good:#6fb57f;--c-wpn:#e58a4e;
   --f:'Barlow',system-ui,sans-serif;--t1:13px;--t2:15px;--t3:18px;--t4:24px;
   --k1:32px;--k2:40px;--k3:44px;--r1:4px;--r2:6px;--r3:999px;
   --col:1232px;--gut:24px;

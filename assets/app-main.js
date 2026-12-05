@@ -1672,6 +1672,106 @@ function concNote(){const el=$("concNote"); if(!el)return;
  for(const [b,st] of Object.entries(m.bl||{}))if(st&&st.on&&p.bl.has(b))names.push(b);
  el.innerHTML=`✓ Concussive synergies applied <small>(melee${names.length?": "+names.map(esc).join(", "):"; no staggered bonuses picked yet"})</small>`;
 }
+/* ---- What adds the damage (the Breakpoints breakdown, Dec 2026) ----
+   Every figure is hit() run again on the same build with one source taken off: no number is worked out any other way.
+   All of these run inside the slot's state (withState(slotState(...))) and for one hit location (head = weakspot head).
+   base hit = no talents, blessings, perks or Other buffs; talents = build − build without talents (tal:false, as the table's
+   "without talents"); weapon = without talents − base hit. Each line = build − build with that one thing taken off. */
+const BD_T=new Set(["dmg","str","ws","fin","crit","critws","rend","brit","tmod","tmul"]);
+const BD_W={dmg:"damage",str:"strength",ws:"weakspot damage",fin:"finesse",crit:"critical hit damage",critws:"weakspot critical hit damage",rend:"rending",brit:"brittleness"};
+const BD_C={boss:"vs monstrosities",monster:"vs Ogryns and monstrosities",elitespec:"vs elites and specialists",elite:"vs elites",ogryn:"vs Ogryns",captain:"vs captains",hp75:"vs enemies above 75% health",weak:"on weakspot hits",crit:"on critical hits",heavy:"on heavy attacks",warp:"with warp attacks",nonwarp:"with non-warp attacks"};
+const BD_CS={cold:"Cold",flow:"Flowing",max:"Max"};
+const bdPct=v=>`${v<0?"−":"+"}${+Math.abs(v).toFixed(1)}%`;
+/* one effect in words: "+10% melee damage", "Enemy takes +15% damage", "+25% rending vs Flak and Carapace" */
+function bdWords(f,val){const w=f.w==="melee"||f.w==="ranged"?f.w+" ":"";
+ const c=!f.cond?"":f.cond.startsWith("arm:")?"vs "+f.cond.slice(4).split(",").map(k=>ARMOURS[AIDX[k]]?ARMOURS[AIDX[k]].n:k).join(" and "):BD_C[f.cond]||"";
+ const s=f.t==="tmod"||f.t==="tmul"?`Enemy takes ${bdPct(val)} ${w}damage`:`${bdPct(val)} ${w}${BD_W[f.t]||KIND_LABEL[f.t]||f.t}`;
+ return c?s+" "+c:s}
+/* the damage effects a picked talent feeds into this weapon's hits, as activeTalents() counts them (stacks, Zealot extras) */
+function bdTalFx(k){const T=TAL[k]; if(!T||!T.fx)return [];
+ const a=state.act[k]||{}, mult=T.mode==="stack"?(a.s??T.max):1;
+ let fx=T.fx.map(f=>({...f,val:f.v*mult+(f.b||0)}));
+ if(k==="zealot_attack_speed_post_ability"&&fofOn())fx=[...fx,{t:"dmg",w:"melee",v:25,val:25},{t:"rend",w:"melee",v:100,val:100}];
+ if(k==="zealot_stealth"&&sfbOn())fx=[...fx,{t:"dmg",w:"melee",v:150,val:150}];
+ return fx.filter(f=>BD_T.has(f.t)&&applies(f))}
+const bdTalWords=k=>{const T=TAL[k]; return bdTalFx(k).map(f=>bdWords(f,f.val)).join(", ")+(T&&T.mode==="stack"?`, as counted at ${BD_CS[state.combat]||"Max"} buffs`:"")};
+/* a perk's short name ("Damage (Carapace Armoured Enemies)" -> "Damage (Carapace)") and what it gives */
+const bdPerkName=n=>String(n||"").replace(/\(([^)]*?) (?:Armoured )?Enemies\)/,"($1)");
+function bdModWords(m){const re=TAGPERK.find(([r])=>r.test(m.name||""));
+ const tag=re?{elite:"vs elites",special:"vs specialists",horde:"vs Groaners and Poxwalkers"}[re[1]]:"";
+ const arm=m.target&&m.target!=="all"&&ARMOURS[AIDX[m.target]]?"vs "+ARMOURS[AIDX[m.target]].n:"";
+ return [bdWords({t:m.type},+m.val||0),arm,tag].filter(Boolean).join(" ")}
+const bdArt=n=>(/^[aeiou]/i.test(n)?"an ":"a ")+n;
+/* the bar and the three hit counts for one hit location */
+function bdFigures(en,head){
+ const S={...state,weak:head}, hp=enemyHP(en), B={...S,picked:[],mods:[],bl:{}};
+ const run=(s,tal,h75)=>withState(s,()=>{const zi=zoneOf(en), c=ectx(en); return hit(zi.ai,{tal,...c,hp75:h75})});
+ const t=run(S,true,false), full=t.dmg, nt=run(S,false,false).dmg, base=run(B,false,false).dmg;
+ const ai=withState(S,()=>zoneOf(en).ai);
+ return {S,hp,t,ai,full,nt,base,tal:full-nt,wpn:nt-base,
+  n1:htk(hp,run(S,true,true).dmg,full),n0:htk(hp,run(S,false,true).dmg,nt),nb:htk(hp,run(B,false,true).dmg,base),
+  other:S.mods.some(m=>!m.perk)}}
+/* the two lists: each line's damage = the build's damage minus the damage with that one thing taken off */
+function bdSources(en,head,F){
+ const S=F?F.S:{...state,weak:head}, full=F?F.full:bdFigures(en,head).full;
+ const off=s=>full-withState(s,()=>{const zi=zoneOf(en), c=ectx(en); return hit(zi.ai,{tal:true,...c,hp75:false}).dmg});
+ const tal=[], wpn=[];
+ withState(S,()=>{
+  for(const i of S.picked){const n=NODE[i]; if(!n||!TAL[n.k]||!bdTalFx(n.k).length)continue;
+   tal.push({n:TAL[n.k].n,w:bdTalWords(n.k),d:off({...S,picked:S.picked.filter(x=>x!==i)})})}
+  /* a talent on the start node (Veteran: Volley Fire) counts until another combat ability is picked: taken off by hiding its effects */
+  const st=NODE[START], sk=st&&st.k;
+  if(sk&&TAL[sk]&&!S.picked.some(i=>NODE[i]&&NODE[i].t==="ability")&&bdTalFx(sk).length){const T0=TAL[sk], w=bdTalWords(sk); let d;
+   TAL[sk]={...T0,fx:null}; try{d=off(S)}finally{TAL[sk]=T0} tal.push({n:T0.n,w,d})}
+  /* class passives that are always on (Veteran: +25% ranged damage) */
+  const cb=(cls&&cls.base||[]).filter(f=>BD_T.has(f.t)&&applies(f));
+  if(cb.length){const b0=cls.base; let d; cls.base=null; try{d=off(S)}finally{cls.base=b0}
+   tal.push({n:`${cls.name} class passive`,w:cb.map(f=>bdWords(f,f.v)).join(", "),d})}
+  const c=ectx(en), zi=zoneOf(en), arms=new Set([en.b[0],...(en.hw?[en.w[0]]:[])].map(a=>String(a).toLowerCase()));
+  for(const b of blList()){if(b.length<=2||!(S.bl[b[0]]&&S.bl[b[0]].on))continue;
+   wpn.push({k:"Blessing",n:b[0],w:String(b[1]||"").replace(/\.\s*$/,""),d:off({...S,bl:{...S.bl,[b[0]]:{...S.bl[b[0]],on:false}}}),
+    na:STAG_BL.has(b[0])&&!stagOK(c)?"en":""})}
+  S.mods.forEach((m,j)=>{if(!BD_T.has(m.type))return;
+   const arm=m.target&&m.target!=="all"?m.target:"", na=!tagPerkOk(m,c)||(arm&&!arms.has(arm))?"en":arm&&ARMOURS[zi.ai].k!==arm?"loc":"";
+   wpn.push({k:m.perk?"Perk":"Other buff",n:m.perk?bdPerkName(m.name):(m.name||"Other buff"),w:bdModWords(m),d:off({...S,mods:S.mods.filter((_,x)=>x!==j)}),na,loc:ARMOURS[zi.ai].n})})});
+ const z=x=>Math.abs(x.d)<1e-9;
+ for(const x of [...tal,...wpn])if(z(x)){x.d=0; x.why=x.na==="en"?`does not apply to ${bdArt(en.n)}`:x.na==="loc"?`does not apply to ${x.loc}`:"adds nothing to this hit"}
+ const ord=a=>a.map((x,o)=>({...x,o})).sort((p,q)=>Math.round(q.d*1e6)-Math.round(p.d*1e6)||p.o-q.o);
+ return {tal:ord(tal),wpn:ord(wpn),full}}
+const bdFig=d=>{if(Math.abs(d)<1e-9)return "0"; const r=Math.round(Math.abs(d)); return (d>0?"+":"−")+(r?r:"<1")};
+const bdSigned=x=>(x<-1e-9?"−":"+")+Math.abs(x).toFixed(1);
+const bdN=n=>isFinite(n)?String(n):"—";
+const bdPl=(n,a,b)=>`${n} ${n===1?a:b}`;
+/* one list as a table: name and what it gives (row header), a thin bar on the same scale as the top bar, the damage it adds */
+function bdList(kind,L,full,id){
+ const T=kind==="tal", rows=T?L.tal:L.wpn;
+ const nz=rows.filter(x=>x.d!==0).length;
+ const cnt=T?(rows.length?(nz===1?"1 changes this hit":nz?`${nz} change this hit`:"none change this hit"):"")
+  :[["Blessing","blessing","blessings"],["Perk","perk","perks"],["Other buff","other buff","other buffs"]].map(([k,a,b])=>{const n=rows.filter(x=>x.k===k).length; return n?bdPl(n,a,b):""}).filter(Boolean).join(", ");
+ const head=`<div class="bd-lh" id="${id}"><span class="bd-lt"><i class="bd-dot ${T?"s-tal":"s-wpn"}" aria-hidden="true"></i>${T?"Talents":"Weapon"}</span>${cnt?`<span class="bd-cnt">${cnt}</span>`:""}</div>`;
+ if(!rows.length)return `<div class="bd-list ${T?"bd-tal":"bd-wpn"}">${head}<p class="bd-empty">${T?"No picked talent changes this hit.":"No blessing or perk on this weapon changes this hit."}</p></div>`;
+ const tr=x=>{const off=x.d===0, w=Math.min(100,Math.max(0,x.d)/(full>0?full:1)*100);
+  const what=T?(off?`${x.w?x.w+" · ":""}${x.why}`:x.w):`${x.k} · ${off?x.why:x.w}`;
+  return `<tr${off?' class="off"':""}><th scope="row"><span class="bd-n">${esc(x.n)}</span><span class="bd-w">${esc(what)}</span>${!off&&x.d>0?`<span class="bd-bar" aria-hidden="true"><i style="width:${w.toFixed(2)}%"></i></span>`:""}</th><td class="bd-d">${bdFig(x.d)}</td></tr>`};
+ return `<div class="bd-list ${T?"bd-tal":"bd-wpn"}">${head}<table class="bd-tbl" aria-labelledby="${id}"><thead><tr><th scope="col">What it gives</th><th scope="col">Damage it adds</th></tr></thead><tbody>${rows.map(tr).join("")}</tbody></table></div>`}
+/* the note under the lists: the lines are single removals, so they need not add up to their part of the bar */
+function bdNote(F,L){const wl=F.other?"blessings, perks and other buffs":"blessings and perks";
+ const st=(a,p)=>{const s=a.reduce((t,x)=>t+x.d,0); return s>p+0.05?1:s<p-0.05?-1:0}, k=[st(L.tal,F.tal),st(L.wpn,F.wpn)];
+ const end=k.includes(1)&&k.includes(-1)?"Bonuses of different kinds multiply each other and some reach a cap, so the lines need not add up to their part of that bar."
+  :k.includes(1)?"Bonuses of different kinds multiply each other, so the lines add up to more than their part of that bar."
+  :k.includes(-1)?"Some bonuses reach a cap or overlap, so the lines add up to less than their part of that bar."
+  :"The lines add up to their part of that bar.";
+ return `<p class="bd-note">The bar splits the ${F.full.toFixed(1)} into the bare hit, what the weapon's ${wl} add to it, and what talents add on top. Each line is the damage this hit loses if you take that one thing off, with its bar on the same scale as the one above. ${end}</p>`}
+const bdBody=(F,L,id)=>`<div class="bd-cols">${bdList("tal",L,F.full,id+"t")}${bdList("wpn",L,F.full,id+"w")}</div>${bdNote(F,L)}`;
+/* the top of a card: the split bar and its key, then the hit counts */
+function bdTop(F,armN){
+ const wl=F.other?"Weapon blessings, perks and other buffs":"Weapon blessings and perks";
+ if(!(F.full>0))return `<p class="bd-none">This hit does no damage to ${esc(armN)}.</p>`;
+ const parts=[["s-base","Base hit",F.base],["s-tal","Talents",F.tal],["s-wpn",wl,F.wpn]], pos=parts.map(p=>Math.max(0,p[2])), tot=pos.reduce((a,b)=>a+b,0)||1;
+ const say=(x,l)=>x<-1e-9?`${l} take off ${Math.abs(x).toFixed(1)}`:`${l} add ${x.toFixed(1)}`;
+ const lab=`${F.full.toFixed(1)} damage: base hit ${F.base.toFixed(1)}, ${say(F.tal,"talents")}, ${say(F.wpn,wl.toLowerCase())}`;
+ return `<div class="bd-seg" role="img" aria-label="${esc(lab)}">${parts.map((p,i)=>pos[i]>0?`<i class="${p[0]}" style="width:${(pos[i]/tot*100).toFixed(2)}%"></i>`:"").join("")}</div>
+  <ul class="bd-key">${parts.map((p,i)=>`<li><i class="${p[0]}" aria-hidden="true"></i>${p[1]} <b>${i?bdSigned(p[2]):p[2].toFixed(1)}</b></li>`).join("")}</ul>`}
 function calc(){normDiff();
   slotNote(); concNote(); specNote(); if(state.tab==="synergies")drawSynergies(); drawPel(); $("rollLbl").textContent=state.roll+"%";
 
@@ -1699,18 +1799,6 @@ function calc(){normDiff();
  $("bpBody").innerHTML=html;
  $("bpBody").querySelectorAll("tr[data-k]").forEach(tr=>{tr.tabIndex=0;/* the row whose breakdown is open is the current one (aria-expanded is not allowed on a plain table row) */ if(state.open&&tr.dataset.k===state.enemy)tr.setAttribute("aria-current","true");const go=()=>{if(state.enemy===tr.dataset.k)state.open=!state.open;else{state.enemy=tr.dataset.k;state.open=true}calc()};tr.onclick=go;tr.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();go()}}});
  /* single target readout, once per weapon */
- /* Which picked talents a breakpoint rests on, for one enemy and hit location: each talent is taken out in turn and the hits counted again.
-   Needed = without it the hits go up. If none is needed alone, the ones that add damage to this hit are named together. Runs inside the slot's state. */
-const bpWhy=(en,head,n1)=>{const hp=enemyHP(en), need=[], add=[], base=state;
- const run=()=>{const zi=zoneOf(en), c=ectx(en), lo=hit(zi.ai,{tal:true,...c,hp75:false}), hi=hit(zi.ai,{tal:true,...c,hp75:true}); return {n:htk(hp,hi.dmg,lo.dmg),d:lo.dmg+hi.dmg}};
- let full; try{full=withState({...base,weak:head},run)}catch(e){return ""}
- for(const i of base.picked){const nd=NODE[i], T=nd&&TAL[nd.k]; if(!T||!T.fx)continue; let w; try{w=withState({...base,weak:head,picked:base.picked.filter(x=>x!==i)},run)}catch(e){continue}
-  if(w.n>n1)need.push({n:T.n,h:w.n}); else if(w.d<full.d-1e-6)add.push(T.n)}
- const list=a=>{const u=[...new Set(a)]; return u.length>6?u.slice(0,6).join(", ")+` and ${u.length-6} more`:u.length>1?u.slice(0,-1).join(", ")+" and "+u[u.length-1]:u[0]||""};
- if(need.length===1)return `${need[0].n} gets you this. Without it: ${isFinite(need[0].h)?need[0].h:"no"} hits.`;
- if(need.length>1)return `Each of these is needed: ${list(need.map(x=>x.n))}. Drop any one and it takes more hits.`;
- if(add.length)return `No single talent decides it. Together these add the damage: ${list(add)}.`;
- return "From your talents together."};
 const detailFor=u=>{
  const en=EN.rows.find(r=>r.k===state.enemy)||EN.rows[0], hp=enemyHP(en), ec=ectx(en), main=zoneOf(en).name.toLowerCase();
  const hasDet=!!$("summary"+u); if(!hasDet)return; const ec0=enemyCalc(en,true), ok=isFinite(ec0.n)?Math.round(dealt(hp,ec0.hi.dmg,ec0.lo.dmg,ec0.n)-hp):0;
@@ -1720,14 +1808,17 @@ const detailFor=u=>{
  const r3=res[AIDX[main]];
  if(hasDet)$("summary"+u).innerHTML=`<span>Hit <b>${HITS[hType()]}</b></span><span>Strength <b>+${(r3.t.S*100).toFixed(1)}%</b></span><span>Damage <b>+${(r3.t.B*100).toFixed(1)}%</b> (talents ${((r3.t.B-r3.b.B)*100).toFixed(1)})</span><span>Damage taken <b>×${r3.t.deb.toFixed(3)}</b></span>${r3.t.ap!==1?`<span>Armour perk <b>×${r3.t.ap.toFixed(2)}</b></span>`:""}${r3.t.hz!==1?`<span>Body part <b>×${r3.t.hz}</b></span>`:""}<span>Rending + brittleness <b>${(r3.t.rend*100).toFixed(1)}%</b></span>${hType()>0?`<span>Finesse bonus <b>+${(r3.t.fm*100).toFixed(0)}%</b></span>`:""}`;
  /* only this enemy's own hit locations: torso and, if it has one, the weakspot head (each with its own armour) */
- const zones=[{lab:"Body",head:false,z:en.b},...(en.hw?[{lab:"Head (weakspot)",head:true,z:en.w}]:[])].map(Z=>withState({...state,weak:Z.head},()=>{
-  const zi=zoneOf(en), c=ectx(en), b=hit(zi.ai,{tal:false,...c,hp75:false}), t=hit(zi.ai,{tal:true,...c,hp75:false}), th=hit(zi.ai,{tal:true,...c,hp75:true}), bh=hit(zi.ai,{tal:false,...c,hp75:true});
-  return {...Z,arm:Z.z[0],m:zi.m,b,t,n0:htk(hp,bh.dmg,b.dmg),n1:htk(hp,th.dmg,t.dmg)}}));
- const max=Math.max(1,...zones.map(r=>r.t.dmg));
- $("out"+u).innerHTML=zones.map(r=>{const isMain=r.head===!!state.weak&&(r.head?!!en.hw:true);
-  return `<div class="arm${isMain?" target":" dim"}"><div class="arm-top"><span><span class="arm-name">${r.lab}</span><span class="arm-sub">${esc(r.arm)}${r.m!==1?` · takes ×${r.m}`:""}${isMain?" · this hit":""}</span></span><span class="dmg"><small>${r.b.dmg.toFixed(0)} →</small>${r.t.dmg.toFixed(1)}</span></div>
-   <div class="bar"><i style="width:${(r.t.dmg/max*100).toFixed(1)}%"></i></div>
-   <div class="meta"><span>Armour modifier <b>${(r.t.r*100).toFixed(0)}% → ${(r.t.r2*100).toFixed(0)}%</b></span><span>Hits to kill <b>${isFinite(r.n1)?r.n1:"—"}</b></span><span>Without talents <b>${isFinite(r.n0)?r.n0:"—"}</b></span>${isFinite(r.n0)&&r.n1<r.n0?(w=>`<button type="button" class="tag up bp-why" data-tip="${esc(w)}" aria-label="talents −${r.n0-r.n1}: ${esc(w)}">talents −${r.n0-r.n1}</button>`)(bpWhy(en,r.head,r.n1)):""}</div></div>`}).join("")+(en.hw?"":`<p class="hint" style="margin:6px 0 0">${esc(en.n)} has no weakspot head.</p>`);
+ const zones=[{lab:"Body",head:false,z:en.b},...(en.hw?[{lab:"Head (weakspot)",head:true,z:en.w}]:[])].map(Z=>({...Z,F:bdFigures(en,Z.head)}));
+ /* each card: the damage split into base hit, talents and weapon, the hit counts, then what adds the damage (the card in use
+    shows it open; the other location keeps it in a closed <details>, worked out when it is opened) */
+ const SS=state;
+ $("out"+u).innerHTML=zones.map((r,zi)=>{const isMain=r.head===!!state.weak&&(r.head?!!en.hw:true), F=r.F, id=`bd${u}${zi}`, armN=ARMOURS[F.ai].n;
+  const top=`<div class="arm-top"><span><span class="arm-name">${r.lab}</span><span class="arm-sub">${esc(armN)}${F.t.hz!==1?` · takes ×${F.t.hz}`:""}${isMain?" · this hit":""}</span></span><span class="dmg"><small>damage per hit</small>${F.full.toFixed(1)}</span></div>
+   ${bdTop(F,armN)}
+   <div class="meta bd-hits"><span class="bd-now">Hits to kill <b>${bdN(F.n1)}</b></span><span>Without talents <b>${bdN(F.n0)}</b></span><span>Without talents, blessings or perks <b>${bdN(F.nb)}</b></span><span class="bd-am">Armour modifier <b>${(F.t.r*100).toFixed(0)}% → ${(F.t.r2*100).toFixed(0)}%</b></span></div>`;
+  return `<div class="arm${isMain?" target":" dim"}" data-loc="${r.head?"head":"body"}">${top}${isMain?bdBody(F,bdSources(en,r.head,F),id):`<details class="bd-more" data-z="${zi}"><summary>What adds the damage</summary><div class="bd-in"></div></details>`}</div>`}).join("")+(en.hw?"":`<p class="hint" style="margin:6px 0 0">${esc(en.n)} has no weakspot head.</p>`);
+ $("out"+u).querySelectorAll("details.bd-more").forEach(d=>d.addEventListener("toggle",()=>{if(!d.open||d.dataset.done)return; d.dataset.done="1";
+  const r=zones[+d.dataset.z]; d.querySelector(".bd-in").innerHTML=withState(SS,()=>bdBody(r.F,bdSources(en,r.head,r.F),`bd${u}${d.dataset.z}`))}));
  if(hasDet)$("cleaveOut"+u).innerHTML=cleaveHtml(en);
  };
  if(SM)withState(SM,()=>detailFor("M")); if(SR)withState(SR,()=>detailFor("R"));

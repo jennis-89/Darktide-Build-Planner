@@ -266,7 +266,7 @@ LOOK = """([root,edge])=>{const R=document.querySelector(root), vis=e=>{if(!e)re
   const all=[...R.querySelectorAll('*'),...document.querySelectorAll('#tb *')].filter(e=>!sr(e));
   const texty=all.filter(e=>vis(e)&&[...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim()));
   const touch=matchMedia('(pointer:coarse)').matches||innerWidth<=700;
-  const ctl=[...R.querySelectorAll('button,select,input,a.btn')].filter(e=>vis(e)&&!sr(e)&&!['checkbox','radio','range','hidden'].includes(e.type)&&!e.matches('.term,.wr-pick,.bp-why'));   /* .term, .wr-pick, .bp-why: an underlined word, name or chip inside text; on touch its tap area is larger */
+  const ctl=[...R.querySelectorAll('button,select,input,a.btn')].filter(e=>vis(e)&&!sr(e)&&!['checkbox','radio','range','hidden'].includes(e.type)&&!e.matches('.term,.wr-pick'));   /* .term, .wr-pick: an underlined word or name inside text; on touch its tap area is larger */
   const badH=ctl.map(e=>[Math.round(e.getBoundingClientRect().height*2)/2,nm(e)+(e.textContent||'').trim().slice(0,18)]).filter(([h,n],k)=>touch?h<43.5:![32,40,44].includes(Math.round(h))&&!(ctl[k].matches('.wr-ed,.gpick-i')&&h>=43.5));   /* a list row that is pressable (picker item, blessing in a weapon row) may be taller than 44 */
   const scrolly=e=>{for(let p=e.parentElement;p&&p!==document.body;p=p.parentElement){const o=getComputedStyle(p).overflowX; if(o==='auto'||o==='scroll')return true} return false};
   const clip=texty.filter(e=>!scrolly(e)).filter(e=>{const r=e.getBoundingClientRect(); return r.left<-1||r.right>innerWidth+1}).map(nm);
@@ -641,7 +641,7 @@ def ed_ana(br):
         look(pg, dev, "Test view", "#condSec", "#condSec", frame=False)
         look(pg, dev, "Test view tiles", "#sumbar", frame=False)
         look(pg, dev, "Test view numbers", "#panel-results", frame=False)
-        r = pg.evaluate("({ro:document.querySelectorAll('#gCards input,#gCards button,#gCards select,#curSlots select').length, testing:document.body.classList.contains('testing'), bx:(%s)('#condSec'), btn:[...document.querySelectorAll('#condSec button')].filter(b=>b.offsetParent!==null&&!b.closest('.sgm,.filter,.bp-sw')&&!b.classList.contains('term')&&!b.classList.contains('bp-why')&&!b.closest('.gpick')).every(b=>b.classList.contains('btn')||b.closest('.bl,.tcard,.cond-ctl')), pri:%s})" % (BOXES, VISPRI))
+        r = pg.evaluate("({ro:document.querySelectorAll('#gCards input,#gCards button,#gCards select,#curSlots select').length, testing:document.body.classList.contains('testing'), bx:(%s)('#condSec'), btn:[...document.querySelectorAll('#condSec button')].filter(b=>b.offsetParent!==null&&!b.closest('.sgm,.filter,.bp-sw')&&!b.classList.contains('term')&&!b.closest('.gpick')).every(b=>b.classList.contains('btn')||b.closest('.bl,.tcard,.cond-ctl')), pri:%s})" % (BOXES, VISPRI))
         check(r["testing"] and r["ro"] == 0, f"editor: {dev} Test view keeps the build read-only ({r['ro']} controls on weapons and curios)")
         check(r["bx"] == [] and r["btn"], f"editor: {dev} Test view panel: shared buttons, no box inside a box ({r['bx']})")
         check(not pg.pe, f"editor: {dev} Test view: no script errors {pg.pe[:2]}"); pg.context.close()
@@ -687,6 +687,18 @@ BDLOOK = """()=>{const T=document.createElement('i'); document.body.appendChild(
   const heads=slots.map(s=>s.firstElementChild), tg=[...document.querySelectorAll('.det-slot .arm.target')].filter(v);
   const inGold=[...document.querySelectorAll('.det-slot .arm *')].filter(e=>v(e)&&[...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim())&&[gold,gold2].includes(getComputedStyle(e).color)).map(e=>e.className||e.tagName);
   return {n:slots.length, heads:heads.map(h=>[h.tagName,getComputedStyle(h).color===txt]), border:tg.map(e=>getComputedStyle(e).borderTopColor===gold), shadow:tg.map(e=>getComputedStyle(e).boxShadow), bg:tg.map(e=>getComputedStyle(e).backgroundColor), gold:inGold.slice(0,4)}}"""
+# the damage breakdown's card for the hit in use, read off the page (slot "M" or "R")
+BDCARD = """(u)=>{const a=document.querySelector('#out'+u+' .arm.target'); if(!a)return null; const t=e=>e?e.textContent.replace(/\\s+/g,' ').trim():null;
+ const seg=a.querySelector('.bd-seg'), W=seg?seg.getBoundingClientRect().width:0;
+ const rows=s=>[...a.querySelectorAll(s+' .bd-tbl tbody tr')].map(r=>{const b=r.querySelector('.bd-bar'), i=b&&b.querySelector('i'); return {n:t(r.querySelector('.bd-n')), w:t(r.querySelector('.bd-w')), d:t(r.querySelector('.bd-d')), off:r.classList.contains('off'), bar:i?Math.round(i.getBoundingClientRect().width/b.getBoundingClientRect().width*1000)/10:null}});
+ return {dmg:t(a.querySelector('.dmg')).replace('damage per hit','').trim(), key:[...a.querySelectorAll('.bd-key li')].map(t), seg:seg?[...seg.children].map(i=>Math.round(i.getBoundingClientRect().width/W*1000)/10):[], segCls:seg?[...seg.children].map(i=>i.className):[],
+  aria:seg?seg.getAttribute('aria-label'):'', hits:[...a.querySelectorAll('.bd-hits b')].map(t), tal:rows('.bd-tal'), wpn:rows('.bd-wpn'), talCnt:t(a.querySelector('.bd-tal .bd-cnt')), wpnCnt:t(a.querySelector('.bd-wpn .bd-cnt')),
+  th:a.querySelectorAll('.bd-tbl thead th[scope=col]').length===4&&[...a.querySelectorAll('.bd-tbl tbody tr')].every(r=>r.firstElementChild.matches('th[scope=row]')), barsHidden:[...a.querySelectorAll('.bd-bar')].every(b=>b.getAttribute('aria-hidden')==='true')}}"""
+# the open breakdown fits: no sideways scroll, no element wider than its parent, no text cut off
+BDFIT = """()=>{const out=[], clip=[]; for(const a of document.querySelectorAll('#bpBody tr.detail .arm')){const A=a.getBoundingClientRect();
+  for(const e of a.querySelectorAll('*')){const r=e.getBoundingClientRect(); if(!r.width)continue; const p=e.parentElement.getBoundingClientRect(); if(r.right>p.right+1&&!e.closest('.bd-seg'))out.push(e.className||e.tagName); if(r.right>A.right+1||r.left<A.left-1)out.push('card:'+(e.className||e.tagName));
+   if(e.scrollWidth>e.clientWidth+1&&getComputedStyle(e).overflow!=='visible')clip.push(e.className||e.tagName)}}
+ return {over:document.documentElement.scrollWidth>innerWidth+1, wide:[...new Set(out)].slice(0,6), clip:[...new Set(clip)].slice(0,6)}}"""
 def fin_bd(pg, where):
     pg.evaluate(BD); pg.wait_for_timeout(900); r = pg.evaluate(BDLOOK)
     check(r["n"] >= 1 and all(h[1] for h in r["heads"]), f"fin: {where}: the breakdown's Melee / Ranged heading is text colour ({r['heads']})")
@@ -831,29 +843,65 @@ def fin(br):
     pg.select_option("#cb0", "stamina"); pg.wait_for_timeout(300)
     h = pg.evaluate("[...document.querySelectorAll('#curSlots .roll-hold')].map(e=>e.getBoundingClientRect().height)")
     check(h and not any(h), f"fin: phone: no empty slider row is kept where the curios stack ({h})"); pg.context.close()
-    # Jordan, 5 Dec: the Breakpoints table lists hits and time only; the breakdown gives the hits without talents and names the talents behind a breakpoint
+    # Jordan, 5 Dec: the Breakpoints table lists hits and time only; the breakdown shows what adds the damage (base hit, talents, weapon)
     pg = page(br); pg.goto(B + "?l=sarb0xyz"); ready(pg); pg.evaluate("document.getElementById('accBp').open=true"); pg.wait_for_timeout(800)
-    c = pg.evaluate("({was:document.querySelectorAll('#bpBody .was').length, arrow:document.getElementById('bpBody').textContent.includes('↓'), cell:[...document.querySelectorAll('#bpBody td.htk')][1].innerText.replace(/\\s+/g,' ').trim(), legend:document.querySelector('#accBp .hint')?document.querySelector('#accBp').innerText.includes('open the row to see the count without them'):false})")
+    c = pg.evaluate("({was:document.querySelectorAll('#bpBody .was').length, arrow:document.getElementById('bpBody').textContent.includes('↓'), cell:[...document.querySelectorAll('#bpBody td.htk')][1].innerText.replace(/\\s+/g,' ').trim(), legend:document.querySelector('#accBp').innerText.includes('open the row to see the count without them and what adds the damage')})")
     check(c["was"] == 0 and not c["arrow"], f"fin: Breakpoints table: no arrow and no without-talents figure in the cells ({c})")
     check(re.fullmatch(r"\d+ ?[\d.]+s", c["cell"]) is not None, f"fin: a hits cell is the hits and the time only ({c['cell']!r})")
-    check(c["legend"], "fin: the note under the table says where the without-talents count went")
-    pg.evaluate("[...document.querySelectorAll('#bpBody tr:not(.grp)')][0].click()"); pg.wait_for_timeout(800)
-    d = pg.evaluate("""()=>[...document.querySelectorAll('.det-slot .arm')].filter(e=>e.offsetParent).map(a=>{const m=a.querySelector('.meta'), w=a.querySelector('.bp-why'), b=[...m.querySelectorAll('span')].map(s=>s.textContent);
-      const num=k=>{const s=b.find(x=>x.startsWith(k)); return s?parseInt(s.slice(k.length)):null}; return {hits:num('Hits to kill '), base:num('Without talents '), chip:w?w.textContent:null, tip:w?w.dataset.tip:null, tag:w?w.tagName:null, label:w?w.getAttribute('aria-label'):null}})""")
-    check(len(d) >= 2 and all(x["hits"] is not None and x["base"] is not None for x in d), f"fin: every breakdown card gives the hits to kill and the hits without talents ({d[:2]})")
-    g = [x for x in d if x["base"] > x["hits"]]
-    check(g and all(x["chip"] == f"talents −{x['base'] - x['hits']}" and x["tag"] == "BUTTON" and x["tip"] and x["tip"] in x["label"] for x in g) and all(x["chip"] is None for x in d if x["base"] == x["hits"]), f"fin: a card whose talents take hits off has a talents chip (a button) carrying which talents; others have none ({g[:1]})")
-    # the attribution is true: taking the named talent out really costs the hit; with no single one named, no single removal does
-    v = pg.evaluate("""()=>{const out=[]; for(const r of [...document.querySelectorAll('#bpBody tr:not(.grp)')]){r.click(); for(const w of document.querySelectorAll('.det-slot .bp-why')){if(!w.offsetParent)continue; out.push(w.dataset.tip)}} return out}""")
-    kinds = {"one": sum("gets you this" in x for x in v), "each": sum("Each of these is needed" in x for x in v), "none": sum("No single talent" in x for x in v)}
-    check(len(v) > 20 and kinds["one"] + kinds["each"] + kinds["none"] == len(v) and kinds["one"] > 0, f"fin: every talents chip on the sample build explains itself ({len(v)} chips, {kinds})")
-    one = pg.evaluate("""()=>{for(const r of [...document.querySelectorAll('#bpBody tr:not(.grp)')]){r.click(); for(const a of document.querySelectorAll('.det-slot .arm')){const w=a.querySelector('.bp-why'); if(!w||!w.offsetParent||!w.dataset.tip.includes('gets you this'))continue;
-      const name=w.dataset.tip.split(' gets you this')[0], row=r.querySelector('td').innerText.split('\\n')[0], node=state.picked.find(i=>NODE[i]&&TAL[NODE[i].k]&&TAL[NODE[i].k].n===name); return {name, row, found:node!=null}}} return null}""")
-    check(one and one["found"], f"fin: a talent named as getting a breakpoint is one the build has picked ({one})")
-    w = pg.locator(".det-slot .bp-why").first; w.scroll_into_view_if_needed(); w.hover(); pg.wait_for_timeout(250)
-    tip = pg.evaluate("""()=>{const w=[...document.querySelectorAll('.det-slot .bp-why')].find(e=>e.offsetParent), s=getComputedStyle(w,'::after'), a=w.closest('.arm').getBoundingClientRect(); return {content:s.content.length>10, pos:s.position, left:a.left>=0, right:a.right<=innerWidth, op:getComputedStyle(w.closest('.arm')).opacity}}""")
-    check(tip["content"] and tip["pos"] == "absolute" and tip["left"] and tip["right"] and tip["op"] == "1", f"fin: hovering the talents chip shows the note, inside the card's width and at full strength ({tip})")
-    check(not pg.pe, f"fin: breakpoints: no script errors {pg.pe[:2]}"); pg.context.close()
+    check(c["legend"], "fin: the note under the table says the open row shows what adds the damage")
+    t0 = pg.evaluate("""()=>{const r=[...document.querySelectorAll('#bpBody tr[data-k]')].find(t=>t.querySelector('td').textContent.startsWith('Crusher')); if(r.getAttribute('aria-current')==='true')r.click(); const s=performance.now(); r.click(); return performance.now()-s}""")
+    pg.wait_for_timeout(600)
+    d = pg.evaluate(BDCARD, "M")
+    check(d and d["key"] == ["Base hit 162.4", "Talents +196.3", "Weapon blessings and perks +185.6"] and d["dmg"] == "544.2", f"fin: Crusher, melee, body: key reads base 162.4, talents +196.3, weapon +185.6 and the damage 544.2 ({d and d['key']}, {d and d['dmg']})")
+    sw = d["seg"]
+    check(len(sw) == 3 and all(abs(a - b) <= 0.5 for a, b in zip(sw, [29.8, 36.1, 34.1])) and abs(sum(sw) - 100) <= 0.5 and d["segCls"] == ["s-base", "s-tal", "s-wpn"], f"fin: the bar's three segments are 29.8%, 36.1% and 34.1% and fill it ({sw})")
+    check(d["hits"][:3] == ["12", "19", "41"] and d["hits"][3].startswith("67%"), f"fin: hits 12, 19 and 41, then the armour modifier ({d['hits']})")
+    tl = [(x["n"], x["d"]) for x in d["tal"]]
+    check(tl[:2] == [("Nuncio-Aquila", "+71"), ("Retaliatory Force", "+48")] and sorted(tl[2:]) == sorted([("No Escape", "+32"), ("Melee Damage Boost", "+32"), ("Justified Measures", "+32")]) and len(tl) == 5 and d["talCnt"] == "5 change this hit", f"fin: talents list in order: Nuncio-Aquila +71, Retaliatory Force +48, three at +32 ({tl}, {d['talCnt']})")
+    wl = [(x["n"], x["d"], x["off"]) for x in d["wpn"]]
+    check(wl == [("Opportunist", "+147", False), ("Damage (Carapace)", "+109", False), ("High Voltage", "+80", False), ("Damage (Maniacs)", "0", True)] and "does not apply to a Crusher" in d["wpn"][3]["w"] and d["wpnCnt"] == "2 blessings, 2 perks", f"fin: weapon list: Opportunist +147, Damage (Carapace) +109, High Voltage +80, Damage (Maniacs) 0 greyed with a reason ({wl})")
+    bars = [(x["d"], x["bar"]) for x in d["tal"] + d["wpn"] if x["bar"] is not None]
+    check(len(bars) == 8 and all(abs(int(v) / 544.2 * 100 - w) <= 0.5 for v, w in bars), f"fin: each thin bar is its damage / 544.2 of its track ({bars})")
+    check(d["th"] and d["aria"].startswith("544.2 damage: base hit 162.4") and d["barsHidden"], f"fin: the lists are tables with row and column headers, the bar says its split in words, the thin bars are hidden from screen readers ({d['aria']!r})")
+    o = pg.evaluate("""()=>{const a=[...document.querySelectorAll('#outM .arm.dim')][0], dt=a&&a.querySelector('details.bd-more'); if(!dt)return null; const r={closed:!dt.open, sum:dt.querySelector('summary').textContent.trim(), empty:!dt.querySelector('.bd-tbl')}; dt.open=true; return r}""")
+    pg.wait_for_timeout(300)
+    o2 = pg.evaluate("(()=>{const a=[...document.querySelectorAll('#outM .arm.dim')][0]; return a.querySelectorAll('details.bd-more .bd-tbl tbody tr').length})()")
+    check(o and o["closed"] and o["sum"] == "What adds the damage" and o2 >= 5, f"fin: the other location's card keeps the lists in a closed 'What adds the damage' and shows them when opened ({o}, {o2} rows)")
+    check(pg.evaluate("document.querySelectorAll('.bp-why').length===0 && typeof bpWhy==='undefined'"), "fin: no talents chip anywhere and bpWhy is gone")
+    check(t0 < 150, f"fin: opening the Crusher row takes under 150 ms ({t0:.0f} ms)")
+    lap = d; pg.context.close()
+    for dev in ["phone", "tablet", "small"]:
+        pg = page(br, dev); pg.goto(B + "?l=sarb0xyz"); ready(pg); pg.evaluate("document.getElementById('accBp').open=true"); pg.wait_for_timeout(600)
+        pg.evaluate("""()=>{const r=[...document.querySelectorAll('#bpBody tr[data-k]')].find(t=>t.querySelector('td').textContent.startsWith('Crusher')); if(!(r.getAttribute('aria-current')==='true'&&r.nextElementSibling.classList.contains('detail')))r.click()}"""); pg.wait_for_timeout(600)
+        f = pg.evaluate(BDFIT)
+        check(not f["over"] and f["wide"] == [] and f["clip"] == [], f"fin: {dev}: the open breakdown has no sideways scroll, nothing wider than its card, no text cut off ({f})")
+        check(not pg.pe, f"fin: {dev}: breakdown: no script errors {pg.pe[:2]}"); pg.context.close()
+    # the editor's Analysis tab and the Test view show the same figures
+    pg = ed_open(br, "laptop"); ed_tab(pg, "analysis"); pg.evaluate("document.getElementById('accBp').open=true"); pg.wait_for_timeout(600)
+    pg.evaluate("""()=>{const r=[...document.querySelectorAll('#bpBody tr[data-k]')].find(t=>t.querySelector('td').textContent.startsWith('Crusher')); if(!(r.getAttribute('aria-current')==='true'&&r.nextElementSibling&&r.nextElementSibling.classList.contains('detail')))r.click()}"""); pg.wait_for_timeout(700)
+    e = pg.evaluate(BDCARD, "M"); same = lambda x: x and [x["key"], x["dmg"], x["hits"], x["tal"], x["wpn"]] == [lap["key"], lap["dmg"], lap["hits"], lap["tal"], lap["wpn"]]
+    check(same(e), f"fin: the editor's Analysis tab shows the same breakdown ({e and e['key']})"); pg.context.close()
+    pg = page(br); pg.goto(B + "?l=sarb0xyz"); ready(pg); pg.evaluate("document.getElementById('numChange').click()"); pg.wait_for_timeout(1800); pg.evaluate("document.getElementById('accBp').open=true"); pg.wait_for_timeout(500)
+    pg.evaluate("""()=>{const r=[...document.querySelectorAll('#bpBody tr[data-k]')].find(t=>t.querySelector('td').textContent.startsWith('Crusher')); if(!(r.getAttribute('aria-current')==='true'&&r.nextElementSibling&&r.nextElementSibling.classList.contains('detail')))r.click()}"""); pg.wait_for_timeout(700)
+    e = pg.evaluate(BDCARD, "M"); check(pg.evaluate("document.body.classList.contains('testing')") and same(e), f"fin: the Test view shows the same breakdown ({e and e['key']})")
+    check(not pg.pe, f"fin: Test view breakdown: no script errors {pg.pe[:2]}"); pg.context.close()
+    # an empty build (talents, blessings, perks and Other buffs cleared on the weapon in hand): all-white bar and the two empty-list sentences
+    pg = page(br); pg.goto(B + "?resume=arbites"); ready(pg); pg.evaluate("showTab('analysis')"); pg.wait_for_timeout(500); pg.evaluate("document.getElementById('accBp').open=true"); pg.wait_for_timeout(500)
+    pg.evaluate("state.picked=[];state.mods=[];state.bl={};state.act={};calc()"); pg.wait_for_timeout(300)
+    pg.evaluate("[...document.querySelectorAll('#bpBody tr[data-k]')].filter(t=>t.offsetParent)[1].click()"); pg.wait_for_timeout(700)
+    e = pg.evaluate("""()=>{const a=document.querySelector('#out'+(state.slot==='ranged'?'R':'M')+' .arm.target'); return a&&{seg:[...a.querySelectorAll('.bd-seg i')].map(i=>i.className), empty:[...a.querySelectorAll('.bd-empty')].map(p=>p.textContent), picked:state.picked.length, mods:state.mods.length, bl:Object.values(state.bl||{}).filter(x=>x&&x.on).length}}""")
+    check(e and e["seg"] == ["s-base"] and e["empty"] == ["No picked talent changes this hit.", "No blessing or perk on this weapon changes this hit."], f"fin: an empty build shows an all-white bar and the two empty-list sentences ({e})")
+    check(not pg.pe, f"fin: empty build breakdown: no script errors {pg.pe[:2]}"); pg.context.close()
+    # accessibility with a breakdown open at 390 and 1440
+    for dev in ["phone", "laptop"]:
+        pg = page(br, dev); pg.goto(B + "?l=sarb0xyz"); ready(pg); pg.evaluate("document.getElementById('accBp').open=true"); pg.wait_for_timeout(500)
+        pg.evaluate("""()=>{const r=[...document.querySelectorAll('#bpBody tr[data-k]')].find(t=>t.querySelector('td').textContent.startsWith('Crusher')); if(!(r.getAttribute('aria-current')==='true'&&r.nextElementSibling&&r.nextElementSibling.classList.contains('detail')))r.click()}"""); pg.wait_for_timeout(600)
+        pg.evaluate("document.querySelectorAll('details.bd-more').forEach(d=>d.open=true)"); pg.wait_for_timeout(300)
+        pg.evaluate(AXEJS); v = pg.evaluate("async()=>{const r=await axe.run(document,{resultTypes:['violations']}); return r.violations.map(v=>v.id+' '+v.nodes.map(n=>n.target.join(' ')).join(' | ').slice(0,120))}")
+        check(v == [], f"fin: {dev}: a breakdown open (both locations' lists): axe finds nothing ({v})")
+        k = pg.evaluate(CONTRAST, ".bd-key li, .bd-key b, .bd-hits span, .bd-hits b, .bd-lh span, .bd-tbl th, .bd-tbl td, .bd-n, .bd-w, .bd-note, .bd-empty, .bd-more summary")
+        check(k and min(k) >= 4.5, f"fin: {dev}: every text in the breakdown reaches 4.5:1, greyed lines included (lowest {min(k) if k else None})")
+        check(not pg.pe, f"fin: {dev}: breakpoints: no script errors {pg.pe[:2]}"); pg.context.close()
 
 with sync_playwright() as p:
     br = p.chromium.launch(executable_path="/usr/bin/google-chrome")
