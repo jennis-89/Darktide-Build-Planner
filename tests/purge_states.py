@@ -120,7 +120,7 @@ def sc(name, path, steps, **o): S.append((name, path, steps, o))
 
 sc("home", "", [("home", None, None), ("home_focus_toplink", kfocus("#tbBuilds"), None), ("home_focus_card", kfocus("#classGrid .ccard"), None),
                 (None, top, None), ("home_hover_card", hover("#classGrid .ccard"), [L]), ("home_hover_toplink", hover("#tbClasses"), [L]),
-                ("home_newbuild", seq(top, press("#tbNew")), None), ("home_footer_focus", kfocus("#siteFoot a"), None)])
+                ("home_newbuild", seq(top, lambda pg, dev: (pg.evaluate("document.getElementById('tbNew').click()"), pg.wait_for_timeout(600))), None), ("home_footer_focus", kfocus("#siteFoot a"), None)])
 for c in ["arbites", "veteran", "zealot", "psyker", "ogryn", "hivescum", "skitarii"]:
     sc("class_" + c, "?class=" + c, [("class_" + c, None, None)])
 sc("class_arbites_tools", "?class=arbites", [
