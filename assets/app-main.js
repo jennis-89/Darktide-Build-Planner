@@ -1779,15 +1779,7 @@ function bdList(kind,L,full,id){
   const what=T?(off?`${x.w?x.w+" · ":""}${x.why}`:x.w):`${x.k} · ${off?x.why:x.w}`;
   return `<tr${off?' class="off"':""}><th scope="row"><span class="bd-n">${esc(x.n)}</span><span class="bd-w">${esc(what)}</span>${!off&&x.d>0?`<span class="bd-bar" aria-hidden="true"><i style="width:${w.toFixed(2)}%"></i></span>`:""}</th><td class="bd-d">${bdFig(x.d)}</td></tr>`};
  return `<div class="bd-list ${T?"bd-tal":"bd-wpn"}">${head}<table class="bd-tbl" aria-labelledby="${id}"><thead><tr><th scope="col">What it gives</th><th scope="col">Damage it adds</th></tr></thead><tbody>${rows.map(tr).join("")}</tbody></table></div>`}
-/* the note under the lists: the lines are single removals, so they need not add up to their part of the bar */
-function bdNote(F,L){const wl=F.other?"blessings, perks and other buffs":"blessings and perks";
- const st=(a,p)=>{const s=a.reduce((t,x)=>t+x.d,0); return s>p+0.05?1:s<p-0.05?-1:0}, k=[st(L.tal,F.tal),st(L.wpn,F.wpn)];
- const end=k.includes(1)&&k.includes(-1)?"Bonuses of different kinds multiply each other, and some reach a cap or replace one another, so the lines need not add up to their part of that bar."
-  :k.includes(1)?"Bonuses of different kinds multiply each other, so the lines add up to more than their part of that bar."
-  :k.includes(-1)?"Some bonuses reach a cap or replace one another, so the lines add up to less than their part of that bar."
-  :"The lines add up to their part of that bar.";
- return `<p class="bd-note">The bar splits the ${F.full.toFixed(1)} into the bare hit, what the weapon's ${wl} add to it, and what talents add on top. Each line is the damage this hit loses if you take that one thing off, with its bar on the same scale as the one above. ${end}</p>`}
-const bdBody=(F,L,id)=>`<div class="bd-cols">${bdList("tal",L,F.full,id+"t")}${bdList("wpn",L,F.full,id+"w")}</div>${bdNote(F,L)}`;
+const bdBody=(F,L,id)=>`<div class="bd-cols">${bdList("tal",L,F.full,id+"t")}${bdList("wpn",L,F.full,id+"w")}</div>`;
 /* the top of a card: the split bar and its key, then the hit counts */
 function bdTop(F,armN){
  const wl=F.other?"Weapon blessings, perks and other buffs":"Weapon blessings and perks";
