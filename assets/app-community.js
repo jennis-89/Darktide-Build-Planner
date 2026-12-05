@@ -757,7 +757,8 @@ async function showUser(uid,push){if(!ID_OK.test(uid||""))return;
 /* ---- reporting ---- */
 let REP=null;
 function openReport(kind,target,label){REP={kind,target}; $("repH").textContent=kind==="build"?"Report this build":"Report this player";
- {const pl=document.querySelector('input[name="repWhy"][value="picture"]'); if(pl)pl.closest("label").hidden=kind!=="build"}
+ /* Picture: only for a build that shows its own picture (a class banner is the site's) */
+ {const pl=document.querySelector('input[name="repWhy"][value="picture"]'); if(pl)pl.closest("label").hidden=!(kind==="build"&&VIEW&&VIEW.listed&&VIEW.listed.id===target&&VIEW.listed.img)}
  $("repWhat").textContent=label?`“${label}”`:""; document.querySelectorAll('input[name="repWhy"]').forEach(x=>x.checked=false); $("repNote").value=""; $("repErr").hidden=true;
  $("repDlg").hidden=false; document.querySelector('input[name="repWhy"]').focus()}
 function closeReport(){$("repDlg").hidden=true}
@@ -791,7 +792,7 @@ async function mdDraw(){$("mdTabs").querySelectorAll("button").forEach(b=>b.setA
    const site=(x,shown)=>x&&x!==shown?` (site name ${esc(x)})`:"";
    const what=r.kind==="build"?(r.b_title!=null?`Build <a href="?l=${r.target}" data-open="${r.target}">“${esc(r.b_title)}”</a> <span class="mo-sub">${esc(cname(r.b_cls))} · by ${esc(r.b_owner_name||"?")}${site(r.b_owner_site,r.b_owner_name)}${r.b_hidden?" · already hidden":""}</span>`:`<span class="mo-sub">A build that's been deleted</span>`)
      :(r.u_name!=null?`Player <a href="?u=${r.target}" data-user="${r.target}">${esc(r.u_name)}</a>${site(r.u_site,r.u_name)}${r.u_banned?` <span class="mo-sub">· banned</span>`:""}`:`<span class="mo-sub">An account that's been deleted</span>`);
-   const pa=r.kind==="build"&&r.b_title!=null&&D.pics?(r.b_pic?mdBtn("remove-picture","Remove picture",{id:r.target,label:r.b_title}):"")+(r.b_owner_blocked?`<span class="mr-st">Can't add pictures</span>`:mdBtn("block-pictures","Block from pictures",{build:r.target,label:r.b_owner_name||r.b_title})):"";
+   const pa=r.kind==="build"&&r.b_title!=null&&D.pics&&(r.b_pic||r.reason==="picture")?(r.b_pic?mdBtn("remove-picture","Remove picture",{id:r.target,label:r.b_title}):"")+(r.b_owner_blocked?`<span class="mr-st">Can't add pictures</span>`:mdBtn("block-pictures","Block from pictures",{build:r.target,label:r.b_owner_name||r.b_title})):"";
    const acts=pa+(r.kind==="build"&&r.b_title!=null?(r.b_hidden?"":mdBtn("hide-build","Hide",{id:r.target,label:r.b_title}))+mdBtn("delete-build","Delete",{id:r.target,label:r.b_title},"danger")
      :r.kind==="user"&&r.u_name!=null&&owner()?mdBtn("reset-name","Reset name",{uid:r.target,label:r.u_name})+(r.u_banned?"":mdBtn("ban","Ban",{uid:r.target,label:r.u_name},"danger")):"");
    return `<li class="md-row mrow"><div class="mr-main"><span class="mo-what">${what}</span><span class="mo-why"><b>${esc(REASON_TEXT[r.reason]||r.reason)}</b>${r.note?` · “${esc(r.note)}”`:""} · ${ago(r.at)}</span></div><div class="mr-act">${acts}${mdBtn("close","Nothing wrong",{rep:r.id})}</div></li>`}).join("")}</ol>`
@@ -907,19 +908,19 @@ function paintPic(){const set=$("shPicSet"), b=picBuild(), on=!!(ME.user&&!ME.us
  set.hidden=!on||$("shSaveSet").hidden; if(set.hidden)return;
  const own=document.querySelector('input[name="shPic"][value="own"]'), cls=document.querySelector('input[name="shPic"][value="class"]');
  const has=!!(b&&b.img), blocked=!!ME.pics.blocked;
- own.disabled=!b||blocked; $("shPicNeed").hidden=!!b;
+ own.disabled=!b||(blocked&&!has); $("shPicNeed").hidden=!!b;   /* blocked: no new pictures, but one already there can still be seen and removed */
  if(!b)$("shPicNeed").textContent="Save the build first, then you can add your own picture.";
  if(blocked){$("shPicNeed").hidden=false; $("shPicNeed").textContent="A moderator has stopped your account from adding pictures."}
- if(!PC.keepChoice){own.checked=has&&!blocked; cls.checked=!own.checked}
+ if(!PC.keepChoice){own.checked=has; cls.checked=!own.checked}
  const ownOn=own.checked&&!own.disabled;
  $("shPicOwn").hidden=!ownOn; $("shPicOff").hidden=true;
  $("shPicNow").hidden=!has; if(has)$("shPicNowImg").src=picSrc(b,false);
- $("shPicPick").hidden=has||!$("shPicCrop").hidden; if(!ownOn)pcCancel(true)}
+ $("shPicChange").hidden=blocked; $("shPicPick").hidden=has||blocked||!$("shPicCrop").hidden; if(!ownOn||blocked)pcCancel(true)}
 function pcCancel(quiet){$("shPicCrop").hidden=true; if(PC.img&&PC.img.close)PC.img.close(); PC.img=null; $("shPicFile").value=""; if(!quiet){const b=picBuild(); $("shPicPick").hidden=!!(b&&b.img); ($("shPicPick").hidden?$("shPicChange"):$("shPicPick")).focus()}}
 $("shPicSet").addEventListener("change",e=>{if(e.target.name!=="shPic")return; picMsg("");
  const b=picBuild(); if(e.target.value==="class"&&b&&b.img){$("shPicOwn").hidden=true; $("shPicOff").hidden=false; $("shPicOffGo").focus(); return}
  PC.keepChoice=true; paintPic(); PC.keepChoice=false});
-$("shPicOffKeep").onclick=()=>{document.querySelector('input[name="shPic"][value="own"]').checked=true; paintPic(); $("shPicChange").focus()};
+$("shPicOffKeep").onclick=()=>{document.querySelector('input[name="shPic"][value="own"]').checked=true; paintPic(); ($("shPicChange").hidden?$("shPicRemove"):$("shPicChange")).focus()};
 $("shPicOffGo").onclick=()=>picRemove();
 $("shPicRemove").onclick=()=>picRemove();
 async function picRemove(){const b=picBuild(); if(!b)return; const r=await api("DELETE","/api/builds/"+b.id+"/picture");

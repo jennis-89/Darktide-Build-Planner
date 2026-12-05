@@ -5,7 +5,7 @@
 /* an address that points at a page (a build, a class, a comparison) holds the home picker back and shows a loading line until that page is drawn */
 if(location.search||location.hash.length>1)document.documentElement.classList.add("deep");
 (function(){var q=location.search, h=document.head, L=function(a){var l=document.createElement("link"); for(var k in a)l.setAttribute(k,a[k]); h.appendChild(l)};
- if(q||location.hash.length>1)["assets/db.76ef73b23b.js","assets/app-main.js?v=b9bafd75e7","assets/app-community.js?v=5ac967bfd0"].forEach(function(u){L({rel:"preload",as:"script",href:u})});
+ if(q||location.hash.length>1)["assets/db.76ef73b23b.js","assets/app-main.js?v=b9bafd75e7","assets/app-community.js?v=9e6b577c90"].forEach(function(u){L({rel:"preload",as:"script",href:u})});
  var m=/[?&]class=([a-z]+)/.exec(q), B={arbites:"arbitrator",skitarii:"skitarii",veteran:"veteran",zealot:"zealot",ogryn:"ogryn",psyker:"psyker",hivescum:"hivescum"};
  if(m&&B[m[1]])L({rel:"preload",as:"image",href:"assets/"+B[m[1]]+"_banner.webp",imagesrcset:"assets/"+B[m[1]]+"_banner-560.webp 560w, assets/"+B[m[1]]+"_banner-800.webp 800w, assets/"+B[m[1]]+"_banner.webp 1108w",imagesizes:"(max-width:640px) calc(100vw - 32px), min(1124px, 100vw - 48px)"})})();</script>
 <link rel="preload" as="font" type="font/woff2" crossorigin href="assets/fonts/barlow-latin-400-normal.woff2">
@@ -19,7 +19,7 @@ if(location.search||location.hash.length>1)document.documentElement.classList.ad
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#11151b">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2311151b'/%3E%3Crect x='10' y='10' width='12' height='12' fill='none' stroke='%23c9a24f' stroke-width='2.5' transform='rotate(45 16 16)'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="assets/app.css?v=32751ba6d5">
+<link rel="stylesheet" href="assets/app.css?v=ae157166ba">
 </head>
 <body>
 
@@ -130,7 +130,10 @@ if(location.search||location.hash.length>1)document.documentElement.classList.ad
 <div id="hero" hidden></div>
 <p id="bootErr" class="boot-err" role="alert" hidden>The planner's data didn't load. Check your connection, then <button type="button" onclick="location.reload()">Reload</button></p>
 <div class="boot-load" id="bootLoad" role="status"><span class="bl-t" id="bootLoadT">Opening…</span><span class="bl-bar"></span><span class="bl-bar s"></span></div>
-<script>(function(){var q=location.search,t=document.getElementById("bootLoadT");t.textContent=/[?&](l|b)=/.test(q)?"Opening the build…":/[?&]cmp=/.test(q)?"Opening the comparison…":/[?&]class=/.test(q)?"Opening the class page…":"Opening…"})();</script>
+<script>(function(){var q=location.search,t=document.getElementById("bootLoadT");
+/* a shared build's page is served with its class colour as theme-color so a pasted link's embed (Discord) takes that colour;
+   a real browser would tint its toolbar with it, so put the site's own colour back straight away */
+var tc=document.querySelector('meta[name="theme-color"]');if(tc)tc.setAttribute("content","#11151b");t.textContent=/[?&](l|b)=/.test(q)?"Opening the build…":/[?&]cmp=/.test(q)?"Opening the comparison…":/[?&]class=/.test(q)?"Opening the class page…":"Opening…"})();</script>
 <div id="front" hidden>
   <div class="mnote" id="missNote" role="alert" hidden><div><h2 id="missHead" tabindex="-1">That build isn't available any more.</h2><p id="missText"></p><p>Pick a class below to see the builds that are.</p></div><button type="button" class="btn sm" id="missX">Dismiss</button></div>
   <h2 class="front-h">Choose your class</h2>
@@ -476,7 +479,7 @@ if(location.search||location.hash.length>1)document.documentElement.classList.ad
    browser between visits. On the home page the class picker is already drawn, so they wait until the browser is idle or
    the visitor first touches the page; on every other address they start at once. They run in this order, one task each. */
 (function(){
- var FILES=["assets/db.76ef73b23b.js","assets/app-main.js?v=b9bafd75e7","assets/app-community.js?v=5ac967bfd0"], started=false;
+ var FILES=["assets/db.76ef73b23b.js","assets/app-main.js?v=b9bafd75e7","assets/app-community.js?v=9e6b577c90"], started=false;
  function fail(){var n=document.getElementById("bootErr"), l=document.getElementById("bootLoad"); if(l)l.style.display="none"; if(n){n.hidden=false; n.scrollIntoView({block:"start"})}}
  function boot(){ if(started)return; started=true;
   FILES.forEach(function(src,k){var s=document.createElement("script"); s.src=src; s.async=false; s.onerror=fail;
