@@ -2769,5 +2769,5 @@ body.allcls #clsPage .lst-rows{border-top:1px solid var(--c-line)}
   body.allcls #clsPage .lst{grid-template-columns:minmax(0,1fr);row-gap:8px}
   body.allcls #clsPage .lst>.lst-tools{grid-column:1;grid-row:auto}
   body.allcls #clsPage .lst-tools .lst-cur{max-width:none;font-size:var(--t1)}
-  body.allcls #clsPage .lst-tools #cpNew{margin-left:0}
+  body.allcls #clsPage .lst-tools #cpNew{margin-left:0;order:-1}
 }
