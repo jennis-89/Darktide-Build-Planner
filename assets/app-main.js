@@ -27,10 +27,10 @@ function enemyHP(r){
 
 const DEFAULT={v:1,family:"Arbites Shock Maul",mark:"Branx Mk III Arbites Shock Maul",atk:0,roll:80,weak:false,crit:false,spec:false,
  bl:{Execution:{on:true,s:1}},mods:[{name:"Damage (Carapace Armoured Enemies)",type:"dmg",target:"carapace",val:25}],
- picked:null,act:{},open:true,tab:"results",baseCrit:5,extraAS:0,rps:8,w:null,snaps:{},diff:"4",rank:40,enemy:"chaos_ogryn_executor",grp:"ES",grpV:2};
+ picked:null,act:{},open:false,tab:"results",baseCrit:5,extraAS:0,rps:8,w:null,snaps:{},diff:"4",rank:40,enemy:"chaos_ogryn_executor",grp:"ES",grpV:2};
 let cls=null;
 let state=structuredClone(DEFAULT);
-try{const s=JSON.parse(localStorage.getItem("dt-arbites-bp-v5"));if(s&&s.v===1)state=Object.assign(structuredClone(DEFAULT),s)}catch(e){}
+try{const s=JSON.parse(localStorage.getItem("dt-arbites-bp-v5"));if(s&&s.v===1)state=Object.assign(structuredClone(DEFAULT),s,{open:false})}catch(e){}
 const grpOk=g=>state.grp==="All"||state.grp===g||(state.grp==="ES"&&(g==="Elite"||g==="Specialist"));
 const save=()=>{if(!cls||document.body.classList.contains("viewing"))return;try{syncLo()}catch(e){}try{localStorage.setItem(cls.key,JSON.stringify(state))}catch(e){}};
 const $=id=>document.getElementById(id);
@@ -1800,7 +1800,7 @@ function calc(){normDiff();
   for(const r of rows){
    const M=SM&&withState(SM,()=>({b:enemyCalc(r,false),t:enemyCalc(r,true),tt:enemyTTK(r)})), R=SR&&withState(SR,()=>({b:enemyCalc(r,false),t:enemyCalc(r,true),tt:enemyTTK(r)}));
    const hp0=(M||R).t.hp;
-   html+=`<tr data-k="${r.k}"${r.k===state.enemy?' class="sel"':""}><td class="en">${esc(r.n)}<small>${(z=>`${z.name} ${z.head?"head":"body"}${z.m!==1?` · takes ×${z.m}`:""}`)(zoneOf(r))}</small></td><td class="n col-hp">${Math.round(hp0).toLocaleString()}</td>${slotTd("m",M?bpCells(M.b,M.t,M.tt):'<td class="n sep" colspan="2">—</td>')}${slotTd("r",R?bpCells(R.b,R.t,R.tt):'<td class="n sep" colspan="2">—</td>')}</tr>`;
+   html+=`<tr data-k="${r.k}"${state.open&&r.k===state.enemy?' class="sel"':""}><td class="en">${esc(r.n)}<small>${(z=>`${z.name} ${z.head?"head":"body"}${z.m!==1?` · takes ×${z.m}`:""}`)(zoneOf(r))}</small></td><td class="n col-hp">${Math.round(hp0).toLocaleString()}</td>${slotTd("m",M?bpCells(M.b,M.t,M.tt):'<td class="n sep" colspan="2">—</td>')}${slotTd("r",R?bpCells(R.b,R.t,R.tt):'<td class="n sep" colspan="2">—</td>')}</tr>`;
    if(state.open&&r.k===state.enemy)html+=`<tr class="detail"><td colspan="6">${[["M",SM],["R",SR]].filter(x=>x[1]).map(([u,S])=>`<div class="det-slot"><p class="det-h">${u==="M"?"Melee":"Ranged"} · ${esc(wname(S))}</p><div class="det-head" id="tgtName${u}"></div><div class="summary" id="summary${u}"></div><div class="out" id="out${u}"></div><div id="cleaveOut${u}"></div></div>`).join("")}</td></tr>`;
   }
  }
@@ -1885,7 +1885,7 @@ function stateFromGame(ex,slotName){
 }
 function loadGame(slotName,toTab){
  const r=stateFromGame(gameExport,slotName); if(r.err){const m=$("gxMsg");if(m)m.textContent=r.err;return}
- const snaps=state.snaps; state={...r.s,snaps,gameImport:gameExport.exported_at};
+ const snaps=state.snaps; state={...r.s,snaps,gameImport:gameExport.exported_at,open:false};
  redrawAll(); save(); drawGameBar(); if(toTab)showTab(toTab);
 }
 function seedSnapshots(){
@@ -2590,10 +2590,11 @@ function useClass(id){
  let saved=null; try{const x=JSON.parse(localStorage.getItem(cls.key)); if(x&&x.v===1)saved=x}catch(e){}
  state=Object.assign(structuredClone(DEFAULT),structuredClone(cls.def),saved||{});
  const REN={"Arc Maul": "Branx Mk III Arc Maul", "F:Arc Maul": "Arc Maul", "Skitarii Power Sword": "Branx Mk VI Mechanicus Power Sword", "F:Skitarii Power Sword": "Mechanicus Power Sword", "Paired Transonic Blades": "Branx Mk XI Paired Transonic Blades", "F:Paired Transonic Blades": "Paired Transonic Blades", "Catachan Mk I 'Devil's Claw' Sword": "Catachan Mk I \"Devil's Claw\" Sword", "F:'Devil's Claw' Sword": "\"Devil's Claw\" Sword", "Catachan Mk IV 'Devil's Claw' Sword": "Catachan Mk IV \"Devil's Claw\" Sword", "Catachan Mk VII 'Devil's Claw' Sword": "Catachan Mk VII \"Devil's Claw\" Sword", "Relic Blade (mark 1)": "Aridin Mk I Power Falchion", "F:Relic Blade": "Power Falchion", "Relic Blade (mark 2)": "Lawbringer Mk IIb Power Falchion", "Arc Rifle": "Branx Mk IV Arc Rifle", "F:Arc Rifle": "Arc Rifle", "Phosphor Blast Pistol": "Branx Mk XI Phosphor Blast Pistol", "F:Phosphor Blast Pistol": "Phosphor Blast Pistol", "Heavy Laspistol (mark 1)": "Accatran MG Mk II Heavy Laspistol", "F:Heavy Laspistol": "Heavy Laspistol", "Heavy Laspistol (mark 3)": "Kantrael Mk X Heavy Laspistol"}; if(REN[state.mark])state.mark=REN[state.mark]; if(REN["F:"+state.family])state.family=REN["F:"+state.family]; const BLREN={"Arc executioner": "Voltagheist Overload", "Wider arcs": "Enhanced Voltaic Arcs", "Special weakspot kills refund": "Machine Spirit Resurgent", "Weakspot kills: crit chance": "Chained Deathblow", "Crits cut through": "Perfect Strike", "Multi-hit rending": "Bladed Momentum", "Special follow-up: Strength": "Deadly Frequencies", "Special on staggered: crit chance": "Smackdown", "Sweep impact": "Vicious Slice", "Heat: Strength": "Energy Leakage", "Overheat explosion": "Overload", "Perfect block: cooler": "Energy Transfer", "Weakspot chain: finesse": "Cranial Grounding", "Steady aim: Strength": "Pinpointing target", "Weakspot hits pierce": "Hot-Shot", "Crits refill magazine": "Charmed Reload", "Sustained hits: Strength": "Overwhelming Fire", "Elite kills explode": "Showstopper", "Weakspot chain: crit chance": "Concentrated Fire"}; const fixBl=x=>{if(x&&x.bl)for(const k of Object.keys(x.bl))if(BLREN[k]){x.bl[BLREN[k]]=x.bl[k];delete x.bl[k]}}; fixBl(state); for(const k in (state.snaps||{}))fixBl(state.snaps[k]);
+ state.open=false; /* no breakdown row open until the user taps one (5 Dec), even if a saved build carries open:true */
  if(!FAM[state.family]){state.family=cls.def.family;state.mark=cls.def.mark;state.atk=0;state.bl={};state.mods=[]}
  /* First open after a new game export: load the melee setup, and put melee in A and ranged in B for Compare builds. */
  if(cls.game&&state.gameImport!==gameExport.exported_at){seedSnapshots();const r=stateFromGame(gameExport,"slot_primary");
-  if(r.s){const snaps=state.snaps;state={...r.s,picked:[],act:{},snaps,gameImport:gameExport.exported_at,tab:"talents"}}
+  if(r.s){const snaps=state.snaps;state={...r.s,picked:[],act:{},snaps,gameImport:gameExport.exported_at,tab:"talents",open:false}}
   const r2=stateFromGame(gameExport,"slot_secondary"); if(r2.s&&FAM[r2.s.family]){syncLo();state.lo[slotOfFam(r2.s.family)]=pickW(r2.s)}}
  if(state.grpV!==2){state.grp="ES";state.grpV=2}
  if(!Array.isArray(state.picked))state.picked=[];else{state.picked=state.picked.filter(i=>NODE[i]);prune()}
@@ -2800,7 +2801,7 @@ function enterView(c,s,meta,preview){
  $("copyEdit").textContent=preview?"Back to editing":"Copy & edit"; $("copyEdit").removeAttribute("aria-pressed"); $("viewClose").textContent=preview?"Close":"All classes"; {const ve=$("viewEnd"); if(ve)ve.hidden=true}
  ["accBp","accStats","accSyn"].forEach(id=>{const d=$(id); if(d)d.open=false});
  $("viewBar").hidden=false; showTab("talents"); try{drawCurios()}catch(e){} $("treeInfo").textContent=matchMedia("(pointer:coarse)").matches?"Tap a talent to read what it does.":"Hover or focus a talent to read what it does."; window.scrollTo(0,0)}
-function leaveView(){if(!VIEW)return; setTesting(false); {const d=$("accBp"); if(d)d.open=true} try{hideTip()}catch(e){} document.body.classList.remove("viewing"); $("viewBar").hidden=true; const v=VIEW; VIEW=null; return v}
+function leaveView(){if(!VIEW)return; setTesting(false); state.open=false; {const d=$("accBp"); if(d)d.open=true} try{hideTip()}catch(e){} document.body.classList.remove("viewing"); $("viewBar").hidden=true; const v=VIEW; VIEW=null; return v}
 $("copyEdit").onclick=()=>{const v=leaveView(); if(!v)return;
  if(!v.preview){try{if(v.mine)localStorage.setItem(v.key+"-mine",v.mine); localStorage.setItem(v.key,JSON.stringify({...v.s,tab:"talents"}))}catch(e){}}
  useClass(v.c); showTab("talents");
@@ -2850,6 +2851,7 @@ function drawAtkPick(){const el=$("atkPick"); if(!el||!document.body.classList.c
 $("condBack").onclick=()=>setTesting(false);
 function setTesting(on){
  if(on===TESTING)return; TESTING=on; document.body.classList.toggle("testing",on);
+ const hadOpen=state.open; state.open=false; /* "Change conditions" and "Back to the build" start with no breakdown row open */
  if(on){document.querySelectorAll(".mast .hdr-diff").forEach(n=>moveInto(n,$("condCtl"))); moveInto($("tActive"),$("condTal")); moveInto($("blessings"),$("condBl")); moveInto($("atkPick"),$("tstRight")); moveInto($("panel-results"),$("tstRight")); testView("cond"); document.body.classList.remove("tst-res")}
  else while(MOVED.length){const [ph,n]=MOVED.pop(); ph.replaceWith(n)}
  $("condSec").hidden=!on; condTop();
@@ -2857,7 +2859,7 @@ function setTesting(on){
  if(VIEW&&!VIEW.preview)$("copyEdit").textContent=on?"Back to the build":"Copy & edit";
  if(on){{const au=document.querySelector("#vbClass .by a,#vbClass .by"); $("condWho").textContent=au&&au.textContent.trim()?au.textContent.replace(/^by\s+/i,"").trim():"The author"} $("condBuild").innerHTML=buildLine(); try{drawSlotSeg();drawActive();drawBlessings();addSteppers();drawAtkPick();drawGCards();drawCurios()}catch(e){console.error(e)} calc(); BASE_SUM=window.LAST_SUM?{...LAST_SUM}:null; drawDelta(); try{drawOpenAnalysis()}catch(e){} try{rankHold(); scheduleRank(true)}catch(e){}
   $("condSec").scrollIntoView({block:"start"}); $("condH").focus({preventScroll:true})}
- else {try{drawActive();drawBlessings();drawGCards();drawCurios()}catch(e){} drawDelta(); document.body.classList.remove("tst-res"); window.scrollTo(0,0)}
+ else {try{drawActive();drawBlessings();drawGCards();drawCurios()}catch(e){} if(hadOpen)calc(); drawDelta(); document.body.classList.remove("tst-res"); window.scrollTo(0,0)}
 }
 /* the conditions bar sticks just under the top bar and the numbers bar */
 function condTop(){const sb=$("sumbar"), cs=getComputedStyle(sb), t=parseFloat(cs.top)||0; document.body.style.setProperty("--condTop",(cs.position==="sticky"?t+sb.offsetHeight:0)+"px")}
