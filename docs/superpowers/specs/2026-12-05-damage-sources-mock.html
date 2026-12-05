@@ -1,0 +1,93 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:'Barlow';src:url(../../../assets/fonts/barlow-latin-400-normal.woff2) format('woff2');font-weight:400}
+@font-face{font-family:'Barlow';src:url(../../../assets/fonts/barlow-latin-500-normal.woff2) format('woff2');font-weight:500}
+@font-face{font-family:'Barlow';src:url(../../../assets/fonts/barlow-latin-600-normal.woff2) format('woff2');font-weight:600}
+@font-face{font-family:'Barlow';src:url(../../../assets/fonts/barlow-latin-700-normal.woff2) format('woff2');font-weight:700}
+:root{--bg:#0e1116;--surface:#141920;--raise:#1a2029;--line:#232b35;--text:#e7eaf0;--muted:#a3adbb;--faint:#8792a2;--gold:#dcb56a;--good:#6fb57f;--wpn:#e58a4e;--f:'Barlow',system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:400 15px/1.5 var(--f);font-variant-numeric:tabular-nums}
+.wrap{max-width:1120px;margin:0 auto;padding:28px 28px 32px}
+.ex{display:inline-block;margin:0 0 16px;padding:4px 10px;border:1px dashed var(--faint);border-radius:999px;color:var(--muted);font-size:13px}
+h1{margin:0 0 4px;font:600 18px/1.3 var(--f)}
+.sub{margin:0 0 18px;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--gold);border-radius:6px;padding:18px 20px 16px}
+.top{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.top h2{margin:0;font:600 18px/1.2 var(--f)}
+.top .zone{color:var(--muted);font-size:13px}
+.top .dmg{margin-left:auto;display:flex;align-items:baseline;gap:8px;color:var(--muted);font-size:13px}
+.top .dmg b{color:var(--text);font:700 34px/1 var(--f)}
+.hits{display:flex;gap:10px 28px;flex-wrap:wrap;margin:16px 0 0;padding:12px 0 0;border-top:1px solid var(--line)}
+.hits div{display:flex;flex-direction:column}
+.hits span{color:var(--muted);font-size:13px}
+.hits b{font:600 24px/1.2 var(--f)}
+.hits .now b{color:var(--good)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:18px}
+h3{margin:0 0 2px;font:600 15px/1.4 var(--f);display:flex;justify-content:space-between;gap:12px}
+h3 span{color:var(--muted);font-weight:400;font-size:13px}
+table{width:100%;border-collapse:collapse}
+th{font:400 13px/1.4 var(--f);color:var(--faint);text-align:right;padding:6px 0 6px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child{text-align:left;padding-left:0}
+td{padding:9px 0 9px 12px;border-bottom:1px solid var(--line);vertical-align:top;text-align:right;white-space:nowrap}
+td:first-child{text-align:left;padding-left:0;white-space:normal;width:100%}
+td.d{font-size:18px}
+td .n{font-weight:600}
+td .w{display:block;color:var(--muted);font-size:13px}
+td .bar{display:block;height:4px;margin-top:7px;border-radius:2px;background:var(--line);overflow:hidden}
+td .bar i{display:block;height:100%;background:var(--muted);border-radius:2px}
+td.d{font-weight:600}
+td.h{color:var(--muted)}
+td.h b{color:var(--text);font-weight:600}
+tr.off td{color:var(--faint)} tr.off .n{font-weight:500;color:var(--faint)} tr.off .w{color:var(--faint)}
+.note{margin:16px 0 0;color:var(--muted);font-size:13px;max-width:78ch}
+.foot{margin:14px 0 0;color:var(--faint);font-size:13px}
+.seg{display:flex;gap:2px;height:12px;margin:14px 0 0;border-radius:6px;overflow:hidden}
+.seg i{display:block;height:100%}
+.s-base{background:var(--text)} .s-tal{background:var(--good)} .s-wpn{background:var(--wpn)}
+.key{display:flex;flex-wrap:wrap;gap:6px 22px;margin:10px 0 0;padding:0;list-style:none;color:var(--muted);font-size:13px}
+.key li{display:flex;align-items:center;gap:7px}
+.key i{width:10px;height:10px;border-radius:2px;flex:none}
+.key b{color:var(--text);font-weight:600}
+h3 .dot{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:8px}
+h3 em{font-style:normal;display:flex;align-items:center}
+.tal td .bar i{background:var(--good)} .wpn td .bar i{background:var(--wpn)}
+@media (max-width:700px){
+ .wrap{padding:18px 16px 22px}
+ .cols{grid-template-columns:1fr;gap:22px}
+ .top .dmg{margin-left:0;width:100%}
+ .card{padding:16px 14px 14px}
+}
+</style></head><body><div class="wrap">
+<p class="ex">Example picture only. Nothing in the planner has changed.</p>
+<h1>Melee · Branx Mk VI Shock Maul · Light 1</h1>
+<p class="sub">Crusher · 6,500 HP · Damnation / Auric, Max buffs</p>
+<div class="card">
+ <div class="top"><h2>Body</h2><span class="zone">Carapace · this hit</span><span class="dmg">damage per hit <b>544.2</b></span></div>
+ <div class="seg" role="img" aria-label="544.2 damage: base 162.4, talents 196.3, weapon blessings and perks 185.6"><i class="s-base" style="flex:162.4"></i><i class="s-tal" style="flex:196.3"></i><i class="s-wpn" style="flex:185.6"></i></div>
+ <ul class="key"><li><i class="s-base"></i>Base hit <b>162.4</b></li><li><i class="s-tal"></i>Talents <b>+196.3</b></li><li><i class="s-wpn"></i>Weapon blessings and perks <b>+185.6</b></li></ul>
+ <div class="hits">
+  <div class="now"><span>Hits to kill</span><b>12</b></div>
+  <div><span>Without talents</span><b>19</b></div>
+  <div><span>Without talents, blessings or perks</span><b>41</b></div>
+ </div>
+ <div class="cols">
+  <section class="tal"><h3><em><i class="dot s-tal"></i>Talents</em> <span>5 change this hit</span></h3>
+   <table><thead><tr><th>What it gives</th><th>Damage it adds</th></tr></thead><tbody>
+   <tr><td><span class="n">Nuncio-Aquila</span><span class="w">Enemy takes +15% damage</span><span class="bar"><i style="width:13.0%"></i></span></td><td class="d">+71</td></tr>
+   <tr><td><span class="n">Retaliatory Force</span><span class="w">+15% damage</span><span class="bar"><i style="width:8.8%"></i></span></td><td class="d">+48</td></tr>
+   <tr><td><span class="n">No Escape</span><span class="w">+10% damage</span><span class="bar"><i style="width:5.9%"></i></span></td><td class="d">+32</td></tr>
+   <tr><td><span class="n">Melee Damage Boost</span><span class="w">+10% melee damage</span><span class="bar"><i style="width:5.9%"></i></span></td><td class="d">+32</td></tr>
+   <tr><td><span class="n">Justified Measures</span><span class="w">+10% damage, as counted at Max buffs</span><span class="bar"><i style="width:5.9%"></i></span></td><td class="d">+32</td></tr>
+   </tbody></table></section>
+  <section class="wpn"><h3><em><i class="dot s-wpn"></i>Weapon</em> <span>2 blessings, 2 perks</span></h3>
+   <table><thead><tr><th>What it gives</th><th>Damage it adds</th></tr></thead><tbody>
+   <tr><td><span class="n">Opportunist</span><span class="w">Blessing · +25% rending vs staggered enemies</span><span class="bar"><i style="width:27.1%"></i></span></td><td class="d">+147</td></tr>
+   <tr><td><span class="n">Damage (Carapace)</span><span class="w">Perk · +25% damage vs Carapace</span><span class="bar"><i style="width:20.0%"></i></span></td><td class="d">+109</td></tr>
+   <tr><td><span class="n">High Voltage</span><span class="w">Blessing · +25% damage vs electrocuted enemies</span><span class="bar"><i style="width:14.7%"></i></span></td><td class="d">+80</td></tr>
+   <tr class="off"><td><span class="n">Damage (Maniacs)</span><span class="w">Perk · does not apply to a Crusher</span></td><td class="d">0</td></tr>
+   </tbody></table></section>
+ </div>
+ <p class="note">The bar splits the 544.2 into the bare hit, what the weapon's blessings and perks add to it, and what talents add on top. Each line below is the damage this hit loses if you take that one thing off, with its bar on the same scale as the one above. Bonuses of different kinds multiply each other, so the lines add up to more than their part of that bar.</p>
+</div>
+<p class="foot">Figures are real: worked out by the planner's own engine for the sample build "Shock maul crowd control" (game data patch 1.13.4).</p>
+</div></body></html>
