@@ -294,11 +294,11 @@ assert.equal((await call(reports, "POST", "/api/reports", { kind: "build", targe
     const q = await page.previewMeta({ t: "T", d: "Only words", c: "ogryn", b: null }, host); assert.equal(q.desc, "Ogryn build. Only words.");
     const w = await page.previewMeta({ t: "T", d: "x".repeat(140), c: "zealot", b: S.zealot[0] }, host); assert.ok(w.desc.length <= 300);
     // a build with its own picture (stage C stores its key): that picture, at its own address; an odd key is ignored
-    const own = await page.previewMeta({ t: "T", d: "", c: "zealot", b: S.zealot[0], pic: "abcd1234-0f1e2d3c4b" }, host);
-    assert.equal(own.img, `${host}/pics/abcd1234-0f1e2d3c4b-1280.jpg`, "the build's own picture");
+    const own = await page.previewMeta({ t: "T", d: "", c: "zealot", b: S.zealot[0], pic: "abcd2345-0f1e2d3c4b5a6978" }, host);
+    assert.equal(own.img, `${host}/pics/abcd2345-0f1e2d3c4b5a6978-1280.jpg`, "the build's own picture");
     const odd = await page.previewMeta({ t: "T", d: "", c: "zealot", b: S.zealot[0], pic: "../x\"><script>" }, host);
     assert.match(odd.img, /\/assets\/cards\/zealot-1280\.jpg\?v=/, "an odd key falls back to the class card");
-    const html2 = page.withPreview(html, own, host + "/?l=x"); assert.ok(html2.includes(`<meta property="og:image" content="${host}/pics/abcd1234-0f1e2d3c4b-1280.jpg">`)); }
+    const html2 = page.withPreview(html, own, host + "/?l=x"); assert.ok(html2.includes(`<meta property="og:image" content="${host}/pics/abcd2345-0f1e2d3c4b5a6978-1280.jpg">`)); }
   // everything else passes straight through
   assert.equal((await pv("/")).t, html, "home page untouched"); assert.equal((await pv("/?class=zealot")).t, html);
   assert.equal((await pv("/?l=" + priv)).t, html, "a private build's title never reaches the page");
@@ -345,5 +345,109 @@ assert.equal((await call(reports, "POST", "/api/reports", { kind: "build", targe
   assert.equal((await call(list, "GET", "/api/builds?c=")).s, 200, "an empty class means all");
   await call(one, "DELETE", "/api/builds/" + og, null, { cookie: OWNER }, { id: og });
   assert.ok(!(await call(list, "GET", "/api/builds")).j.builds.some(b => b.id === og), "deleted builds leave the list");
+}
+// ---- custom build pictures (Dec 2026): R2 bucket PICS, builds.pic, pic_uploads, pic_blocks ----
+{
+  const pics = await imp("_pics.js"), builds = await imp("_builds.js"), pageFn = await imp("index.js");
+  const [picApi, picServe, modPics] = await Promise.all(["api/builds/[id]/picture.js", "pics/[name].js", "api/mod/pictures.js"].map(imp));
+  const store = new Map();
+  const R2 = { async put(k, v) { store.set(k, new Uint8Array(v)); }, async get(k) { const v = store.get(k); return v ? { body: v } : null; },
+    async delete(k) { for (const x of [].concat(k)) store.delete(x); } };
+  const envP = { ...env, PICS: R2 };
+  const F = n => new Uint8Array(readFileSync(ROOT + "tests/pics/" + n));
+  const L = F("l.jpg"), Sm = F("s.jpg"), L2 = F("l2.jpg"), S2 = F("s2.jpg");
+  const upl = (cookie, id, l, s, e = envP) => { const fd = new FormData(); if (l) fd.append("l", new Blob([l], { type: "image/jpeg" }), "l.jpg"); if (s) fd.append("s", new Blob([s], { type: "image/jpeg" }), "s.jpg");
+    return picApi.onRequestPut({ request: new Request(host + `/api/builds/${id}/picture`, { method: "PUT", body: fd, headers: { "CF-Connecting-IP": "1.1.1.1", ...(cookie ? { Cookie: cookie } : {}) } }), env: e, params: { id } }).then(J); };
+  const del = (cookie, id, reason) => picApi.onRequestDelete({ request: new Request(host + `/api/builds/${id}/picture`, { method: "DELETE", body: reason ? JSON.stringify({ reason }) : undefined, headers: { "content-type": "application/json", ...(cookie ? { Cookie: cookie } : {}) } }), env: envP, params: { id } }).then(J);
+  const callP = (mod, method, path, data, h, params) => mod["onRequest" + method[0] + method.slice(1).toLowerCase()]({ request: req(method, path, data, h), env: envP, params: params || {} }).then(J);
+  // the JPEG check reads the frame header, not the name
+  assert.deepEqual(pics.jpegSize(L), { w: 1280, h: 720 }); assert.deepEqual(pics.jpegSize(Sm), { w: 320, h: 180 });
+  assert.equal(pics.jpegSize(F("notjpeg.png")), null, "a PNG isn't a JPEG"); assert.equal(pics.jpegSize(L.slice(0, L.length - 2)), null, "a cut-off JPEG is refused");
+  // players for this part
+  Object.assign(DISCORD, { "810000000000000001": { id: "810000000000000001", username: "artist", global_name: "Artist", avatar: null },
+    "810000000000000002": { id: "810000000000000002", username: "other", global_name: "Other", avatar: null },
+    "810000000000000003": { id: "810000000000000003", username: "mod2", global_name: "Mod Two", avatar: null },
+    "810000000000000004": { id: "810000000000000004", username: "mod3", global_name: "Mod Three", avatar: null } });
+  const ART = await logIn("810000000000000001"), OTH = await logIn("810000000000000002"), M2 = await logIn("810000000000000003");
+  const artUid = (await call(me, "GET", "/api/me", null, { cookie: ART })).j.user.uid, m2Uid = (await call(me, "GET", "/api/me", null, { cookie: M2 })).j.user.uid;
+  { const mk = await call(modUser, "POST", "/api/mod/users/" + m2Uid, { action: "make-mod" }, { cookie: OWNER }, { uid: m2Uid }); assert.equal(mk.s, 200, "make-mod " + JSON.stringify(mk.j)); }
+  let r = await call(list, "POST", "/api/builds", { c: "zealot", b: S.zealot[0], t: "Picture build", d: "Has a meme", vis: "public" }, { cookie: ART }); assert.equal(r.s, 201); const pid = r.j.id;
+  // off until the bucket is bound (and the column and tables exist)
+  builds.forgetPic(); pics.forgetPicTables();
+  assert.equal((await upl(ART, pid, L, Sm, env)).s, 503, "no bucket: pictures are off");
+  r = await call(me, "GET", "/api/me", null, { cookie: ART }); assert.equal(r.j.pics, null, "and /api/me says so");
+  r = await callP(me, "GET", "/api/me", null, { cookie: ART }); assert.deepEqual(r.j.pics, { blocked: false, left: 20, daily: 20 }, "with the bucket: 20 left today");
+  // who may put one up
+  assert.equal((await upl(null, pid, L, Sm)).s, 401, "logged out");
+  assert.equal((await upl(OTH, pid, L, Sm)).s, 403, "someone else's build");
+  assert.equal((await upl(ART, pid, F("wrong.jpg"), Sm)).s, 400, "wrong size");
+  assert.equal((await upl(ART, pid, F("notjpeg.png"), Sm)).s, 400, "not a JPEG, whatever it's called");
+  assert.equal((await upl(ART, pid, L, null)).s, 400, "both sizes needed");
+  assert.equal((await upl(ART, pid, new Uint8Array(pics.PIC_MAX), Sm)).s, 413, "over 1 MB");
+  assert.equal(store.size, 0, "nothing stored by refused uploads");
+  // a good one
+  r = await upl(ART, pid, L, Sm); assert.equal(r.s, 200, JSON.stringify(r.j)); const key1 = r.j.img.l.match(/^\/pics\/(.+)-1280\.jpg$/)[1];
+  assert.ok(builds.PIC_RE.test(key1) && key1.startsWith(pid + "-"), "key = build id + content hash"); assert.equal(r.j.left, 19);
+  assert.equal(store.size, 2); assert.equal(db.prepare("SELECT pic FROM builds WHERE id = ?").get(pid).pic, key1);
+  r = await callP(list, "GET", "/api/builds?c=zealot&sort=new"); assert.deepEqual(r.j.builds.find(b => b.id === pid).img, { s: `/pics/${key1}-320.jpg`, l: `/pics/${key1}-1280.jpg` }, "lists carry the picture");
+  assert.ok(!("pic" in r.j.builds[0]), "the raw key isn't sent");
+  r = await call(list, "GET", "/api/builds?c=zealot&sort=new"); assert.ok(!r.j.builds.find(b => b.id === pid).img, "no bucket bound: lists fall back to the class picture");
+  r = await callP(one, "GET", "/api/builds/" + pid, null, {}, { id: pid }); assert.ok(r.j.img, "the build page too");
+  r = await callP(myb, "GET", "/api/me/builds", null, { cookie: ART }); assert.ok(r.j.builds.find(b => b.id === pid).img, "and My builds");
+  // served from the bucket, cached for a year; odd names refused
+  { const res = await picServe.onRequestGet({ env: envP, params: { name: key1 + "-320.jpg" } }); assert.equal(res.status, 200); assert.equal(res.headers.get("content-type"), "image/jpeg");
+    assert.match(res.headers.get("cache-control"), /immutable/); assert.equal(new Uint8Array(await res.arrayBuffer()).length, Sm.length);
+    for (const bad of ["../x-320.jpg", key1 + "-640.jpg", key1 + ".jpg", "x"]) assert.equal((await picServe.onRequestGet({ env: envP, params: { name: bad } })).status, 404, "refused: " + bad); }
+  // the link preview shows it, absolute
+  { const html = readFileSync(ROOT + "index.html", "utf8");
+    const res = await pageFn.onRequestGet({ request: new Request(host + "/?l=" + pid), env: envP, next: async () => new Response(html, { headers: { "content-type": "text/html" } }) });
+    assert.ok((await res.text()).includes(`<meta property="og:image" content="${host}/pics/${key1}-1280.jpg">`), "preview uses the build's own picture"); }
+  // replacing deletes the old files
+  r = await upl(ART, pid, L2, S2); assert.equal(r.s, 200); const key2 = r.j.img.l.match(/^\/pics\/(.+)-1280\.jpg$/)[1];
+  assert.notEqual(key2, key1); assert.ok(!store.has(key1 + "-1280.jpg") && !store.has(key1 + "-320.jpg"), "old files gone"); assert.equal(store.size, 2);
+  // the author can remove it: back to the class picture
+  r = await del(ART, pid); assert.equal(r.s, 200); assert.equal(store.size, 0); assert.equal(db.prepare("SELECT pic FROM builds WHERE id = ?").get(pid).pic, null);
+  // reports can name the picture; a moderator removes it and blocks the uploader
+  r = await upl(ART, pid, L, Sm); assert.equal(r.s, 200);
+  r = await call(reports, "POST", "/api/reports", { kind: "build", target: pid, reason: "picture", note: "not mine" }, { ip: "9.9.9.9" }); assert.equal(r.s, 201, "a Picture report");
+  r = await callP(overview, "GET", "/api/mod/overview", null, { cookie: M2 }); assert.equal(r.s, 200, JSON.stringify(r.j)); { const rp = r.j.reports.find(x => x.target === pid); assert.equal(rp.reason, "picture"); assert.equal(rp.b_pic, true); assert.equal(rp.b_owner_blocked, false); }
+  assert.equal((await del(OTH, pid)).s, 403, "players can't remove other people's pictures");
+  r = await del(M2, pid, "copyright"); assert.equal(r.s, 200); assert.equal(store.size, 0, "a moderator's removal deletes the files");
+  assert.equal(db.prepare("SELECT status FROM reports WHERE target = ? AND reason = 'picture'").get(pid).status, "done", "and closes picture reports");
+  assert.ok(db.prepare("SELECT 1 FROM mod_log WHERE action = 'remove-picture' AND target = ?").get(pid), "logged");
+  assert.equal((await callP(modPics, "POST", "/api/mod/pictures", { action: "block", uid: artUid }, { cookie: M2 })).s, 400, "moderators name the player by a build");
+  r = await callP(modPics, "POST", "/api/mod/pictures", { action: "block", build: pid, reason: "repeat" }, { cookie: M2 }); assert.equal(r.s, 200);
+  r = await upl(ART, pid, L, Sm); assert.equal(r.s, 403); assert.equal(r.j.blocked, true, "a blocked player can't add pictures");
+  r = await callP(me, "GET", "/api/me", null, { cookie: ART }); assert.equal(r.j.pics.blocked, true, "and is told");
+  assert.equal((await call(list, "POST", "/api/builds", { c: "zealot", b: S.zealot[1], t: "Still saves builds" }, { cookie: ART })).s, 201, "but can still save builds");
+  r = await callP(modUsers, "GET", "/api/mod/users?q=artist", null, { cookie: OWNER }); assert.equal(r.j.users[0].pic_blocked, 1, "the owner sees the block");
+  r = await callP(modPics, "POST", "/api/mod/pictures", { action: "unblock", uid: artUid }, { cookie: OWNER }); assert.equal(r.s, 200, "the owner can name the account");
+  assert.equal((await upl(ART, pid, L, Sm)).s, 200, "unblocked");
+  // nobody blocks the site owner; moderators can't block moderators
+  r = await call(list, "POST", "/api/builds", { c: "zealot", b: S.zealot[2], t: "Owner build", vis: "public" }, { cookie: OWNER }); const oid = r.j.id;
+  assert.equal((await callP(modPics, "POST", "/api/mod/pictures", { action: "block", build: oid }, { cookie: M2 })).s, 403);
+  r = await call(list, "POST", "/api/builds", { c: "zealot", b: S.zealot[2], t: "Mod build", vis: "public" }, { cookie: M2 }); const mid = r.j.id;
+  const M3 = await logIn("810000000000000004"), m3Uid = (await call(me, "GET", "/api/me", null, { cookie: M3 })).j.user.uid;
+  assert.equal((await call(modUser, "POST", "/api/mod/users/" + m3Uid, { action: "make-mod" }, { cookie: OWNER }, { uid: m3Uid })).s, 200);
+  assert.equal((await callP(modPics, "POST", "/api/mod/pictures", { action: "block", build: mid }, { cookie: M3 })).s, 403, "a moderator can't block another moderator");
+  assert.equal((await callP(modPics, "POST", "/api/mod/pictures", { action: "block", build: pid }, { cookie: OTH })).s, 403, "players can't block");
+  // daily limit: 20 a day per Discord account
+  db.prepare("DELETE FROM pic_uploads").run(); for (let i = 0; i < 20; i++) db.prepare("INSERT INTO pic_uploads (who, at) VALUES (?, ?)").run("d:810000000000000001", Math.floor(Date.now() / 1000) - 60);
+  r = await upl(ART, pid, L2, S2); assert.equal(r.s, 429, "21st picture of the day refused"); assert.match(r.j.error, /20 pictures today/);
+  db.prepare("UPDATE pic_uploads SET at = at - 90000").run(); assert.equal((await upl(ART, pid, L2, S2)).s, 200, "yesterday's don't count");
+  // deleting the build deletes its picture
+  assert.equal(store.size, 2); r = await callP(one, "DELETE", "/api/builds/" + pid, null, { cookie: ART }, { id: pid }); assert.equal(r.s, 200); assert.equal(store.size, 0, "deleting a build deletes its picture");
+  // so do a moderator's delete running out, and deleting the account
+  r = await call(list, "POST", "/api/builds", { c: "zealot", b: S.zealot[0], t: "Doomed", vis: "public" }, { cookie: ART }); const did = r.j.id;
+  assert.equal((await upl(ART, did, L, Sm)).s, 200); db.prepare("UPDATE builds SET hidden = 1, delete_at = 5 WHERE id = ?").run(did);
+  await (await imp("_auth.js")).purgeDue(envP); assert.equal(store.size, 0, "purged deletion removes the picture");
+  r = await call(list, "POST", "/api/builds", { c: "zealot", b: S.zealot[0], t: "Mine", vis: "private" }, { cookie: ART }); const kid = r.j.id;
+  assert.equal((await upl(ART, kid, L, Sm)).s, 200, "private builds can have a picture too");
+  r = await callP(me, "DELETE", "/api/me", null, { cookie: ART }); assert.equal(r.s, 200); assert.equal(store.size, 0, "deleting the account removes its pictures");
+  // a database without the column: everything keeps working, pictures off
+  db.exec("ALTER TABLE builds DROP COLUMN pic"); builds.forgetPic(); pics.forgetPicTables();
+  assert.equal((await callP(list, "GET", "/api/builds?c=zealot")).s, 200, "lists work without the column");
+  assert.equal((await upl(OTH, oid, L, Sm)).s, 503, "uploads say they're off");
+  db.exec("ALTER TABLE builds ADD COLUMN pic TEXT"); builds.forgetPic();
 }
 console.log("all phase B server tests passed");

@@ -7,6 +7,7 @@
 import { ID_RE, safe, now, json } from "../../../_builds.js";
 import { logAction, isOwner } from "../../../_auth.js";
 import { modContext, reasonOf, MOD_DELETE_DELAY } from "../../../_mod.js";
+import { picsOf, dropPics } from "../../../_pics.js";
 
 export const onRequestPost = safe(async ({ request, env, params }) => {
   const c = await modContext(request, env); if (c.res) return c.res;
@@ -23,9 +24,11 @@ export const onRequestPost = safe(async ({ request, env, params }) => {
   if (action === "hide") {
     await DB.batch([DB.prepare("UPDATE builds SET hidden = 1 WHERE id = ?").bind(id), closeReports]);
   } else if (action === "delete" && owner) {
+    const pics = await picsOf(env, "id = ?", id);
     await DB.batch([
       DB.prepare("DELETE FROM votes WHERE build = ?").bind(id), DB.prepare("DELETE FROM views WHERE build = ?").bind(id),
       DB.prepare("DELETE FROM builds WHERE id = ?").bind(id), closeReports]);
+    await dropPics(env, pics);
     result.deleted = true;
   } else if (action === "delete") {
     const at = now() + MOD_DELETE_DELAY;

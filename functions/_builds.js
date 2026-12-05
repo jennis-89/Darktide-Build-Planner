@@ -137,14 +137,32 @@ export async function colsFor(env) {
     try { await env.BUILDS.prepare("SELECT checked, verdict FROM builds LIMIT 1").first(); hasChecked = true; }
     catch (e) { if (!/no such column/i.test(String(e && e.message || e))) throw e; }
   }
-  return hasChecked ? listCols + ", b.checked" : listCols;
+  const cols = hasChecked ? listCols + ", b.checked" : listCols;
+  return (await picColReady(env)) ? cols + ", b.pic" : cols;
 }
+/* Custom build pictures (Dec 2026): builds.pic holds the picture's key; the files live in the R2 bucket bound as PICS.
+   Pictures show only when both exist, so the column can be added and the bucket bound in either order. */
+export const PIC_RE = /^[2-9a-km-zA-HJ-NP-Z]{8}-[a-f0-9]{16}$/;
+export const picUrls = key => ({ s: `/pics/${key}-320.jpg`, l: `/pics/${key}-1280.jpg` });
+let hasPic = false, picAt = 0;
+export async function picColReady(env) {
+  if (!env.PICS) return false;
+  if (!hasPic && Date.now() - picAt > 60000) {
+    picAt = Date.now();
+    try { await env.BUILDS.prepare("SELECT pic FROM builds LIMIT 1").first(); hasPic = true; }
+    catch (e) { if (!/no such column/i.test(String(e && e.message || e))) throw e; }
+  }
+  return hasPic;
+}
+export const forgetPic = () => { hasPic = false; picAt = 0; }; // tests only
 export const canCheck = () => hasChecked;
 export const forgetChecked = () => { hasChecked = false; probedAt = 0; }; // tests only
 /* A build row as the planner gets it. Author columns (a_*) become an author object if present. */
 export function shape(r, authorOf) {
   const { a_uid, a_name, a_mode, a_dname, a_sav, a_av, ...rest } = r;
-  const out = { ...rest, g: r.g ? r.g.split(",") : [] };
+  const { pic, ...rest2 } = rest;
+  const out = { ...rest2, g: r.g ? r.g.split(",") : [] };
+  if (typeof pic === "string" && PIC_RE.test(pic)) out.img = picUrls(pic);
   if (authorOf && "a_mode" in r) out.author = authorOf(r);
   return out;
 }

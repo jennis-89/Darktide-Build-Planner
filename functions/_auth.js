@@ -1,6 +1,7 @@
 /* Accounts: Discord login, the session cookie, names and roles.
    The session is a signed cookie (HMAC with the SESSION_SECRET secret), so no session table is needed.
    Roles and bans are read from the database on every request, so they take effect at once. */
+import { picsOf, dropPics } from "./_pics.js";
 import { json, now, newId } from "./_builds.js";
 
 /* __Host- cookies can only be set by this exact host over https, so a sibling subdomain can't plant one. */
@@ -130,11 +131,13 @@ export async function logAction(env, actor, action, target, label, reason) {
 /* Moderator deletes wait 7 days so the site owner can cancel them; this removes the ones whose time is up. */
 export async function purgeDue(env) {
   const t = now(), DB = env.BUILDS;
+  const pics = await picsOf(env, "delete_at IS NOT NULL AND delete_at <= ?", t);
   await DB.batch([
     DB.prepare("DELETE FROM votes WHERE build IN (SELECT id FROM builds WHERE delete_at IS NOT NULL AND delete_at <= ?)").bind(t),
     DB.prepare("DELETE FROM views WHERE build IN (SELECT id FROM builds WHERE delete_at IS NOT NULL AND delete_at <= ?)").bind(t),
     DB.prepare("DELETE FROM builds WHERE delete_at IS NOT NULL AND delete_at <= ?").bind(t),
   ]);
+  await dropPics(env, pics);
 }
 /* Where to send someone after login: only a path on this site. */
 export const safeBack = b => (typeof b === "string" && b.startsWith("/") && !/\/\/|\\|\.\.|\s/.test(b) && b.length < 300 ? b : "/");

@@ -4,7 +4,7 @@
    result line, author, votes or patch (Jordan, Dec 2026). Every other request for "/" is passed straight through, as is any
    build that isn't public: a private, hidden or missing build never has its title put into the page. The planner ignores
    these tags. */
-import { ID_RE, weaponsOf } from "./_builds.js";
+import { ID_RE, PIC_RE, weaponsOf } from "./_builds.js";
 
 const SITE = "Darktide Build Planner";
 const CLASS = { arbites: "Arbites", skitarii: "Skitarii", veteran: "Veteran", zealot: "Zealot", ogryn: "Ogryn", psyker: "Psyker", hivescum: "Hive Scum", novitiate: "Novitiate" };
@@ -13,8 +13,6 @@ const ACCENT = { arbites: "#8fb4e0", veteran: "#a9c47f", zealot: "#e39a6a", ogry
 /* version of the class cards in assets/cards/ (first 10 hex of sha1 over the eight *-1280.jpg files, sorted by name).
    Change it whenever a card changes, so Discord fetches the new one; tests/r8_share.py preview checks it. */
 export const CARD_V = "a550e005d4";
-/* a build's own picture, stored by stage C under this key; served from /pics/<key>-1280.jpg and -320.jpg */
-export const PIC_RE = /^[A-Za-z0-9]{8}-[a-f0-9]{8,32}$/;
 const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const sentence = s => s.replace(/\s+$/, "").replace(/([^.!?…])$/, "$1.");
 
@@ -60,6 +58,7 @@ export async function onRequestGet({ request, env, next }) {
       catch (e) { if (!/no such column/i.test(String(e && e.message || e))) return res; }
     }
     if (!row) return res;
+    if (!env.PICS) delete row.pic; // no bucket bound: its files can't be served
     const html = withPreview(await res.clone().text(), await previewMeta(row, url.origin), `${url.origin}/?l=${id}`);
     const headers = new Headers(res.headers);
     headers.delete("etag"); headers.delete("content-length"); headers.set("cache-control", "public, max-age=0, must-revalidate");

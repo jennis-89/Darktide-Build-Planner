@@ -2,7 +2,7 @@
    Anyone can report; a network can send up to 10 reports a day, and the same thing once. */
 import { ID_RE, guard, body, safe, ipHash, now, json } from "../_builds.js";
 
-export const REASONS = ["offensive", "spam", "impersonation", "broken", "other"];
+export const REASONS = ["offensive", "spam", "impersonation", "broken", "picture", "other"];
 
 export const onRequestPost = safe(async ({ request, env }) => {
   const bad = guard(request, env); if (bad) return bad;
