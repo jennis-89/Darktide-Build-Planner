@@ -135,7 +135,100 @@ def preview(br):
     check(not pg.pe, f"preview: no page errors on a PC {pg.pe[:2]}"); pg.context.close()
 
 def upload(br):
-    check(False, "upload: Stage C not built yet")
+    FIX = os.path.join(ROOT, "tests", "pics", "photo.png")
+    pg = page(br, "laptop"); pg.goto(B + "?resume=zealot"); ready(pg)
+    # log in (sample copy: a pretend Discord account) and save the build publicly
+    pg.click("#loginBtn"); pg.wait_for_selector("#fkName", timeout=8000); pg.fill("#fkName", "Picture Maker"); pg.click("#fkGo"); pg.wait_for_timeout(900)
+    pg.click("#shareBuild"); pg.wait_for_selector("#shSaveSet:not([hidden])", timeout=8000); pg.wait_for_timeout(300)
+    before = pg.evaluate("(()=>{const f=document.getElementById('shPicSet'); return {shown:!f.hidden, need:!document.getElementById('shPicNeed').hidden, own:document.querySelector('input[name=shPic][value=own]').disabled}})()")
+    check(before["shown"] and before["need"] and before["own"], f"upload: before the build is saved, the Picture part says to save first ({before})")
+    pg.fill("#shTitle", "Meme zealot"); pg.check('input[name="shSave"][value="public"]'); pg.click("#shMake")
+    pg.wait_for_selector("#shOut:not([hidden])", timeout=10000); pg.wait_for_timeout(600)
+    check(pg.evaluate("!document.querySelector('input[name=shPic][value=own]').disabled"), "upload: once saved, My own image can be chosen")
+    check(pg.evaluate("document.querySelector('input[name=shPic][value=class]').checked"), "upload: Class banner (default) is chosen to start")
+    pg.check('input[name="shPic"][value="own"]'); pg.wait_for_timeout(200)
+    lead = pg.inner_text("#shPicOwn .pic-lead")
+    check("screenshots, memes and YouTube-style thumbnails are all welcome" in lead, f"upload: the welcome line is there ({lead!r})")
+    check("No nudity, hate, or harassment of real people" in pg.inner_text("#shPicOwn .pic-rules"), "upload: the rules line sits by the upload")
+    pg.set_input_files("#shPicFile", FIX); pg.wait_for_selector("#shPicCrop:not([hidden])", timeout=5000); pg.wait_for_timeout(300)
+    fr = pg.evaluate("(()=>{const b=document.getElementById('shPicFrame').getBoundingClientRect(); return {w:b.width,h:b.height,focus:document.activeElement.id}})()")
+    check(abs(fr["w"] / fr["h"] - 16 / 9) < .02 and fr["focus"] == "shPicFrame", f"upload: a 16:9 crop frame opens and takes focus ({fr})")
+    # drag, keys and zoom move the crop
+    x0 = pg.evaluate("window.__pcx=()=>{const c=document.getElementById('shPicCv').getContext('2d'); return [...c.getImageData(320,180,1,1).data].join(',')}; __pcx()")
+    pg.keyboard.press("ArrowDown"); pg.keyboard.press("ArrowDown"); pg.keyboard.press("ArrowDown"); pg.wait_for_timeout(100)
+    x1 = pg.evaluate("__pcx()")
+    b = pg.evaluate("(()=>{const r=document.getElementById('shPicFrame').getBoundingClientRect(); return [r.left+r.width/2, r.top+r.height/2]})()")
+    pg.mouse.move(b[0], b[1]); pg.mouse.down(); pg.mouse.move(b[0], b[1] - 60, steps=5); pg.mouse.up(); pg.wait_for_timeout(100)
+    pg.fill("#shPicZoom", "2"); pg.dispatch_event("#shPicZoom", "input"); pg.wait_for_timeout(100)
+    x2 = pg.evaluate("__pcx()")
+    check(x0 != x1 or x1 != x2, f"upload: dragging, arrow keys and zoom change what the frame shows ({x0} / {x1} / {x2})")
+    pg.click("#shPicSave"); pg.wait_for_selector("#shPicMsg:not([hidden])", timeout=10000); pg.wait_for_timeout(400)
+    msg = pg.inner_text("#shPicMsg")
+    check("Picture saved" in msg, f"upload: saved ({msg!r})")
+    now = pg.evaluate("(()=>{const i=document.getElementById('shPicNowImg'); return {shown:!document.getElementById('shPicNow').hidden, w:i.naturalWidth, h:i.naturalHeight, src:i.src.slice(0,23)}})()")
+    check(now["shown"] and now["w"] == 320 and now["h"] == 180 and now["src"] == "data:image/jpeg;base64,", f"upload: the dialog shows the new 320x180 JPEG ({now})")
+    bid = pg.evaluate("JSON.parse(localStorage.getItem('dbp.editing')||'{}').zealot")
+    db = pg.evaluate(f"(()=>{{const b=JSON.parse(localStorage.getItem('dbp.sample.v4')).builds.find(x=>x.id==='{bid}'); return b&&b.pic?{{l:b.pic.l.length,s:b.pic.s.length}}:null}})()")
+    check(db and db["l"] > db["s"] > 1000, f"upload: both sizes stored with the build ({db})")
+    check(not pg.pe, f"upload: no page errors in the editor {pg.pe[:2]}")
+    # the row and the build page show it
+    pg.goto(B + "?class=zealot"); ready(pg); rows_ready(pg)
+    p = pics_loaded(pg, "#cpRows .brow")
+    mine = [x for x in p if x["id"] == bid]
+    check(mine and mine[0]["src"].startswith("data:image/jpeg") and mine[0]["w"] == 320, f"upload: the class page row shows the picture ({mine[:1] and mine[0]['src'][:30]})")
+    others = [x for x in p if x["id"] != bid]
+    check(others and all("cards/zealot-320" in x["src"] for x in others), "upload: other builds keep the class picture")
+    pg.goto(B + "?l=" + bid); ready(pg); pg.wait_for_timeout(800)
+    vp = pg.evaluate("(()=>{const f=document.getElementById('vbPic'), i=document.getElementById('vbPicImg'); return {shown:!f.hidden&&f.getClientRects().length>0, w:i.naturalWidth}})()")
+    check(vp["shown"] and vp["w"] == 1280, f"upload: the build page shows the 1280 picture ({vp})")
+    pg.goto(B + "?l=sarb0xyz"); ready(pg); pg.wait_for_timeout(800)
+    check(pg.evaluate("document.getElementById('vbPic').hidden"), "upload: a build without its own picture shows none in the header")
+    # oversize and wrong files are refused
+    r = pg.evaluate(f"""(async()=>{{const big=new Blob([new Uint8Array(1100000)],{{type:'image/jpeg'}}), fd=new FormData(); fd.append('l',big,'l.jpg'); fd.append('s',new Blob([new Uint8Array(10)]),'s.jpg');
+        const a=await __dbpBL.apiForm('PUT','/api/builds/{bid}/picture',fd);
+        const png=await (await fetch('tests/pics/notjpeg.png')).blob(), fd2=new FormData(); fd2.append('l',png,'l.jpg'); fd2.append('s',png,'s.jpg');
+        const b=await __dbpBL.apiForm('PUT','/api/builds/{bid}/picture',fd2); return [a.status,b.status]}})()""")
+    check(r == [413, 400], f"upload: over 1 MB refused, a PNG named .jpg refused ({r})")
+    # remove: back to the class picture
+    pg.goto(B + "?resume=zealot"); ready(pg); pg.click("#shareBuild"); pg.wait_for_selector("#shPicNow:not([hidden])", timeout=8000)
+    check(pg.evaluate("document.querySelector('input[name=shPic][value=own]').checked"), "upload: reopening the dialog shows My own image with the current picture")
+    pg.check('input[name="shPic"][value="class"]'); pg.wait_for_selector("#shPicOff:not([hidden])", timeout=3000)
+    check(pg.evaluate("document.activeElement.id") == "shPicOffGo", "upload: choosing the class banner asks before removing, focus on Remove picture")
+    pg.click("#shPicOffGo"); pg.wait_for_timeout(600)
+    check("class banner again" in pg.inner_text("#shPicMsg"), "upload: removed, says the class banner is back")
+    pg.goto(B + "?class=zealot"); ready(pg); rows_ready(pg)
+    src = pg.evaluate(f"document.querySelector('#cpRows .brow[data-id=\"{bid}\"] .br-pic img').getAttribute('src')")
+    check("cards/zealot-320" in src, f"upload: the row is back to the class picture ({src[:40]})")
+    check(not pg.pe, f"upload: no page errors {pg.pe[:2]}"); pg.context.close()
+    # phone: the crop works by touch-sized controls and nothing scrolls sideways
+    pg = page(br, "phone"); pg.goto(B + "?resume=zealot"); ready(pg)
+    pg.click("#loginBtn"); pg.wait_for_selector("#fkName", timeout=8000); pg.fill("#fkName", "Phone Maker"); pg.click("#fkGo"); pg.wait_for_timeout(900)
+    pg.click("#shareBuild"); pg.wait_for_selector("#shSaveSet:not([hidden])", timeout=8000); pg.fill("#shTitle", "Phone meme"); pg.check('input[name="shSave"][value="private"]'); pg.click("#shMake")
+    pg.wait_for_selector("#shOut:not([hidden])", timeout=10000); pg.wait_for_timeout(500)
+    pg.check('input[name="shPic"][value="own"]'); pg.set_input_files("#shPicFile", FIX); pg.wait_for_selector("#shPicCrop:not([hidden])", timeout=5000); pg.wait_for_timeout(300)
+    sm = pg.evaluate("[...document.querySelectorAll('#shPicCrop button, #shPicPick')].filter(e=>e.getClientRects().length).map(e=>Math.round(e.getBoundingClientRect().height)).filter(h=>h<44)")
+    check(not sm, f"upload: picture buttons at least 44 px on a phone {sm}")
+    check(pg.evaluate("(()=>{const d=document.querySelector('#shareDlg .sheet'); return d.scrollWidth<=d.clientWidth+1})()"), "upload: the dialog doesn't scroll sideways on a phone")
+    pg.click("#shPicSave"); pg.wait_for_selector("#shPicMsg:not([hidden])", timeout=10000)
+    check("makes the build public" in pg.inner_text("#shPicMsg") or "Picture saved" in pg.inner_text("#shPicMsg"), f"upload: saved on a private build ({pg.inner_text('#shPicMsg')!r})")
+    check(not pg.pe, f"upload: no page errors on a phone {pg.pe[:2]}"); pg.context.close()
+    # moderation: a Picture report offers Block from pictures and Remove picture
+    pg = page(br, "laptop"); pg.goto(B + "?builds"); ready(pg); rows_ready(pg)
+    pg.click("#loginBtn"); pg.wait_for_selector("#fkName", timeout=8000); pg.fill("#fkName", "Mod Person"); pg.select_option("#fkRole", "mod"); pg.click("#fkGo"); pg.wait_for_timeout(900)
+    tiny = pg.evaluate("(()=>{const c=document.createElement('canvas'); c.width=320; c.height=180; return c.toDataURL('image/jpeg')})()")
+    pg.evaluate("""t=>{const db=JSON.parse(localStorage.getItem('dbp.sample.v4')); const b=db.builds.find(x=>x.id==='szea0xyz'); b.pic={s:t,l:t};
+      db.reports.unshift({id:db.seq++,kind:'build',target:'szea0xyz',reason:'picture',note:'my art',at:Math.floor(Date.now()/1000),status:'open'}); localStorage.setItem('dbp.sample.v4',JSON.stringify(db))}""", tiny)
+    pg.goto(B + "?mod"); ready(pg); pg.wait_for_selector("#mdBody .md-row", timeout=8000); pg.wait_for_timeout(300)
+    row = pg.locator("#mdBody .md-row", has_text="my art").first
+    check(row.locator("[data-md-act=remove-picture]").count() == 1 and row.locator("[data-md-act=block-pictures]").count() == 1, "upload: a Picture report offers Remove picture and Block from pictures")
+    row.locator("[data-md-act=block-pictures]").click(); row.locator("[data-md-go]").click(); pg.wait_for_timeout(600)
+    check("can't add pictures" in pg.inner_text("#mdNote"), f"upload: blocking says so ({pg.inner_text('#mdNote')!r})")
+    row = pg.locator("#mdBody .md-row", has_text="my art").first
+    check("Can't add pictures" in row.inner_text(), f"upload: the report then shows the player can't add pictures ({row.inner_text()[:200]!r})")
+    row.locator("[data-md-act=remove-picture]").click(); row.locator("[data-md-go]").click(); pg.wait_for_timeout(600)
+    st = pg.evaluate("(()=>{const db=JSON.parse(localStorage.getItem('dbp.sample.v4')); return {pic:!!db.builds.find(x=>x.id==='szea0xyz').pic, open:db.reports.filter(r=>r.target==='szea0xyz'&&r.status==='open').length, log:db.log.slice(0,2).map(e=>e.action)}})()")
+    check(not st["pic"] and st["open"] == 0 and st["log"] == ["remove-picture", "block-pictures"], f"upload: removing the picture clears it, closes the report and is logged ({st})")
+    check(not pg.pe, f"upload: no page errors in moderation {pg.pe[:2]}"); pg.context.close()
 
 srv = subprocess.Popen([sys.executable, "-m", "http.server", "8767"], cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 try:

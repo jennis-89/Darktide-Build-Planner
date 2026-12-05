@@ -2771,3 +2771,29 @@ body.allcls #clsPage .lst-rows{border-top:1px solid var(--c-line)}
   body.allcls #clsPage .lst-tools .lst-cur{max-width:none;font-size:var(--t1)}
   body.allcls #clsPage .lst-tools #cpNew{margin-left:0;order:-1}
 }
+/* ==== share and build pictures: the author's own picture ==== */
+.sheet.dlg fieldset.dlg-pic{margin-top:8px}
+.dlg-pic .ac-chk:has(input:disabled){opacity:.55}
+.pic-own,.pic-off{display:grid;gap:10px;margin-top:6px}
+.pic-own[hidden],.pic-off[hidden],.pic-now[hidden],.pic-crop[hidden],.pic-msg[hidden],#shPicPick[hidden]{display:none}
+.sheet.dlg .pic-lead{margin:0;font:400 var(--t2)/1.45 var(--f);color:var(--c-text)}
+.pic-now{display:grid;gap:8px;justify-items:start}
+.pic-now img{display:block;width:min(320px,100%);height:auto;aspect-ratio:16/9;object-fit:cover;border:1px solid var(--c-line);border-radius:4px;background:#0a0c10}
+#shPicPick{justify-self:start}
+.pic-crop{display:grid;gap:8px}
+.pc-frame{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border:1px solid var(--c-line);border-radius:4px;background:#0a0c10;cursor:grab;touch-action:none}
+.pc-frame:active{cursor:grabbing}
+.pc-frame:focus-visible{outline:2px solid var(--c-gold);outline-offset:2px}
+.pc-frame canvas{display:block;width:100%;height:100%}
+.pc-zoom{font:500 var(--t1) var(--f);color:var(--c-muted)}
+#shPicZoom{width:100%;accent-color:var(--c-gold)}
+.sheet.dlg .pic-rules a{color:var(--c-text);text-underline-offset:3px}
+.sheet.dlg .pic-msg{color:var(--c-good)}
+.sheet.dlg .pic-msg.bad{color:var(--c-red)}
+.pic-own .ac-act,.pic-off .ac-act{display:flex;flex-wrap:wrap;gap:8px}
+@media (pointer:coarse),(max-width:700px){.pic-own .btn,.pic-off .btn,#shPicPick{min-height:var(--k3)} #shPicZoom{height:var(--k3)}}
+/* a shared build with its own picture shows it whole in the header */
+.bh-pic{position:relative;flex:0 0 auto;width:240px;margin:0;align-self:center}
+.bh-pic[hidden]{display:none}
+.bh-pic img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border:1px solid var(--c-line);border-radius:4px;background:#0a0c10;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+@media (max-width:900px){.bh-pic{width:100%;max-width:480px;align-self:flex-start}}

@@ -63,7 +63,8 @@ async function sampleApi(method,path,body){
  const ok=(j,s=200)=>({ok:s<400,status:s,j}), save=()=>LS.set(SAMPLE,db), t=nowS();
  const me=db.users.find(x=>x.uid===LS.get(SESS,null))||null, userOf=id=>db.users.find(x=>x.uid===id);
  const isMod=me&&(me.role==="mod"||me.role==="owner"), isOwner=me&&me.role==="owner";
- const pub=b=>({id:b.id,c:b.c,t:b.t,d:b.d,g:b.g,w:b.w||"",vis:b.vis,created:b.created,updated:b.updated,checked:b.checked||null,opens:b.opens,up:b.up,down:b.down,author:authorOf(userOf(b.owner))});
+ const pub=b=>({id:b.id,c:b.c,t:b.t,d:b.d,g:b.g,w:b.w||"",vis:b.vis,created:b.created,updated:b.updated,checked:b.checked||null,opens:b.opens,up:b.up,down:b.down,author:authorOf(userOf(b.owner)),...(b.pic?{img:{s:b.pic.s,l:b.pic.l}}:{})});
+ const picBlocked=u=>!!(u&&(db.picBlocks||{})[u.discord_id]), picsLeft=u=>Math.max(0,20-(db.picUploads||[]).filter(x=>x.who===u.discord_id&&x.at>t-86400).length);
  const listed=b=>b.vis==="public"&&!b.hidden, log=(a,target,label,reason)=>{db.log.unshift({id:db.seq++,at:t,actor:me.uid,actor_name:me.name,action:a,target,label,reason:reason||""})};
  const closeRep=(kind,target)=>db.reports.forEach(r=>{if(r.kind===kind&&r.target===target&&r.status==="open"){r.status="done"}});
  db.builds=db.builds.filter(b=>!(b.delete_at&&b.delete_at<=t));
@@ -75,7 +76,7 @@ async function sampleApi(method,path,body){
    x={uid:rid(),discord_id:"fake-"+body.role,name,name_mode:"custom",discord_name:(body.name||"Player")+" (Discord)",avatar:"fake",show_avatar:0,role:body.role,banned:ban?1:0,ban_reason:ban||"",name_locked:ban?1:0,created:t}; db.users.push(x)}
   LS.set(SESS,x.uid); save(); return ok({user:selfOf(x)})}
  if(a0==="auth"&&a1==="logout"){LS.del(SESS); return ok({ok:true})}
- if(a0==="me"&&!a1){if(method==="GET")return ok({user:me&&selfOf(me),login:true}); if(!me)return ok({error:"You're not logged in."},401);
+ if(a0==="me"&&!a1){if(method==="GET")return ok({user:me&&selfOf(me),login:true,pics:me?{blocked:picBlocked(me),left:picsLeft(me),daily:20}:null}); if(!me)return ok({error:"You're not logged in."},401);
   if(method==="DELETE"){db.builds=db.builds.filter(b=>b.owner!==me.uid); db.users=db.users.filter(x=>x!==me); LS.del(SESS); save(); return ok({ok:true})}
   if(me.name_locked&&((body.name!==undefined&&body.name!==me.name)||(body.name_mode&&body.name_mode!==me.name_mode)))return ok({error:"A moderator has locked your name, so it can't be changed right now.",field:"name"},403);
   if(body.name!==undefined&&body.name!==me.name){const n=checkName(body.name); if(n.error)return ok({error:n.error,field:"name"},400);
@@ -89,9 +90,14 @@ async function sampleApi(method,path,body){
   db.reports.unshift({id:db.seq++,kind:body.kind,target:body.target,reason:body.reason,note:(body.note||"").slice(0,300),at:t,status:"open",mine:1}); save(); return ok({ok:true},201)}
  if(a0==="mod"){if(!me)return ok({error:"Log in first.",login:true},401); const own=["users","log"].includes(a1);
   if(own?!isOwner:(!isMod||me.banned))return ok({error:"Only "+(own?"the site owner":"moderators")+" can do that."},403);
+  if(a1==="pictures"){const x=body.build?userOf((db.builds.find(y=>y.id===body.build&&y.vis==="public")||{}).owner):isOwner&&body.uid?userOf(body.uid):undefined;
+   if(x===undefined)return ok({error:"Bad request."},400); if(!x)return ok({error:"That account doesn't exist any more."},404); if(x.role==="owner")return ok({error:"That's the site owner's account."},403);
+   if(!isOwner&&x.role==="mod")return ok({error:"Only the site owner can do that to a moderator."},403);
+   db.picBlocks=db.picBlocks||{}; if(body.action==="block")db.picBlocks[x.discord_id]={reason:body.reason||"",at:t}; else delete db.picBlocks[x.discord_id];
+   log(body.action+"-pictures",x.uid,x.name,body.reason); save(); return ok({ok:true})}
   if(a1==="overview"){const shown=x=>x?(authorOf(x).name||"Anonymous"):null; const reps=db.reports.filter(r=>r.status==="open"&&(r.kind==="build"||isOwner)).map(r=>{const b=r.kind==="build"&&db.builds.find(x=>x.id===r.target), o=b&&userOf(b.owner), x=r.kind==="user"&&userOf(r.target);
-    return {id:r.id,kind:r.kind,target:r.target,reason:r.reason,note:r.note,at:r.at,b_title:b?b.t:null,b_cls:b?b.c:null,b_hidden:b?b.hidden:null,b_owner:isOwner&&o?o.uid:null,b_owner_name:shown(o),b_owner_site:isOwner&&o?o.name:null,u_name:shown(x),u_site:isOwner&&x?x.name:null,u_banned:x?x.banned:null}});
-   return ok({role:me.role,reports:reps,hidden:db.builds.filter(b=>b.hidden&&b.vis==="public").map(b=>({id:b.id,cls:b.c,t:b.t,delete_at:b.delete_at,updated:b.updated,owner:isOwner?b.owner:null,owner_name:shown(userOf(b.owner)),owner_site:isOwner?(userOf(b.owner)||{}).name:null}))})}
+    return {id:r.id,kind:r.kind,target:r.target,reason:r.reason,note:r.note,at:r.at,b_title:b?b.t:null,b_cls:b?b.c:null,b_hidden:b?b.hidden:null,b_pic:!!(b&&b.pic),b_owner_blocked:picBlocked(o),b_owner:isOwner&&o?o.uid:null,b_owner_name:shown(o),b_owner_site:isOwner&&o?o.name:null,u_name:shown(x),u_site:isOwner&&x?x.name:null,u_banned:x?x.banned:null}});
+   return ok({role:me.role,pics:true,reports:reps,hidden:db.builds.filter(b=>b.hidden&&b.vis==="public").map(b=>({id:b.id,cls:b.c,t:b.t,delete_at:b.delete_at,updated:b.updated,owner:isOwner?b.owner:null,owner_name:shown(userOf(b.owner)),owner_site:isOwner?(userOf(b.owner)||{}).name:null}))})}
   if(a1==="reports"){const r=db.reports.find(x=>x.id===+a2&&x.status==="open"); if(!r)return ok({error:"That report is already closed."},404); r.status="done"; log("close-report",r.target,r.kind+" · "+r.reason,body&&body.reason); save(); return ok({ok:true})}
   if(a1==="builds"){const b=db.builds.find(x=>x.id===a2&&x.vis==="public"); if(!b)return ok({error:"That build isn't available any more."},404); const act=body.action, o=userOf(b.owner);
    if((act==="restore"||act==="cancel")&&!isOwner)return ok({error:"Only the site owner can do that."},403);
@@ -102,7 +108,7 @@ async function sampleApi(method,path,body){
    else if(act==="restore"){b.hidden=0; b.delete_at=null} else if(act==="cancel"){b.delete_at=null; la="cancel-delete"}
    log(la+"-build",b.id,b.t,body.reason); save(); return ok({ok:true,...res})}
   if(a1==="users"&&!a2){const s=(q.get("q")||"").toLowerCase(); const l=db.users.filter(x=>!s||x.name.toLowerCase().includes(s)||x.discord_name.toLowerCase().includes(s));
-   return ok({users:l.map(x=>({uid:x.uid,name:x.name,name_mode:x.name_mode,discord_name:x.discord_name,role:x.role,banned:x.banned,ban_reason:x.ban_reason,name_locked:x.name_locked,created:x.created,seen:x.created,builds:db.builds.filter(b=>b.owner===x.uid).length,public_builds:db.builds.filter(b=>b.owner===x.uid&&listed(b)).length}))})}
+   return ok({users:l.map(x=>({uid:x.uid,name:x.name,name_mode:x.name_mode,discord_name:x.discord_name,role:x.role,banned:x.banned,ban_reason:x.ban_reason,name_locked:x.name_locked,created:x.created,seen:x.created,builds:db.builds.filter(b=>b.owner===x.uid).length,public_builds:db.builds.filter(b=>b.owner===x.uid&&listed(b)).length,pic_blocked:picBlocked(x)?1:null}))})}
   if(a1==="users"){const x=userOf(a2), act=body.action; if(!x)return ok({error:"That account doesn't exist any more."},404); if(x.role==="owner")return ok({error:"That's the site owner's account."},403);
    let label=x.name;
    if(act==="ban"){x.banned=1; x.ban_reason=body.reason||""; x.name_locked=1; x.role="user"; db.bans=db.bans||{}; db.bans[x.discord_id]=x.ban_reason; closeRep("user",x.uid); if(body.hideBuilds)db.builds.forEach(b=>{if(b.owner===x.uid&&b.vis==="public")b.hidden=1})}
@@ -124,6 +130,24 @@ async function sampleApi(method,path,body){
  if(a2==="vote"){if(!listed(b))return ok({error:"That build isn't listed any more."},404); const v=body.v, k=body.voter, old=db.votes[b.id+"|"+k]||0;
   if(old!==v){b.up+=(v===1)-(old===1); b.down+=(v===-1)-(old===-1); if(v)db.votes[b.id+"|"+k]=v; else delete db.votes[b.id+"|"+k]; save()} return ok({up:b.up,down:b.down,mine:v})}
  const mineB=me&&b.owner===me.uid;
+ if(a2==="picture"){if(!me)return ok({error:"Log in with Discord to save builds.",login:true},401);
+  if(method==="DELETE"){const mod=!mineB&&isMod&&!me.banned&&b.vis==="public"; if(!mineB&&!mod)return ok({error:"That isn't one of your builds."},403);
+   if(mod&&!isOwner&&(userOf(b.owner)||{}).role==="owner")return ok({error:"Moderators can't act on the site owner's builds."},403);
+   if(!b.pic)return ok({ok:true}); delete b.pic; if(mod){db.reports.forEach(r=>{if(r.kind==="build"&&r.target===b.id&&r.reason==="picture"&&r.status==="open")r.status="done"}); log("remove-picture",b.id,b.t,body&&body.reason)} save(); return ok({ok:true})}
+  if(!mineB)return ok({error:"That isn't one of your builds."},403); if(me.banned)return ok({error:"Your account can't save builds.",banned:true},403);
+  if(b.hidden)return ok({error:"A moderator has hidden this build, so it can't be changed."},410);
+  if(picBlocked(me))return ok({error:"A moderator has stopped your account from adding pictures.",blocked:true},403);
+  if(!picsLeft(me))return ok({error:"You've added 20 pictures today. Try again tomorrow.",left:0},429);
+  const fl=body&&body.get&&body.get("l"), fs=body&&body.get&&body.get("s"); if(!fl||!fs)return ok({error:"Bad request."},400);
+  if(fl.size+fs.size>1048576)return ok({error:"That picture is too large (1 MB at most)."},413);
+  const dims=async f=>{try{const im=await createImageBitmap(f); const d=[im.width,im.height]; im.close&&im.close(); return d}catch(e){return null}};
+  const [dl,ds]=await Promise.all([dims(fl),dims(fs)]); const head=new Uint8Array(await fl.slice(0,3).arrayBuffer());
+  if(!dl||!ds||head[0]!==0xff||head[1]!==0xd8)return ok({error:"That isn't a JPEG picture."},400);
+  if(dl[0]!==1280||dl[1]!==720||ds[0]!==320||ds[1]!==180)return ok({error:"The picture must be 1280×720 and 320×180."},400);
+  const url=f=>new Promise(res=>{const r=new FileReader(); r.onload=()=>res(r.result); r.readAsDataURL(f)});
+  const old=b.pic; b.pic={l:await url(fl),s:await url(fs)}; db.picUploads=(db.picUploads||[]).filter(x=>x.at>t-86400); db.picUploads.push({who:me.discord_id,at:t});
+  try{localStorage.setItem(SAMPLE,JSON.stringify(db))}catch(e){if(old)b.pic=old; else delete b.pic; db.picUploads.pop(); return ok({error:"This preview copy keeps pictures in your browser, and its storage is full. Remove a picture from another sample build and try again."},507)}
+  return ok({ok:true,img:{s:b.pic.s,l:b.pic.l},left:picsLeft(me)})}
  if(method==="GET"){if(!listed(b)&&!mineB&&!(b.hidden&&b.vis==="public"&&isMod))return ok({error:b.vis==="private"?"That build is private.":"That build isn't available any more."},404); if(listed(b)){b.opens++; save()} return ok({...pub(b),b:b.b,hidden:!!b.hidden,delete_at:b.delete_at})}
  if(!me)return ok({error:"Log in with Discord to save builds.",login:true},401); if(!mineB)return ok({error:"That isn't one of your builds."},403);
  if(method==="DELETE"){db.builds=db.builds.filter(x=>x!==b); save(); return ok({ok:true})}
@@ -151,9 +175,9 @@ function undoToast(c,msg){toast(`${esc(msg)} <button type="button" class="btn sm
 const listUrl=id=>location.origin+location.pathname+"?l="+id;
 
 /* ---- who's logged in ---- */
-const ME={ready:false,user:null,login:false,builds:null};
+const ME={ready:false,user:null,login:false,builds:null,pics:null};
 const myBuild=id=>(ME.builds||[]).find(b=>b.id===id);
-async function loadMe(){const r=await api("GET","/api/me"); ME.ready=true; ME.user=r.ok?r.j.user:null; ME.login=r.ok&&!!r.j.login; if(!ME.user)ME.builds=[]; paintAcct(); return ME}
+async function loadMe(){const r=await api("GET","/api/me"); ME.ready=true; ME.user=r.ok?r.j.user:null; ME.login=r.ok&&!!r.j.login; ME.pics=r.ok&&r.j.pics||null; if(!ME.user)ME.builds=[]; paintAcct(); return ME}
 async function loadMyBuilds(){if(!ME.user){ME.builds=[]; return ME.builds} const r=await api("GET","/api/me/builds"); if(r.status===401){ME.user=null; paintAcct()} ME.builds=r.ok?r.j.builds:(ME.builds||[]); return ME.builds}
 const DISCORD_SVG=`<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M19.5 5.3A16.6 16.6 0 0 0 15.4 4l-.5 1a15.4 15.4 0 0 0-5.8 0L8.6 4a16.6 16.6 0 0 0-4.1 1.3C1.9 9.2 1.2 13 1.5 16.8a16.8 16.8 0 0 0 5.1 2.6l1.1-1.8a10.8 10.8 0 0 1-1.7-.8l.4-.3a11.9 11.9 0 0 0 11.2 0l.4.3c-.5.3-1.1.6-1.7.8l1.1 1.8a16.7 16.7 0 0 0 5.1-2.6c.4-4.4-.7-8.2-3-11.5ZM8.7 14.5c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2Zm6.6 0c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2Z"/></svg>`;
 function avatarHtml(a,size){if(!a||!a.uid||!a.avatar)return "";
@@ -286,7 +310,7 @@ function voteHtml(b){const v=LS.get(VOTES,{})[b.id]||0, t=esc(b.t), tip=`${b.up}
 /* one build in a list. o: {cls: name the class, by: name the author, cmp: offer Compare}; true = a profile page (class, no author, no Compare) */
 /* a build's picture: its own when the server gives one (b.img {s,l}), else its class's 16:9 card (assets/cards/<class>-320|1280.jpg) */
 const CARD_C=/^[a-z]{2,20}$/;
-function picSrc(b,big){const im=b&&b.img; if(im&&typeof im==="object"){const u=big?im.l:im.s; if(typeof u==="string"&&/^(\/|https:\/\/)/.test(u))return u}
+function picSrc(b,big){const im=b&&b.img; if(im&&typeof im==="object"){const u=big?im.l:im.s; if(typeof u==="string"&&(/^(\/|https:\/\/)/.test(u)||(MODE==="sample"&&/^data:image\/jpeg;base64,/.test(u))))return u}
  return `assets/cards/${CARD_C.test(b&&b.c||"")?b.c:"arbites"}-${big?1280:320}.jpg`}
 /* the thumbnail (lazy) and its larger copy, shown on hover or keyboard focus; the larger one uses the same 320x180 file */
 function picHtml(b){const s=esc(picSrc(b));
@@ -360,7 +384,7 @@ function paintViewEnd(){const el=$("viewEnd"); if(!el)return; const on=!!(VIEW&&
 $("veMore").onclick=()=>$("viewClose").click(); $("veTest").onclick=()=>$("copyEdit").click(); $("veTop").onclick=()=>{window.scrollTo(0,0); focusTo($("vbTitle"))};
 new MutationObserver(()=>{try{paintViewEnd()}catch(e){}}).observe(document.body,{attributes:true,attributeFilter:["class"]});
 /* Leaving a view hides the editor straight away, so nothing on the way out can save the viewed build as the visitor's own. */
-{const _lv=leaveView; leaveView=function(){const v=_lv.apply(this,arguments); if(v)$("app").hidden=true; ["vbVote","vbEdit","vbLink","vbReport"].forEach(id=>$(id).hidden=true); return v}}
+{const _lv=leaveView; leaveView=function(){const v=_lv.apply(this,arguments); if(v)$("app").hidden=true; ["vbVote","vbEdit","vbLink","vbReport","vbPic"].forEach(id=>$(id).hidden=true); return v}}
 /* build header: the class name leads to that class's builds; the "more" button holds the rarely used actions */
 document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest(".bh-cls"))$("viewClose").click()});
 function moreMenu(open){const b=$("vbMore"), m=$("vbMenu"); m.hidden=!open; b.setAttribute("aria-expanded",String(open)); if(open){m.style.right="0"; m.style.left="auto"; m.style.transform="";
@@ -442,7 +466,7 @@ async function openCompare(idA,idB,push){
  CMP.a=A; CMP.b=B;
  document.body.classList.add("comparing"); $("cmpSec").hidden=false; $("viewClose").textContent=`Back to ${cname(A.c)} builds`;
  $("vbClass").innerHTML=[esc(CLASSES[A.c].full||cname(A.c)),"Build compare"].join(" · ");
- ["vbVote","vbEdit","vbLink","vbReport","vbCmp"].forEach(id=>$(id).hidden=true);
+ ["vbVote","vbEdit","vbLink","vbReport","vbCmp","vbPic"].forEach(id=>$(id).hidden=true);
  setUrl("cmp="+idA+","+idB,push); document.title=`${A.t} vs ${B.t} · ${cname(A.c)} · ${BASE_TITLE}`;
  await cmpList(A.c); drawCmp(); focusTo($("cmpH")); window.scrollTo(0,0); return true}
 async function cmpList(c){const r=await api("GET","/api/builds?"+new URLSearchParams({c,sort:"top",offset:0}));
@@ -733,6 +757,7 @@ async function showUser(uid,push){if(!ID_OK.test(uid||""))return;
 /* ---- reporting ---- */
 let REP=null;
 function openReport(kind,target,label){REP={kind,target}; $("repH").textContent=kind==="build"?"Report this build":"Report this player";
+ {const pl=document.querySelector('input[name="repWhy"][value="picture"]'); if(pl)pl.closest("label").hidden=kind!=="build"}
  $("repWhat").textContent=label?`“${label}”`:""; document.querySelectorAll('input[name="repWhy"]').forEach(x=>x.checked=false); $("repNote").value=""; $("repErr").hidden=true;
  $("repDlg").hidden=false; document.querySelector('input[name="repWhy"]').focus()}
 function closeReport(){$("repDlg").hidden=true}
@@ -747,8 +772,8 @@ $("repSend").onclick=async()=>{const w=document.querySelector('input[name="repWh
 /* ---- moderation ---- */
 const MD={tab:"reports",data:null,logBefore:null};
 const ACT_TEXT={"hide-build":"hid build","delete-pending-build":"set to delete in 7 days: build","delete-build":"deleted build","restore-build":"restored build","cancel-delete-build":"cancelled deleting build","close-report":"closed a report on",
- "ban":"banned","ban+hide":"banned and hid the builds of","unban":"unbanned","reset-name":"reset the name of","unlock-name":"unlocked the name of","avatar-off":"turned off the avatar of","make-mod":"made a moderator:","remove-mod":"removed moderator","hide-builds":"hid all builds of","delete":"deleted the account of"};
-const REASON_TEXT={offensive:"Offensive",spam:"Spam",impersonation:"Impersonation",broken:"Broken or misleading",other:"Other"};
+ "ban":"banned","ban+hide":"banned and hid the builds of","unban":"unbanned","reset-name":"reset the name of","unlock-name":"unlocked the name of","avatar-off":"turned off the avatar of","make-mod":"made a moderator:","remove-mod":"removed moderator","hide-builds":"hid all builds of","delete":"deleted the account of","remove-picture":"removed the picture of build","block-pictures":"stopped from adding pictures:","unblock-pictures":"let add pictures again:"};
+const REASON_TEXT={offensive:"Offensive",spam:"Spam",impersonation:"Impersonation",broken:"Broken or misleading",picture:"Picture",other:"Other"};
 async function showMod(push){const nav=showSub("modPage","mod",push,"Moderation",$("mdTitle"));
  if(!ME.ready)await loadMe(); if(nav!==NAV)return;
  const u=ME.user; if(!u||!(u.role==="mod"||u.role==="owner")||u.banned){$("mdRole").textContent=""; $("mdBody").innerHTML=`<div class="lst-empty"><b>Only moderators can see this page.</b>${!u&&ME.login?`<span>If you're a moderator, log in first.</span><button type="button" class="btn pri login-btn" id="mdLogin">Log in with Discord</button>`:""}</div>`; $("mdTabs").hidden=true; const l=$("mdLogin"); if(l)l.onclick=()=>logIn(location.pathname+"?mod"); return}
@@ -766,8 +791,9 @@ async function mdDraw(){$("mdTabs").querySelectorAll("button").forEach(b=>b.setA
    const site=(x,shown)=>x&&x!==shown?` (site name ${esc(x)})`:"";
    const what=r.kind==="build"?(r.b_title!=null?`Build <a href="?l=${r.target}" data-open="${r.target}">“${esc(r.b_title)}”</a> <span class="mo-sub">${esc(cname(r.b_cls))} · by ${esc(r.b_owner_name||"?")}${site(r.b_owner_site,r.b_owner_name)}${r.b_hidden?" · already hidden":""}</span>`:`<span class="mo-sub">A build that's been deleted</span>`)
      :(r.u_name!=null?`Player <a href="?u=${r.target}" data-user="${r.target}">${esc(r.u_name)}</a>${site(r.u_site,r.u_name)}${r.u_banned?` <span class="mo-sub">· banned</span>`:""}`:`<span class="mo-sub">An account that's been deleted</span>`);
-   const acts=r.kind==="build"&&r.b_title!=null?(r.b_hidden?"":mdBtn("hide-build","Hide",{id:r.target,label:r.b_title}))+mdBtn("delete-build","Delete",{id:r.target,label:r.b_title},"danger")
-     :r.kind==="user"&&r.u_name!=null&&owner()?mdBtn("reset-name","Reset name",{uid:r.target,label:r.u_name})+(r.u_banned?"":mdBtn("ban","Ban",{uid:r.target,label:r.u_name},"danger")):"";
+   const pa=r.kind==="build"&&r.b_title!=null&&D.pics?(r.b_pic?mdBtn("remove-picture","Remove picture",{id:r.target,label:r.b_title}):"")+(r.b_owner_blocked?`<span class="mr-st">Can't add pictures</span>`:mdBtn("block-pictures","Block from pictures",{build:r.target,label:r.b_owner_name||r.b_title})):"";
+   const acts=pa+(r.kind==="build"&&r.b_title!=null?(r.b_hidden?"":mdBtn("hide-build","Hide",{id:r.target,label:r.b_title}))+mdBtn("delete-build","Delete",{id:r.target,label:r.b_title},"danger")
+     :r.kind==="user"&&r.u_name!=null&&owner()?mdBtn("reset-name","Reset name",{uid:r.target,label:r.u_name})+(r.u_banned?"":mdBtn("ban","Ban",{uid:r.target,label:r.u_name},"danger")):"");
    return `<li class="md-row mrow"><div class="mr-main"><span class="mo-what">${what}</span><span class="mo-why"><b>${esc(REASON_TEXT[r.reason]||r.reason)}</b>${r.note?` · “${esc(r.note)}”`:""} · ${ago(r.at)}</span></div><div class="mr-act">${acts}${mdBtn("close","Nothing wrong",{rep:r.id})}</div></li>`}).join("")}</ol>`
    :`<div class="lst-empty"><b>No open reports.</b><span>When players report a build or a name, it shows up here.</span></div>`}
  else if(MD.tab==="hidden"){body.innerHTML=D.hidden.length?`<ol class="lst-rows mo-rows">${D.hidden.map(b=>`<li class="md-row mrow"><div class="mr-main"><span class="mo-what"><a href="?l=${b.id}" data-open="${b.id}">“${esc(b.t)}”</a> <span class="mo-sub">${esc(cname(b.cls))} · by ${esc(b.owner_name||"?")}</span></span>
@@ -780,7 +806,7 @@ async function mdUsers(){const q=$("mdQ")?$("mdQ").value.trim():""; const r=awai
  if(!r.ok){el.innerHTML=""; mdNote(r.j.error||"Couldn't load players."); return}
  el.innerHTML=r.j.users.length?r.j.users.map(x=>`<li class="md-row mrow"><div class="mr-main"><span class="mo-what">${x.name_mode==="anon"?esc(x.name):`<a href="?u=${x.uid}" data-user="${x.uid}">${esc(x.name)}</a>`} <span class="mo-sub">Discord: ${esc(x.discord_name||"–")}${x.name_mode==="anon"?" · anonymous":""}</span></span>
   <span class="mo-why">${x.role!=="user"?`<span class="mr-st">${x.role==="owner"?"Site owner":"Moderator"}</span> `:""}${x.banned?`<b class="mr-st mr-bad">Banned${x.ban_reason?": "+esc(x.ban_reason):""}</b> `:""}${x.name_locked&&!x.banned?`<span class="mr-st">Name locked</span> `:""}${x.builds} build${x.builds===1?"":"s"} (${x.public_builds} public) · joined ${esc(dateOf(x.created))}</span></div>
-  <div class="mr-act">${x.role==="owner"?"":(x.banned?mdBtn("unban","Unban",{uid:x.uid,label:x.name}):mdBtn("ban","Ban",{uid:x.uid,label:x.name},"danger"))+mdBtn("reset-name","Reset name",{uid:x.uid,label:x.name})+(x.name_locked&&!x.banned?mdBtn("unlock-name","Unlock name",{uid:x.uid,label:x.name}):"")+mdBtn("avatar-off","Avatar off",{uid:x.uid,label:x.name})
+  <div class="mr-act">${x.role==="owner"?"":(x.banned?mdBtn("unban","Unban",{uid:x.uid,label:x.name}):mdBtn("ban","Ban",{uid:x.uid,label:x.name},"danger"))+mdBtn("reset-name","Reset name",{uid:x.uid,label:x.name})+(x.name_locked&&!x.banned?mdBtn("unlock-name","Unlock name",{uid:x.uid,label:x.name}):"")+mdBtn("avatar-off","Avatar off",{uid:x.uid,label:x.name})+(MD.data&&MD.data.pics?(x.pic_blocked?mdBtn("unblock-pictures","Allow pictures",{uid:x.uid,label:x.name}):mdBtn("block-pictures","Block from pictures",{uid:x.uid,label:x.name})):"")
    +(x.role==="mod"?mdBtn("remove-mod","Remove moderator",{uid:x.uid,label:x.name}):x.banned?"":mdBtn("make-mod","Make moderator",{uid:x.uid,label:x.name}))+(x.public_builds?mdBtn("hide-builds","Hide their builds",{uid:x.uid,label:x.name}):"")+mdBtn("delete-user","Delete account",{uid:x.uid,label:x.name},"danger")}</div></li>`).join("")
   :`<li class="lst-empty"><b>No players match.</b></li>`}
 async function mdLog(){const r=await api("GET","/api/mod/log"+(MD.logBefore?"?before="+MD.logBefore:"")); const el=$("mdLog"); if(!el)return;
@@ -789,13 +815,13 @@ async function mdLog(){const r=await api("GET","/api/mod/log"+(MD.logBefore?"?be
  if(!el.children.length)el.innerHTML=`<li class="lst-empty"><b>Nothing yet.</b><span>Every moderation action is recorded here.</span></li>`;
  MD.logBefore=r.j.entries.length?r.j.entries[r.j.entries.length-1].id:MD.logBefore; $("mdLogMore").hidden=!r.j.more}
 $("mdTabs").onclick=e=>{const b=e.target.closest("button[data-md]"); if(!b)return; MD.tab=b.dataset.md; mdNote(""); mdDraw()};
-const NEEDS_FORM={"hide-build":"Hide build","delete-build":"Delete build","ban":"Ban player","reset-name":"Reset name","hide-builds":"Hide their builds","delete-user":"Delete account"};
+const NEEDS_FORM={"remove-picture":"Remove picture","block-pictures":"Block from pictures","hide-build":"Hide build","delete-build":"Delete build","ban":"Ban player","reset-name":"Reset name","hide-builds":"Hide their builds","delete-user":"Delete account"};
 $("mdBody").addEventListener("click",async e=>{const b=e.target.closest("button[data-md-act]"); if(!b)return; const a=b.dataset.mdAct, row=b.closest(".md-row");
  if(NEEDS_FORM[a]&&!b.dataset.go){row.querySelectorAll(".md-form").forEach(f=>f.remove());
-  const del=a==="delete-build"?(owner()?"This removes the build for good.":"The build is hidden now and removed for good in 7 days, unless the site owner cancels."):a==="delete-user"?"This removes the account and every build in it for good. If they're banned, the ban stays on their Discord account.":a==="ban"?"They can still browse and use the planner, but can't save builds or change their name. The ban stays even if they delete their account.":a==="reset-name"?"Their name is locked until you unlock it.":"";
+  const del=a==="delete-build"?(owner()?"This removes the build for good.":"The build is hidden now and removed for good in 7 days, unless the site owner cancels."):a==="delete-user"?"This removes the account and every build in it for good. If they're banned, the ban stays on their Discord account.":a==="ban"?"They can still browse and use the planner, but can't save builds or change their name. The ban stays even if they delete their account.":a==="reset-name"?"Their name is locked until you unlock it.":a==="remove-picture"?"The build goes back to its class banner straight away.":a==="block-pictures"?"They can still save builds, but can't add pictures until a moderator allows it again. The block stays even if they delete their account.":"";
   const seen=a==="ban"?"the player sees this, and it's saved in the activity log":"optional, saved in the activity log";
   row.insertAdjacentHTML("beforeend",`<div class="md-form mo-form"><p>${esc(NEEDS_FORM[a])}: <b>${esc(b.dataset.label||"")}</b>. ${esc(del)}</p><label class="mo-lab">Reason <small>${seen}</small><input maxlength="200" class="fld md-reason"></label>${a==="ban"?`<label class="ac-chk"><input type="checkbox" class="md-hide"> Also hide their public builds</label>`:""}
-   <div class="ac-act"><button type="button" class="btn sm ${/delete|ban/.test(a)?"dgr":"pri"}" data-md-go>${esc(NEEDS_FORM[a])}</button><button type="button" class="btn sm" data-md-cancel>Cancel</button></div></div>`);
+   <div class="ac-act"><button type="button" class="btn sm ${/delete|ban|remove|block/.test(a)?"dgr":"pri"}" data-md-go>${esc(NEEDS_FORM[a])}</button><button type="button" class="btn sm" data-md-cancel>Cancel</button></div></div>`);
   const f=row.querySelector(".md-form"); f.querySelector(".md-reason").focus();
   f.querySelector("[data-md-cancel]").onclick=()=>{f.remove(); b.focus()};
   f.querySelector("[data-md-go]").onclick=()=>mdRun(a,b.dataset,f.querySelector(".md-reason").value,!!(f.querySelector(".md-hide")||{}).checked,f.querySelector("[data-md-go]"));
@@ -803,12 +829,14 @@ $("mdBody").addEventListener("click",async e=>{const b=e.target.closest("button[
  mdRun(a,b.dataset,"",false,b)});
 async function mdRun(a,d,reason,hideBuilds,btn){btn.disabled=true; let r;
  if(a==="close")r=await api("POST","/api/mod/reports/"+d.rep,{reason});
+ else if(a==="remove-picture")r=await api("DELETE","/api/builds/"+d.id+"/picture",{reason});
+ else if(a==="block-pictures"||a==="unblock-pictures")r=await api("POST","/api/mod/pictures",{action:a==="block-pictures"?"block":"unblock",...(d.build?{build:d.build}:{uid:d.uid}),reason});
  else if(["hide-build","delete-build","restore","cancel"].includes(a))r=await api("POST","/api/mod/builds/"+d.id,{action:{"hide-build":"hide","delete-build":"delete"}[a]||a,reason});
  else r=await api("POST","/api/mod/users/"+d.uid,{action:a==="delete-user"?"delete":a,reason,hideBuilds});
  btn.disabled=false;
  if(!r.ok){mdNote(r.j.error||"That didn't work."); return}
  const done={"close":"Report closed.","hide-build":"Build hidden.","delete-build":r.j.delete_at?`Build hidden, and deleted for good on ${dateOf(r.j.delete_at)} unless the site owner cancels.`:"Build deleted.","restore":"Build restored.","cancel":"Deletion cancelled. The build stays hidden.",
-  "ban":"Player banned.","unban":"Player unbanned. Builds hidden by the ban stay hidden until you restore them.","reset-name":"Name reset and locked.","unlock-name":"They can change their name again.","avatar-off":"Avatar turned off.","make-mod":"They're a moderator now.","remove-mod":"Moderator removed.","hide-builds":"Their builds are hidden.","delete-user":"Account deleted."}[a];
+  "ban":"Player banned.","unban":"Player unbanned. Builds hidden by the ban stay hidden until you restore them.","reset-name":"Name reset and locked.","unlock-name":"They can change their name again.","avatar-off":"Avatar turned off.","make-mod":"They're a moderator now.","remove-mod":"Moderator removed.","hide-builds":"Their builds are hidden.","delete-user":"Account deleted.","remove-picture":"Picture removed. The build shows its class banner again.","block-pictures":"They can't add pictures now.","unblock-pictures":"They can add pictures again."}[a];
  mdNote(done||"Done."); await mdLoad(); if(MD.tab==="users")mdUsers(); else mdDraw()}
 $("modBtn").onclick=()=>showMod(true);
 
@@ -855,8 +883,93 @@ window.addEventListener("popstate",()=>{const q=new URLSearchParams(location.sea
  else if(q.get("l")){const want=q.has("test"); openListed(q.get("l"),false).then(ok=>{if(ok&&want)setTesting(true)})}
  else if(document.body.classList.contains("cpage")||document.body.classList.contains("mypage")||(VIEW&&VIEW.listed)){if(VIEW)leaveView(); showFront()}});
 apiMode().then(m=>{if(m==="live"||m==="sample")loadMe().then(()=>{if(ME.user)loadMyBuilds().then(()=>{if(!$("clsPage").hidden&&BL.c)paintContinue(BL.c)})})});
+/* ---- build pictures (Dec 2026): the author's own 16:9 picture on a saved build ----
+   The browser crops and re-encodes it (JPEG 1280x720 for link previews and 320x180 for lists; this also drops location
+   data); the server checks and stores it (functions/api/builds/[id]/picture.js). */
+async function apiForm(method,path,fd){const m=await apiMode();
+ if(m==="sample")return sampleApi(method,path,fd);
+ if(m!=="live")return {ok:false,status:503,j:{error:"Custom pictures aren't switched on yet."}};
+ try{const ac=new AbortController(), t=setTimeout(()=>ac.abort(),30000);
+  const r=await fetch(path,{method,body:fd,signal:ac.signal,cache:"no-store",credentials:"same-origin"}); clearTimeout(t);
+  let j={}; try{j=await r.json()}catch(e){} return {ok:r.ok,status:r.status,j}}
+ catch(e){return {ok:false,status:0,j:{error:"Couldn't reach the server. Check your connection and try again."}}}}
+const PC={img:null,w:0,h:0,z:1,x:0,y:0,base:1};   /* x,y: the picture's top-left in 1280x720 output pixels */
+const OUT_W=1280, OUT_H=720;
+function pcClamp(){const s=PC.base*PC.z, w=PC.w*s, h=PC.h*s; PC.x=Math.min(0,Math.max(OUT_W-w,PC.x)); PC.y=Math.min(0,Math.max(OUT_H-h,PC.y))}
+function pcDraw(cv,W,H){const ctx=cv.getContext("2d"), k=W/OUT_W, s=PC.base*PC.z*k; ctx.imageSmoothingQuality="high";
+ ctx.fillStyle="#0a0c10"; ctx.fillRect(0,0,W,H); ctx.drawImage(PC.img,PC.x*k,PC.y*k,PC.w*s,PC.h*s)}
+function pcZoom(z,cx,cy){cx=cx==null?OUT_W/2:cx; cy=cy==null?OUT_H/2:cy; const s0=PC.base*PC.z, s1=PC.base*z;
+ PC.x=cx-(cx-PC.x)*s1/s0; PC.y=cy-(cy-PC.y)*s1/s0; PC.z=z; pcClamp(); pcDraw($("shPicCv"),640,360)}
+function picMsg(t,bad){const el=$("shPicMsg"); el.textContent=t||""; el.hidden=!t; el.classList.toggle("bad",!!bad)}
+function picBuild(){return SH.edit?myBuild(SH.edit):null}
+/* shows the Picture part of the share dialog for the build being edited */
+function paintPic(){const set=$("shPicSet"), b=picBuild(), on=!!(ME.user&&!ME.user.banned&&ME.pics);
+ set.hidden=!on||$("shSaveSet").hidden; if(set.hidden)return;
+ const own=document.querySelector('input[name="shPic"][value="own"]'), cls=document.querySelector('input[name="shPic"][value="class"]');
+ const has=!!(b&&b.img), blocked=!!ME.pics.blocked;
+ own.disabled=!b||blocked; $("shPicNeed").hidden=!!b;
+ if(!b)$("shPicNeed").textContent="Save the build first, then you can add your own picture.";
+ if(blocked){$("shPicNeed").hidden=false; $("shPicNeed").textContent="A moderator has stopped your account from adding pictures."}
+ if(!PC.keepChoice){own.checked=has&&!blocked; cls.checked=!own.checked}
+ const ownOn=own.checked&&!own.disabled;
+ $("shPicOwn").hidden=!ownOn; $("shPicOff").hidden=true;
+ $("shPicNow").hidden=!has; if(has)$("shPicNowImg").src=picSrc(b,false);
+ $("shPicPick").hidden=has||!$("shPicCrop").hidden; if(!ownOn)pcCancel(true)}
+function pcCancel(quiet){$("shPicCrop").hidden=true; PC.img=null; $("shPicFile").value=""; if(!quiet){const b=picBuild(); $("shPicPick").hidden=!!(b&&b.img); ($("shPicPick").hidden?$("shPicChange"):$("shPicPick")).focus()}}
+$("shPicSet").addEventListener("change",e=>{if(e.target.name!=="shPic")return; picMsg("");
+ const b=picBuild(); if(e.target.value==="class"&&b&&b.img){$("shPicOwn").hidden=true; $("shPicOff").hidden=false; $("shPicOffGo").focus(); return}
+ PC.keepChoice=true; paintPic(); PC.keepChoice=false});
+$("shPicOffKeep").onclick=()=>{document.querySelector('input[name="shPic"][value="own"]').checked=true; paintPic(); $("shPicChange").focus()};
+$("shPicOffGo").onclick=()=>picRemove();
+$("shPicRemove").onclick=()=>picRemove();
+async function picRemove(){const b=picBuild(); if(!b)return; const r=await api("DELETE","/api/builds/"+b.id+"/picture");
+ if(!r.ok){picMsg(r.j.error||"Couldn't remove the picture.",true); return}
+ await loadMyBuilds(); paintPic(); document.querySelector('input[name="shPic"][value="class"]').focus(); picMsg("Picture removed. The build shows its class banner again.")}
+$("shPicPick").onclick=()=>$("shPicFile").click();
+$("shPicChange").onclick=()=>$("shPicFile").click();
+$("shPicFile").onchange=async()=>{const f=$("shPicFile").files[0]; if(!f)return; picMsg("");
+ if(f.size>30*1024*1024){picMsg("That file is too big to open (30 MB at most).",true); return}
+ let img=null; try{img=await createImageBitmap(f,{imageOrientation:"from-image"})}catch(e){try{img=await createImageBitmap(f)}catch(x){}}
+ if(!img){picMsg("That file can't be opened here. Try a JPEG, PNG or WebP picture.",true); return}
+ Object.assign(PC,{img,w:img.width,h:img.height,z:1,base:Math.max(OUT_W/img.width,OUT_H/img.height)});
+ PC.x=(OUT_W-PC.w*PC.base)/2; PC.y=(OUT_H-PC.h*PC.base)/2;
+ $("shPicZoom").value=1; $("shPicCrop").hidden=false; $("shPicPick").hidden=true; pcDraw($("shPicCv"),640,360); $("shPicFrame").focus()};
+$("shPicZoom").oninput=()=>{if(PC.img)pcZoom(+$("shPicZoom").value)};
+{const fr=$("shPicFrame"); let drag=null;
+ const k=()=>OUT_W/fr.getBoundingClientRect().width;
+ fr.addEventListener("pointerdown",e=>{if(!PC.img)return; drag={x:e.clientX,y:e.clientY,ox:PC.x,oy:PC.y}; fr.setPointerCapture(e.pointerId); e.preventDefault()});
+ fr.addEventListener("pointermove",e=>{if(!drag)return; PC.x=drag.ox+(e.clientX-drag.x)*k(); PC.y=drag.oy+(e.clientY-drag.y)*k(); pcClamp(); pcDraw($("shPicCv"),640,360)});
+ const end=()=>{drag=null}; fr.addEventListener("pointerup",end); fr.addEventListener("pointercancel",end);
+ fr.addEventListener("wheel",e=>{if(!PC.img)return; e.preventDefault(); const b=fr.getBoundingClientRect(), z=Math.min(4,Math.max(1,PC.z*(e.deltaY<0?1.08:1/1.08)));
+  pcZoom(z,(e.clientX-b.left)*k(),(e.clientY-b.top)*k()); $("shPicZoom").value=z},{passive:false});
+ fr.addEventListener("keydown",e=>{if(!PC.img)return; const st=e.shiftKey?80:20, d={ArrowLeft:[st,0],ArrowRight:[-st,0],ArrowUp:[0,st],ArrowDown:[0,-st]}[e.key];
+  if(d){e.preventDefault(); PC.x+=d[0]; PC.y+=d[1]; pcClamp(); pcDraw($("shPicCv"),640,360); return}
+  if(e.key==="+"||e.key==="="||e.key==="-"){e.preventDefault(); const z=Math.min(4,Math.max(1,PC.z*(e.key==="-"?1/1.1:1.1))); pcZoom(z); $("shPicZoom").value=z}})}
+$("shPicCancel").onclick=()=>{pcCancel(); picMsg("")};
+const toJpeg=(cv,q)=>new Promise(res=>cv.toBlob(b=>res(b),"image/jpeg",q));
+$("shPicSave").onclick=async()=>{const b=picBuild(); if(!b||!PC.img)return; const btn=$("shPicSave"), label=btn.textContent; btn.disabled=true; btn.textContent="Saving…"; picMsg("");
+ try{const big=document.createElement("canvas"); big.width=OUT_W; big.height=OUT_H; pcDraw(big,OUT_W,OUT_H);
+  const sm=document.createElement("canvas"); sm.width=320; sm.height=180; const c2=sm.getContext("2d"); c2.imageSmoothingQuality="high"; c2.drawImage(big,0,0,320,180);
+  let l=null; for(const q of [.86,.78,.7,.6,.5]){l=await toJpeg(big,q); if(l&&l.size<=900*1024)break}
+  const s=await toJpeg(sm,.82); if(!l||!s)throw "Couldn't make the picture in this browser.";
+  if(l.size+s.size>1048576)throw "That picture is too detailed to fit in 1 MB. Try zooming in or another picture.";
+  const fd=new FormData(); fd.append("l",l,"picture-1280.jpg"); fd.append("s",s,"picture-320.jpg");
+  const r=await apiForm("PUT","/api/builds/"+b.id+"/picture",fd);
+  if(!r.ok)throw (r.j.error||"Couldn't save the picture.");
+  if(ME.pics&&typeof r.j.left==="number")ME.pics.left=r.j.left;
+  await loadMyBuilds(); pcCancel(true); paintPic(); $("shPicChange").focus();
+  picMsg(b.vis==="public"?"Picture saved. It shows in the builds list and when the link is shared.":"Picture saved. It shows when you make the build public.")}
+ catch(e){picMsg(typeof e==="string"?e:"Couldn't save the picture.",true)}
+ finally{btn.disabled=false; btn.textContent=label}};
+{const _o=openShare; openShare=async function(){$("shPicSet").hidden=true; picMsg(""); pcCancel(true); await _o.apply(this,arguments); paintPic()}; $("shareBuild").onclick=openShare}
+/* after a save the build exists, so the picture can be added */
+$("shMake").addEventListener("click",()=>setTimeout(function w(n){if($("shMake").disabled&&n<100)return setTimeout(()=>w(n+1),100); paintPic()},50,0));
+/* a shared build with its own picture shows it in the header */
+{const _ol=openListed; openListed=async function(id){const ok=await _ol.apply(this,arguments);
+  const B=VIEW&&VIEW.listed, has=!!(ok&&B&&B.img&&B.id===id); $("vbPic").hidden=!has; if(has)$("vbPicImg").src=picSrc(B,true); return ok}}
+
 bindCards(); Promise.resolve(route()).finally(()=>document.documentElement.classList.remove("deep"));
 /* a class card tapped while the build data was still loading (see the script after #front) */
 if(window.__pick&&CLASSES[window.__pick]&&!$("front").hidden&&!document.body.classList.contains("viewing")){const c=window.__pick; window.__pick=null; showClassPage(c,true); window.scrollTo(0,0)}
-window.__dbpBL={apiMode,api,showClassPage,showMyPage,showProfile,showMod,showUser,openListed,ME};
+window.__dbpBL={apiMode,api,apiForm,showClassPage,showMyPage,showProfile,showMod,showUser,openListed,ME};
 })();
