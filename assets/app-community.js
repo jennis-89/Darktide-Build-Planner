@@ -250,6 +250,7 @@ function showClassPage(c,push){
  $("cpTitle").innerHTML=c?`${esc(CLASSES[c].full||cname(c))} <span class="sr-only">builds</span>`:"Builds";
  $("cpSub").textContent=c?(CLASSES[c].blurb||""):"Every build listed on the site, from every class.";
  $("cpListH").textContent=c?"Community builds":"All builds";
+ {const nb=$("cpNew"); if(c){const a=document.querySelector("#cpHead .pgh-act"); if(nb.parentNode!==a)a.prepend(nb)} else if(nb.parentNode!==$("cpTools"))$("cpTools").append(nb)}
  document.title=`${c?cname(c)+" builds":"Builds"} · ${BASE_TITLE}`; focusTo($("cpTitle")); navCur(c?"":"tbBuilds");
  if(BL.c!==c){BL.c=c; BL.tag=""; BL.q=""; BL.fc=""; $("cpQ").value="";}
  /* All builds only: a class menu before the tags (the page stays All builds; the list asks the server for that class) */
@@ -283,11 +284,18 @@ const ARW=d=>`<svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"
 function voteHtml(b){const v=LS.get(VOTES,{})[b.id]||0, t=esc(b.t), tip=`${b.up} up, ${b.down} down`;
  return `<button type="button" class="vup" data-vote="1" data-id="${b.id}" aria-pressed="${v===1}" aria-label="Upvote ${t}">${ARW(0)}</button><b class="vscore" title="${tip}" aria-label="Score ${b.up-b.down}: ${tip}">${b.up-b.down}</b><button type="button" class="vdn" data-vote="-1" data-id="${b.id}" aria-pressed="${v===-1}" aria-label="Downvote ${t}">${ARW(1)}</button>`}
 /* one build in a list. o: {cls: name the class, by: name the author, cmp: offer Compare}; true = a profile page (class, no author, no Compare) */
+/* a build's picture: its own when the server gives one (b.img {s,l}), else its class's 16:9 card (assets/cards/<class>-320|1280.jpg) */
+const CARD_C=/^[a-z]{2,20}$/;
+function picSrc(b,big){const im=b&&b.img; if(im&&typeof im==="object"){const u=big?im.l:im.s; if(typeof u==="string"&&/^(\/|https:\/\/)/.test(u))return u}
+ return `assets/cards/${CARD_C.test(b&&b.c||"")?b.c:"arbites"}-${big?1280:320}.jpg`}
+/* the thumbnail (lazy) and its larger copy, shown on hover or keyboard focus; the larger one uses the same 320x180 file */
+function picHtml(b){const s=esc(picSrc(b));
+ return `<span class="br-pic"><img src="${s}" alt="" width="96" height="54" loading="lazy" decoding="async"><img class="br-big" src="${s}" alt="" width="320" height="180" loading="lazy" decoding="async" aria-hidden="true"></span>`}
 function rowHtml(b,o){o=o===true?{cls:true,by:false,cmp:false}:Object.assign({cls:false,by:true,cmp:true},o||{});
  const when=b.updated>b.created+3600?"updated "+ago(b.updated):(recheckT(b)||isOld(b)?"saved ":"")+ago(Math.min(b.created,b.updated));
- return `<li class="brow${o.cmp?"":" no-cmp"}" data-id="${b.id}"><span class="vote br-vote" role="group" aria-label="Votes">${voteHtml(b)}</span>
-  <a class="br-main" href="?l=${b.id}" data-open="${b.id}"><span class="br-top"><span class="br-t">${esc(b.t)}</span>${b.g.length?`<span class="br-tags">${b.g.map(k=>`<span class="tag">${esc(tagName(k))}</span>`).join("")}</span>`:""}</span>
-   <span class="br-sub">${o.cls?`<b class="br-cls">${esc(cname(b.c))}</b>`:""}${b.w?`<span class="br-w">${esc(b.w)}</span>`:""}${b.d?`<span class="br-d">${esc(b.d)}</span>`:""}</span></a>
+ return `<li class="brow${o.cmp?"":" no-cmp"}" data-id="${b.id}" data-c="${esc(b.c)}"><span class="vote br-vote" role="group" aria-label="Votes">${voteHtml(b)}</span>
+  <a class="br-main" href="?l=${b.id}" data-open="${b.id}">${picHtml(b)}<span class="br-txt"><span class="br-top"><span class="br-t">${esc(b.t)}</span>${b.g.length?`<span class="br-tags">${b.g.map(k=>`<span class="tag">${esc(tagName(k))}</span>`).join("")}</span>`:""}</span>
+   <span class="br-sub">${o.cls?`<b class="br-cls">${esc(cname(b.c))}</b>`:""}${b.w?`<span class="br-w">${esc(b.w)}</span>`:""}${b.d?`<span class="br-d">${esc(b.d)}</span>`:""}</span></span></a>
   <span class="br-meta">${o.by?authorHtml(b.author,b.c):""}<span class="br-when">${patchChip(b)} <span>${when} · ${b.opens} view${b.opens===1?"":"s"}</span></span></span>
   ${o.cmp?`<button type="button" class="br-cmp btn sm" data-cmp="${b.id}" data-t="${esc(b.t)}" aria-pressed="${(BL.cmp||[]).some(x=>x.id===b.id)}" aria-label="Compare ${esc(b.t)}">Compare</button>`:""}</li>`}
 async function vote(id,v,box){
@@ -617,7 +625,7 @@ function drawMine(){const l=ME.builds||[]; $("myEmpty").hidden=!!l.length;
  if(ME.user&&ME.user.banned)myNote("Your account can't save builds."+(ME.user.ban_reason?" Reason: "+ME.user.ban_reason:"")+" You can still open and delete the builds here.");
  $("myRows").innerHTML=l.map(x=>{const st=x.delete_at?`<b class="mr-st mr-bad">A moderator deleted this. ${x.delete_at<=nowS()?"It's being removed.":"It goes on "+esc(dateOf(x.delete_at))+"."}</b>`:x.hidden?`<b class="mr-st mr-bad">Hidden by a moderator</b>`:x.vis==="private"?`<span class="mr-st">Private</span>`:`<span class="mr-st">Public</span>`;
   const B=(a,t,c,tip)=>`<button type="button" class="btn sm${c?" "+c:""}" data-my="${a}"${tip?` title="${tip}"`:""}>${t}</button>`;
-  return `<li class="my-row mrow" data-id="${x.id}"><div class="mr-main"><span class="mr-t">${esc(x.t)}</span><span class="mr-sub">${st}<span class="mr-i">${esc(cname(x.c))}</span>${patchChip(x)}<span class="mr-i">saved ${patchInfo(x.updated).old?fmtDay(x.updated):ago(x.updated)}</span>${recheckT(x)?`<span class="mr-i">re-checked ${ago(recheckT(x))}</span>`:""}${x.vis==="public"&&!x.hidden?`<span class="mr-i">${x.up-x.down} score</span><span class="mr-i">${x.opens} views</span>`:""}</span></div>
+  return `<li class="my-row mrow" data-id="${x.id}" data-c="${esc(x.c)}">${picHtml(x)}<div class="mr-main"><span class="mr-t">${esc(x.t)}</span><span class="mr-sub">${st}<span class="mr-i">${esc(cname(x.c))}</span>${patchChip(x)}<span class="mr-i">saved ${patchInfo(x.updated).old?fmtDay(x.updated):ago(x.updated)}</span>${recheckT(x)?`<span class="mr-i">re-checked ${ago(recheckT(x))}</span>`:""}${x.vis==="public"&&!x.hidden?`<span class="mr-i">${x.up-x.down} score</span><span class="mr-i">${x.opens} views</span>`:""}</span></div>
   <div class="mr-act">${B("open","Open")}${x.hidden?"":`${isOld(x)?B("check","Mark as checked","","You have looked at this build since the last balance patch and it still stands. Its saved date stays as it is."):recheckT(x)?B("uncheck","Undo re-check","","Take the re-checked mark off this build"):""}${B("edit","Edit")}${B("vis",x.vis==="public"?"Make private":"Make public")}`}${B("drop","Delete","dgr")}</div></li>`}).join("")}
 function myNote(t){$("myNote").textContent=t; $("myNote").hidden=!t}
 $("myRows").onclick=async e=>{const b=e.target.closest("button[data-my]"); if(!b)return; const id=b.closest(".my-row").dataset.id, x=myBuild(id); if(!x)return;

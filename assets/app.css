@@ -2721,3 +2721,53 @@ table.bd-tbl tr.off .bd-n{font-weight:500}
 @media (pointer:coarse),(max-width:700px){.bd-more>summary{min-height:var(--k3)}}
 @container (max-width:560px){.bd-cols{grid-template-columns:minmax(0,1fr);gap:22px}.det-slot .arm .dmg{margin-left:0;width:100%}}
 @media (max-width:700px){.bd-cols{grid-template-columns:minmax(0,1fr);gap:22px}.det-slot .arm{padding:14px 12px 12px}.det-slot .arm .dmg{margin-left:0;width:100%}}
+/* ==== share and build pictures (Dec 2026): pictures in the build lists ==== */
+.brow[data-c=arbites],.mrow[data-c=arbites]{--acc:#8fb4e0}.brow[data-c=veteran],.mrow[data-c=veteran]{--acc:#a9c47f}
+.brow[data-c=zealot],.mrow[data-c=zealot]{--acc:#e39a6a}.brow[data-c=ogryn],.mrow[data-c=ogryn]{--acc:#c8a877}
+.brow[data-c=psyker],.mrow[data-c=psyker]{--acc:#b9a2ea}.brow[data-c=hivescum],.mrow[data-c=hivescum]{--acc:#d9c65a}
+.brow[data-c=skitarii],.mrow[data-c=skitarii]{--acc:#e3776c}.brow[data-c=novitiate],.mrow[data-c=novitiate]{--acc:#d9bd92}
+.brow{grid-template-columns:104px minmax(0,1fr) auto auto;gap:0 20px;min-height:64px;padding:5px 0}
+.br-main{display:grid;grid-template-columns:96px minmax(0,1fr);gap:0 16px;align-items:center}
+.br-txt{display:block;min-width:0}
+.br-top{flex-wrap:nowrap;gap:10px;min-width:0;white-space:nowrap;overflow:hidden}
+.br-t{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal}
+.br-tags{flex:0 1 auto;min-width:0;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:400 12px/1.5 var(--f);color:var(--c-muted)}
+.br-tags .tag{display:inline;padding:0;border:0;border-radius:0;background:none;font:inherit;color:inherit}
+.br-tags .tag+.tag::before{content:"·";margin:0 6px;color:var(--c-faint)}
+.br-sub{margin-top:3px}
+.br-cls{color:var(--acc,var(--c-text))}
+.br-meta{gap:4px}
+.br-pic{position:relative;display:block;flex:none;width:96px;height:54px;border-radius:3px;background:#0a0c10}
+.br-pic>img:first-child{display:block;width:100%;height:100%;object-fit:cover;border-radius:3px}
+.br-pic::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;border-radius:0 0 3px 3px;background:var(--acc,var(--c-line))}
+.br-big{display:none;position:absolute;left:0;top:calc(100% + 8px);z-index:30;width:320px;height:180px;max-width:none;object-fit:cover;border:1px solid var(--c-line);border-radius:6px;background:#0a0c10;box-shadow:0 12px 32px rgba(0,0,0,.6);pointer-events:none}
+@media (hover:hover) and (min-width:901px){.br-pic:hover .br-big{display:block}}
+@media (min-width:901px){.br-main:focus-visible .br-big{display:block}}
+.br-main:hover .br-pic>img:first-child{filter:brightness(1.08)}
+.mrow>.br-pic{align-self:center}
+/* ?builds: no banner block; the heading, count, sort, filters, search and New build share one line */
+body.allcls #cpHead{position:absolute;width:1px;height:1px;margin:0;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+body.allcls #clsPage .lst{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:0 20px;margin-top:10px}
+body.allcls #clsPage .lst>*{grid-column:1/-1}
+body.allcls #clsPage .lst>.lst-head{grid-column:1;grid-row:1;margin:0;white-space:nowrap}
+body.allcls #clsPage .lst>.lst-tools{grid-column:2;grid-row:1;flex-wrap:nowrap;margin:0;padding:6px 0;border-bottom:0}
+body.allcls #clsPage .lst>.lst-mode{margin:4px 0 8px}
+body.allcls #clsPage .lst-tools input.fld{flex:1 1 200px;min-width:120px}
+body.allcls #clsPage .lst-tools .lst-cur{margin-left:0;white-space:normal;max-width:220px;font-size:12px;line-height:1.3}
+body.allcls #clsPage .lst-tools #cpNew{flex:none;margin-left:auto}
+body.allcls #clsPage .lst-rows{border-top:1px solid var(--c-line)}
+@media (max-width:1180px){
+  body.allcls #clsPage .lst>.lst-tools{flex-wrap:wrap}
+}
+@media (max-width:900px){
+  .brow{gap:8px 12px;padding:12px 0}
+  .br-main{grid-template-columns:132px minmax(0,1fr);gap:0 12px;align-items:start}
+  .brow .br-pic{width:132px;height:74px}
+  .br-top{flex-wrap:wrap;white-space:normal;gap:2px 10px}
+  .br-t{overflow-wrap:anywhere;white-space:normal}
+  .br-tags{white-space:normal}
+  body.allcls #clsPage .lst{grid-template-columns:minmax(0,1fr);row-gap:8px}
+  body.allcls #clsPage .lst>.lst-tools{grid-column:1;grid-row:auto}
+  body.allcls #clsPage .lst-tools .lst-cur{max-width:none;font-size:var(--t1)}
+  body.allcls #clsPage .lst-tools #cpNew{margin-left:0}
+}
