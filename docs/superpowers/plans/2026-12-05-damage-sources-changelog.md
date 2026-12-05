@@ -99,3 +99,11 @@ Counts (seed 20261205): 7 classes, 330 class × weapon (156 melee, 174 ranged), 
 ## Status
 
 Parts 1 and 2 done and pushed. Next: every suite, the capture round and its diff against c969711.
+
+## Suites, capture round and review (5 Dec)
+
+- **Suites on the final code** (builder's run): `r7_redesign.py` 1,112 pass, 0 fail; `r6_fixes.py` 0 failed; `r5_picker.py`, `r3test.py`, `r5_name.py` all passed; `r1view_r2.py` `errors: []`; `respcheck.py` no overflow at nine sizes; `test_phaseb.mjs` passed.
+- **Capture round** (478 captures) against the code before this work (`c969711`): 412 identical, 66 differ. Every one that differs is a state whose page shows the Breakpoints table with a breakdown open, or the reworded note under it: `b0_all`, `b0_bp`, `b0_breakdown`, `b0_stats`, `b2_all`, `b2_breakdown`, the six other classes' `bx_*_all`, the editor's `ede_ana`, `ede_ana_closed`, `ede_focus_field`, `ede_tab_focus`, `edf_ana`, `edf_breakdown`, and the Test view's `tv`, `tv_best`, `tv_breakdown`, `tv_changed`, `tv_prio`, `tv_results`. Nothing else moved.
+- **Accessibility checker** on every captured state at 390 and 1440 (322 states): no findings.
+- **Reviewer's own checks:** the sweep's first part run again with a seed the builder did not use (4242): 16,830 cards, 113,084 lines, 0 faults. `r6_fixes.py` and the `fin` group (88 checks) re-run: pass. The Crusher card's figures match a separate hand run of the engine made for the example picture before any code was written (162.4 / 196.3 / 185.6; lines 71, 48, 32, 32, 32 and 147, 109, 80, 0). Screenshots looked at for every class at phone, tablet and desktop, plus the three the builder picked as worst.
+- **For Jordan, mechanics (not changed here):** Hand-Cannon's "+60% Rending on Critical Hit" is counted on hits without Critical hit ticked (it is in the engine's always-on list); an explosion-only attack shows the body figures on its "Head (weakspot)" card because an explosion has no weakspot.
