@@ -19,7 +19,7 @@ if(location.search||location.hash.length>1)document.documentElement.classList.ad
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#11151b">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2311151b'/%3E%3Crect x='10' y='10' width='12' height='12' fill='none' stroke='%23c9a24f' stroke-width='2.5' transform='rotate(45 16 16)'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="assets/app.css?v=508e672779">
+<link rel="stylesheet" href="assets/app.css?v=aedcbe7005">
 </head>
 <body>
 
@@ -275,39 +275,12 @@ if(location.search||location.hash.length>1)document.documentElement.classList.ad
 <div class="grid">
 <div class="stack">
   <section>
-    <h2>Attack profiles <small id="slotNote"></small></h2>
-    <div class="stack">
-      <div class="row">
-        <div hidden><label for="family">Weapon family</label><select id="family"></select></div>
-        <div hidden><label for="mark">Mark</label><select id="mark"></select></div>
-      </div>
-      <div hidden>
-        <label>Attack</label>
-        <div class="radio-row" id="atkType" role="radiogroup" aria-label="Attack type"></div>
-        <div id="atkStepWrap" style="margin-top:8px"><select id="atkStep" aria-label="Which attack in the combo"></select></div>
-        <p class="hint" id="atkInfo"></p>
-      </div>
-      <p class="hint" id="weaponInfo" hidden></p>
-      <div class="atk-both" id="atkBoth"></div>
-      <div hidden>
-        <label for="roll">Weapon stat roll</label>
-        <div class="roll"><span>Low</span><input type="range" id="roll" min="0" max="100" step="5" value="100"><span>High</span><b id="rollLbl"></b></div>
-      </div>
-      <div id="pelWrap" hidden>
-        <label for="pel">Pellets hitting the target</label>
-        <div class="roll"><span>1</span><input type="range" id="pel" min="1" max="12" step="1" value="12"><span id="pelMax">12</span><b id="pelLbl"></b></div>
-        <p class="hint" id="pelInfo"></p>
-      </div>
-
-    </div>
-  </section>
-</div>
-<div class="stack">
-  <section>
     <h2>Blessing stacks</h2>
     <div class="bl-list" id="blessings"></div>
     <div class="util" id="utility" hidden></div>
   </section>
+</div>
+<div class="stack">
   <section>
     <h2>Other buffs</h2>
     <div class="mods" id="mods"></div>
@@ -362,6 +335,33 @@ if(location.search||location.hash.length>1)document.documentElement.classList.ad
 <div class="panel" id="panel-results" role="tabpanel" aria-labelledby="tab-analysis">
 <div class="num-head v-only"><h2 class="sec-h">Numbers</h2><p class="num-cond" id="numCond"></p><button type="button" class="btn sm" id="numChange">Change conditions</button></div>
 <div class="stack">
+  <section class="atk-sec">
+    <h2>Attack profiles <small id="slotNote"></small></h2>
+    <div class="stack">
+      <div class="row">
+        <div hidden><label for="family">Weapon family</label><select id="family"></select></div>
+        <div hidden><label for="mark">Mark</label><select id="mark"></select></div>
+      </div>
+      <div hidden>
+        <label>Attack</label>
+        <div class="radio-row" id="atkType" role="radiogroup" aria-label="Attack type"></div>
+        <div id="atkStepWrap" style="margin-top:8px"><select id="atkStep" aria-label="Which attack in the combo"></select></div>
+        <p class="hint" id="atkInfo"></p>
+      </div>
+      <p class="hint" id="weaponInfo" hidden></p>
+      <div class="atk-both" id="atkBoth"></div>
+      <div hidden>
+        <label for="roll">Weapon stat roll</label>
+        <div class="roll"><span>Low</span><input type="range" id="roll" min="0" max="100" step="5" value="100"><span>High</span><b id="rollLbl"></b></div>
+      </div>
+      <div id="pelWrap" hidden>
+        <label for="pel">Pellets hitting the target</label>
+        <div class="roll"><span>1</span><input type="range" id="pel" min="1" max="12" step="1" value="12"><span id="pelMax">12</span><b id="pelLbl"></b></div>
+        <p class="hint" id="pelInfo"></p>
+      </div>
+
+    </div>
+  </section>
   <section class="best">
     <div class="best-head">
       <div><h2>Best changes</h2><p class="lead">Real swaps only, ranked by hits removed on the enemies that count most.</p><p class="lead tst-only"><b>Try it</b> makes the change in this sandbox only. Reset puts the author's setup back.</p></div>
