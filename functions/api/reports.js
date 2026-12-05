@@ -7,7 +7,7 @@ export const REASONS = ["offensive", "spam", "impersonation", "broken", "picture
 export const onRequestPost = safe(async ({ request, env }) => {
   const bad = guard(request, env); if (bad) return bad;
   const d = await body(request);
-  if (!d || !["build", "user"].includes(d.kind) || typeof d.target !== "string" || !ID_RE.test(d.target) || !REASONS.includes(d.reason)) return json({ error: "Bad request." }, 400);
+  if (!d || !["build", "user"].includes(d.kind) || typeof d.target !== "string" || !ID_RE.test(d.target) || !REASONS.includes(d.reason) || (d.reason === "picture" && d.kind !== "build")) return json({ error: "Bad request." }, 400);
   const DB = env.BUILDS, ip = await ipHash(request, env), t = now();
   const exists = d.kind === "build"
     ? await DB.prepare("SELECT 1 AS x FROM builds WHERE id = ? AND vis = 'public'").bind(d.target).first()

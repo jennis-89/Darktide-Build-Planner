@@ -915,7 +915,7 @@ function paintPic(){const set=$("shPicSet"), b=picBuild(), on=!!(ME.user&&!ME.us
  $("shPicOwn").hidden=!ownOn; $("shPicOff").hidden=true;
  $("shPicNow").hidden=!has; if(has)$("shPicNowImg").src=picSrc(b,false);
  $("shPicPick").hidden=has||!$("shPicCrop").hidden; if(!ownOn)pcCancel(true)}
-function pcCancel(quiet){$("shPicCrop").hidden=true; PC.img=null; $("shPicFile").value=""; if(!quiet){const b=picBuild(); $("shPicPick").hidden=!!(b&&b.img); ($("shPicPick").hidden?$("shPicChange"):$("shPicPick")).focus()}}
+function pcCancel(quiet){$("shPicCrop").hidden=true; if(PC.img&&PC.img.close)PC.img.close(); PC.img=null; $("shPicFile").value=""; if(!quiet){const b=picBuild(); $("shPicPick").hidden=!!(b&&b.img); ($("shPicPick").hidden?$("shPicChange"):$("shPicPick")).focus()}}
 $("shPicSet").addEventListener("change",e=>{if(e.target.name!=="shPic")return; picMsg("");
  const b=picBuild(); if(e.target.value==="class"&&b&&b.img){$("shPicOwn").hidden=true; $("shPicOff").hidden=false; $("shPicOffGo").focus(); return}
  PC.keepChoice=true; paintPic(); PC.keepChoice=false});
@@ -931,12 +931,13 @@ $("shPicFile").onchange=async()=>{const f=$("shPicFile").files[0]; if(!f)return;
  if(f.size>30*1024*1024){picMsg("That file is too big to open (30 MB at most).",true); return}
  let img=null; try{img=await createImageBitmap(f,{imageOrientation:"from-image"})}catch(e){try{img=await createImageBitmap(f)}catch(x){}}
  if(!img){picMsg("That file can't be opened here. Try a JPEG, PNG or WebP picture.",true); return}
+ if(PC.img&&PC.img.close)PC.img.close();
  Object.assign(PC,{img,w:img.width,h:img.height,z:1,base:Math.max(OUT_W/img.width,OUT_H/img.height)});
  PC.x=(OUT_W-PC.w*PC.base)/2; PC.y=(OUT_H-PC.h*PC.base)/2;
  $("shPicZoom").value=1; $("shPicCrop").hidden=false; $("shPicPick").hidden=true; pcDraw($("shPicCv"),640,360); $("shPicFrame").focus()};
 $("shPicZoom").oninput=()=>{if(PC.img)pcZoom(+$("shPicZoom").value)};
 {const fr=$("shPicFrame"); let drag=null;
- const k=()=>OUT_W/fr.getBoundingClientRect().width;
+ const k=()=>OUT_W/fr.clientWidth;
  fr.addEventListener("pointerdown",e=>{if(!PC.img)return; drag={x:e.clientX,y:e.clientY,ox:PC.x,oy:PC.y}; fr.setPointerCapture(e.pointerId); e.preventDefault()});
  fr.addEventListener("pointermove",e=>{if(!drag)return; PC.x=drag.ox+(e.clientX-drag.x)*k(); PC.y=drag.oy+(e.clientY-drag.y)*k(); pcClamp(); pcDraw($("shPicCv"),640,360)});
  const end=()=>{drag=null}; fr.addEventListener("pointerup",end); fr.addEventListener("pointercancel",end);
@@ -962,8 +963,8 @@ $("shPicSave").onclick=async()=>{const b=picBuild(); if(!b||!PC.img)return; cons
  catch(e){picMsg(typeof e==="string"?e:"Couldn't save the picture.",true)}
  finally{btn.disabled=false; btn.textContent=label}};
 {const _o=openShare; openShare=async function(){$("shPicSet").hidden=true; picMsg(""); pcCancel(true); await _o.apply(this,arguments); paintPic()}; $("shareBuild").onclick=openShare}
-/* after a save the build exists, so the picture can be added */
-$("shMake").addEventListener("click",()=>setTimeout(function w(n){if($("shMake").disabled&&n<100)return setTimeout(()=>w(n+1),100); paintPic()},50,0));
+/* after a save the build exists, so the picture can be added: repaint once the save (however slow) has finished */
+{const _m=$("shMake").onclick; $("shMake").onclick=async function(e){try{return await _m.call(this,e)}finally{paintPic()}}}
 /* a shared build with its own picture shows it in the header */
 {const _ol=openListed; openListed=async function(id){const ok=await _ol.apply(this,arguments);
   const B=VIEW&&VIEW.listed, has=!!(ok&&B&&B.img&&B.id===id); $("vbPic").hidden=!has; if(has)$("vbPicImg").src=picSrc(B,true); return ok}}

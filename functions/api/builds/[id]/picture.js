@@ -25,10 +25,17 @@ export const onRequestPut = safe(async ({ request, env, params }) => {
   if (user.banned) return json({ error: "Your account can't save builds.", banned: true }, 403);
   if (row.hidden) return json({ error: "A moderator has hidden this build, so it can't be changed." }, 410);
   if (await picBlocked(env, user.discord_id)) return json({ error: "A moderator has stopped your account from adding pictures.", blocked: true }, 403);
-  const left = await picsLeft(env, user.discord_id);
-  if (left <= 0) return json({ error: `You've added ${PIC_DAILY} pictures today. Try again tomorrow.`, left: 0 }, 429);
-  if (Number(request.headers.get("content-length") || 0) > PIC_MAX + 65536) return json({ error: "That picture is too large (1 MB at most)." }, 413);
-  let form; try { form = await request.formData(); } catch { return json({ error: "Bad request." }, 400); }
+  if (await picsLeft(env, user.discord_id) <= 0) return json({ error: `You've added ${PIC_DAILY} pictures today. Try again tomorrow.`, left: 0 }, 429);
+  const cap = PIC_MAX + 65536, TOO_BIG = () => json({ error: "That picture is too large (1 MB at most)." }, 413);
+  if (Number(request.headers.get("content-length") || 0) > cap) return TOO_BIG();
+  // read at most cap bytes whatever the headers say, then parse the form from them
+  let form;
+  try {
+    const parts = [], rd = request.body.getReader(); let n = 0;
+    for (;;) { const { done, value } = await rd.read(); if (done) break; n += value.length; if (n > cap) { try { await rd.cancel(); } catch {} return TOO_BIG(); } parts.push(value); }
+    const all = new Uint8Array(n); let o = 0; for (const p of parts) { all.set(p, o); o += p.length; }
+    form = await new Request(request.url, { method: "POST", body: all, headers: { "content-type": request.headers.get("content-type") || "" } }).formData();
+  } catch { return json({ error: "Bad request." }, 400); }
   const fl = form.get("l"), fs = form.get("s");
   if (!fl || !fs || typeof fl === "string" || typeof fs === "string") return json({ error: "Bad request." }, 400);
   if (fl.size + fs.size > PIC_MAX) return json({ error: "That picture is too large (1 MB at most)." }, 413);
@@ -36,14 +43,30 @@ export const onRequestPut = safe(async ({ request, env, params }) => {
   const dl = jpegSize(l), ds = jpegSize(s);
   if (!dl || !ds) return json({ error: "That isn't a JPEG picture." }, 400);
   if (dl.w !== PIC_SIZES.l[0] || dl.h !== PIC_SIZES.l[1] || ds.w !== PIC_SIZES.s[0] || ds.h !== PIC_SIZES.s[1]) return json({ error: "The picture must be 1280×720 and 320×180." }, 400);
+  // reserve a place in today's allowance first, so parallel uploads can't get past the daily limit
+  const who = "d:" + user.discord_id, t = now();
+  const mine = await env.BUILDS.prepare("INSERT INTO pic_uploads (who, at) VALUES (?, ?) RETURNING rowid AS r").bind(who, t).first();
+  const used = await env.BUILDS.prepare("SELECT COUNT(*) AS n FROM pic_uploads WHERE who = ? AND at > ? AND rowid <= ?").bind(who, t - 86400, mine.r).first();
+  if (used.n > PIC_DAILY) {
+    await env.BUILDS.prepare("DELETE FROM pic_uploads WHERE rowid = ?").bind(mine.r).run();
+    return json({ error: `You've added ${PIC_DAILY} pictures today. Try again tomorrow.`, left: 0 }, 429);
+  }
   const key = await picKey(row.id, l, s);
-  if (key !== row.pic) await putPic(env, key, l, s);
-  await env.BUILDS.batch([
-    env.BUILDS.prepare("UPDATE builds SET pic = ? WHERE id = ?").bind(key, row.id),
-    env.BUILDS.prepare("INSERT INTO pic_uploads (who, at) VALUES (?, ?)").bind("d:" + user.discord_id, now()),
-  ]);
+  let done = null;
+  try {
+    if (key !== row.pic) await putPic(env, key, l, s);
+    // only swap if nothing changed since we looked: a build deleted, or a picture changed, meanwhile leaves nothing behind
+    done = await env.BUILDS.prepare("UPDATE builds SET pic = ?1 WHERE id = ?2 AND owner = ?3 AND hidden = 0 AND pic IS ?4").bind(key, row.id, user.uid, row.pic).run();
+  } catch (e) { done = null; }
+  if (!done || !done.meta || !done.meta.changes) {
+    // the same picture sent twice at once has the same key: never delete the files the build now shows
+    let now_ = null; try { now_ = await env.BUILDS.prepare("SELECT pic FROM builds WHERE id = ?").bind(row.id).first(); } catch {}
+    if (key !== row.pic && !(now_ && now_.pic === key)) await dropPics(env, [key]);
+    try { await env.BUILDS.prepare("DELETE FROM pic_uploads WHERE rowid = ?").bind(mine.r).run(); } catch {}
+    return done ? json({ error: "The build changed while the picture was uploading. Try again." }, 409) : json({ error: "Couldn't save the picture. Try again." }, 500);
+  }
   if (row.pic && row.pic !== key) await dropPics(env, [row.pic]);
-  return json({ ok: true, img: picUrls(key), left: left - 1 });
+  return json({ ok: true, img: picUrls(key), left: Math.max(0, PIC_DAILY - used.n) });
 });
 
 export const onRequestDelete = safe(async ({ request, env, params }) => {

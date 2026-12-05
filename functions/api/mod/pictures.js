@@ -21,7 +21,11 @@ export const onRequestPost = safe(async ({ request, env }) => {
   if (!own && u.role === "mod") return json({ error: "Only the site owner can do that to a moderator." }, 403);
   const reason = reasonOf(d);
   if (d.action === "block") await DB.prepare("INSERT INTO pic_blocks (discord_id, reason, at, by) VALUES (?, ?, ?, ?) ON CONFLICT (discord_id) DO UPDATE SET reason = excluded.reason, at = excluded.at, by = excluded.by").bind(u.discord_id, reason, now(), c.user.uid).run();
-  else await DB.prepare("DELETE FROM pic_blocks WHERE discord_id = ?").bind(u.discord_id).run();
+  else {
+    if (!own) { const by = await DB.prepare("SELECT u.role FROM pic_blocks p JOIN users u ON u.uid = p.by WHERE p.discord_id = ?").bind(u.discord_id).first();
+      if (by && by.role === "owner") return json({ error: "The site owner set this block, so only they can lift it." }, 403); }
+    await DB.prepare("DELETE FROM pic_blocks WHERE discord_id = ?").bind(u.discord_id).run();
+  }
   await logAction(env, c.user, d.action + "-pictures", u.uid, u.name, reason);
   return json({ ok: true });
 });

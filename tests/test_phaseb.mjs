@@ -395,9 +395,18 @@ assert.equal((await call(reports, "POST", "/api/reports", { kind: "build", targe
   r = await callP(one, "GET", "/api/builds/" + pid, null, {}, { id: pid }); assert.ok(r.j.img, "the build page too");
   r = await callP(myb, "GET", "/api/me/builds", null, { cookie: ART }); assert.ok(r.j.builds.find(b => b.id === pid).img, "and My builds");
   // served from the bucket, cached for a year; odd names refused
-  { const res = await picServe.onRequestGet({ env: envP, params: { name: key1 + "-320.jpg" } }); assert.equal(res.status, 200); assert.equal(res.headers.get("content-type"), "image/jpeg");
+  { const res = await picServe.onRequestGet({ request: new Request(host + "/pics/" + key1 + "-320.jpg"), env: envP, params: { name: key1 + "-320.jpg" } }); assert.equal(res.status, 200); assert.equal(res.headers.get("content-type"), "image/jpeg");
     assert.match(res.headers.get("cache-control"), /immutable/); assert.equal(new Uint8Array(await res.arrayBuffer()).length, Sm.length);
-    for (const bad of ["../x-320.jpg", key1 + "-640.jpg", key1 + ".jpg", "x"]) assert.equal((await picServe.onRequestGet({ env: envP, params: { name: bad } })).status, 404, "refused: " + bad); }
+    for (const bad of ["../x-320.jpg", key1 + "-640.jpg", key1 + ".jpg", "x"]) assert.equal((await picServe.onRequestGet({ request: new Request(host + "/pics/x"), env: envP, params: { name: bad } })).status, 404, "refused: " + bad);
+    // a private or hidden build's picture: only its author (and moderators for hidden public builds), never cached
+    const sv = (cookie) => picServe.onRequestGet({ request: new Request(host + "/pics/" + key1 + "-320.jpg", { headers: cookie ? { Cookie: cookie } : {} }), env: envP, params: { name: key1 + "-320.jpg" } });
+    db.prepare("UPDATE builds SET vis = 'private' WHERE id = ?").run(pid);
+    assert.equal((await sv()).status, 404, "private: not for everyone"); assert.equal((await sv(OTH)).status, 404);
+    { const own = await sv(ART); assert.equal(own.status, 200, "private: the author still sees it"); assert.match(own.headers.get("cache-control"), /no-store/); }
+    db.prepare("UPDATE builds SET vis = 'public', hidden = 1 WHERE id = ?").run(pid);
+    assert.equal((await sv()).status, 404, "hidden: not for everyone"); assert.equal((await sv(M2)).status, 200, "hidden: moderators can look");
+    db.prepare("UPDATE builds SET hidden = 0 WHERE id = ?").run(pid);
+    assert.equal((await picServe.onRequestGet({ request: new Request(host + "/pics/x"), env: envP, params: { name: pid + "-00000000000000ff-320.jpg" } })).status, 404, "an old or made-up key isn't served"); }
   // the link preview shows it, absolute
   { const html = readFileSync(ROOT + "index.html", "utf8");
     const res = await pageFn.onRequestGet({ request: new Request(host + "/?l=" + pid), env: envP, next: async () => new Response(html, { headers: { "content-type": "text/html" } }) });
@@ -431,10 +440,26 @@ assert.equal((await call(reports, "POST", "/api/reports", { kind: "build", targe
   assert.equal((await call(modUser, "POST", "/api/mod/users/" + m3Uid, { action: "make-mod" }, { cookie: OWNER }, { uid: m3Uid })).s, 200);
   assert.equal((await callP(modPics, "POST", "/api/mod/pictures", { action: "block", build: mid }, { cookie: M3 })).s, 403, "a moderator can't block another moderator");
   assert.equal((await callP(modPics, "POST", "/api/mod/pictures", { action: "block", build: pid }, { cookie: OTH })).s, 403, "players can't block");
+  // a block the site owner set can only be lifted by the site owner
+  assert.equal((await callP(modPics, "POST", "/api/mod/pictures", { action: "block", uid: artUid }, { cookie: OWNER })).s, 200);
+  assert.equal((await callP(modPics, "POST", "/api/mod/pictures", { action: "unblock", build: pid }, { cookie: M2 })).s, 403, "moderators can't lift the owner's block");
+  assert.equal((await callP(modPics, "POST", "/api/mod/pictures", { action: "unblock", uid: artUid }, { cookie: OWNER })).s, 200);
+  assert.equal((await call(reports, "POST", "/api/reports", { kind: "user", target: artUid, reason: "picture" }, { ip: "8.8.4.4" })).s, 400, "Picture is for build reports");
   // daily limit: 20 a day per Discord account
   db.prepare("DELETE FROM pic_uploads").run(); for (let i = 0; i < 20; i++) db.prepare("INSERT INTO pic_uploads (who, at) VALUES (?, ?)").run("d:810000000000000001", Math.floor(Date.now() / 1000) - 60);
   r = await upl(ART, pid, L2, S2); assert.equal(r.s, 429, "21st picture of the day refused"); assert.match(r.j.error, /20 pictures today/);
   db.prepare("UPDATE pic_uploads SET at = at - 90000").run(); assert.equal((await upl(ART, pid, L2, S2)).s, 200, "yesterday's don't count");
+  { db.prepare("DELETE FROM pic_uploads").run(); for (let i = 0; i < 18; i++) db.prepare("INSERT INTO pic_uploads (who, at) VALUES (?, ?)").run("d:810000000000000001", Math.floor(Date.now() / 1000) - 60);
+    const before = store.size, rs = await Promise.all([upl(ART, pid, L, Sm), upl(ART, pid, L2, S2), upl(ART, pid, L, Sm), upl(ART, pid, L2, S2)]);
+    assert.ok(rs.filter(x => x.s === 200).length <= 2, "parallel uploads can't pass the daily limit: " + rs.map(x => x.s));
+    assert.ok(db.prepare("SELECT COUNT(*) AS n FROM pic_uploads").get().n <= 20);
+    const cur = db.prepare("SELECT pic FROM builds WHERE id = ?").get(pid).pic; assert.ok([...store.keys()].every(k => k.startsWith(cur + "-")), "no files left behind by the losers");
+    assert.ok(store.has(cur + "-1280.jpg") && store.has(cur + "-320.jpg"), "and the current picture's files are still there"); }
+  // a mid-upload change leaves nothing behind
+  { db.prepare("DELETE FROM pic_uploads").run(); const realPut = R2.put; R2.put = async (k, v) => { db.prepare("UPDATE builds SET pic = NULL WHERE id = ?").run(pid); return realPut.call(R2, k, v); };
+    const was = db.prepare("SELECT pic FROM builds WHERE id = ?").get(pid).pic; const r9 = await upl(ART, pid, F("l.jpg").slice(), Sm.slice());
+    R2.put = realPut; if (r9.s === 409) assert.equal(db.prepare("SELECT COUNT(*) AS n FROM pic_uploads").get().n, 0, "a failed swap gives the allowance back");
+    db.prepare("UPDATE builds SET pic = ? WHERE id = ?").run(was, pid); }
   // deleting the build deletes its picture
   assert.equal(store.size, 2); r = await callP(one, "DELETE", "/api/builds/" + pid, null, { cookie: ART }, { id: pid }); assert.equal(r.s, 200); assert.equal(store.size, 0, "deleting a build deletes its picture");
   // so do a moderator's delete running out, and deleting the account

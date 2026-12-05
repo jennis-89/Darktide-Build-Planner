@@ -74,15 +74,13 @@ export async function picsOf(env, where, ...binds) {
   } catch { return []; }
 }
 
+/* both fail closed: a database error goes to safe() as a 500, it never lets a blocked player through */
 export async function picBlocked(env, discordId) {
-  try { return !!(await env.BUILDS.prepare("SELECT 1 AS x FROM pic_blocks WHERE discord_id = ?").bind(discordId).first()); }
-  catch { return false; }
+  return !!(await env.BUILDS.prepare("SELECT 1 AS x FROM pic_blocks WHERE discord_id = ?").bind(discordId).first());
 }
 export async function picsLeft(env, discordId) {
-  try {
-    const r = await env.BUILDS.prepare("SELECT COUNT(*) AS n FROM pic_uploads WHERE who = ? AND at > ?").bind("d:" + discordId, now() - 86400).first();
-    return Math.max(0, PIC_DAILY - (r ? r.n : 0));
-  } catch { return PIC_DAILY; }
+  const r = await env.BUILDS.prepare("SELECT COUNT(*) AS n FROM pic_uploads WHERE who = ? AND at > ?").bind("d:" + discordId, now() - 86400).first();
+  return Math.max(0, PIC_DAILY - (r ? r.n : 0));
 }
 /* what /api/me tells the planner about pictures for this player, or null when pictures are off */
 export async function picStatus(env, user) {
