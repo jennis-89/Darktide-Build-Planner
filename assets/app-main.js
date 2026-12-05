@@ -1694,6 +1694,11 @@ function bdTalFx(k){const T=TAL[k]; if(!T||!T.fx)return [];
  if(k==="zealot_attack_speed_post_ability"&&fofOn())fx=[...fx,{t:"dmg",w:"melee",v:25,val:25},{t:"rend",w:"melee",v:100,val:100}];
  if(k==="zealot_stealth"&&sfbOn())fx=[...fx,{t:"dmg",w:"melee",v:150,val:150}];
  return fx.filter(f=>BD_T.has(f.t)&&applies(f))}
+/* words for a talent that changes the hit only by switching other bonuses on or off */
+function bdLinkWords(k,d){if(k===CONC)return "Melee weakspot hits count as staggering, so stagger bonuses apply";
+ if(k===LONE)return "No Cyber-Mastiff, so its damage talents are off";
+ const p=PROMOS.find(p=>p.by===k); if(p)return `Keeps linked bonuses on for melee ${p.hit==="ws"?"weakspot":"critical"} hits`;
+ return d>0?"Switches on other bonuses for this hit":"Switches off other bonuses for this hit"}
 const bdTalWords=k=>{const T=TAL[k]; return bdTalFx(k).map(f=>bdWords(f,f.val)).join(", ")+(T&&T.mode==="stack"?`, as counted at ${BD_CS[state.combat]||"Max"} buffs`:"")};
 /* a perk's short name ("Damage (Carapace Armoured Enemies)" -> "Damage (Carapace)") and what it gives */
 const bdPerkName=n=>String(n||"").replace(/\(([^)]*?) (?:Armoured )?Enemies\)/,"($1)");
@@ -1717,8 +1722,11 @@ function bdSources(en,head,F){
  const off=s=>full-withState(s,()=>{const zi=zoneOf(en), c=ectx(en); return hit(zi.ai,{tal:true,...c,hp75:false}).dmg});
  const tal=[], wpn=[];
  withState(S,()=>{
-  for(const i of S.picked){const n=NODE[i]; if(!n||!TAL[n.k]||!bdTalFx(n.k).length)continue;
-   tal.push({n:TAL[n.k].n,w:bdTalWords(n.k),d:off({...S,picked:S.picked.filter(x=>x!==i)})})}
+  for(const i of S.picked){const n=NODE[i]; if(!n||!TAL[n.k])continue; const fed=bdTalFx(n.k).length, d=off({...S,picked:S.picked.filter(x=>x!==i)});
+   /* a talent with no damage effect of its own is listed only when it changes this hit through others (Concussive, Lone Wolf, an "always on" enabler) */
+   /* taking off the only picked combat ability brings back the start-node talent (Veteran: Volley Fire), which can raise the hit */
+   const st0=NODE[START], back=n.t==="ability"&&st0&&st0.k&&TAL[st0.k]&&bdTalFx(st0.k).length&&S.picked.filter(x=>NODE[x]&&NODE[x].t==="ability").length===1?`; without it ${TAL[st0.k].n} counts`:"";
+   if(fed)tal.push({n:TAL[n.k].n,w:bdTalWords(n.k)+back,d}); else if(Math.abs(d)>1e-9)tal.push({n:TAL[n.k].n,w:bdLinkWords(n.k,d),d})}
   /* a talent on the start node (Veteran: Volley Fire) counts until another combat ability is picked: taken off by hiding its effects */
   const st=NODE[START], sk=st&&st.k;
   if(sk&&TAL[sk]&&!S.picked.some(i=>NODE[i]&&NODE[i].t==="ability")&&bdTalFx(sk).length){const T0=TAL[sk], w=bdTalWords(sk); let d;
@@ -1735,7 +1743,7 @@ function bdSources(en,head,F){
    const arm=m.target&&m.target!=="all"?m.target:"", na=!tagPerkOk(m,c)||(arm&&!arms.has(arm))?"en":arm&&ARMOURS[zi.ai].k!==arm?"loc":"";
    wpn.push({k:m.perk?"Perk":"Other buff",n:m.perk?bdPerkName(m.name):(m.name||"Other buff"),w:bdModWords(m),d:off({...S,mods:S.mods.filter((_,x)=>x!==j)}),na,loc:ARMOURS[zi.ai].n})})});
  const z=x=>Math.abs(x.d)<1e-9;
- for(const x of [...tal,...wpn])if(z(x)){x.d=0; x.why=x.na==="en"?`does not apply to ${bdArt(en.n)}`:x.na==="loc"?`does not apply to ${x.loc}`:"adds nothing to this hit"}
+ for(const x of [...tal,...wpn])if(z(x)){x.d=0; x.why=x.na==="en"?`does not apply to ${bdArt(en.n)}`:x.na==="loc"?`does not apply to ${x.loc} armour`:"adds nothing to this hit"}
  const ord=a=>a.map((x,o)=>({...x,o})).sort((p,q)=>Math.round(q.d*1e6)-Math.round(p.d*1e6)||p.o-q.o);
  return {tal:ord(tal),wpn:ord(wpn),full}}
 const bdFig=d=>{if(Math.abs(d)<1e-9)return "0"; const r=Math.round(Math.abs(d)); return (d>0?"+":"−")+(r?r:"<1")};
@@ -1757,9 +1765,9 @@ function bdList(kind,L,full,id){
 /* the note under the lists: the lines are single removals, so they need not add up to their part of the bar */
 function bdNote(F,L){const wl=F.other?"blessings, perks and other buffs":"blessings and perks";
  const st=(a,p)=>{const s=a.reduce((t,x)=>t+x.d,0); return s>p+0.05?1:s<p-0.05?-1:0}, k=[st(L.tal,F.tal),st(L.wpn,F.wpn)];
- const end=k.includes(1)&&k.includes(-1)?"Bonuses of different kinds multiply each other and some reach a cap, so the lines need not add up to their part of that bar."
+ const end=k.includes(1)&&k.includes(-1)?"Bonuses of different kinds multiply each other, and some reach a cap or replace one another, so the lines need not add up to their part of that bar."
   :k.includes(1)?"Bonuses of different kinds multiply each other, so the lines add up to more than their part of that bar."
-  :k.includes(-1)?"Some bonuses reach a cap or overlap, so the lines add up to less than their part of that bar."
+  :k.includes(-1)?"Some bonuses reach a cap or replace one another, so the lines add up to less than their part of that bar."
   :"The lines add up to their part of that bar.";
  return `<p class="bd-note">The bar splits the ${F.full.toFixed(1)} into the bare hit, what the weapon's ${wl} add to it, and what talents add on top. Each line is the damage this hit loses if you take that one thing off, with its bar on the same scale as the one above. ${end}</p>`}
 const bdBody=(F,L,id)=>`<div class="bd-cols">${bdList("tal",L,F.full,id+"t")}${bdList("wpn",L,F.full,id+"w")}</div>${bdNote(F,L)}`;
