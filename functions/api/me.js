@@ -3,11 +3,12 @@
    DELETE /api/me  -> deletes the account and every build in it, and logs out */
 import { guard, body, safe, json } from "../_builds.js";
 import { currentUser, loginReady, selfView, checkName, nameFree, discordNameOk, clearSession } from "../_auth.js";
+import { picStatus, picsOf, dropPics } from "../_pics.js";
 
 export const onRequestGet = safe(async ({ request, env }) => {
   const bad = guard(request, env); if (bad) return bad;
   const user = await currentUser(env, request);
-  return json({ user: user ? selfView(user) : null, login: loginReady(env) });
+  return json({ user: user ? selfView(user) : null, login: loginReady(env), pics: await picStatus(env, user) });
 });
 
 export const onRequestPut = safe(async ({ request, env }) => {
@@ -46,13 +47,14 @@ export const onRequestDelete = safe(async ({ request, env }) => {
   const bad = guard(request, env); if (bad) return bad;
   const user = await currentUser(env, request);
   if (!user) return json({ error: "You're not logged in." }, 401);
-  const DB = env.BUILDS;
+  const DB = env.BUILDS, pics = await picsOf(env, "owner = ?", user.uid);
   await DB.batch([
     DB.prepare("DELETE FROM votes WHERE build IN (SELECT id FROM builds WHERE owner = ?)").bind(user.uid),
     DB.prepare("DELETE FROM views WHERE build IN (SELECT id FROM builds WHERE owner = ?)").bind(user.uid),
     DB.prepare("DELETE FROM builds WHERE owner = ?").bind(user.uid),
     DB.prepare("DELETE FROM users WHERE uid = ?").bind(user.uid),
   ]);
+  await dropPics(env, pics);
   const res = json({ ok: true });
   res.headers.append("Set-Cookie", clearSession());
   return res;

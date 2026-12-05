@@ -10,6 +10,7 @@
 import { ID_RE, safe, now, json } from "../../../_builds.js";
 import { logAction, nameKey, placeholderName } from "../../../_auth.js";
 import { modContext, reasonOf } from "../../../_mod.js";
+import { picsOf, dropPics } from "../../../_pics.js";
 
 const ACTIONS = ["ban", "unban", "reset-name", "unlock-name", "avatar-off", "make-mod", "remove-mod", "hide-builds", "delete"];
 
@@ -44,11 +45,11 @@ export const onRequestPost = safe(async ({ request, env, params }) => {
   else if (a === "make-mod") { if (u.banned) return json({ error: "Unban them first." }, 400); await DB.prepare("UPDATE users SET role = 'mod' WHERE uid = ?").bind(u.uid).run(); }
   else if (a === "remove-mod") await DB.prepare("UPDATE users SET role = 'user' WHERE uid = ?").bind(u.uid).run();
   else if (a === "hide-builds") await hideAll.run();
-  else if (a === "delete") await DB.batch([
+  else if (a === "delete") { const pics = await picsOf(env, "owner = ?", u.uid); await DB.batch([
     DB.prepare("DELETE FROM votes WHERE build IN (SELECT id FROM builds WHERE owner = ?)").bind(u.uid),
     DB.prepare("DELETE FROM views WHERE build IN (SELECT id FROM builds WHERE owner = ?)").bind(u.uid),
     DB.prepare("DELETE FROM builds WHERE owner = ?").bind(u.uid),
-    DB.prepare("DELETE FROM users WHERE uid = ?").bind(u.uid), closeReports]);
+    DB.prepare("DELETE FROM users WHERE uid = ?").bind(u.uid), closeReports]); await dropPics(env, pics); }
   await logAction(env, c.user, a + (a === "ban" && c.data.hideBuilds ? "+hide" : ""), u.uid, label, reason);
   return json({ ok: true });
 });

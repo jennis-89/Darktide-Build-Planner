@@ -45,11 +45,16 @@ CREATE TABLE IF NOT EXISTS builds (
   hidden    INTEGER NOT NULL DEFAULT 0,    -- 1 = hidden by a moderator or the owner of the site
   delete_at INTEGER,                       -- set when a moderator deletes: gone for good after this time unless cancelled
   checked   INTEGER,                       -- when the author last marked the build as re-checked for a newer patch (the build and "updated" unchanged)
-  verdict   TEXT                           -- the planner's one-line result when the build was saved, as JSON {p: data patch, t: sentence, c: conditions}; used by link previews
+  verdict   TEXT,                          -- the planner's one-line result when the build was saved, as JSON {p: data patch, t: sentence, c: conditions}; kept, no longer shown in link previews
+  pic       TEXT                           -- the build's own picture: key <id>-<16 hex>, files <key>-1280.jpg and <key>-320.jpg in the R2 bucket bound as PICS
 );
 -- A database made before 3 Dec 2026 has neither "checked" nor "verdict". Add both once (the site runs without them until then):
 --   ALTER TABLE builds ADD COLUMN checked INTEGER;
 --   ALTER TABLE builds ADD COLUMN verdict TEXT;
+-- A database made before Dec 2026 has no "pic" column or picture tables. Add them once (the site runs without pictures until
+-- then, and also until the R2 bucket is bound as PICS):
+--   ALTER TABLE builds ADD COLUMN pic TEXT;
+--   then run the two CREATE TABLE / CREATE INDEX statements for pic_uploads and pic_blocks below.
 CREATE INDEX IF NOT EXISTS builds_list  ON builds (cls, vis, hidden, created DESC);
 CREATE INDEX IF NOT EXISTS builds_owner ON builds (owner, updated DESC);
 CREATE INDEX IF NOT EXISTS builds_purge ON builds (delete_at);
@@ -100,3 +105,9 @@ CREATE TABLE IF NOT EXISTS mod_log (
   reason TEXT NOT NULL DEFAULT ''
 );
 CREATE INDEX IF NOT EXISTS mod_log_at ON mod_log (at DESC);
+
+-- Custom build pictures (Dec 2026). Every picture put up, kept after deleting, so the daily limit (20) can't be dodged.
+CREATE TABLE IF NOT EXISTS pic_uploads (who TEXT NOT NULL, at INTEGER NOT NULL); -- who = 'd:' + Discord id
+CREATE INDEX IF NOT EXISTS pic_uploads_who ON pic_uploads (who, at);
+-- Players a moderator has stopped from adding pictures. Kept against the Discord account, like bans.
+CREATE TABLE IF NOT EXISTS pic_blocks (discord_id TEXT PRIMARY KEY, reason TEXT NOT NULL DEFAULT '', at INTEGER NOT NULL, by TEXT NOT NULL DEFAULT '');

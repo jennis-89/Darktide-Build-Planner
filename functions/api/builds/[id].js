@@ -5,6 +5,7 @@
    DELETE /api/builds/:id  -> {ok}   owner only (allowed even when banned) */
 import { ID_RE, guard, body, safe, readBuild, ipHash, now, colsFor, canCheck, shape, json } from "../../_builds.js";
 import { currentUser, needLogin, isMod, authorOf, AUTHOR_COLS } from "../../_auth.js";
+import { picsOf, dropPics } from "../../_pics.js";
 
 const GONE = "That build isn't available any more.";
 
@@ -75,10 +76,12 @@ export const onRequestDelete = safe(async ({ request, env, params }) => {
   if (!ID_RE.test(params.id)) return json({ error: GONE }, 404);
   const row = await env.BUILDS.prepare("SELECT owner FROM builds WHERE id = ?").bind(params.id).first();
   if (!row || row.owner !== user.uid) return json({ error: "That isn't one of your builds." }, 403);
+  const pics = await picsOf(env, "id = ?", params.id); // deleting a build deletes its picture
   await env.BUILDS.batch([
     env.BUILDS.prepare("DELETE FROM votes WHERE build = ?").bind(params.id),
     env.BUILDS.prepare("DELETE FROM views WHERE build = ?").bind(params.id),
     env.BUILDS.prepare("DELETE FROM builds WHERE id = ?").bind(params.id),
   ]);
+  await dropPics(env, pics);
   return json({ ok: true });
 });

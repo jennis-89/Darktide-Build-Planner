@@ -5,7 +5,7 @@
 /* an address that points at a page (a build, a class, a comparison) holds the home picker back and shows a loading line until that page is drawn */
 if(location.search||location.hash.length>1)document.documentElement.classList.add("deep");
 (function(){var q=location.search, h=document.head, L=function(a){var l=document.createElement("link"); for(var k in a)l.setAttribute(k,a[k]); h.appendChild(l)};
- if(q||location.hash.length>1)["assets/db.76ef73b23b.js","assets/app-main.js?v=b9bafd75e7","assets/app-community.js?v=03c11259d4"].forEach(function(u){L({rel:"preload",as:"script",href:u})});
+ if(q||location.hash.length>1)["assets/db.76ef73b23b.js","assets/app-main.js?v=b9bafd75e7","assets/app-community.js?v=5ac967bfd0"].forEach(function(u){L({rel:"preload",as:"script",href:u})});
  var m=/[?&]class=([a-z]+)/.exec(q), B={arbites:"arbitrator",skitarii:"skitarii",veteran:"veteran",zealot:"zealot",ogryn:"ogryn",psyker:"psyker",hivescum:"hivescum"};
  if(m&&B[m[1]])L({rel:"preload",as:"image",href:"assets/"+B[m[1]]+"_banner.webp",imagesrcset:"assets/"+B[m[1]]+"_banner-560.webp 560w, assets/"+B[m[1]]+"_banner-800.webp 800w, assets/"+B[m[1]]+"_banner.webp 1108w",imagesizes:"(max-width:640px) calc(100vw - 32px), min(1124px, 100vw - 48px)"})})();</script>
 <link rel="preload" as="font" type="font/woff2" crossorigin href="assets/fonts/barlow-latin-400-normal.woff2">
@@ -19,7 +19,7 @@ if(location.search||location.hash.length>1)document.documentElement.classList.ad
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#11151b">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2311151b'/%3E%3Crect x='10' y='10' width='12' height='12' fill='none' stroke='%23c9a24f' stroke-width='2.5' transform='rotate(45 16 16)'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="assets/app.css?v=aedcbe7005">
+<link rel="stylesheet" href="assets/app.css?v=32751ba6d5">
 </head>
 <body>
 
@@ -39,6 +39,25 @@ if(location.search||location.hash.length>1)document.documentElement.classList.ad
         <label class="ac-chk dlg-new" id="shNewRow" hidden><input type="checkbox" id="shAsNew"> <span>Save as a new build instead of updating “<span id="shEditName"></span>”</span></label>
       </fieldset>
       <p class="dlg-hint" id="shBanned" hidden></p>
+      <fieldset class="dlg-set dlg-pic" id="shPicSet" hidden><legend>Picture <span class="dlg-sub">in the builds list and link previews</span></legend>
+        <label class="ac-chk"><input type="radio" name="shPic" value="class" checked> Class banner (default)</label>
+        <label class="ac-chk"><input type="radio" name="shPic" value="own"> My own image</label>
+        <p class="dlg-hint" id="shPicNeed" hidden>Save the build first, then you can add your own picture.</p>
+        <div class="pic-off" id="shPicOff" hidden><p class="dlg-hint">Remove your picture and go back to the class banner?</p><div class="ac-act"><button type="button" class="btn sm dgr" id="shPicOffGo">Remove picture</button><button type="button" class="btn sm" id="shPicOffKeep">Keep it</button></div></div>
+        <div class="pic-own" id="shPicOwn" hidden>
+          <p class="pic-lead">Make it yours: screenshots, memes and YouTube-style thumbnails are all welcome.</p>
+          <div class="pic-now" id="shPicNow" hidden><img id="shPicNowImg" alt="This build's picture" width="320" height="180"><div class="ac-act"><button type="button" class="btn sm" id="shPicChange">Change picture</button><button type="button" class="btn sm dgr" id="shPicRemove">Remove picture</button></div></div>
+          <input type="file" id="shPicFile" accept="image/*" hidden>
+          <button type="button" class="btn" id="shPicPick">Choose a picture</button>
+          <div class="pic-crop" id="shPicCrop" hidden>
+            <div class="pc-frame" id="shPicFrame" tabindex="0" role="group" aria-label="Crop to 16:9. Drag the picture, or use the arrow keys, to choose what shows."><canvas id="shPicCv" width="640" height="360"></canvas></div>
+            <label class="pc-zoom" for="shPicZoom">Zoom</label><input type="range" id="shPicZoom" min="1" max="4" step="0.01" value="1">
+            <div class="ac-act"><button type="button" class="btn pri" id="shPicSave">Use this picture</button><button type="button" class="btn" id="shPicCancel">Cancel</button></div>
+          </div>
+          <p class="dlg-hint pic-rules">No nudity, hate, or harassment of real people. Reported pictures can be removed. <a href="terms#pictures" target="_blank" rel="noopener">Picture rules</a></p>
+        </div>
+        <p class="dlg-hint pic-msg" id="shPicMsg" role="status" hidden></p>
+      </fieldset>
     </div>
     <p class="dlg-err" id="shErr" role="alert" hidden></p>
     <p class="dlg-out" id="shOut" role="status" hidden></p>
@@ -61,6 +80,7 @@ if(location.search||location.hash.length>1)document.documentElement.classList.ad
       <label class="ac-chk"><input type="radio" name="repWhy" value="spam"> Spam or junk</label>
       <label class="ac-chk"><input type="radio" name="repWhy" value="impersonation"> Pretending to be someone else</label>
       <label class="ac-chk"><input type="radio" name="repWhy" value="broken"> Broken or misleading build</label>
+      <label class="ac-chk"><input type="radio" name="repWhy" value="picture"> The build's picture (including someone else's work used without permission)</label>
       <label class="ac-chk"><input type="radio" name="repWhy" value="other"> Something else</label>
     </fieldset>
     <div class="dlg-f"><label for="repNote">Anything to add? <small>optional</small></label><textarea class="fld" id="repNote" maxlength="300" rows="2"></textarea></div>
@@ -140,7 +160,7 @@ if(location.search||location.hash.length>1)document.documentElement.classList.ad
   <section class="lst" aria-labelledby="cpListH">
     <div class="lst-head"><h2 class="sec-h" id="cpListH">Community builds</h2><span class="lst-count" id="cpCount" aria-live="polite"></span></div>
     <p class="lst-mode" id="cpMode" hidden></p>
-    <div class="lst-tools">
+    <div class="lst-tools" id="cpTools">
       <div class="sgm" role="group" aria-label="Sort builds" id="cpSort"><button type="button" data-sort="top" aria-pressed="true">Top</button><button type="button" data-sort="new" aria-pressed="false">New</button><button type="button" data-sort="trending" aria-pressed="false">Trending</button></div>
       <select class="fld" id="cpCls" aria-label="Filter by class" hidden><option value="">All classes</option></select>
       <select class="fld" id="cpTag" aria-label="Filter by tag"><option value="">All tags</option></select>
@@ -213,6 +233,7 @@ if(location.search||location.hash.length>1)document.documentElement.classList.ad
 <div id="viewBar" class="bh" hidden>
   <div class="bh-art" aria-hidden="true"></div>
   <div class="bh-in">
+    <figure class="bh-pic" id="vbPic" hidden><img id="vbPicImg" alt="" width="320" height="180"></figure>
     <div class="bh-text"><h2 id="vbTitle" tabindex="-1"></h2><p class="bh-meta" id="vbClass"></p><div class="bh-tags" id="vbTags"></div><p class="bh-desc" id="vbDesc"></p><p class="bh-result" id="vbVerdict" hidden></p><p class="bh-note" id="vbPatch" role="note" hidden></p></div>
     <div class="bh-act"><span class="vote vb-vote" id="vbVote" role="group" aria-label="Votes" hidden></span><button type="button" class="btn vb-edit" id="vbEdit" hidden>Edit your build</button><button type="button" class="btn vb-link" id="vbLink" hidden>Copy link</button><button type="button" class="btn pri" id="copyEdit">Copy &amp; edit</button><div class="bh-more"><button type="button" class="btn" id="vbMore" aria-haspopup="true" aria-expanded="false" aria-controls="vbMenu" aria-label="More actions"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="3" cy="8" r="1.4" fill="currentColor"/><circle cx="8" cy="8" r="1.4" fill="currentColor"/><circle cx="13" cy="8" r="1.4" fill="currentColor"/></svg></button><div class="bh-menu" id="vbMenu" hidden><button type="button" class="vb-cmp" id="vbCmp" hidden>Compare with…</button><button type="button" class="vb-report" id="vbReport" hidden>Report</button><button type="button" class="vb-close" id="viewClose">Close</button></div></div></div>
   </div>
@@ -455,7 +476,7 @@ if(location.search||location.hash.length>1)document.documentElement.classList.ad
    browser between visits. On the home page the class picker is already drawn, so they wait until the browser is idle or
    the visitor first touches the page; on every other address they start at once. They run in this order, one task each. */
 (function(){
- var FILES=["assets/db.76ef73b23b.js","assets/app-main.js?v=b9bafd75e7","assets/app-community.js?v=03c11259d4"], started=false;
+ var FILES=["assets/db.76ef73b23b.js","assets/app-main.js?v=b9bafd75e7","assets/app-community.js?v=5ac967bfd0"], started=false;
  function fail(){var n=document.getElementById("bootErr"), l=document.getElementById("bootLoad"); if(l)l.style.display="none"; if(n){n.hidden=false; n.scrollIntoView({block:"start"})}}
  function boot(){ if(started)return; started=true;
   FILES.forEach(function(src,k){var s=document.createElement("script"); s.src=src; s.async=false; s.onerror=fail;

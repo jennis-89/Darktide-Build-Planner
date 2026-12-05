@@ -35,10 +35,10 @@ export const ipHash = (request, env) =>
 const clean = (v, max) => (typeof v === "string"
   ? v.replace(/[\u0000-\u001f\u007f​-‏‪-‮⁠-⁩﻿]/g, " ").replace(/\s+/g, " ").trim().slice(0, max) : "");
 
-/* What's inside a packed build: its class and melee weapon. Same format the planner writes:
-   "z" + base64url(deflate-raw(JSON)) or "j" + base64url(JSON), JSON = {c, s}. */
-export async function unpack(b) {
+/* A packed build's JSON: "z" + base64url(deflate-raw(JSON)) or "j" + base64url(JSON), JSON = {c, s}. null if unreadable. */
+async function decodeBuild(b) {
   try {
+    if (typeof b !== "string" || !BUILD_RE.test(b)) return null;
     const t = b.slice(1).replace(/-/g, "+").replace(/_/g, "/");
     const bin = Uint8Array.from(atob(t + "=".repeat((4 - t.length % 4) % 4)), ch => ch.charCodeAt(0));
     let bytes = bin;
@@ -46,8 +46,24 @@ export async function unpack(b) {
     if (bytes.length > 200000) return null;
     const o = JSON.parse(new TextDecoder().decode(bytes));
     if (!o || !CLASS_IDS.includes(o.c) || !o.s || o.s.v !== 1) return null;
-    return { c: o.c, w: typeof o.s.family === "string" ? o.s.family.slice(0, 60) : "" };
+    return o;
   } catch { return null; }
+}
+
+/* What's inside a packed build: its class and melee weapon. Same format the planner writes. */
+export async function unpack(b) {
+  const o = await decodeBuild(b);
+  return o ? { c: o.c, w: typeof o.s.family === "string" ? o.s.family.slice(0, 60) : "" } : null;
+}
+
+/* Both weapon names of a packed build, for link previews: {melee, ranged} ("" when unknown). The planner keeps the
+   weapon being edited in s.family (its slot in s.slot) and both slots in s.lo; older builds may only have s.family. */
+const wname = v => (typeof v === "string" ? v.replace(/[\u0000-\u001f\u007f<>]/g, " ").replace(/\s+/g, " ").trim().slice(0, 60) : "");
+export async function weaponsOf(b) {
+  const o = await decodeBuild(b); if (!o) return null;
+  const s = o.s, lo = s.lo && typeof s.lo === "object" ? s.lo : {};
+  const pick = sl => wname(lo[sl] && lo[sl].family) || (s.slot === sl || (!s.slot && sl === "melee") ? wname(s.family) : "");
+  return { melee: pick("melee"), ranged: pick("ranged") };
 }
 
 /* Checks a build sent by the planner. Returns {ok:{cls,b,t,d,g,w}} or {error}. */
@@ -121,14 +137,32 @@ export async function colsFor(env) {
     try { await env.BUILDS.prepare("SELECT checked, verdict FROM builds LIMIT 1").first(); hasChecked = true; }
     catch (e) { if (!/no such column/i.test(String(e && e.message || e))) throw e; }
   }
-  return hasChecked ? listCols + ", b.checked" : listCols;
+  const cols = hasChecked ? listCols + ", b.checked" : listCols;
+  return (await picColReady(env)) ? cols + ", b.pic" : cols;
 }
+/* Custom build pictures (Dec 2026): builds.pic holds the picture's key; the files live in the R2 bucket bound as PICS.
+   Pictures show only when both exist, so the column can be added and the bucket bound in either order. */
+export const PIC_RE = /^[2-9a-km-zA-HJ-NP-Z]{8}-[a-f0-9]{16}$/;
+export const picUrls = key => ({ s: `/pics/${key}-320.jpg`, l: `/pics/${key}-1280.jpg` });
+let hasPic = false, picAt = 0;
+export async function picColReady(env) {
+  if (!env.PICS) return false;
+  if (!hasPic && Date.now() - picAt > 60000) {
+    picAt = Date.now();
+    try { await env.BUILDS.prepare("SELECT pic FROM builds LIMIT 1").first(); hasPic = true; }
+    catch (e) { if (!/no such column/i.test(String(e && e.message || e))) throw e; }
+  }
+  return hasPic;
+}
+export const forgetPic = () => { hasPic = false; picAt = 0; }; // tests only
 export const canCheck = () => hasChecked;
 export const forgetChecked = () => { hasChecked = false; probedAt = 0; }; // tests only
 /* A build row as the planner gets it. Author columns (a_*) become an author object if present. */
 export function shape(r, authorOf) {
   const { a_uid, a_name, a_mode, a_dname, a_sav, a_av, ...rest } = r;
-  const out = { ...rest, g: r.g ? r.g.split(",") : [] };
+  const { pic, ...rest2 } = rest;
+  const out = { ...rest2, g: r.g ? r.g.split(",") : [] };
+  if (typeof pic === "string" && PIC_RE.test(pic)) out.img = picUrls(pic);
   if (authorOf && "a_mode" in r) out.author = authorOf(r);
   return out;
 }
