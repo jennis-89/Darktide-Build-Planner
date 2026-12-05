@@ -512,7 +512,7 @@ function drawCmp(){
  const onlyA=[...TA.all].filter(([k])=>!TB.all.has(k)).map(([,n])=>n), onlyB=[...TB.all].filter(([k])=>!TA.all.has(k)).map(([,n])=>n), both=[...TA.all].filter(([k])=>TB.all.has(k)).length;
  const treeOf=(S,only,tag)=>{const keep=state.picked; let P; state.picked=[...(S.picked||[])];
   try{P=pickedSet()}finally{state.picked=keep}
-  let lines=""; for(const n of TREE.nodes)for(const ch of n.ch){const c=NODE[ch];lines+=`<line class="${P.has(n.i)&&P.has(ch)?"lon":""}" x1="${n.x}" y1="${n.y}" x2="${c.x}" y2="${c.y}"/>`}
+  let lines=""; for(const n of TREE.nodes)for(const ch of n.ch){const c=NODE[ch];lines+=treeLine(n,c,P.has(n.i)&&P.has(ch)?"lon":"")}
   const keep2=state.picked; state.picked=[...(S.picked||[])]; let nodes;
   try{nodes=TREE.nodes.map(n=>nodeSvg(n,P)).join("")}finally{state.picked=keep2}
   nodes=nodes.replace(/clip-path="url\(#clip-/g,`clip-path="url(#${tag}-clip-`).replace(/tabindex="0" role="button" aria-pressed="(true|false)"/g,'tabindex="-1"').replace(/ role="button"/g,"").replace(/ aria-pressed="(true|false)"/g,"").replace(/(<g class="tn[^>]*?) aria-label="[^"]*"/g,"$1"); /* the picture has one name for the whole tree, so the nodes inside it carry none */
