@@ -74,6 +74,28 @@ Conditions: boss "vs monstrosities", monster "vs Ogryns and monstrosities", elit
 
 Time to open the Crusher row on the sample build (the click, which redraws the table and both weapons' breakdowns): 28 ms (laptop, this machine).
 
+## Part 2: the sweep (`tests/sweep_sources.py`)
+
+Run: `python3 tests/sweep_sources.py [part1] [part2] [--seed N] [--class a,b]` (default seed 20261205; starts its own server on 8773 and stops it).
+
+**Part 1** (laptop, no pictures). Classes: arbites, skitarii, hivescum, ogryn, veteran, zealot, psyker (all of `CLASSES`). Every family and mark `FAM` offers in each slot. Builds per class: empty; seeded random (random legal talents to the full point count, random stacks and a few switched off, up to 2 random blessings with random stacks, 2 random perks with random values, sometimes a random "Other buffs" row, a random attack including heavy/special/aimed, Special active and the Zealot toggles at random); a second seeded random build with Weakspot hit and Critical hit ticked and Cold buffs. Enemies (chosen to cover every kind, body and head armour and tag): Reaper (elite Ogryn, Flak/Unyielding), Groaner (horde, Unarmoured), Scab Trapper (specialist, Maniac), Beast of Nurgle (monstrosity, Unyielding, no head), Scab Shooter (infantry, Flak), Karnak Twin (captain, Flak/Carapace), Poxwalker (horde, Infested), Scab Rager (elite, Carapace/Flak), Dreg Captain (cultist captain, Flak). Every hit location. Checks per card: no script error and no NaN/undefined/Infinity in the drawn text or its style/aria; base + talents + weapon = damage within 0.05; damage and hits equal the table's own `enemyCalc` for the hit in use, and the without-talents count; every line equals build − build with that source off, recomputed from `hit()` by the test; every picked talent, switched-on blessing or mod that is not listed changes nothing; figures and thin bars as drawn; segments 0 to 100% adding to 100%, or no bar and the no-damage sentence.
+
+Counts (seed 20261205): 7 classes, 330 class × weapon (156 melee, 174 ranged), 3 builds, 9 enemies, **16,830 cards**, 103,725 list lines recomputed, 0 faults. Seeds 1 and 2: 16,830 cards each (111,096 and 105,818 lines), 0 faults. Part 1 takes about 20 s.
+
+**Part 2** (phone 390×844 touch, tablet 820×1180 touch, desktop 1440×900): per class a seeded random build with both weapons, the class's longest damage-talent name reached first and a weapon carrying the class's longest blessing name switched on; Analysis tab, Breakpoints (All groups), four breakdowns of different kind and armour (a different start for each class), both locations' lists open. Layout checks with the page's own boxes: no sideways scroll, nothing wider than its parent or the card, no two text boxes overlapping, the bar inside the card and its segments filling it, every figure visible and inside its row, nothing clipped. Then the build page (`sarb0xyz`, `sarb2xyz`) and the Test view (Results tab on phone) at the three sizes, three breakdowns each. 111 open breakdowns checked, 0 faults. Pictures: `/tmp/sweep/<class>_<phone|tablet|desktop>.png` (21), `build0_*`, `build2_*`, `test_*` (9), and three picked as worst: `worst1_ogryn_desktop_explosion.png`, `worst2_veteran_desktop_negative.png`, `worst3_arbites_phone_long_blessing.png`. Every one was looked at.
+
+### Faults the sweep found, and fixes
+
+1. **Concussive (and any talent that changes a hit only by switching other things on) was not listed** though taking it off changed the hit by up to 400 (e.g. seed 20261205, arbites, random build, Munitorum Mk III Shock Maul atk 2, Dreg Captain head: 405.9). Fix: a picked talent with no damage effect of its own is listed when taking it off changes the hit, with words from `bdLinkWords()` (Concussive: "Melee weakspot hits count as staggering, so stagger bonuses apply"; Lone Wolf; an "always on" enabler from `PROMOS`; otherwise "Switches on/off other bonuses for this hit"). The sweep now expects these lines.
+2. **A test bug**: the sweep read `undefined` from its own code on no-damage cards (Scab Rager with some guns). Fixed in the test.
+3. Found by looking: Veteran with Infiltrate as the only ability showed "Infiltrate +30% damage −139" on some hits with no reason. Taking Infiltrate off brings back Volley Fire (the start node counts until another ability is picked), which is larger. The line now reads "+30% damage; without it Volley Fire counts". The note's sentence for lines that add up to less says "reach a cap or replace one another".
+4. Found by looking: a perk whose armour is only on the other location read "does not apply to Flak"; now "does not apply to Flak armour".
+
+### Engine figures not changed (listed for the reviewer, not this feature)
+
+- An explosion-only attack (`attack().ex`, e.g. Ogryn Blastoom Mk III Grenadier Gauntlet "Aimed (ADS) · explosion only") has no weakspot, so `zoneOf()` gives the body for the "Head (weakspot)" card and both cards show the body figures. The same was true of the old cards. Picture: `worst1_ogryn_desktop_explosion.png`.
+- Hand-Cannon ("+60% Rending on Critical Hit") is in `BL_ALWAYS` and adds its rending to hits without Critical hit ticked (seen on Skitarii, Agripinaa Mk XIV Quickdraw Stub Revolver, Scab Trapper body: +103). Reproduce with part 2, seed 20261205, skitarii.
+
 ## Status
 
-Part 1 done. Next: the sweep (`tests/sweep_sources.py`), then every suite and the capture round.
+Parts 1 and 2 done and pushed. Next: every suite, the capture round and its diff against c969711.
