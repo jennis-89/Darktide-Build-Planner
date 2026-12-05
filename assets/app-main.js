@@ -457,7 +457,7 @@ function drawActive(){
    ${noDog||wrong?`<div class="bl-txt">${noDog?"Off: Lone Wolf means you have no Mastiff.":"Doesn't apply to this weapon slot."}</div>`:""}<details class="bl-more"><summary>Details</summary><div class="bl-txt">${esc(T.d)}</div></details></div>${ctl}</div>`};
  const lvl=csLevel();
  $("tActive").innerHTML=[0,1,2].map(t=>{const ns=list.filter(n=>talTier(n.k)===t); if(!ns.length)return "";
-  return `<div role="group" class="tier-box t${t}${t>lvl?" off":""}" aria-label="${TIER_NAME[t]} talents${t>lvl?", not counted at this Combat level":""}"><h4 class="tier-h">${TIER_NAME[t]}</h4><div class="tier-list">${ns.map(card).join("")}</div></div>`}).join("");
+  return `<div role="group" class="tier-box t${t}${t>lvl?" off":""}" aria-label="${TIER_NAME[t]} talents${t>lvl?", above the chosen Combat level":""}"><h4 class="tier-h">${TIER_NAME[t]}</h4><div class="tier-list">${ns.map(card).join("")}</div></div>`}).join("");
  list.forEach(n=>{const T=TAL[n.k];
   $("tc-"+n.k).onchange=e=>{state.act[n.k]={...(state.act[n.k]||{}),on:e.target.checked};$("tcard-"+n.k).classList.toggle("on",e.target.checked);calc()};
   const r=$("ts-"+n.k); if(r){const upd=()=>{const f=T.fx[0],b=f.b||0;$("tl-"+n.k).textContent=`${b?b+"% + ":""}${r.value} × ${f.v}% = +${(r.value*f.v+b).toFixed(1)}%`};
@@ -1202,7 +1202,7 @@ function defState(){
 /* Havoc player penalties: havoc_modifier_config.lua (levels per rank, carried forward) and havoc_buff_templates.lua.
    [reduce_health_and_wounds, reduce_toughness, reduce_toughness_regen] level for ranks 1-40. */
 const HAVOC_PLAYER=[[1,0,0],[1,1,1],[1,1,1],[1,1,1],[1,1,1],[1,1,1],[1,1,1],[1,1,1],[1,1,1],[1,1,1],[2,1,1],[2,2,1],[2,2,2],[2,2,2],[2,2,2],[2,2,3],[2,2,3],[2,2,3],[2,3,3],[2,3,3],[3,3,3],[3,3,3],[4,3,3],[4,4,3],[4,4,4],[5,4,4],[5,4,4],[5,4,4],[5,4,4],[5,4,4],[5,4,4],[5,4,4],[5,5,4],[5,5,5],[5,5,5],[5,5,5],[5,5,5],[5,5,5],[5,5,5],[5,5,5]];
-const HAVOC_HP=[0,-.15,-.2,-.25,-.3,-.35], HAVOC_T=[0,-10,-15,-30,-40,-45], HAVOC_REG=[0,-.15,-.2,-.3,-.4,-.5];
+const HAVOC_HP=[0,-.15,-.2,-.25,-.3,-.35], HAVOC_T=[0,-10,-15,-30,-40,-45];
 
 /* ---- Ammo & handling: magazine, reserve, reload and swap times from the weapon templates
    (weapon_ammo_templates.lua, action_reload / action_start_reload + action_reload_loop, action_wield, weapon_handling_templates time_scale),
@@ -1795,7 +1795,7 @@ function calc(){normDiff();
  if(BP_SIDE==="r"&&!SR)BP_SIDE="m"; if(BP_SIDE==="m"&&!SM&&SR)BP_SIDE="r";
  const bpCells=(b,t,tt,sl,r)=>{const gain=isFinite(b.n)&&t.n<b.n, nb=nextBp(t), open=state.open&&r.k===state.enemy&&BP_SIDE===sl;
   const dmg=isFinite(t.n)?`${t.hi.dmg!==t.lo.dmg?Math.round(t.hi.dmg).toLocaleString()+"/":""}${Math.round(t.lo.dmg).toLocaleString()}`:"No damage";
-  return `<td class="n sep"><button type="button" class="bp-open" data-side="${sl}" aria-expanded="${open}" aria-label="${esc(r.n)}: ${sl==="m"?"melee":"ranged"} breakdown">${dmg}</button>${nb?`<small class="hits nb">+${Math.max(0.1,(nb-1)*100).toFixed(1)}% for ${t.n-1}</small>`:""}</td><td class="n htk${gain?" gain":""}">${isFinite(t.n)?t.n:"—"}${tt&&isFinite(tt.ttk)?`<small class="hits">${tt.ttk<10?tt.ttk.toFixed(2):tt.ttk.toFixed(1)}s</small>`:""}</td>`};
+  return `<td class="n sep"><button type="button" class="bp-open" data-side="${sl}" aria-expanded="${open}" aria-label="${dmg} damage per hit, ${sl==="m"?"melee":"ranged"} breakdown for ${esc(r.n)}">${dmg}</button>${nb?`<small class="hits nb">+${Math.max(0.1,(nb-1)*100).toFixed(1)}% for ${t.n-1}</small>`:""}</td><td class="n htk${gain?" gain":""}">${isFinite(t.n)?t.n:"—"}${tt&&isFinite(tt.ttk)?`<small class="hits">${tt.ttk<10?tt.ttk.toFixed(2):tt.ttk.toFixed(1)}s</small>`:""}</td>`};
  for(const g of GROUPS){
   if(!grpOk(g))continue;
   const rows=EN.rows.filter(r=>r.g===g); if(!rows.length)continue;
@@ -1804,7 +1804,7 @@ function calc(){normDiff();
    const M=SM&&withState(SM,()=>({b:enemyCalc(r,false),t:enemyCalc(r,true),tt:enemyTTK(r)})), R=SR&&withState(SR,()=>({b:enemyCalc(r,false),t:enemyCalc(r,true),tt:enemyTTK(r)}));
    const hp0=(M||R).t.hp;
    const selS=state.open&&r.k===state.enemy?BP_SIDE:"";
-   html+=`<tr data-k="${r.k}"${selS?` data-sel="${selS}"`:""}><td class="en">${esc(r.n)}<small>${(z=>`${z.name} ${z.head?"head":"body"}${z.m!==1?` · takes ×${z.m}`:""}`)(zoneOf(r))}</small></td><td class="n col-hp">${Math.round(hp0).toLocaleString()}</td>${slotTd("m",M?bpCells(M.b,M.t,M.tt,"m",r):'<td class="n sep" colspan="2">—</td>')}${slotTd("r",R?bpCells(R.b,R.t,R.tt,"r",r):'<td class="n sep" colspan="2">—</td>')}</tr>`;
+   html+=`<tr data-k="${r.k}"${selS?` data-sel="${selS}" aria-current="true"`:""}><td class="en">${esc(r.n)}<small>${(z=>`${z.name} ${z.head?"head":"body"}${z.m!==1?` · takes ×${z.m}`:""}`)(zoneOf(r))}</small></td><td class="n col-hp">${Math.round(hp0).toLocaleString()}</td>${slotTd("m",M?bpCells(M.b,M.t,M.tt,"m",r):'<td class="n sep" colspan="2">—</td>')}${slotTd("r",R?bpCells(R.b,R.t,R.tt,"r",r):'<td class="n sep" colspan="2">—</td>')}</tr>`;
    if(state.open&&r.k===state.enemy)html+=`<tr class="detail"><td colspan="6">${[["M",SM],["R",SR]].filter(x=>x[1]&&x[0]===BP_SIDE.toUpperCase()).map(([u,S])=>`<div class="det-slot"><p class="det-h">${u==="M"?"Melee":"Ranged"} · ${esc(wname(S))}</p><div class="det-head" id="tgtName${u}"></div><div class="summary" id="summary${u}"></div><div class="out" id="out${u}"></div><div id="cleaveOut${u}"></div></div>`).join("")}</td></tr>`;
   }
  }
@@ -1814,7 +1814,7 @@ function calc(){normDiff();
  $("bpBody").querySelectorAll("tr[data-k]").forEach(tr=>{
   const go=sl=>{const k=tr.dataset.k; if(state.open&&state.enemy===k&&BP_SIDE===sl)state.open=false; else{state.enemy=k;state.open=true;BP_SIDE=sl} calc();
    requestAnimationFrame(()=>{const b=$("bpBody").querySelector(`tr[data-k="${k}"] .bp-open[data-side="${sl}"]`); if(b)b.focus({preventScroll:true})})};
-  tr.onclick=e=>{const td=e.target.closest("td"); if(!td)return; const sl=td.dataset.s||bpNameSide(); if(sl==="m"&&!SM||sl==="r"&&!SR)return; go(sl)}});
+  tr.onclick=e=>{const td=e.target.closest("td"), sl=(td&&td.dataset.s)||bpNameSide(); if(sl==="m"&&!SM||sl==="r"&&!SR)return; go(sl)}});
  /* single target readout, once per weapon */
 const detailFor=u=>{
  const en=EN.rows.find(r=>r.k===state.enemy)||EN.rows[0], hp=enemyHP(en), ec=ectx(en), main=zoneOf(en).name.toLowerCase();

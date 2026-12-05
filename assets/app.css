@@ -171,10 +171,8 @@ details.prio summary:hover{color:var(--ink)}
 .bp .en small{display:block;font-size:12px;color:var(--muted);font-weight:400}
 .bp tr{cursor:pointer}
 .bp tbody tr[data-k]:hover td{background:var(--s2)}
-.bp tr.sel td{background:var(--brass-soft)}
 .bp tr.detail td{background:var(--bg);white-space:normal;padding:12px;cursor:default}
 .bp tr.detail .out{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px}
-.bp tr[data-k]:focus-visible td{outline:2px solid var(--gold);outline-offset:-2px}
 .bp td small.hits{display:block;font-size:12px;color:var(--muted);font-weight:400}
 .bp td small.hits.gain{color:var(--won);font-weight:600}
 .det-head{font-weight:600;margin-bottom:8px} .cleave{margin-top:14px;border-top:1px solid var(--line-soft);padding-top:12px} table.mini{border-collapse:collapse;width:100%;max-width:420px;font-size:13.5px} table.mini th{font-size:12px;color:var(--muted);font-weight:500;text-align:left;padding:4px 8px;border-bottom:1px solid var(--line-soft)} table.mini td{padding:5px 8px;border-bottom:1px solid var(--line-soft)} table.mini .n{text-align:right}
@@ -1291,8 +1289,6 @@ body.viewing.testing #panel-results{display:block!important;margin-top:24px}
 .cond-slot button{max-width:100%;min-width:0;flex:1 1 160px}
 .cond .tier-h{margin:22px 0 8px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 .cond .tier-h:first-child{margin-top:12px}
-.tst-only{display:none}
-body.testing .tst-only{display:block}
 .stp{display:inline-flex;align-items:center;gap:6px}
 .stp button{min-width:36px;min-height:36px;padding:0;font-size:18px;line-height:1}
 @media (max-width:640px){.cond-strip{position:static;padding:12px 14px}.cond-lists{padding:14px}.stp button{min-width:44px;min-height:44px}.cond .bl-ctl input[type=range]{display:none}}
@@ -1643,7 +1639,6 @@ body.viewing:not(.testing) #app select:disabled,body.viewing:not(.testing) #app 
 html body,html body[data-cls]{--faint:#8f9aab}
 .bl-txt{color:#9aa5b5}
 .cs-tag.syn{color:#86c995}
-tr.sel td small,tr.sel td .hits,tr.sel small{color:#9aa5b5!important}
 .bl-kind{color:var(--gold-hi,#e3c487)}
 .arm.dim{opacity:.86}
 /* build header wrapping */
@@ -2519,8 +2514,6 @@ table.bp2 .was{color:var(--c-muted)}
 table.bp td.gain,table.bp td small.hits.gain,table.bp .gain,#app .gain,.cx .gain{color:var(--c-good)}
 table.bp td.over,table.bp td small.hits.over,table.bp .over{color:var(--c-red)}
 table.bp tbody tr[data-k]:hover td{background:var(--c-raise)}
-table.bp tr.sel td{background:color-mix(in srgb,var(--c-gold) 10%,var(--c-bg))}
-table.bp tr[data-k]:focus-visible td{outline:2px solid var(--c-gold);outline-offset:-2px}
 table.bp tr.detail td{background:var(--c-bg)}
 .cx-tbl td.win{color:var(--c-good)}
 /* Analysis tab: Breakpoints, Stats and Synergies are the build page's rows that open */
@@ -2805,13 +2798,12 @@ body.allcls #clsPage .lst-rows{border-top:1px solid var(--c-line)}
 #tActive .tier-box.t1>.tier-h{background:color-mix(in srgb,var(--c-gold) 14%,transparent);border-bottom-color:color-mix(in srgb,var(--c-gold) 35%,transparent)}
 #tActive .tier-box.t2>.tier-h{background:color-mix(in srgb,var(--c-gold) 24%,transparent);border-bottom-color:color-mix(in srgb,var(--c-gold) 55%,transparent)}
 #tActive .tier-list{padding:4px 12px}
-#tActive .tier-box.off{opacity:.45}
+#tActive .tier-box.off>.tier-h,#tActive .tier-box.off .bl:not(:has(.cs-tag.syn)){opacity:.65} /* a promo-tagged talent still counts, so it stays at full strength */
 @media (prefers-reduced-motion:reduce){#tActive .tier-box{transition:none}}
-table.bp td[data-s]{cursor:pointer}
 table.bp tr[data-sel="m"] td[data-s="m"],table.bp tr[data-sel="r"] td[data-s="r"]{background:color-mix(in srgb,var(--c-gold) 10%,var(--c-bg))}
-table.bp .bp-open{all:unset;cursor:pointer;font:inherit;color:inherit;border-radius:3px}
+table.bp .bp-open{all:unset;display:inline-flex;align-items:center;justify-content:flex-end;min-height:var(--k1);cursor:pointer;font:inherit;color:inherit;border-radius:3px}
+@media (pointer:coarse),(max-width:1024px){table.bp .bp-open{min-height:var(--k3)}}
 table.bp .bp-open:focus-visible{outline:2px solid var(--c-gold);outline-offset:2px}
-table.bp td.col-hp,table.bp td.en{cursor:pointer}
 .bp-tip{margin:0 0 10px}
 /* the Melee / Ranged switch must show wherever the table shows one weapon (phones; Test view 1100-1919 px).
    #app .bp-sw{display:none} above outranked both media rules, so ranged results had no way in (found 5 Dec). */
