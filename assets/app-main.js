@@ -364,7 +364,7 @@ function starterBuild(){
  }
 }
 const SHAPE={tactical_modifier:2,stat:5,default:1,aura:3,tactical:3,ability:4,ability_modifier:2,keystone:4,keystone_modifier:2,start:0};
-const ICON_SZ={start:120,ability:132,aura:110,keystone:110,tactical:110,stat:82,tactical_modifier:75};   /* the game's node sizes (talent_builder_view_settings); unlisted types are 80 */
+const ICON_SZ={start:120,ability:132,aura:110,keystone:110,tactical:110,stat:82,tactical_modifier:75,iconic:82,broker_stimm:110};   /* the game's node sizes (talent_builder_view_settings); unlisted types are 80 */
 const ICON_FR={ability:"hex",ability_modifier:"hex",tactical:"square",stat:"circular_small"};
 function nodeIcon(n,P){
  const on=P.has(n.i)||n.t==="start", avail=!on&&canPick(n,P), dmg=!!(TAL[n.k]&&TAL[n.k].fx);
