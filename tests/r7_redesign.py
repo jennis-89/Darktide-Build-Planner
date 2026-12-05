@@ -642,7 +642,7 @@ def ed_ana(br):
         look(pg, dev, "Test view", "#condSec", "#condSec", frame=False)
         look(pg, dev, "Test view tiles", "#sumbar", frame=False)
         look(pg, dev, "Test view numbers", "#panel-results", frame=False)
-        r = pg.evaluate("({ro:document.querySelectorAll('#gCards input,#gCards button,#gCards select,#curSlots select').length, testing:document.body.classList.contains('testing'), bx:(%s)('#condSec'), btn:[...document.querySelectorAll('#condSec button')].filter(b=>b.offsetParent!==null&&!b.closest('.sgm,.filter,.bp-sw')&&!b.classList.contains('term')&&!b.closest('.gpick')).every(b=>b.classList.contains('btn')||b.closest('.bl,.tcard,.cond-ctl')), pri:%s})" % (BOXES, VISPRI))
+        r = pg.evaluate("({ro:document.querySelectorAll('#gCards input,#gCards button,#gCards select,#curSlots select').length, testing:document.body.classList.contains('testing'), bx:(%s)('#condSec'), btn:[...document.querySelectorAll('#condSec button')].filter(b=>b.offsetParent!==null&&!b.closest('.sgm,.filter,.bp-sw,.bp-open')&&!b.classList.contains('bp-open')&&!b.classList.contains('term')&&!b.closest('.gpick')).every(b=>b.classList.contains('btn')||b.closest('.bl,.tcard,.cond-ctl')), pri:%s})" % (BOXES, VISPRI))
         check(r["testing"] and r["ro"] == 0, f"editor: {dev} Test view keeps the build read-only ({r['ro']} controls on weapons and curios)")
         check(r["bx"] == [] and r["btn"], f"editor: {dev} Test view panel: shared buttons, no box inside a box ({r['bx']})")
         check(not pg.pe, f"editor: {dev} Test view: no script errors {pg.pe[:2]}"); pg.context.close()

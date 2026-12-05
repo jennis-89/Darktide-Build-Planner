@@ -1,4 +1,12 @@
 const EN={"rows":[{"k":"chaos_newly_infected","n":"Groaner","g":"Horde","a":"Unarmoured","h":[120,150.0,180.0,240,300.0],"hv":["horde"],"t":["horde"],"b":["Unarmoured",1,1],"w":["Unarmoured",1,1],"hw":true},{"k":"chaos_poxwalker","n":"Poxwalker","g":"Horde","a":"Infested","h":[150,187.5,225.0,300,375.0],"hv":["horde"],"t":["horde"],"b":["Infested",1,1],"w":["Infested",1,1],"hw":true},{"k":"chaos_lesser_mutated_poxwalker","n":"Mutated Poxwalker (lesser)","g":"Horde","a":"Infested","h":[160,200.0,240.0,320,400.0],"hv":["horde"],"t":["horde"],"b":["Infested",1,1],"w":["Infested",1,1],"hw":true},{"k":"chaos_mutated_poxwalker","n":"Mutated Poxwalker","g":"Horde","a":"Infested","h":[180,225.0,270.0,360,450.0],"hv":["horde"],"t":["horde"],"b":["Infested",1,1],"w":["Infested",1,1],"hw":true},{"k":"chaos_armored_infected","n":"Armoured Infected (Havoc mutator)","g":"Horde","a":"Flak","h":[250,312.5,375.0,500,625.0],"hv":["horde"],"t":["horde"],"b":["Flak",1,1],"w":["Unarmoured",1,1],"hw":true},{"k":"renegade_rifleman","n":"Scab Shooter","g":"Infantry","a":"Flak","h":[150,188,225,400,500],"hv":[],"t":["roamer"],"b":["Flak",1,1],"w":["Flak",1,1],"hw":true},{"k":"renegade_assault","n":"Scab Stalker","g":"Infantry","a":"Flak","h":[180,225,270,500,625],"hv":[],"t":["roamer"],"b":["Flak",1,1],"w":["Flak",1,1],"hw":true},{"k":"renegade_melee","n":"Scab Bruiser","g":"Infantry","a":"Flak","h":[250,313,375,650,815],"hv":[],"t":["roamer"],"b":["Flak",1,1],"w":["Unarmoured",1,1],"hw":true},{"k":"renegade_vanguard","n":"Scab Vanguard","g":"Infantry","a":"Flak","h":[450,550,750,1250,1675],"hv":[],"t":["roamer"],"b":["Flak",1,1],"w":["Flak",0.65,0.65],"hw":true},{"k":"cultist_assault","n":"Dreg Stalker","g":"Infantry","a":"Unarmoured","h":[200,250.0,300.0,400,500.0],"hv":[],"t":["roamer"],"b":["Unarmoured",1,1],"w":["Unarmoured",1,1],"hw":true},{"k":"cultist_melee","n":"Dreg Bruiser","g":"Infantry","a":"Unarmoured","h":[275,343.75,412.5,550,687.5],"hv":[],"t":["roamer"],"b":["Unarmoured",1,1],"w":["Flak",1,1],"hw":true},{"k":"cultist_vanguard","n":"Dreg Vanguard","g":"Infantry","a":"Unarmoured","h":[350,450,650,1000,1450],"hv":[],"t":["roamer"],"b":["Unarmoured",1,1],"w":["Flak",0.75,0.75],"hw":true},{"k":"renegade_sniper","n":"Scab Sniper","g":"Specialist","a":"Unarmoured","h":[212.5,250,312.5,375.0,500],"hv":["special"],"t":["special"],"b":["Unarmoured",1,1],"w":["Unarmoured",1,1],"hw":true},{"k":"renegade_grenadier","n":"Scab Bomber","g":"Specialist","a":"Flak","h":[318.75,375,468.75,562.5,750],"hv":["special"],"t":["special"],"b":["Flak",2,1],"w":["Unarmoured",2,1],"hw":true},{"k":"cultist_grenadier","n":"Dreg Tox Bomber","g":"Specialist","a":"Unarmoured","h":[425.0,500,625.0,750.0,1000],"hv":["special"],"t":["special"],"b":["Unarmoured",2,1],"w":["Unarmoured",2,1],"hw":true},{"k":"renegade_netgunner","n":"Scab Trapper","g":"Specialist","a":"Maniac","h":[382.5,450,562.5,675.0,900],"hv":["special"],"t":["special"],"b":["Maniac",1,1],"w":["Maniac",1,1],"hw":true},{"k":"renegade_flamer","n":"Scab Flamer","g":"Specialist","a":"Maniac","h":[595.0,700,875.0,1050.0,1400],"hv":["special"],"t":["special"],"b":["Maniac",2,1],"w":["Maniac",2,1],"hw":true},{"k":"cultist_flamer","n":"Dreg Tox Flamer","g":"Specialist","a":"Maniac","h":[595.0,700,875.0,1050.0,1400],"hv":["special"],"t":["special"],"b":["Maniac",2,1],"w":["Maniac",2,1],"hw":true},{"k":"chaos_poxwalker_bomber","n":"Poxburster","g":"Specialist","a":"Infested","h":[595.0,700,875.0,1050.0,1400],"hv":["special"],"t":["special"],"b":["Infested",3,1],"w":["Infested",3,1],"hw":true},{"k":"chaos_hound","n":"Pox Hound","g":"Specialist","a":"Infested","h":[595.0,700,875.0,1050.0,1400],"hv":["special"],"t":["special"],"b":["Infested",3,1],"w":["Infested",3,1],"hw":true},{"k":"chaos_armored_hound","n":"Armoured Pox Hound","g":"Specialist","a":"Flak","h":[935.0,1100,1375.0,1650.0,2200],"hv":["special"],"t":["special"],"b":["Flak",1.5,1],"w":["Carapace",1,1],"hw":false},{"k":"cultist_mutant","n":"Mutant","g":"Specialist","a":"Maniac","h":[1700.0,2000,2500.0,3000.0,4000],"hv":["special"],"t":["special"],"b":["Maniac",2.5,1],"w":["Maniac",2.5,1],"hw":true},{"k":"renegade_shocktrooper","n":"Scab Shotgunner","g":"Elite","a":"Flak","h":[350,500,625,1125,1500],"hv":["elite"],"t":["elite"],"b":["Flak",1,1],"w":["Flak",1,1],"hw":true},{"k":"cultist_shocktrooper","n":"Dreg Shotgunner","g":"Elite","a":"Flak","h":[375.0,500,625.0,750.0,1000],"hv":["elite"],"t":["elite"],"b":["Flak",1,1],"w":["Unarmoured",1,1],"hw":true},{"k":"renegade_gunner","n":"Scab Gunner","g":"Elite","a":"Flak","h":[450,600,900,1275,1700],"hv":["elite"],"t":["elite"],"b":["Flak",1,1],"w":["Flak",1,1],"hw":true},{"k":"cultist_gunner","n":"Dreg Gunner","g":"Elite","a":"Flak","h":[525.0,700,875.0,1050.0,1400],"hv":["elite"],"t":["elite"],"b":["Flak",1,1],"w":["Unarmoured",1,1],"hw":true},{"k":"renegade_radio_operator","n":"Scab Radio Operator","g":"Elite","a":"Flak","h":[750.0,1000,1250.0,1500.0,2000],"hv":["elite"],"t":["elite"],"b":["Flak",1,1],"w":["Unarmoured",1,1],"hw":true},{"k":"renegade_plasma_gunner","n":"Scab Plasma Gunner","g":"Elite","a":"Flak","h":[675.0,900,1125.0,1350.0,1800],"hv":["elite"],"t":["elite"],"b":["Flak",1,1],"w":["Carapace",1,1],"hw":true},{"k":"renegade_berzerker","n":"Scab Rager","g":"Elite","a":"Flak","h":[850,1000,1250,1875,2500],"hv":["elite"],"t":["elite"],"b":["Carapace",1,1],"w":["Flak",1,1],"hw":true},{"k":"cultist_berzerker","n":"Dreg Rager","g":"Elite","a":"Maniac","h":[750.0,1000,1250.0,1500.0,2000],"hv":["elite"],"t":["elite"],"b":["Maniac",1,1],"w":["Maniac",1,0.85],"hw":true},{"k":"renegade_executor","n":"Scab Mauler","g":"Elite","a":"Flak","h":[1250,1500,1875,2775,3700],"hv":["elite"],"t":["elite"],"b":["Flak",1,1],"w":["Carapace",1,1],"hw":true},{"k":"chaos_ogryn_executor","n":"Crusher","g":"Elite","a":"Carapace","h":[1350,2250,2700,4875,6500],"hv":["elite"],"t":["elite","ogryn"],"b":["Carapace",1,1],"w":["Carapace",1,1],"hw":true},{"k":"chaos_ogryn_bulwark","n":"Bulwark","g":"Elite","a":"Unyielding","h":[1800.0,2400,3000.0,3600.0,4800],"hv":["elite"],"t":["elite","ogryn"],"b":["Unyielding",1,1],"w":["Unyielding",1,1],"hw":true},{"k":"chaos_ogryn_gunner","n":"Reaper","g":"Elite","a":"Unyielding","h":[1500.0,2000,2500.0,3000.0,4000],"hv":["elite"],"t":["elite","ogryn"],"b":["Flak",1,1],"w":["Unyielding",1,1],"hw":true},{"k":"chaos_spawn","n":"Chaos Spawn","g":"Monstrosity","a":"Unyielding","h":[15750,19687.5,23625.0,31500,47250],"hv":["monster"],"t":["monster"],"b":["Unyielding",0.85,0.75],"w":["Unyielding",1,1],"hw":true},{"k":"chaos_beast_of_nurgle","n":"Beast of Nurgle","g":"Monstrosity","a":"Unyielding","h":[17500,21875.0,26250.0,35000,52500],"hv":["monster"],"t":["monster"],"b":["Unyielding",1,1],"w":["Unyielding",0.9,0.5],"hw":false},{"k":"chaos_plague_ogryn","n":"Plague Ogryn","g":"Monstrosity","a":"Unyielding","h":[20000,25000.0,30000.0,40000,60000],"hv":["monster"],"t":["monster"],"b":["Unyielding",0.85,0.75],"w":["Unyielding",1,1],"hw":true},{"k":"chaos_ogryn_houndmaster","n":"Ogryn Houndmaster","g":"Monstrosity","a":"Unyielding","h":[22000,27500.0,33000.0,44000,66000],"hv":["monster"],"t":["monster","ogryn"],"b":["Unyielding",1,1],"w":["Carapace",1,1],"hw":true},{"k":"chaos_daemonhost","n":"Daemonhost","g":"Monstrosity","a":"Unyielding","h":[16000,20000.0,24000.0,32000,40000.0],"hv":["monster"],"t":["monster"],"b":["Unyielding",0.7,0.6],"w":["Unyielding",0.9,0.7],"hw":true},{"k":"renegade_captain","n":"Scab Captain","g":"Captain","a":"Flak","h":[16000,20000,24000,40000,50000],"hv":[],"t":["captain"],"b":["Flak",2,1],"w":["Flak",2,0.75],"hw":true},{"k":"cultist_captain","n":"Dreg Captain","g":"Captain","a":"Flak","h":[14000,17500,21000,40000,50000],"hv":[],"t":["cultist_captain"],"b":["Flak",2,1],"w":["Flak",2,0.75],"hw":true},{"k":"renegade_twin_captain","n":"Karnak Twin (first)","g":"Captain","a":"Flak","h":[24000,30000.0,36000.0,48000,72000],"hv":[],"t":["captain"],"b":["Flak",2,1],"w":["Carapace",2,1],"hw":true},{"k":"renegade_twin_captain_two","n":"Karnak Twin (second)","g":"Captain","a":"Flak","h":[24000,30000.0,36000.0,48000,72000],"hv":[],"t":["captain"],"b":["Flak",2,1],"w":["Carapace",2,1],"hw":true},{"k":"renegade_wizard","n":"renegade_wizard (Spillway boss)","g":"Captain","a":"Flak","h":[45000,55000,75000,100000,150000],"hv":["monster"],"t":["monster"],"b":["Flak",0.8,0.5],"w":["Infested",0.8,0.5],"hw":true}],"havoc":[{"rank":1,"challenge":3,"buff_elites":0.0,"buff_specials":0.0,"buff_monsters":0.0,"buff_horde":0.0},{"rank":2,"challenge":3,"buff_elites":0.0,"buff_specials":0.0,"buff_monsters":0.0,"buff_horde":0.0},{"rank":3,"challenge":3,"buff_elites":0.0,"buff_specials":0.0,"buff_monsters":0.0,"buff_horde":0.0},{"rank":4,"challenge":3,"buff_elites":0.0,"buff_specials":0.0,"buff_monsters":0.0,"buff_horde":0.0},{"rank":5,"challenge":3,"buff_elites":0.1,"buff_specials":0.1,"buff_monsters":0.0,"buff_horde":0.0},{"rank":6,"challenge":3,"buff_elites":0.1,"buff_specials":0.1,"buff_monsters":0.1,"buff_horde":0.0},{"rank":7,"challenge":3,"buff_elites":0.1,"buff_specials":0.1,"buff_monsters":0.1,"buff_horde":0.1},{"rank":8,"challenge":3,"buff_elites":0.1,"buff_specials":0.1,"buff_monsters":0.1,"buff_horde":0.1},{"rank":9,"challenge":3,"buff_elites":0.1,"buff_specials":0.1,"buff_monsters":0.1,"buff_horde":0.1},{"rank":10,"challenge":3,"buff_elites":0.1,"buff_specials":0.1,"buff_monsters":0.1,"buff_horde":0.1},{"rank":11,"challenge":4,"buff_elites":0.1,"buff_specials":0.1,"buff_monsters":0.1,"buff_horde":0.1},{"rank":12,"challenge":4,"buff_elites":0.1,"buff_specials":0.1,"buff_monsters":0.1,"buff_horde":0.1},{"rank":13,"challenge":4,"buff_elites":0.1,"buff_specials":0.1,"buff_monsters":0.1,"buff_horde":0.1},{"rank":14,"challenge":4,"buff_elites":0.1,"buff_specials":0.1,"buff_monsters":0.1,"buff_horde":0.1},{"rank":15,"challenge":4,"buff_elites":0.1,"buff_specials":0.1,"buff_monsters":0.1,"buff_horde":0.1},{"rank":16,"challenge":4,"buff_elites":0.1,"buff_specials":0.1,"buff_monsters":0.2,"buff_horde":0.1},{"rank":17,"challenge":4,"buff_elites":0.1,"buff_specials":0.1,"buff_monsters":0.2,"buff_horde":0.15},{"rank":18,"challenge":4,"buff_elites":0.15,"buff_specials":0.1,"buff_monsters":0.2,"buff_horde":0.15},{"rank":19,"challenge":4,"buff_elites":0.15,"buff_specials":0.15,"buff_monsters":0.2,"buff_horde":0.15},{"rank":20,"challenge":4,"buff_elites":0.15,"buff_specials":0.15,"buff_monsters":0.2,"buff_horde":0.2},{"rank":21,"challenge":5,"buff_elites":0.15,"buff_specials":0.15,"buff_monsters":0.2,"buff_horde":0.2},{"rank":22,"challenge":5,"buff_elites":0.15,"buff_specials":0.15,"buff_monsters":0.2,"buff_horde":0.2},{"rank":23,"challenge":5,"buff_elites":0.2,"buff_specials":0.15,"buff_monsters":0.3,"buff_horde":0.2},{"rank":24,"challenge":5,"buff_elites":0.2,"buff_specials":0.15,"buff_monsters":0.3,"buff_horde":0.2},{"rank":25,"challenge":5,"buff_elites":0.2,"buff_specials":0.2,"buff_monsters":0.3,"buff_horde":0.25},{"rank":26,"challenge":5,"buff_elites":0.2,"buff_specials":0.25,"buff_monsters":0.3,"buff_horde":0.25},{"rank":27,"challenge":5,"buff_elites":0.2,"buff_specials":0.25,"buff_monsters":0.4,"buff_horde":0.25},{"rank":28,"challenge":5,"buff_elites":0.2,"buff_specials":0.25,"buff_monsters":0.4,"buff_horde":0.25},{"rank":29,"challenge":5,"buff_elites":0.25,"buff_specials":0.25,"buff_monsters":0.4,"buff_horde":0.25},{"rank":30,"challenge":5,"buff_elites":0.25,"buff_specials":0.25,"buff_monsters":0.4,"buff_horde":0.25},{"rank":31,"challenge":5,"buff_elites":0.25,"buff_specials":0.25,"buff_monsters":0.4,"buff_horde":0.25},{"rank":32,"challenge":5,"buff_elites":0.25,"buff_specials":0.25,"buff_monsters":0.4,"buff_horde":0.25},{"rank":33,"challenge":5,"buff_elites":0.25,"buff_specials":0.25,"buff_monsters":0.4,"buff_horde":0.25},{"rank":34,"challenge":5,"buff_elites":0.25,"buff_specials":0.25,"buff_monsters":0.4,"buff_horde":0.25},{"rank":35,"challenge":5,"buff_elites":0.25,"buff_specials":0.25,"buff_monsters":0.4,"buff_horde":0.3},{"rank":36,"challenge":5,"buff_elites":0.25,"buff_specials":0.25,"buff_monsters":0.4,"buff_horde":0.3},{"rank":37,"challenge":5,"buff_elites":0.25,"buff_specials":0.25,"buff_monsters":0.7,"buff_horde":0.3},{"rank":38,"challenge":5,"buff_elites":0.25,"buff_specials":0.5,"buff_monsters":0.7,"buff_horde":0.3},{"rank":39,"challenge":5,"buff_elites":0.5,"buff_specials":0.5,"buff_monsters":0.7,"buff_horde":0.3},{"rank":40,"challenge":5,"buff_elites":0.5,"buff_specials":0.5,"buff_monsters":0.7,"buff_horde":0.3}]};
+/* which side's breakdown is open in the breakpoint table ("m" melee, "r" ranged); not saved with the build */
+let BP_SIDE="m";
+{const tap=()=>{try{const t=document.getElementById("bpTip"); if(t&&matchMedia("(hover: none)").matches)t.textContent=t.textContent.replace(/^Click/,"Tap")}catch(e){}};
+ document.readyState==="loading"?document.addEventListener("DOMContentLoaded",tap):tap()}
+const bpNameSide=()=>{const box=document.getElementById("bpBox"), mHidden=box&&box.classList.contains("show-r")&&(()=>{const c=box.querySelector('td[data-s="m"]');return c&&getComputedStyle(c).display==="none"})();return mHidden?"r":"m"};
+/* Scab Radio Operator is in the game files but never meets players in normal play (Jordan, 5 Dec 2026), so it is left out of every
+   table, average and suggestion. Filtered here, not in the data, so a regenerated EN keeps it out. */
+const EN_DROP=new Set(["renegade_radio_operator"]); EN.rows=EN.rows.filter(r=>!EN_DROP.has(r.k));
 const ARMOURS=[
  {k:"unarmoured",n:"Unarmoured",pen:false},{k:"infested",n:"Infested",pen:false},{k:"maniac",n:"Maniac",pen:true},
  {k:"flak",n:"Flak",pen:true},{k:"unyielding",n:"Unyielding",pen:true},{k:"carapace",n:"Carapace",pen:true}];
@@ -440,13 +448,16 @@ function drawActive(){
  const list=state.picked.map(i=>NODE[i]).filter(n=>TAL[n.k]&&TAL[n.k].fx);
  if(!list.length){$("tActive").innerHTML=`<p class="hint" style="margin:0">None of your picked talents change hit damage yet. Talents with a dot in the tree do.</p>`;return}
  list.sort((x,y)=>talTier(x.k)-talTier(y.k));
- let lastTier=-1; const tierH=k=>{const t=talTier(k); if(!document.body.classList.contains("testing")||t===lastTier)return ""; lastTier=t; return `<h4 class="tier-h">${["Always on","Flowing","Max: ability and blitz"][t]}</h4>`};
- $("tActive").innerHTML=list.map(n=>{const T=TAL[n.k], a=state.act[n.k]||{}, on=a.on!==false; const head=tierH(n.k);
+ /* one box per Combat level (Cold, Flowing, Max); a box above the chosen level is faded (Jordan, 5 Dec) */
+ const card=n=>{const T=TAL[n.k], a=state.act[n.k]||{}, on=a.on!==false;
   const noDog=DOG_DMG.has(n.k)&&pk(LONE), wrong=T.fx.every(f=>!applies(f))||noDog, kinds=[...new Set(T.fx.map(f=>KIND_LABEL[f.t]+(f.w?" · "+f.w:"")))].join(", ");
   const ctl=T.mode==="stack"?`<div class="bl-ctl"><input type="range" id="ts-${n.k}" min="0" max="${T.max}" step="1" value="${a.s??T.max}" aria-label="${esc(T.n)} stacks"><span id="tl-${n.k}"></span></div>`:"";
-  return head+`<div class="bl${on&&!wrong?" on":""}${wrong?" na":""}" id="tcard-${n.k}"><input type="checkbox" id="tc-${n.k}"${on?" checked":""}>
-   <div><label for="tc-${n.k}" class="bl-lab"><span class="bl-name">${esc(T.n)}</span></label><span class="bl-kind">${kinds}</span>${promoTag("tal",n.k)||`<span class="cs-tag${talTier(n.k)>csLevel()?" off":""}">${CS_NAME[talTier(n.k)]}${talTier(n.k)>csLevel()?" · off in this combat state":""}</span>`}${concPicked()&&synTal(n.k)==="ws"?synTagHtml("ws"):""}
-   ${noDog||wrong?`<div class="bl-txt">${noDog?"Off: Lone Wolf means you have no Mastiff.":"Doesn't apply to this weapon slot."}</div>`:""}<details class="bl-more"><summary>Details</summary><div class="bl-txt">${esc(T.d)}</div></details></div>${ctl}</div>`}).join("");
+  return `<div class="bl${on&&!wrong?" on":""}${wrong?" na":""}" id="tcard-${n.k}"><input type="checkbox" id="tc-${n.k}"${on?" checked":""}>
+   <div><label for="tc-${n.k}" class="bl-lab"><span class="bl-name">${esc(T.n)}</span></label><span class="bl-kind">${kinds}</span>${promoTag("tal",n.k)}${concPicked()&&synTal(n.k)==="ws"?synTagHtml("ws"):""}
+   ${noDog||wrong?`<div class="bl-txt">${noDog?"Off: Lone Wolf means you have no Mastiff.":"Doesn't apply to this weapon slot."}</div>`:""}<details class="bl-more"><summary>Details</summary><div class="bl-txt">${esc(T.d)}</div></details></div>${ctl}</div>`};
+ const lvl=csLevel();
+ $("tActive").innerHTML=[0,1,2].map(t=>{const ns=list.filter(n=>talTier(n.k)===t); if(!ns.length)return "";
+  return `<div role="group" class="tier-box t${t}${t>lvl?" off":""}" aria-label="${TIER_NAME[t]} talents${t>lvl?", above the chosen Combat level":""}"><h4 class="tier-h">${TIER_NAME[t]}</h4><div class="tier-list">${ns.map(card).join("")}</div></div>`}).join("");
  list.forEach(n=>{const T=TAL[n.k];
   $("tc-"+n.k).onchange=e=>{state.act[n.k]={...(state.act[n.k]||{}),on:e.target.checked};$("tcard-"+n.k).classList.toggle("on",e.target.checked);calc()};
   const r=$("ts-"+n.k); if(r){const upd=()=>{const f=T.fx[0],b=f.b||0;$("tl-"+n.k).textContent=`${b?b+"% + ":""}${r.value} × ${f.v}% = +${(r.value*f.v+b).toFixed(1)}%`};
@@ -455,6 +466,7 @@ function drawActive(){
 /* Combat state: which buffs are assumed to be running.
    0 = always on (cold), 1 = needs a few hits or kills, or a staggered / electrocuted / suppressed target (flowing), 2 = needs your combat ability or blitz (max). */
 const CS_LEVEL={cold:0,flow:1,max:2}, CS_NAME=["Always on","Flowing","Ability"];
+const TIER_NAME=["Cold","Flowing","Max"]; /* the talent boxes, named as the Combat buttons */
 const CS_ABILITY=new Set([...CS_ABILITY_CRYPTIC,"veteran_combat_ability_stance","veteran_combat_ability_elite_and_special_outlines","veteran_invisibility_on_combat_ability","veteran_increased_weakspot_power_after_combat_ability","veteran_increased_close_damage_after_combat_ability","zealot_attack_speed_post_ability","zealot_channel_grants_damage","zealot_stealth","zealot_increased_duration","zealot_resist_death_ability","psyker_combat_ability_stance","psyker_overcharge_weakspot_kill_bonuses","psyker_discharge_damage_debuff","ogryn_longer_charge","ogryn_special_ammo","ogryn_special_ammo_armor_pen","ogryn_taunt_damage_taken_increase","ogryn_charge_trample","broker_ability_punk_rage","broker_ability_punk_rage_sub_1","broker_ability_punk_rage_sub_2","broker_ability_focus_sub_2","adamant_stance","adamant_stance_elite_kills_stack_damage","adamant_charge","adamant_forceful_ability_damage","adamant_area_buff_drone_improved","adamant_drone_buff_talent"]);
 const CS_ALWAYS=new Set([...CS_ALWAYS_CRYPTIC,"veteran_increased_weakspot_damage","veteran_increased_melee_crit_chance_and_melee_finesse","veteran_rending_bonus","veteran_attack_speed","veteran_increased_ranged_cleave","veteran_increased_damage_coherency","veteran_increased_damage_based_on_range","veteran_big_game_hunter","veteran_increase_damage_vs_elites","base_melee_damage_node_buff_high_2","zealot_increased_damage_vs_resilient","zealot_attack_speed","zealot_increase_ranged_close_damage","zealot_damage_vs_elites","base_melee_damage_node_buff_medium_1","base_melee_damage_node_buff_medium_4","psyker_aura_damage_vs_elites","psyker_aura_crit_chance_aura","psyker_melee_attack_speed","psyker_damage_vs_ogryns_and_monsters","psyker_increased_warp_damage","ogryn_melee_damage_coherency_improved","ogryn_damage_vs_suppressed_coherency","ogryn_targets_recieve_damage_taken_increase_debuff","ogryn_staggering_increases_damage","ogryn_ogryn_killer","ogryn_crit_damage_increase","ogryn_weakspot_damage","ogryn_fully_charged_attacks_gain_damage_and_stagger","broker_coherency_anarchist","broker_coherency_melee_damage","broker_passive_first_target_damage","broker_passive_crit_grants_damage","broker_passive_close_ranged_damage","broker_passive_damage_vs_elites_monsters","broker_passive_increased_weakspot_damage","base_crit_chance_node_buff_low_1","base_melee_damage_node_buff_medium_1","adamant_disable_companion","adamant_monster_hunter","base_melee_damage_node_buff_medium_1","base_ranged_damage_node_buff_medium_1","adamant_first_melee_hit_increased_damage","adamant_increased_damage_to_high_health","adamant_crits_rend"]);
 const BL_ALWAYS=new Set(["Weakspot hits pierce","Crits cut through","Mercy Killer","Ruthless Backstab","Steady aim: Strength","Agile","Brutal Momentum","Deadly Accurate","Hand-Cannon","Limbsplitter","Opening Salvo","Thrust","Punishing Salvo","Sustained Fire","Pinpointing target"]);
@@ -485,7 +497,7 @@ const ENGINES=[
  {cls:"adamant",name:"Weakspot hits",
   how:"Concussive is built around hitting heads, so weakspot damage pays twice: more damage per hit and every staggered bonus switched on.",
   on:[{k:CONC}],pay:[{k:"adamant_stacking_weakspot_strength"},{perk:"ws"},{perk:"critws"},{blws:1}]},
- {cls:"adamant",name:"Cyber-Mastiff",
+ {cls:"adamant",name:"Cyber-Mastiff",quiet:true, /* quiet: no description or "Makes it happen" list on the card (Jordan, 5 Dec) */
   how:"These talents need your Mastiff to pin, bite or stay near you. Lone Wolf removes the Mastiff, so they do nothing alongside it.",
   on:[{txt:"Having your Cyber-Mastiff (no Lone Wolf)",test:()=>!pk(LONE)}],
   pay:[{k:"adamant_pinning_dog_bonus_moving_towards"},{k:"adamant_pinning_dog_elite_damage"},{k:"adamant_pinning_dog_kills_buff_allies"},{k:"adamant_dog_applies_brittleness"},{k:"adamant_dog_pounces_bleed_nearby"},{k:"adamant_toughness_regen_near_companion"},{k:"adamant_dog_attacks_electrocute"}],
@@ -1190,7 +1202,7 @@ function defState(){
 /* Havoc player penalties: havoc_modifier_config.lua (levels per rank, carried forward) and havoc_buff_templates.lua.
    [reduce_health_and_wounds, reduce_toughness, reduce_toughness_regen] level for ranks 1-40. */
 const HAVOC_PLAYER=[[1,0,0],[1,1,1],[1,1,1],[1,1,1],[1,1,1],[1,1,1],[1,1,1],[1,1,1],[1,1,1],[1,1,1],[2,1,1],[2,2,1],[2,2,2],[2,2,2],[2,2,2],[2,2,3],[2,2,3],[2,2,3],[2,3,3],[2,3,3],[3,3,3],[3,3,3],[4,3,3],[4,4,3],[4,4,4],[5,4,4],[5,4,4],[5,4,4],[5,4,4],[5,4,4],[5,4,4],[5,4,4],[5,5,4],[5,5,5],[5,5,5],[5,5,5],[5,5,5],[5,5,5],[5,5,5],[5,5,5]];
-const HAVOC_HP=[0,-.15,-.2,-.25,-.3,-.35], HAVOC_T=[0,-10,-15,-30,-40,-45], HAVOC_REG=[0,-.15,-.2,-.3,-.4,-.5];
+const HAVOC_HP=[0,-.15,-.2,-.25,-.3,-.35], HAVOC_T=[0,-10,-15,-30,-40,-45];
 
 /* ---- Ammo & handling: magazine, reserve, reload and swap times from the weapon templates
    (weapon_ammo_templates.lua, action_reload / action_start_reload + action_reload_loop, action_wield, weapon_handling_templates time_scale),
@@ -1201,17 +1213,13 @@ function handlingCard(A,DS,from,card,f2,pc){
   return withState(S,()=>{const w=weapon(), h=w.hd||{}, t=state.roll/100, L=(v,k)=>v?lerpT(v,k?statT(k):t):null, AM=["Ammo"], RS=["Reload Speed"];
    const clip=h.cl?Math.round(L(h.cl,AM)):null, res=h.rs?Math.round(L(h.rs,AM)):null;
    const rl=h.rl?L(h.rl,RS):(h.ls?(h.ss?L(h.ss,RS):0)+L(h.ls,RS)*(clip||1):null);
-   let per=null;
-   if(sl==="ranged"&&clip){const ev=evalAll(); const rs=EN.rows.filter(r=>r.g==="Elite"||r.g==="Specialist").map(r=>ev[r.k].n).filter(n=>isFinite(n)&&n>0);
-    if(rs.length){const avg=rs.reduce((a,n)=>a+n,0)/rs.length; per=clip/avg}}
-   return {w,h,clip,res,rl,shell:!h.rl&&!!h.ls,wt:L(h.wt),per,atk:attack().l}})};
+   return {w,h,clip,res,rl,shell:!h.rl&&!!h.ls,wt:L(h.wt)}})};
  const M=info("melee"), R=info("ranged"), sec=x=>x==null?"—":`${f2(x)}s`;
  const rows=[["Reload speed bonus",pc(rb),[from("reload_speed"),...DS.handling.src].filter(Boolean).join(", ")||"No reload speed talents"],
   ["Swap speed bonus",pc(wb),from("wield_speed")||"No swap speed talents"]];
  if(R){rows.push(["Magazine",R.clip!=null?`${R.clip}`:"—",R.w.n],
    ["Reserve ammo",R.res!=null?`${R.res}`:"—",R.clip&&R.res?`${f2(R.res/R.clip)} full magazines`:""],
-   ["Reload time",R.rl!=null?`${sec(R.rl/(1+rb))}`:"—",R.rl!=null?(R.shell?`One at a time · ${sec(R.rl)} for a full reload without bonuses`:`From empty · ${sec(R.rl)} without bonuses`):""],
-   ["Elites & specialists per magazine",R.per!=null?f2(R.per):"—",`At your ${R.atk.toLowerCase()} breakpoints, body hits`]);}
+   ["Reload time",R.rl!=null?`${sec(R.rl/(1+rb))}`:"—",R.rl!=null?(R.shell?`One at a time · ${sec(R.rl)} for a full reload without bonuses`:`From empty · ${sec(R.rl)} without bonuses`):""]);}
  if(M)rows.push(["Swap to melee",sec(M.wt!=null?M.wt/(1+wb):null),`${M.w.n} · ${sec(M.wt)} without bonuses`]);
  if(R)rows.push(["Swap to ranged",sec(R.wt!=null?R.wt/(1+wb):null),`${R.w.n} · ${sec(R.wt)} without bonuses`]);
  return card("Ammo &amp; handling",rows,"From the weapon templates in the game files, at your weapon stat roll. Reload is the full animation from an empty magazine.");
@@ -1288,10 +1296,10 @@ function reviveRows(A,cp,from,pc,f2){
 function drawStats(){
  const c=engCls(), B=CLASS_STATS[c]; if(!B){$("statOut").innerHTML="";return}
  const {add:A,mul:M,src}=statSums(), T=curTotals(), cp=k=>T.add[k]||0, cm=k=>T.mul[k]??1;
- const t=statT(["Mobility","Defences"]), w=weapon(), tp=STAT_WT[w.tpl]||[], ST=STAT_TPL.st[tp[0]], DG=STAT_TPL.dg[tp[1]], SP=STAT_TPL.sp[tp[2]];
+ const t=statT(["Mobility","Defences"]), w=weapon(), tp=STAT_WT[w.tpl]||[], ST=STAT_TPL.st[tp[0]];
  const hv=state.diff==="h"?HAVOC_PLAYER[(state.rank||40)-1]:null;
  const d=hv?challenge()-1:Math.min(4,Math.max(0,+state.diff));
- const hvHp=hv?HAVOC_HP[hv[0]]:0, hvT=hv?HAVOC_T[hv[1]]:0, hvReg=hv?HAVOC_REG[hv[2]]:0, hvName=hv?`Havoc ${state.rank}`:"";
+ const hvHp=hv?HAVOC_HP[hv[0]]:0, hvT=hv?HAVOC_T[hv[1]]:0, hvName=hv?`Havoc ${state.rank}`:"";
  const diffName=hv?`Havoc ${state.rank}`:$("diff").selectedOptions[0].text;
  const f1=x=>(+x.toFixed(1)).toLocaleString(), f2=x=>(+x.toFixed(2)).toLocaleString(), pc=x=>`${x>=0?"+":""}${f1(x*100)}%`;
  const from=(...ks)=>{const n=[...new Set(ks.flatMap(k=>src[k]||[]))];return n.length?n.join(", "):""};
@@ -1304,10 +1312,8 @@ function drawStats(){
  const tmod=A.toughness_damage_taken_modifier||0, tmul=M.toughness_damage_taken_multiplier??1;
  const DS=defState();
  const tdr=1-(1+tmod)*tmul*DS.tdrM, tdrM=1-(1+tmod)*tmul*DS.tdrM*(M.melee_toughness_damage_taken_multiplier??1), tdrR=1-(1+tmod+(A.ranged_toughness_damage_taken_modifier||0))*tmul*DS.tdrM;
- const curTregen=cp("tregen")/100; let tdelayMul=1; for(const cu of curState())for(const p of cu.p)if(p.k==="tregen")tdelayMul*=.8;
+ let tdelayMul=1; for(const cu of curState())for(const p of cu.p)if(p.k==="tregen")tdelayMul*=.8;
  const tDelay=B.tdelay*tdelayMul;
- const regenMod=1+(A.toughness_regen_rate_modifier||0)+curTregen+hvReg, cohMul=1+(A.toughness_coherency_regen_rate_multiplier||0);
- const reg3=B.treg*regenMod*1*cohMul, reg1=B.treg*regenMod*0.5*cohMul;
  const killTough=B.melee_kill*(1+(A.toughness_melee_replenish||0))*(1+(A.toughness_replenish_modifier||0));
  /* stamina */
  const wStam=ST?ST.stamina_modifier:0, stam=B.stam+wStam+(A.stamina_modifier||0)+T.bl.stamina;
@@ -1315,12 +1321,6 @@ function drawStats(){
  const sprintCost=ST&&ST.sprint_cost_per_second?lerpT(ST.sprint_cost_per_second,t)*cm("sprint")*(M.sprinting_cost_multiplier??1):null;
  const blk=ST&&ST.block_cost_default?ST.block_cost_default:null, bm=cm("block")*(M.block_cost_multiplier??1);
  const push=ST&&ST.push_cost?lerpT(ST.push_cost,t):null;
- /* movement */
- const ms=1+(A.movement_speed||0), run=4*ms, sprint=(B.sprint+(SP&&SP.sprint_speed_mod?lerpT(SP.sprint_speed_mod,t):0))*ms;
- const dodges=DG&&DG.diminishing_return_start?Math.floor(lerpT(DG.diminishing_return_start,t)+1e-9)+(A.extra_consecutive_dodges||0):null;
- const ddist=B.ddist*(DG&&DG.distance_scale?lerpT(DG.distance_scale,t):1)*(1+(A.dodge_distance_modifier||0));
- /* offence */
- const crit=B.crit+(A.critical_strike_chance||0);
  const card=(title,rows,note)=>`<section class="eng"><div class="eng-top"><h2>${title}</h2></div><div class="cur-tot" style="grid-template-columns:minmax(0,1fr)">${rows.filter(Boolean).map(([n,v,s])=>`<div><span>${esc(n)}${s?`<br><small style="color:var(--faint)">${esc(s)}</small>`:""}</span><b>${v}</b></div>`).join("")}</div>${note?`<p class="hint">${note}</p>`:""}</section>`;
  const crow=(k,label)=>{const P=CUR_PERKS[k]; if(P.k==="add")return T.add[k]?[label||P.n,"+"+f1(T.add[k])+"%","Curios"]:null; return T.mul[k]!=null?[label||P.n,"+"+f1((1-T.mul[k])*100)+"%","Curios"]:null};
  const html=[
@@ -1336,19 +1336,12 @@ function drawStats(){
    ["Toughness damage reduction",pc(tdr),[from("toughness_damage_taken_modifier","toughness_damage_taken_multiplier"),...DS.on.filter(x=>x.f.tdr).map(x=>x.n)].filter(Boolean).join(", ")||"None at this combat state"],
    (tdrM!==tdr?["…against melee",pc(tdrM),from("melee_toughness_damage_taken_multiplier")]:null),
    (tdrR!==tdr?["…against ranged",pc(tdrR),from("ranged_toughness_damage_taken_modifier")]:null),
-   ["Regen delay",`${f2(tDelay)}s`,tdelayMul!==1?`Base ${B.tdelay}s · curios`:"After taking damage, before coherency regen starts"],
-   ["Coherency regen, 1 ally",`${f1(reg1)}/s`,""],["Coherency regen, 3 allies",`${f1(reg3)}/s`,regenMod!==1||cohMul!==1?`Base ${B.treg}/s with 3 allies · ${[from("toughness_regen_rate_modifier","toughness_coherency_regen_rate_multiplier"),curTregen?"curios":"",hvReg?`${hvName} (${pc(hvReg)})`:""].filter(Boolean).join(", ")}`:`Base ${B.treg}/s with 3 allies`],
+   ["Regen delay",`${f2(tDelay)}s`,tdelayMul!==1?`Base ${B.tdelay}s · curios`:"After taking damage, before toughness starts to regen"],
    ["Toughness per melee kill",`${f1(killTough*100)}% (${f1(killTough*tough)})`,from("toughness_melee_replenish","toughness_replenish_modifier")||"Of max toughness"]],toughList(tough)),
   card("Stamina",[["Max stamina",`${f1(stam)}`,`Base ${B.stam} · weapon +${wStam}${A.stamina_modifier?` · talents +${A.stamina_modifier}`:""}${T.bl.stamina?` · curios +${T.bl.stamina}`:""}`],
    ["Regen delay",`${f2(sDelay)}s`,`Base ${B.sdelay}s${A.stamina_regeneration_delay?` · ${from("stamina_regeneration_delay")}`:""}`],
-   ["Regen rate",`${f2(sReg)}/s`,`Base ${B.sreg}/s${cp("stamregen")?` · +${cp("stamregen")}% curios`:""}`],
-   ["Out-of-stamina sprint speed",`${f1(B.nostam*100)}%`,"Of normal sprint speed"]]),
-  card("Movement",[["Run speed",`${f2(run)} m/s`,A.movement_speed?`Base 4 · ${pc(A.movement_speed)} from ${from("movement_speed")}`:"Base 4"],
-   ["Dodge linger time",`${f2(B.dlinger+(A.dodge_linger_time||0))}s`,""]]),
-  card("Offence",[["Base crit chance",`${f1(crit*100)}%`,`Class ${f1(B.crit*100)}%${A.critical_strike_chance?` · ${from("critical_strike_chance")}`:""}`],
-   (A.critical_strike_damage?["Crit damage",pc(A.critical_strike_damage),from("critical_strike_damage")]:null),
-   (A.attack_speed?["Attack speed",pc(A.attack_speed),from("attack_speed")]:null),
-   ],"Weapon perks and in-combat damage buffs aren't counted here; the breakpoint table uses them."),
+   ["Regen rate",`${f2(sReg)}/s`,`Base ${B.sreg}/s${cp("stamregen")?` · +${cp("stamregen")}% curios`:""}`]
+   ]),
   handlingCard(A,DS,from,card,f2,pc),
   card("Other",[...(abilityRows(A,T,from,pc).length?abilityRows(A,T,from,pc):[crow("cooldown","Combat ability regeneration")||(A.combat_ability_resource_regen_modifier?["Combat ability regeneration",pc(A.combat_ability_resource_regen_modifier),from("combat_ability_resource_regen_modifier")]:["Combat ability regeneration","+0%",""])]),
    ...reviveRows(A,cp,from,pc,f2),
@@ -1616,8 +1609,7 @@ function cleaveHtml(en){
   const hi=c.hi.dmg*f, lo=c.lo.dmg*f, n=htk(hp,hi,lo);
   rows.push(`<tr><td>Enemy ${i}</td><td class="n">${Math.round(lo).toLocaleString()}</td><td class="n">${isFinite(n)?n:"—"}</td></tr>`)}
  const more=ci.inf?`<p class="hint">…and every other enemy in the swing, at the same damage as enemy ${show}.</p>`:ci.n>show?`<p class="hint">…and ${ci.n-show} more, at the same damage as enemy ${show}.</p>`:"";
- const why=ci.carapace?"Carapace stops the swing on the first enemy.":ci.inf?"Infinite cleave: the activated swing goes through every enemy it touches.":`Cleave ${ci.budget.toFixed(2)}${ci.C?` (talents +${(ci.C*100).toFixed(0)}%)`:""} ÷ ${ci.mass} per ${en.n} = up to ${ci.n} in one swing.`;
- return `<div class="cleave"><div class="det-head">Cleave · ${esc(attack().l)} into a crowd of ${esc(en.n)}</div><p class="hint" style="margin:0 0 8px">${why}</p>
+ return `<div class="cleave"><div class="det-head">Cleave · ${esc(attack().l)} into a crowd of ${esc(en.n)}</div>
   <table class="mini"><thead><tr><th>Hit order</th><th class="n">Damage</th><th class="n">Hits to kill</th></tr></thead><tbody>${rows.join("")}</tbody></table>${more}</div>`;
 }
 /* which class's engines apply: from the tree's talent keys */
@@ -1649,8 +1641,7 @@ function engineFor(kind,id){if(!id)return null; const cls=engCls();
  return null}
 /* hits saved by an engine's reliable enabler: same build with and without it, on melee hits of that kind */
 function promoGain(e){
- if(!e.promo||!pk(e.promo))return null;
- if(!isMeleeAttack())return {msg:`${TAL[e.promo].n} only works on melee hits. Switch to your melee weapon or attack to see what it adds.`};
+ if(!e.promo||!pk(e.promo)||!isMeleeAttack())return null; /* melee-only: nothing shown on a ranged attack (Jordan, 5 Dec) */
  const ENK={}; for(const r of EN.rows)ENK[r.k]=r;
  const s1={...state,[e.hit==="ws"?"weak":"crit"]:true}, s0={...s1,picked:state.picked.filter(i=>NODE[i].k!==e.promo)};
  const a=withState(s1,evalAll), b=withState(s0,evalAll);
@@ -1673,12 +1664,12 @@ function drawSynergies(){
   return `<h3>${h}</h3>${on.length?`<div class="syn-list">${on.map(row).join("")}</div>`:`<p class="hint" style="margin:0">Nothing picked yet.</p>`}${off.length?`<details class="syn-more"><summary>Could add: ${off.map(r=>esc(r.n)).join(", ")}</summary><div class="syn-list">${off.map(row).join("")}</div></details>`:""}${na.length?`<p class="hint syn-na">Not tracked: ${na.map(r=>esc(r.n)).join(", ")}</p>`:""}`};
  const gainHtml=x=>{const e=x.e; if(!e.promo)return "";
   if(!pk(e.promo))return inTree(e.promo)?`<div class="eng-gain off">Pick <b>${esc(TAL[e.promo].n)}</b> and the payoffs below count on every melee ${e.hit==="ws"?"weakspot":"crit"} hit, whatever the combat state.</div>`:"";
-  const g=promoGain(e); if(g.msg)return `<div class="eng-gain off">${esc(g.msg)}</div>`;
+  const g=promoGain(e); if(!g)return "";
   return `<div class="eng-gain">${g.gains.length?`On melee ${g.hit} hits, ${esc(TAL[e.promo].n)} removes a hit on <b>${g.gains.length}</b> ${g.gains.length===1?"enemy":"enemies"} with your current build.`:`On melee ${g.hit} hits it doesn't remove any hits yet. Add payoffs below to cash it in.`}</div>`+
    (g.gains.length?`<div class="syn-gain">${g.gains.slice(0,8).map(h=>`<span class="hchip"><span>${esc(h.r.n)}</span><b>${h.a}→${h.b}</b></span>`).join("")}${g.gains.length>8?`<span class="hmore">+${g.gains.length-8} more</span>`:""}</div>`:"")};
  const act=list.filter(x=>x.st!=="none"), idle=list.filter(x=>x.st==="none");
  $("synOut").innerHTML=(act.map(x=>`<section class="eng ${x.st}"><div class="eng-top"><h2 class="h2s">${esc(x.e.name)}</h2><span class="eng-st ${x.st}">${lab[x.st]}</span></div>
-  <p class="hint">${esc(x.e.how)}</p>${gainHtml(x)}${block("Makes it happen",x.on)}${block("Gets stronger",x.pay)}${block("Watch out",x.clashRows)}</section>`).join("")||`<p class="hint">None of your picks start a synergy yet.</p>`)+
+  ${x.e.quiet?"":`<p class="hint">${esc(x.e.how)}</p>`}${gainHtml(x)}${x.e.quiet?"":block("Makes it happen",x.on)}${block("Gets stronger",x.pay)}${block("Watch out",x.clashRows)}</section>`).join("")||`<p class="hint">None of your picks start a synergy yet.</p>`)+
   (idle.length?`<section class="eng none syn-idle"><details><summary><b>Not in your build (${idle.length})</b>: ${idle.map(x=>esc(x.e.name)).join(", ")}</summary><div class="syn-idle-list">${idle.map(x=>`<div><b>${esc(x.e.name)}</b><p class="hint">${esc(x.e.how)}</p></div>`).join("")}</div></details></section>`:"");
 }
 /* Badge beside the hit toggles: with Concussive picked and Weakspot hit ticked, melee weakspot hits count the target as
@@ -1795,15 +1786,16 @@ function calc(){normDiff();
   slotNote(); concNote(); specNote(); if(state.tab==="synergies")drawSynergies(); drawPel(); $("rollLbl").textContent=state.roll+"%";
 
  const HITS=["Body","Weakspot","Crit","Weakspot crit"];
- /* breakpoint table: melee and ranged side by side */
+ /* breakpoint table: melee and ranged side by side. Clicking a side opens only that side's breakdown (BP_SIDE, Jordan 5 Dec). */
  let html="";
  const SM=(()=>{const x=slotState("melee");return FAM[x.family]&&slotOfFam(x.family)==="melee"?x:null})(), SR=(()=>{const x=slotState("ranged");return FAM[x.family]&&slotOfFam(x.family)==="ranged"?x:null})();
  const wname=x=>x?withState(x,()=>`${weapon().n.replace(/ (and|&) .*/,"")} · ${attack().l}`):"";
  $("bpHeadM").textContent=SM?"Melee · "+wname(SM):"Melee"; $("bpHeadR").textContent=SR?"Ranged · "+wname(SR):"Ranged";
  const slotTd=(sl,h)=>h.replace(/<td /g,`<td data-s="${sl}" `);
- const bpCells=(b,t,tt)=>{const gain=isFinite(b.n)&&t.n<b.n, nb=nextBp(t);
+ if(BP_SIDE==="r"&&!SR)BP_SIDE="m"; if(BP_SIDE==="m"&&!SM&&SR)BP_SIDE="r";
+ const bpCells=(b,t,tt,sl,r)=>{const gain=isFinite(b.n)&&t.n<b.n, nb=nextBp(t), open=state.open&&r.k===state.enemy&&BP_SIDE===sl;
   const dmg=isFinite(t.n)?`${t.hi.dmg!==t.lo.dmg?Math.round(t.hi.dmg).toLocaleString()+"/":""}${Math.round(t.lo.dmg).toLocaleString()}`:"No damage";
-  return `<td class="n sep">${dmg}${nb?`<small class="hits nb">+${Math.max(0.1,(nb-1)*100).toFixed(1)}% for ${t.n-1}</small>`:""}</td><td class="n htk${gain?" gain":""}">${isFinite(t.n)?t.n:"—"}${tt&&isFinite(tt.ttk)?`<small class="hits">${tt.ttk<10?tt.ttk.toFixed(2):tt.ttk.toFixed(1)}s</small>`:""}</td>`};
+  return `<td class="n sep"><button type="button" class="bp-open" data-side="${sl}" aria-expanded="${open}" aria-label="${dmg} damage per hit, ${sl==="m"?"melee":"ranged"} breakdown for ${esc(r.n)}">${dmg}</button>${nb?`<small class="hits nb">+${Math.max(0.1,(nb-1)*100).toFixed(1)}% for ${t.n-1}</small>`:""}</td><td class="n htk${gain?" gain":""}">${isFinite(t.n)?t.n:"—"}${tt&&isFinite(tt.ttk)?`<small class="hits">${tt.ttk<10?tt.ttk.toFixed(2):tt.ttk.toFixed(1)}s</small>`:""}</td>`};
  for(const g of GROUPS){
   if(!grpOk(g))continue;
   const rows=EN.rows.filter(r=>r.g===g); if(!rows.length)continue;
@@ -1811,12 +1803,18 @@ function calc(){normDiff();
   for(const r of rows){
    const M=SM&&withState(SM,()=>({b:enemyCalc(r,false),t:enemyCalc(r,true),tt:enemyTTK(r)})), R=SR&&withState(SR,()=>({b:enemyCalc(r,false),t:enemyCalc(r,true),tt:enemyTTK(r)}));
    const hp0=(M||R).t.hp;
-   html+=`<tr data-k="${r.k}"${state.open&&r.k===state.enemy?' class="sel"':""}><td class="en">${esc(r.n)}<small>${(z=>`${z.name} ${z.head?"head":"body"}${z.m!==1?` · takes ×${z.m}`:""}`)(zoneOf(r))}</small></td><td class="n col-hp">${Math.round(hp0).toLocaleString()}</td>${slotTd("m",M?bpCells(M.b,M.t,M.tt):'<td class="n sep" colspan="2">—</td>')}${slotTd("r",R?bpCells(R.b,R.t,R.tt):'<td class="n sep" colspan="2">—</td>')}</tr>`;
-   if(state.open&&r.k===state.enemy)html+=`<tr class="detail"><td colspan="6">${[["M",SM],["R",SR]].filter(x=>x[1]).map(([u,S])=>`<div class="det-slot"><p class="det-h">${u==="M"?"Melee":"Ranged"} · ${esc(wname(S))}</p><div class="det-head" id="tgtName${u}"></div><div class="summary" id="summary${u}"></div><div class="out" id="out${u}"></div><div id="cleaveOut${u}"></div></div>`).join("")}</td></tr>`;
+   const selS=state.open&&r.k===state.enemy?BP_SIDE:"";
+   html+=`<tr data-k="${r.k}"${selS?` data-sel="${selS}" aria-current="true"`:""}><td class="en">${esc(r.n)}<small>${(z=>`${z.name} ${z.head?"head":"body"}${z.m!==1?` · takes ×${z.m}`:""}`)(zoneOf(r))}</small></td><td class="n col-hp">${Math.round(hp0).toLocaleString()}</td>${slotTd("m",M?bpCells(M.b,M.t,M.tt,"m",r):'<td class="n sep" colspan="2">—</td>')}${slotTd("r",R?bpCells(R.b,R.t,R.tt,"r",r):'<td class="n sep" colspan="2">—</td>')}</tr>`;
+   if(state.open&&r.k===state.enemy)html+=`<tr class="detail"><td colspan="6">${[["M",SM],["R",SR]].filter(x=>x[1]&&x[0]===BP_SIDE.toUpperCase()).map(([u,S])=>`<div class="det-slot"><p class="det-h">${u==="M"?"Melee":"Ranged"} · ${esc(wname(S))}</p><div class="det-head" id="tgtName${u}"></div><div class="summary" id="summary${u}"></div><div class="out" id="out${u}"></div><div id="cleaveOut${u}"></div></div>`).join("")}</td></tr>`;
   }
  }
  $("bpBody").innerHTML=html;
- $("bpBody").querySelectorAll("tr[data-k]").forEach(tr=>{tr.tabIndex=0;/* the row whose breakdown is open is the current one (aria-expanded is not allowed on a plain table row) */ if(state.open&&tr.dataset.k===state.enemy)tr.setAttribute("aria-current","true");const go=()=>{if(state.enemy===tr.dataset.k)state.open=!state.open;else{state.enemy=tr.dataset.k;state.open=true}calc()};tr.onclick=go;tr.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();go()}}});
+ /* each side's damage cell holds a real button (keyboard, aria-expanded); a click anywhere on that side's cells does the same.
+    The enemy name and HP open melee, or the side the phone switch is showing when only one is visible. */
+ $("bpBody").querySelectorAll("tr[data-k]").forEach(tr=>{
+  const go=sl=>{const k=tr.dataset.k; if(state.open&&state.enemy===k&&BP_SIDE===sl)state.open=false; else{state.enemy=k;state.open=true;BP_SIDE=sl} calc();
+   requestAnimationFrame(()=>{const b=$("bpBody").querySelector(`tr[data-k="${k}"] .bp-open[data-side="${sl}"]`); if(b)b.focus({preventScroll:true})})};
+  tr.onclick=e=>{const td=e.target.closest("td"), sl=(td&&td.dataset.s)||bpNameSide(); if(sl==="m"&&!SM||sl==="r"&&!SR)return; go(sl)}});
  /* single target readout, once per weapon */
 const detailFor=u=>{
  const en=EN.rows.find(r=>r.k===state.enemy)||EN.rows[0], hp=enemyHP(en), ec=ectx(en), main=zoneOf(en).name.toLowerCase();
@@ -2927,7 +2925,8 @@ loadSharedBuild().then(ok=>{if(ok===true)return;
 document.addEventListener("click",e=>{
  const sw=e.target.closest("[data-bps]");
  if(sw){const box=$("bpBox"),m=sw.dataset.bps==="m";box.classList.toggle("show-m",m);box.classList.toggle("show-r",!m);
-  document.querySelectorAll("[data-bps]").forEach(b=>b.setAttribute("aria-pressed",b===sw));return}
+  document.querySelectorAll("[data-bps]").forEach(b=>b.setAttribute("aria-pressed",b===sw));
+  {const want=m?"m":"r"; if(state.open&&BP_SIDE!==want){BP_SIDE=want;calc()}} return}
  const z=e.target.closest(".tree-zoom");
  if(z&&!window.matchMedia("(min-width:901px)").matches){const box=document.querySelector(".tree-box"),on=!box.classList.contains("zoom");box.classList.toggle("zoom",on);z.setAttribute("aria-pressed",on);
   z.textContent=on?"Fit tree":"Zoom tree";if(on)box.scrollLeft=(box.scrollWidth-box.clientWidth)/2}
