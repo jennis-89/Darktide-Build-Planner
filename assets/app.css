@@ -2809,3 +2809,5 @@ table.bp .bp-open:focus-visible{outline:2px solid var(--c-gold);outline-offset:2
    #app .bp-sw{display:none} above outranked both media rules, so ranged results had no way in (found 5 Dec). */
 @media (max-width:640px){#app .bp-sw{display:inline-flex}}
 @media (min-width:1100px) and (max-width:1919px){body.testing #app .bp-sw{display:inline-flex}}
+/* long weapon names in the two slot headings wrap instead of widening the table past its box (5 Dec: a sideways scrollbar on desktop) */
+table.bp th.bp-slot{white-space:normal;text-wrap:balance}
