@@ -461,6 +461,8 @@ const BL_ALWAYS=new Set(["Weakspot hits pierce","Crits cut through","Mercy Kille
 const csLevel=()=>CS_LEVEL[state.combat]??2;
 const talTier=k=>CS_ABILITY.has(k)?2:CS_ALWAYS.has(k)?0:1;
 const blTier=n=>BL_ALWAYS.has(n)?0:1;
+/* blessings that only count on a critical hit (the data file has them as "on", every hit). Jordan confirmed Hand-Cannon, 5 Dec. */
+const BL_CRIT=new Set(["Hand-Cannon"]);
 /* ---- Synergies ----
    Each engine pairs what makes a condition happen ("on") with what gets stronger when it does ("pay"), plus picks that work
    against it ("clash"). Items: k = talent key, bl = blessing name, perk = perk type, blws = this weapon's weakspot blessings,
@@ -1435,7 +1437,7 @@ function drawBlessings(){
   const r=$("bs-"+i); if(r){r.oninput=()=>{state.bl[n]={...(state.bl[n]||{on:true}),s:+r.value};if(!state.bl[n].on){state.bl[n].on=true;$("bc-"+i).checked=true;$("card-"+i).classList.add("on")}lbl(b,i);calc()};lbl(b,i)}});
 }
 function blTotal(b,ctx){const [n,,t,mode,v,max]=b, st=state.bl[n]; if(!st||!st.on)return 0;
- if(STAG_BL.has(n)&&!stagOK(ctx))return 0; if(blTier(n)>csLevel()&&!promoHit("bl",n,ctx))return 0; if(mode==="on")return v; const s=st.s??max; return mode==="stack"?v*s:v*s/max}
+ if(STAG_BL.has(n)&&!stagOK(ctx))return 0; if(BL_CRIT.has(n)&&!critOf(ctx))return 0; if(blTier(n)>csLevel()&&!promoHit("bl",n,ctx))return 0; if(mode==="on")return v; const s=st.s??max; return mode==="stack"?v*s:v*s/max}
 function lbl(b,i){const [n,,t,mode,v,max]=b, s=(state.bl[n]||{}).s??max, tot=mode==="stack"?v*s:v*s/max;
  $("bl-"+i+"-lbl").textContent=t==="brit"?`${s} stacks = ${tot.toFixed(1)}%`:mode==="scale"?`${s}/${max} = +${tot.toFixed(1)}%`:`${s} × ${v}% = +${tot.toFixed(1)}%`}
 function slotNote(){const a=blList().filter(b=>b.length>2&&state.bl[b[0]]&&state.bl[b[0]].on).length;
@@ -1755,12 +1757,12 @@ function bdSources(en,head,F){
   const c=ectx(en), zi=zoneOf(en), arms=new Set([en.b[0],...(en.hw?[en.w[0]]:[])].map(a=>String(a).toLowerCase()));
   for(const b of blList()){if(b.length<=2||!(S.bl[b[0]]&&S.bl[b[0]].on))continue;
    wpn.push({k:"Blessing",n:b[0],w:String(b[1]||"").replace(/\.\s*$/,""),d:off({...S,bl:{...S.bl,[b[0]]:{...S.bl[b[0]],on:false}}}),
-    na:STAG_BL.has(b[0])&&!stagOK(c)?"en":""})}
+    na:STAG_BL.has(b[0])&&!stagOK(c)?"en":BL_CRIT.has(b[0])&&!critOf(c)?"crit":""})}
   S.mods.forEach((m,j)=>{if(!BD_T.has(m.type))return;
    const arm=m.target&&m.target!=="all"?m.target:"", na=!tagPerkOk(m,c)||(arm&&!arms.has(arm))?"en":arm&&ARMOURS[zi.ai].k!==arm?"loc":"";
    wpn.push({k:m.perk?"Perk":"Other buff",n:m.perk?bdPerkName(m.name):(m.name||"Other buff"),w:bdModWords(m),d:off({...S,mods:S.mods.filter((_,x)=>x!==j)}),na,loc:ARMOURS[zi.ai].n})})});
  const z=x=>Math.abs(x.d)<1e-9;
- for(const x of [...tal,...wpn])if(z(x)){x.d=0; x.why=x.na==="en"?`does not apply to ${bdArt(en.n)}`:x.na==="loc"?`does not apply to ${x.loc} armour`:"adds nothing to this hit"}
+ for(const x of [...tal,...wpn])if(z(x)){x.d=0; x.why=x.na==="en"?`does not apply to ${bdArt(en.n)}`:x.na==="loc"?`does not apply to ${x.loc} armour`:x.na==="crit"?"only on critical hits":"adds nothing to this hit"}
  const ord=a=>a.map((x,o)=>({...x,o})).sort((p,q)=>Math.round(q.d*1e6)-Math.round(p.d*1e6)||p.o-q.o);
  return {tal:ord(tal),wpn:ord(wpn),full}}
 const bdFig=d=>{if(Math.abs(d)<1e-9)return "0"; const r=Math.round(Math.abs(d)); return (d>0?"+":"−")+(r?r:"<1")};
