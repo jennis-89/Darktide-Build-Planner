@@ -2981,7 +2981,6 @@ function assumeHtml(){let C; try{C=condCounted()}catch(e){return ""} if(!C.bl.le
 /* both weapons by name, for the top of a shared build (the summary bar only names the one in hand) */
 function loadoutHtml(){const w=sl=>{try{const o=sl===state.slot?pickW(state):(state.lo||{})[sl]; return o&&o.mark||""}catch(e){return ""}}, m=w("melee"), r=w("ranged");
  return m||r?`<span class="vd-load">${m?`<span><i>Melee</i> ${esc(m)}</span>`:""}${r?`<span><i>Ranged</i> ${esc(r)}</span>`:""}</span>`:""}
-const dataPatchDate=()=>{const p=PATCHES.find(x=>x.v===DATA_PATCH); return p?`, released ${fmtDay(p.t)}`:""};
 function sumPin(){const bar=$("sumbar"), st=$("sumStats"); if(!bar||!st)return;
  const on=matchMedia("(max-width:700px)").matches&&!document.body.classList.contains("viewing")&&!$("app").hidden;
  if(!on){bar.style.removeProperty("--sb-off"); return}
@@ -2992,11 +2991,11 @@ function numLines(){if(!$("numBp"))return; const L=window.LAST_SUM, f=x=>x&&isFi
  $("numBp").innerHTML=L?`Specialists <b>${f(L.sm)}</b> / <b>${f(L.sr)}</b> · Elites <b>${f(L.em)}</b> / <b>${f(L.er)}</b> <i>average hits to kill, melee / ranged</i>`:"";
  $("numStats").innerHTML=L&&L.ehp?`Effective health <b>${Math.round(L.ehp)}</b>`:"";
  {let s=""; try{s=synCountText()}catch(e){} $("numSyn").textContent=s||"None in this build"}
- $("numCond").innerHTML=`Average at ${esc(condText()+hitText())}. Game data: patch ${DATA_PATCH}${dataPatchDate()}.${assumeHtml()}`}
+ $("numCond").innerHTML=`Average at ${esc(condText()+hitText())}. Game data: patch ${DATA_PATCH}.${assumeHtml()}`}
 function drawVerdict(){try{sumPin()}catch(e){} try{numLines()}catch(e){} const v=verdictText(window.LAST_SUM), c=condText()+hitText(), as=assumeHtml();
  for(const id of ["sumVerdict","vbVerdict"]){const el=$(id); if(!el)continue;
   if(id==="vbVerdict"){el.innerHTML=v?`<span class="vd-main">${esc(v)}</span> <span class="vd-at">At ${esc(c)}.</span>`:""; el.hidden=!v; continue}
-  el.innerHTML=v?`<span class="vd-main">${esc(v)}</span> <span class="vd-cond"><span class="vd-lg">Average at ${esc(c)}. Game data: patch ${DATA_PATCH}${dataPatchDate()}.</span><span class="vd-sm">Melee / ranged · ${esc(c.replace(", "," · ").replace(" buffs",""))} · patch ${DATA_PATCH}</span></span>${as}`:""; el.hidden=!v}}
+  el.innerHTML=v?`<span class="vd-main">${esc(v)}</span> <span class="vd-cond"><span class="vd-lg">Average at ${esc(c)}. Game data: patch ${DATA_PATCH}.</span><span class="vd-sm">Melee / ranged · ${esc(c.replace(", "," · ").replace(" buffs",""))} · patch ${DATA_PATCH}</span></span>${as}`:""; el.hidden=!v}}
 
 /* tap-to-explain: any button.term[data-term] opens a short note */
 const TERMS={
