@@ -351,7 +351,7 @@ async function openListed(id,push){OPEN_ERR="";
  const status=B.hidden?"hidden by a moderator":B.vis==="private"?"private, only you can see it":"";
  $("vbClass").innerHTML=[`<button type="button" class="bh-cls" title="More ${esc(cname(u.c))} builds">${esc(cname(u.c))}</button>`,authorHtml(B.author,u.c),esc((B.updated>B.created+3600?"updated ":"saved ")+fmtDay(B.updated)+(nowS()-B.updated<30*86400?" ("+ago(B.updated)+")":"")),esc(recheckText(B)),listed?`${B.opens} view${B.opens===1?"":"s"}`:"",patchChip(B,true),status?`<b class="vb-status">${esc(status)}</b>`:""].filter(Boolean).map(x=>`<span class="vk">${x}</span>`).join(" ");
  {const pn=patchNote(B); $("vbPatch").textContent=pn; $("vbPatch").hidden=!pn; $("vbPatch").classList.toggle("ok",!!pn&&!isOld(B))}
- $("vbVote").innerHTML=listed?voteHtml(B):""; $("vbVote").hidden=!listed; $("vbLink").hidden=!listed; $("vbEdit").hidden=!mine||!!B.hidden; $("vbReport").hidden=!listed||mine;
+ $("vbVote").innerHTML=listed?voteHtml(B):""; $("vbVote").hidden=!listed; $("vbLink").hidden=!listed; $("vbLink").textContent=linkLabel(); $("vbEdit").hidden=!mine||!!B.hidden; $("vbReport").hidden=!listed||mine;
  $("viewClose").textContent=`More ${cname(u.c)} builds`; paintViewEnd();
  setUrl("l="+id,push); document.title=`${B.t} · ${cname(u.c)} build · ${BASE_TITLE}`; focusTo($("vbTitle")); return true}
 /* the same two ways on, repeated where the build ends */
@@ -396,8 +396,15 @@ function enterTest(push){if(!VIEW||VIEW.preview||VIEW.cmp)return; setTesting(tru
 function exitTest(){const st=history.state||{}; if(st.test&&st.pushed){history.back(); return}
  setTesting(false); try{history.replaceState(null,"",testUrl(false))}catch(e){}}
 $("condBack").onclick=()=>exitTest();
-$("vbLink").onclick=async()=>{if(!VIEW||!VIEW.listed)return; const url=listUrl(VIEW.listed.id); let ok=false; try{await navigator.clipboard.writeText(url); ok=true}catch(e){}
- $("vbLink").textContent=ok?"Link copied":"Copy failed"; setTimeout(()=>$("vbLink").textContent="Copy link",2000)};
+/* phones and tablets with a share sheet: Share opens it (title + link); everything else copies the link.
+   The link alone unfurls in Discord with the build's name, class, weapons and picture (functions/index.js). */
+const canShareSheet=()=>typeof navigator.share==="function"&&matchMedia("(pointer:coarse)").matches;
+const linkLabel=()=>canShareSheet()?"Share":"Copy link";
+async function copyBuildLink(url){let ok=false; try{await navigator.clipboard.writeText(url); ok=true}catch(e){}
+ $("vbLink").textContent=ok?"Link copied":"Copy failed"; setTimeout(()=>$("vbLink").textContent=linkLabel(),2000)}
+$("vbLink").onclick=async()=>{if(!VIEW||!VIEW.listed)return; const url=listUrl(VIEW.listed.id);
+ if(canShareSheet()){try{await navigator.share({title:VIEW.listed.t,url}); return}catch(e){if(e&&e.name==="AbortError")return}}
+ copyBuildLink(url)};
 $("vbEdit").onclick=()=>{if(!VIEW||!VIEW.listed)return; const L=VIEW.listed; leaveView(); editSaved(L.id)};
 $("vbReport").onclick=()=>{if(VIEW&&VIEW.listed)openReport("build",VIEW.listed.id,VIEW.listed.t)};
 

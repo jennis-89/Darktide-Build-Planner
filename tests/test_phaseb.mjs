@@ -272,24 +272,42 @@ assert.equal((await call(reports, "POST", "/api/reports", { kind: "build", targe
   const html = readFileSync(ROOT + "index.html", "utf8"), nextPage = async () => new Response(html, { headers: { "content-type": "text/html; charset=utf-8", etag: '"abc"' } });
   const pv = async (path, envX = env) => { const res = await page.onRequestGet({ request: new Request(host + path), env: envX, next: nextPage }); return { t: await res.text(), h: res.headers }; };
   let o = await pv("/?l=" + cid);
-  assert.match(o.t, /<title>Checked &lt;b&gt;&quot;zealot&quot; &amp; co · Zealot build · Darktide Build Planner<\/title>/, "title, escaped");
-  assert.match(o.t, /<meta property="og:title" content="Checked &lt;b&gt;&quot;zealot&quot; &amp; co · Zealot build">/);
-  const who = (await call(one, "GET", "/api/builds/" + cid, null, {}, { id: cid })).j.author.name; assert.ok(who);
-  assert.ok(o.t.includes(`<meta property="og:description" content="${VT} Average at Damnation / Auric, Max buffs, game data 1.13.4. Holds the line. By ${who}.">`), "result, conditions, patch, description, author");
-  assert.ok(o.t.includes(`<meta property="og:url" content="${host}/?l=${cid}">`) && o.t.includes('<meta name="twitter:card" content="summary">'));
+  // Dec 2026 (share and pictures): title = build name; description = class · melee + ranged, then the author's own words;
+  // a picture shown whole (the class card, or the build's own); no result line, author, votes or patch
+  assert.match(o.t, /<title>Checked &lt;b&gt;&quot;zealot&quot; &amp; co · Darktide Build Planner<\/title>/, "title, escaped");
+  assert.ok(o.t.includes('<meta property="og:title" content="Checked &lt;b&gt;&quot;zealot&quot; &amp; co">'), "og:title is the build name alone");
+  assert.ok(o.t.includes('<meta property="og:description" content="Zealot · Thunder Hammer + Purgation Flamer. Holds the line.">'), "class and both weapons, then the description");
+  assert.ok(!/og:description" content="[^"]*(Kills|By |1\.13)/.test(o.t), "no result line, author or patch in the preview");
+  assert.ok(o.t.includes('<meta property="og:site_name" content="Darktide Build Planner">'));
+  assert.match(o.t, new RegExp(`<meta property="og:image" content="${host}/assets/cards/zealot-1280\\.jpg\\?v=[a-z0-9]+">`), "the class card, absolute, with a version");
+  assert.ok(o.t.includes('<meta property="og:image:width" content="1280">') && o.t.includes('<meta property="og:image:height" content="720">'));
+  assert.ok(o.t.includes('<meta name="twitter:card" content="summary_large_image">'), "large picture card");
+  assert.ok(o.t.includes('<meta name="theme-color" content="#e39a6a">'), "embed colour = class accent");
+  assert.ok(o.t.includes(`<meta property="og:url" content="${host}/?l=${cid}">`));
   assert.equal(o.h.get("etag"), null, "a changed page doesn't keep the plain page's etag");
-  assert.equal((o.t.match(/<title>/g) || []).length, 1); assert.equal((o.t.match(/og:description/g) || []).length, 1);
-  assert.equal(o.t.replace(/<title>[^<]*<\/title>/, "").replace(/<meta (name="description"|property="og:[a-z_]+"|name="twitter:card") content="[^"]*">\n?/g, "").length, html.replace(/<title>[^<]*<\/title>/, "").replace(/<meta (name="description"|property="og:[a-z_]+"|name="twitter:card") content="[^"]*">\n?/g, "").length, "nothing else in the page changes");
+  for (const tag of ["<title>", "og:description", "og:image\"", "theme-color", "twitter:card"]) assert.equal(o.t.split(tag).length - 1, 1, "one " + tag);
+  const strip = h => h.replace(/<title>[^<]*<\/title>/, "").replace(/<meta (name="description"|property="og:[a-z_:]+"|name="twitter:[a-z]+"|name="theme-color") content="[^"]*">\n?/g, "");
+  assert.equal(strip(o.t).length, strip(html).length, "nothing else in the page changes");
+  // the words the server picks: weapons read from the saved build, older or unreadable builds fall back to the description
+  { const m = await page.previewMeta({ t: "T", d: "Words", c: "zealot", b: S.zealot[0] }, host); assert.equal(m.desc, "Zealot · Thunder Hammer + Purgation Flamer. Words.");
+    const n = await page.previewMeta({ t: "T", d: "", c: "psyker", b: "zzzz" }, host); assert.equal(n.desc, "A Psyker build on the Darktide Build Planner.", "no readable weapons and no description");
+    const q = await page.previewMeta({ t: "T", d: "Only words", c: "ogryn", b: null }, host); assert.equal(q.desc, "Ogryn build. Only words.");
+    const w = await page.previewMeta({ t: "T", d: "x".repeat(140), c: "zealot", b: S.zealot[0] }, host); assert.ok(w.desc.length <= 300);
+    // a build with its own picture (stage C stores its key): that picture, at its own address; an odd key is ignored
+    const own = await page.previewMeta({ t: "T", d: "", c: "zealot", b: S.zealot[0], pic: "abcd1234-0f1e2d3c4b" }, host);
+    assert.equal(own.img, `${host}/pics/abcd1234-0f1e2d3c4b-1280.jpg`, "the build's own picture");
+    const odd = await page.previewMeta({ t: "T", d: "", c: "zealot", b: S.zealot[0], pic: "../x\"><script>" }, host);
+    assert.match(odd.img, /\/assets\/cards\/zealot-1280\.jpg\?v=/, "an odd key falls back to the class card");
+    const html2 = page.withPreview(html, own, host + "/?l=x"); assert.ok(html2.includes(`<meta property="og:image" content="${host}/pics/abcd1234-0f1e2d3c4b-1280.jpg">`)); }
   // everything else passes straight through
   assert.equal((await pv("/")).t, html, "home page untouched"); assert.equal((await pv("/?class=zealot")).t, html);
   assert.equal((await pv("/?l=" + priv)).t, html, "a private build's title never reaches the page");
   assert.equal((await pv("/?l=zzzzzzzz")).t, html, "missing build"); assert.equal((await pv("/?l=<script>")).t, html, "bad id");
   db.prepare("UPDATE builds SET hidden = 1 WHERE id = ?").run(cid); assert.equal((await pv("/?l=" + cid)).t, html, "a hidden build's title never reaches the page"); db.prepare("UPDATE builds SET hidden = 0 WHERE id = ?").run(cid);
   assert.equal((await pv("/?l=" + cid, { BUILDS: { prepare() { throw new Error("database down"); } } })).t, html, "a database error still serves the page");
-  // an anonymous author isn't named; no stored result falls back to the description
-  db.prepare("UPDATE users SET name_mode = 'anon' WHERE uid = ?").run(ownerUid); db.prepare("UPDATE builds SET verdict = NULL WHERE id = ?").run(cid);
-  o = await pv("/?l=" + cid); assert.match(o.t, /<meta property="og:description" content="Holds the line\.">/, "anonymous author not named; description alone");
-  db.prepare("UPDATE users SET name_mode = 'custom' WHERE uid = ?").run(ownerUid);
+  // the stored result is still kept (for later use), but the preview no longer depends on it
+  db.prepare("UPDATE builds SET verdict = NULL WHERE id = ?").run(cid);
+  o = await pv("/?l=" + cid); assert.ok(o.t.includes('<meta property="og:description" content="Zealot · Thunder Hammer + Purgation Flamer. Holds the line.">'), "same preview without a stored result");
   // only the planner's own sentence is accepted as its result
   for (const bad of [{ t: "Buy cheap gold at example.com", p: "1.13.4" }, { t: VT + " Visit example.com", p: "1.13.4" }, { t: VT, p: "<1>" }, "x", null])
     assert.equal(builds.readVerdict(bad), null, "rejected: " + JSON.stringify(bad));
@@ -306,7 +324,7 @@ assert.equal((await call(reports, "POST", "/api/reports", { kind: "build", targe
   r = await call(one, "PUT", "/api/builds/" + cid, { checked: true }, { cookie: OWNER }, { id: cid }); assert.equal(r.s, 503, "marking as checked says it isn't switched on yet");
   r = await call(one, "PUT", "/api/builds/" + cid, { b: S.zealot[0], t: "Checked zealot v3", verdict }, { cookie: OWNER }, { id: cid }); assert.equal(r.s, 200, "saving works without the columns");
   r = await call(list, "POST", "/api/builds", { c: "zealot", b: S.zealot[2], t: "No columns yet", verdict }, { cookie: OWNER }); assert.equal(r.s, 201, "new builds too");
-  o = await pv("/?l=" + cid); assert.match(o.t, /<meta property="og:title" content="Checked zealot v3 · Zealot build">/, "previews work without the columns");
+  o = await pv("/?l=" + cid); assert.ok(o.t.includes('<meta property="og:title" content="Checked zealot v3">'), "previews work without the columns");
   // once the columns are added the site picks them up (asked again at most once a minute; forced here)
   db.exec("ALTER TABLE builds ADD COLUMN checked INTEGER"); db.exec("ALTER TABLE builds ADD COLUMN verdict TEXT"); builds.forgetChecked();
   r = await call(one, "PUT", "/api/builds/" + cid, { checked: true }, { cookie: OWNER }, { id: cid }); assert.equal(r.s, 200, "works as soon as the columns exist");

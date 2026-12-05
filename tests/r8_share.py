@@ -101,6 +101,11 @@ def lst(br):
             check(not pg.pe, f"list: no page errors at {w} on {addr} {pg.pe[:2]}"); pg.context.close()
 
 def preview(br):
+    import hashlib, glob
+    h = hashlib.sha1()
+    for f in sorted(glob.glob(os.path.join(ROOT, "assets", "cards", "*-1280.jpg"))): h.update(open(f, "rb").read())
+    cv = re.search(r'CARD_V = "([a-z0-9]+)"', open(os.path.join(ROOT, "functions", "index.js")).read())
+    check(cv and cv.group(1) == h.hexdigest()[:10], f"preview: CARD_V in functions/index.js matches the class cards ({cv and cv.group(1)} vs {h.hexdigest()[:10]})")
     node = subprocess.run(["node", os.path.join(ROOT, "tests", "test_phaseb.mjs")], cwd=ROOT, capture_output=True, text=True)
     out = node.stdout + node.stderr
     check(node.returncode == 0, "preview: node tests/test_phaseb.mjs passes" + ("" if node.returncode == 0 else " :: " + out[-600:]))
@@ -113,6 +118,7 @@ def preview(br):
     if btn:
         pg.click("#vbLink"); pg.wait_for_timeout(400)
         s = pg.evaluate("window.__shared")
+        check(btn["t"].strip() == "Share", f"preview: the button says Share on a phone ({btn['t']!r})")
         check(len(s) == 1 and "sarb0xyz" in s[0].get("url", "") and s[0].get("title"), f"preview: Share opens the phone's share sheet with title and link ({s})")
     check(not pg.pe, f"preview: no page errors on the phone {pg.pe[:2]}"); pg.context.close()
     pg = page(br, "laptop")
@@ -123,7 +129,8 @@ def preview(br):
     if btn:
         pg.click("#vbLink"); pg.wait_for_timeout(400)
         clip = pg.evaluate("navigator.clipboard.readText().catch(()=>'')")
-        check(pg.evaluate("window.__shared.length") == 0 and "sarb0xyz" in clip, f"preview: on a PC, Share copies the link ({clip[:60]!r})")
+        check(btn["t"].strip() == "Copy link", f"preview: the button says Copy link on a PC ({btn['t']!r})")
+        check(pg.evaluate("window.__shared.length") == 0 and "sarb0xyz" in clip, f"preview: on a PC, the button copies the link ({clip[:60]!r})")
     else: check(False, "preview: a shared build has a Share button on a PC")
     check(not pg.pe, f"preview: no page errors on a PC {pg.pe[:2]}"); pg.context.close()
 
