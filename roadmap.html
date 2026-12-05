@@ -12,10 +12,11 @@
 <link rel="stylesheet" href="/assets/legal.css">
 <style>
 :root{--red:#ff5a4a;--blood:#8e1e1e;--gold-soft:#d9b878}
+/* the phone layout is the poster set in type, so its headings keep the poster's lettering (reviewer, 4 Dec: the art stays as it was) */
+@font-face{font-family:'Cinzel';src:url(/assets/fonts/cinzel-latin-700-normal.woff2) format('woff2');font-weight:700;font-display:swap}
 @font-face{font-family:'Barlow';src:url(/assets/fonts/barlow-latin-500-normal.woff2) format('woff2');font-weight:500;font-display:swap}
 body{background:var(--bg)}
-.top{max-width:1240px}
-.rm{max-width:1240px;margin:0 auto;padding:28px 24px 8px}
+.rm{max-width:calc(var(--col) + 2*var(--gut));margin:0 auto;padding:28px var(--gut) 8px}
 .rm-poster{display:block;width:100%;height:auto;border:1px solid rgba(184,146,79,.45);border-radius:4px}
 .rm-text{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%)}
 .rm-asof{display:none}
@@ -45,12 +46,14 @@ body{background:var(--bg)}
 </style>
 </head>
 <body>
-<header class="top">
-  <a class="brand" href="/">Darktide Build Planner</a>
-  <nav><a href="/">Planner</a><a href="/roadmap" aria-current="page">Roadmap</a></nav>
+<header class="tb">
+<div class="tb-in">
+  <p class="tb-brand"><a href="./">Darktide Build Planner</a></p>
+  <nav class="tb-nav" aria-label="Main"><a class="tb-link" href="./?builds">Builds</a><a class="tb-link" href="./">Classes</a></nav>
+</div>
 </header>
 <main class="rm">
-  <img class="rm-poster" src="/assets/roadmap_poster.webp?v=2" srcset="/assets/roadmap_poster-1400.webp?v=2 1400w, /assets/roadmap_poster.webp?v=2 2304w" sizes="min(1192px, 100vw - 48px)" width="2304" height="1120" alt="" decoding="async" loading="lazy">
+  <img class="rm-poster" src="/assets/roadmap_poster.webp?v=2" srcset="/assets/roadmap_poster-1400.webp?v=2 1400w, /assets/roadmap_poster.webp?v=2 2304w" sizes="min(1232px, 100vw - 48px)" width="2304" height="1120" alt="" decoding="async" loading="lazy">
   <div class="rm-text">
     <div class="rm-head">
       <h1>Roadmap</h1>
@@ -72,9 +75,9 @@ body{background:var(--bg)}
   </div>
   <p class="rm-asof">Roadmap as of 2 December 2026. Plans can change after a balance patch.</p>
 </main>
-<footer class="foot">
+<footer class="ft"><div class="ft-in">
   <p>Fan-made and non-commercial. Not affiliated with Fatshark or Games Workshop. Warhammer 40,000: Darktide and related names and icons belong to their owners.</p>
-  <nav><a href="/">Planner</a><a href="/roadmap">Roadmap</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></nav>
-</footer>
+  <nav aria-label="Site"><a href="/">Planner</a><a href="/roadmap" aria-current="page">Roadmap</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></nav>
+</div></footer>
 </body>
 </html>

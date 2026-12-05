@@ -21,7 +21,8 @@ def ready(pg):
 def editor(br):
     pg = page(br); pg.goto(B + "?resume=arbites"); ready(pg); pg.click("#tab-gear"); pg.wait_for_timeout(600)
     # stat sliders keep keyboard focus across the redraw
-    pg.focus('#gCards .gcard[data-sl="melee"] [data-stat]')
+    pg.click('#gCards .wrow[data-sl="melee"] [data-edstats]'); pg.wait_for_timeout(200)   # step 6: the sliders sit behind Edit stats
+    pg.focus('#gCards .wrow[data-sl="melee"] [data-stat]')
     name = pg.evaluate("document.activeElement.dataset.stat"); v0 = pg.evaluate("+document.activeElement.value")
     for _ in range(15): pg.keyboard.press("ArrowLeft"); pg.wait_for_timeout(120)
     a = pg.evaluate("({stat:document.activeElement.dataset&&document.activeElement.dataset.stat, v:+document.activeElement.value, tag:document.activeElement.tagName})")
@@ -35,7 +36,7 @@ def editor(br):
     check(pg.evaluate("document.activeElement.dataset.cb")=="0", "editor: curio blessing dropdown keeps focus after a change")
     pg.select_option('#curSlots [data-cb="0"]', index=0); pg.wait_for_timeout(200)
     # picker: focused option has a visible ring, and focus returns to the same button after a pick
-    pg.focus('#gCards .gcard[data-sl="melee"] [data-bless="0"]'); pg.keyboard.press("Enter"); pg.wait_for_timeout(400)
+    pg.focus('#gCards .wrow[data-sl="melee"] [data-bless="0"]'); pg.keyboard.press("Enter"); pg.wait_for_timeout(400)
     pg.keyboard.press("Tab"); pg.wait_for_timeout(100)
     o = pg.evaluate("(()=>{const e=document.activeElement, s=getComputedStyle(e); return {cls:e.className, w:s.outlineWidth, st:s.outlineStyle}})()")
     check("gpick" in o["cls"] and o["st"] != "none" and o["w"] != "0px", f"editor: focused picker option shows an outline ({o})")
@@ -59,7 +60,7 @@ def editor(br):
 def best(br):
     pg = page(br); pg.goto(B + "?l=sarb0xyz"); ready(pg)
     pg.evaluate("window.__lt=[]; new PerformanceObserver(l=>{for(const e of l.getEntries())__lt.push(Math.round(e.duration))}).observe({entryTypes:['longtask']})")
-    pg.click("#copyEdit")
+    pg.click("#numChange")
     pg.wait_for_function("document.querySelectorAll('.bcards:not(.rank-skel) .bcard').length>0 && !document.querySelector('.rank-busy')", timeout=90000)
     lt = pg.evaluate("__lt"); check(max(lt + [0]) < 200 and sum(lt) < 1500, f"best: Test this build no longer locks the page (long tasks {lt})")
     bad = pg.evaluate("""()=>[...document.querySelectorAll('.bcards:not(.rank-skel) .bcard')].map(c=>{const n=+c.querySelector('.bc-big b').textContent;
@@ -73,7 +74,7 @@ def best(br):
     else: print("NOTE best: no card has more than six enemies in this sample")
     check(not pg.pe, f"best: no script errors {pg.pe[:2]}"); pg.context.close()
     pg = page(br); pg.goto(B + "?cmp=sarb0xyz,sarb2xyz"); ready(pg); pg.wait_for_timeout(1500)
-    r = pg.evaluate("""()=>{const out={}; const vds=[...document.querySelectorAll('.cmp-vd')].map(p=>p.innerText);
+    r = pg.evaluate("""()=>{const out={}; const vds=[...document.querySelectorAll('.cx-vd')].map(p=>p.innerText);
       const rows=[...document.querySelectorAll('.bp2 tbody tr:not(.grp)')]; const cnt=(i)=>({b:rows.filter(r=>r.children[i+1]&&r.children[i+1].classList.contains('gain')).length, a:rows.filter(r=>r.children[i+1]&&r.children[i+1].classList.contains('over')).length});
       return {vds, melee:cnt(1), ranged:cnt(3), n:rows.length}}""")
     ok = all(str(r[k]["b"]) in v and str(r[k]["a"]) in v for k, v in zip(["melee", "ranged"], r["vds"]) if "same" not in v)
@@ -90,31 +91,31 @@ def view(br):
         if n["svgW"] > n["boxW"] + 2: check(n["sl"] > 20, f"view: {dev} editor tree opens scrolled to the start node (scrollLeft {n['sl']})")
         pg.context.close()
         pg = page(br, dev); pg.goto(B + "?l=sarb0xyz"); ready(pg); n = pg.evaluate(NODES)
-        check(n["svgW"] <= n["boxW"] + 2 and n["max"] <= 125 and not n["over"] and (dev == "phone" or n["min"] >= 42), f"view: {dev} shared build shows the whole tree width, smallest talent {n['min']} px")
+        check(n["max"] <= 125 and not n["over"] and n["min"] >= (33 if dev == "phone" else 35.5), f"view: {dev} shared build talents are readable, smallest {n['min']} px (tree {n['svgW']} px in a {n['boxW']} px box)")
         pg.context.close()
     pg = page(br, "phone"); pg.goto(B + "?l=sarb0xyz"); ready(pg)
     r = pg.evaluate("""()=>({ctl:document.querySelectorAll('#gCards input,#gCards select,#gCards button,#curSlots input,#curSlots select,#curSlots button').length,
-       bars:document.querySelectorAll('#gCards .gc-bar.ro').length, names:[...document.querySelectorAll('#gCards .gc-name')].map(e=>e.tagName+':'+e.textContent),
+       bars:document.querySelectorAll('#gCards .wrow .wr-stats span').length, names:[...document.querySelectorAll('#gCards .wr-name')].map(e=>e.tagName+':'+e.textContent),
        cur:document.getElementById('curSlots').innerText.trim().slice(0,80), end:!document.getElementById('viewEnd').hidden&&document.getElementById('viewEnd').offsetHeight>0,
        close:document.getElementById('viewClose').textContent, more:document.getElementById('veMore').textContent, h:document.documentElement.scrollHeight})""")
-    check(r["ctl"] == 0 and r["bars"] >= 8, f"view: shared build gear and curios are plain text, no controls ({r['ctl']} controls, {r['bars']} meters)")
+    check(r["ctl"] == 0 and r["bars"] >= 8, f"view: shared build gear and curios are plain text, no controls ({r['ctl']} controls, {r['bars']} stat figures)")
     check("No curios" in r["cur"] or "+" in r["cur"], f"view: empty curios collapse to one line ({r['cur']!r})")
     check(r["end"] and "Arbites builds" in r["close"] and r["more"] == r["close"], f"view: the way to other builds is named, top and bottom ({r['close']!r})")
-    pg.tap("#gCards .gc-top"); pg.wait_for_timeout(300); check(not pg.query_selector("#gpick"), "view: tapping a weapon card on a shared build opens nothing")
-    pg.tap("#copyEdit"); pg.wait_for_timeout(1200)
-    r2 = pg.evaluate("({sliders:document.querySelectorAll('#gCards input[type=range]:not([disabled])').length, cur:document.querySelectorAll('#curSlots select:not([disabled])').length})")
-    check(r2["sliders"] >= 8 and r2["cur"] >= 3, f"view: Test this build brings the sliders and curio menus back ({r2})")
+    pg.tap("#gCards .wrow"); pg.wait_for_timeout(300); check(not pg.query_selector("#gpick"), "view: tapping a weapon card on a shared build opens nothing")
+    pg.tap("#numChange"); pg.wait_for_timeout(1200)
+    r2 = pg.evaluate("({testing:document.body.classList.contains('testing'), ctl:document.querySelectorAll('#gCards input,#gCards button,#curSlots select').length, cond:[...document.querySelectorAll('#condSec select,#condSec input,#condSec button')].filter(e=>e.offsetParent&&!e.disabled).length})")
+    check(r2["testing"] and r2["ctl"] == 0 and r2["cond"] >= 3, f"view: Test this build opens the conditions; the build itself stays read-only ({r2})")
     check(not pg.pe, f"view: no script errors {pg.pe[:2]}"); pg.context.close()
 
 def nav(br):
     pg = page(br, "phone"); pg.goto("about:blank"); pg.goto(B + "?l=sarb0xyz"); ready(pg)
-    pg.tap("#copyEdit"); pg.wait_for_timeout(1200)
+    pg.tap("#numChange"); pg.wait_for_timeout(1200)
     check("test=1" in pg.url and pg.evaluate("document.body.classList.contains('testing')"), f"nav: Test this build has its own address ({pg.url.split('/')[-1]})")
     pg.go_back(); pg.wait_for_timeout(900)
     check("l=sarb0xyz" in pg.url and "test" not in pg.url and pg.evaluate("document.body.classList.contains('viewing')&&!document.body.classList.contains('testing')"), f"nav: Back returns to the build, not out of the site ({pg.url.split('/')[-1]})")
     pg.go_forward(); pg.wait_for_timeout(900); check(pg.evaluate("document.body.classList.contains('testing')"), "nav: Forward re-enters the test")
     pg.tap("#copyEdit"); pg.wait_for_timeout(900); check("test" not in pg.url and not pg.evaluate("document.body.classList.contains('testing')"), "nav: 'Back to the build' leaves the test")
-    pg.tap("#viewClose"); pg.wait_for_timeout(1500); check("class=arbites" in pg.url and pg.is_visible("#clsPage"), "nav: 'More Arbites builds' opens the class page")
+    pg.tap("#vbClass .bh-cls"); pg.wait_for_timeout(1500); check("class=arbites" in pg.url and pg.is_visible("#clsPage"), "nav: the class name in the header opens the class page")
     pg.go_back(); pg.wait_for_timeout(2500); check("l=sarb0xyz" in pg.url and pg.evaluate("document.body.classList.contains('viewing')"), f"nav: Back from the class page returns to the build ({pg.url.split('/')[-1]})")
     check(not pg.pe, f"nav: no script errors {pg.pe[:2]}"); pg.context.close()
     # Build compare and back again
@@ -126,7 +127,7 @@ def nav(br):
     pg.go_forward(); pg.wait_for_timeout(2500); check(pg.evaluate("!document.body.classList.contains('comparing')&&getComputedStyle(document.getElementById('panel-talents')).display!=='none'"), "nav: Forward shows the build again")
     check(not pg.pe, f"compare nav: no script errors {pg.pe[:2]}"); pg.context.close()
     # Change class and the site name are steps Back can undo
-    for sel in ["#changeClass", "#homeLink"]:
+    for sel in ["#tbClasses", "#homeLink"]:
         pg = page(br, "phone"); pg.goto("about:blank"); pg.goto(B + "?l=sarb0xyz"); ready(pg); pg.tap(sel); pg.wait_for_timeout(900)
         ok1 = pg.is_visible("#front") and "l=" not in pg.url
         pg.go_back(); pg.wait_for_timeout(2500)

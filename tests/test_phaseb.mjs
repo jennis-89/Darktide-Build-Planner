@@ -311,4 +311,21 @@ assert.equal((await call(reports, "POST", "/api/reports", { kind: "build", targe
   db.exec("ALTER TABLE builds ADD COLUMN checked INTEGER"); db.exec("ALTER TABLE builds ADD COLUMN verdict TEXT"); builds.forgetChecked();
   r = await call(one, "PUT", "/api/builds/" + cid, { checked: true }, { cookie: OWNER }, { id: cid }); assert.equal(r.s, 200, "works as soon as the columns exist");
 }
+// ---- all-classes list (Dec 2026): c is optional ----
+{
+  let r = await call(list, "POST", "/api/builds", { c: "ogryn", b: S.ogryn[0], t: "Listed ogryn", g: ["havoc"], vis: "public" }, { cookie: OWNER }); assert.equal(r.s, 201); const og = r.j.id;
+  r = await call(list, "POST", "/api/builds", { c: "ogryn", b: S.ogryn[0], t: "Private ogryn", vis: "private" }, { cookie: OWNER }); assert.equal(r.s, 201);
+  r = await call(list, "GET", "/api/builds?sort=new"); assert.equal(r.s, 200, "no class lists every class");
+  const cs = new Set(r.j.builds.map(b => b.c)); assert.ok(cs.has("ogryn") && cs.has("zealot"), "builds from two classes");
+  assert.equal(r.j.builds[0].id, og, "newest first across classes");
+  assert.ok(!r.j.builds.some(b => b.t === "Private ogryn"), "private builds stay off the all-classes list");
+  const zl = (await call(list, "GET", "/api/builds?c=zealot&sort=new")).j.builds.map(b => b.id);
+  assert.deepEqual(r.j.builds.filter(b => b.c === "zealot").map(b => b.id), zl, "same zealot builds, same order, as the zealot list");
+  r = await call(list, "GET", "/api/builds?q=listed+og"); assert.deepEqual(r.j.builds.map(b => b.id), [og], "search works across classes");
+  r = await call(list, "GET", "/api/builds?tag=havoc"); assert.ok(r.j.builds.length >= 1 && r.j.builds.every(b => b.g.includes("havoc")), "tag filter works across classes");
+  assert.equal((await call(list, "GET", "/api/builds?c=nope")).s, 400, "a class that is given must still be a real one");
+  assert.equal((await call(list, "GET", "/api/builds?c=")).s, 200, "an empty class means all");
+  await call(one, "DELETE", "/api/builds/" + og, null, { cookie: OWNER }, { id: og });
+  assert.ok(!(await call(list, "GET", "/api/builds")).j.builds.some(b => b.id === og), "deleted builds leave the list");
+}
 console.log("all phase B server tests passed");

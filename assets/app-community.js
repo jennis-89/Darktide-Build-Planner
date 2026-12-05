@@ -114,7 +114,7 @@ async function sampleApi(method,path,body){
   if(a1==="log"){const before=+q.get("before")||1e15, l=db.log.filter(e=>e.id<before); return ok({entries:l.slice(0,100),more:l.length>100})}}
  if(a0==="builds"&&a1==="counts"){const c={}; db.builds.filter(listed).forEach(b=>c[b.c]=(c[b.c]||0)+1); return ok({counts:c})}
  if(a0==="builds"&&!a1&&method==="GET"){const c=q.get("c"), tag=q.get("tag"), text=(q.get("q")||"").toLowerCase(), off=+q.get("offset")||0;
-  let l=db.builds.filter(b=>listed(b)&&b.c===c&&(!tag||b.g.includes(tag))&&(!text||(b.t+" "+b.d).toLowerCase().includes(text)));
+  let l=db.builds.filter(b=>listed(b)&&(!c||b.c===c)&&(!tag||b.g.includes(tag))&&(!text||(b.t+" "+b.d).toLowerCase().includes(text)));
   const sc={top:b=>b.up-b.down, new:b=>b.created, trending:b=>(b.up-b.down+1)/((t-b.created)/3600+2)}[q.get("sort")]||(b=>b.up-b.down);
   l.sort((a,b)=>sc(b)-sc(a)||b.created-a.created); return ok({builds:l.slice(off,off+20).map(pub),more:l.length>off+20})}
  if(a0==="builds"&&!a1&&method==="POST"){if(!me)return ok({error:"Log in with Discord to save builds.",login:true},401); if(me.banned)return ok({error:"Your account can't save builds."+(me.ban_reason?" Reason: "+me.ban_reason:""),banned:true},403);
@@ -146,7 +146,7 @@ function restoreBuild(c){const key=CLASSES[c].key; try{const p=localStorage.getI
  const cur=localStorage.getItem(key), curEd=LS.get(EDITING,{})[c]||null, pe=LS.get(key+"-prevEdit",null);
  localStorage.setItem(key,p); if(cur){localStorage.setItem(key+"-prev",cur); LS.set(key+"-prevEdit",curEd)} else {localStorage.removeItem(key+"-prev"); localStorage.removeItem(key+"-prevEdit")}
  const ed=LS.get(EDITING,{}); if(pe)ed[c]=pe; else delete ed[c]; LS.set(EDITING,ed); return true}catch(e){return false}}
-function undoToast(c,msg){toast(`${esc(msg)} <button type="button" class="chg" id="blUndo">Undo</button>`,15000);
+function undoToast(c,msg){toast(`${esc(msg)} <button type="button" class="btn sm" id="blUndo">Undo</button>`,15000);
  const u=$("blUndo"); if(u)u.onclick=()=>{if(restoreBuild(c)){useClass(c); showTab("talents"); toast("Your previous build is back.",3000)}}}
 const listUrl=id=>location.origin+location.pathname+"?l="+id;
 
@@ -166,7 +166,7 @@ const selfLabel=u=>u.name_mode==="anon"?"Anonymous":u.name_mode==="discord"&&u.d
 function paintAcct(){const u=ME.user; $("acct").classList.remove("wait");
  $("loginBtn").hidden=!!u||!ME.login; $("acctBtn").hidden=!u; $("acct").hidden=!u&&!ME.login;
 /* the chip shows the name the player chose to go by (custom, Discord or anonymous), the same rule as authorOf */
- if(u){const nm=selfLabel(u); $("acctName").textContent=nm; $("acctBtn").setAttribute("aria-label",nm+", account menu"); $("acctAv").innerHTML=u.show_avatar&&u.has_avatar&&u.name_mode!=="anon"?avatarHtml({uid:u.uid,name:nm,avatar:true},24):`<span class="av av-i" aria-hidden="true">${esc(nm[0].toUpperCase())}</span>`;
+ if(u){const nm=selfLabel(u); $("acctName").textContent=nm; $("acctAv").innerHTML=u.show_avatar&&u.has_avatar&&u.name_mode!=="anon"?avatarHtml({uid:u.uid,name:nm,avatar:true},24):`<span class="av av-i" aria-hidden="true">${esc(nm[0].toUpperCase())}</span>`;
   $("modBtn").hidden=!(u.role==="mod"||u.role==="owner")}
  menu(false)}
 /* the top bar clips overflow, so the menu is placed against the window, under the button */
@@ -215,19 +215,20 @@ $("fkGo").onclick=async()=>{const r=await api("POST","/api/auth/fake",{name:$("f
 
 /* ---- page switching ---- */
 const SUBS=["clsPage","myPage","profilePage","userPage","modPage"];
-const pages=()=>{NAV++; SUBS.forEach(id=>$(id).hidden=true); $("cpBackRow").hidden=true; document.body.classList.remove("cpage","mypage"); document.title=BASE_TITLE; menu(false)};
+const navCur=id=>document.querySelectorAll(".tb-nav .tb-link").forEach(b=>{if(b.id===id)b.setAttribute("aria-current","page"); else b.removeAttribute("aria-current")});
+const pages=()=>{NAV++; SUBS.forEach(id=>$(id).hidden=true); $("cpBackRow").hidden=true; document.body.classList.remove("cpage","mypage","allcls"); navCur(""); document.title=BASE_TITLE; menu(false)};
 {const _uc=useClass; useClass=function(){pages(); const viewing=document.body.classList.contains("viewing");
- if(!viewing&&/[?&](class|mine|l|u|mod|profile|resume)\b/.test(location.search))setUrl("",false); return _uc.apply(this,arguments)}}
+ if(!viewing&&/[?&](class|builds|mine|l|u|mod|profile|resume)\b/.test(location.search))setUrl("",false); return _uc.apply(this,arguments)}}
 {const _sf=showFront; showFront=function(){pages(); const r=_sf.apply(this,arguments); bindCards(); drawCounts(); return r}}
 function focusTo(el){try{el.focus({preventScroll:true})}catch(e){}}
 function leaveCurrent(){if(document.body.classList.contains("viewing"))leaveView(); else if(cls&&!$("app").hidden)save()}
 function showSub(id,q,push,title,focusEl){leaveCurrent(); pages();
  $("app").hidden=true; $("front").hidden=true; $("hero").hidden=true; $("clsLine").hidden=true;
- document.body.classList.add("mypage"); document.body.dataset.cls="front"; $(id).hidden=false; $("cpBackRow").hidden=false;
+ document.body.classList.add("mypage"); document.body.dataset.cls="front"; $(id).hidden=false;
  setUrl(q,push); document.title=`${title} · ${BASE_TITLE}`; focusTo(focusEl); window.scrollTo(0,0); return NAV}
 function refreshPage(){const q=new URLSearchParams(location.search);
  if(!$("myPage").hidden)showMyPage(false); else if(!$("profilePage").hidden)showProfile(false); else if(!$("modPage").hidden)showMod(false);
- else if(!$("clsPage").hidden&&BL.c)showClassPage(BL.c,false); else if(!$("userPage").hidden&&q.get("u"))showUser(q.get("u"),false)}
+ else if(!$("clsPage").hidden)showClassPage(BL.c||"",false); else if(!$("userPage").hidden&&q.get("u"))showUser(q.get("u"),false)}
 function bindCards(){$("classGrid").querySelectorAll("button[data-c]").forEach(b=>b.onclick=()=>{showClassPage(b.dataset.c,true);window.scrollTo(0,0)})}
 async function drawCounts(){const r=await api("GET","/api/builds/counts"); if(!r.ok)return;
  $("classGrid").querySelectorAll("button[data-c]").forEach(b=>{const n=r.j.counts[b.dataset.c]||0; let el=b.querySelector(".cc-count");
@@ -235,51 +236,60 @@ async function drawCounts(){const r=await api("GET","/api/builds/counts"); if(!r
 function setUrl(q,push){try{const u=location.pathname+(q?"?"+q:""); if(push&&location.search!=="?"+q)history.pushState({dbp:q},"",u); else history.replaceState(history.state,"",u+(q||!location.hash?"":location.hash))}catch(e){}}
 
 /* ---- class page ---- */
-const BL={c:null,sort:"top",tag:"",q:"",offset:0,seq:0};
+const BL={c:null,sort:"top",tag:"",q:"",fc:"",offset:0,seq:0};
 function savedFor(c){try{const x=JSON.parse(localStorage.getItem(CLASSES[c].key)); return x&&x.v===1&&Array.isArray(x.picked)?x:null}catch(e){return null}}
 function showClassPage(c,push){
- if(!CLASSES[c])return;
+ c=c||""; if(c&&!CLASSES[c])return;   /* no class: the Builds page, every class in one list */
  /* leaving a shared or community build never saves it over the visitor's own (leaveView hides the editor) */
  leaveCurrent(); pages(); $("app").hidden=true; $("front").hidden=true; $("clsLine").hidden=true;
- document.body.classList.add("cpage"); document.body.dataset.cls=c;
- const prev=cls; cls=CLASSES[c]; try{drawHero()}finally{cls=prev}
- $("hero").classList.toggle("mini",matchMedia("(max-width:700px)").matches); $("hero").hidden=false; $("cpBackRow").hidden=false; $("clsPage").hidden=false;
+ document.body.classList.add("cpage"); document.body.classList.toggle("allcls",!c); document.body.dataset.cls=c||"front";
+ /* the header's art slice comes from the banner's small copy; the banner itself is no longer shown here */
+ if(c){const prev=cls; cls=CLASSES[c]; try{drawHero()}finally{cls=prev}} $("hero").hidden=true; $("clsPage").hidden=false;
  paintContinue(c);
- let hasPrev=false; try{hasPrev=!!localStorage.getItem(restoreKey(c))}catch(e){} $("cpRestore").hidden=!hasPrev;
- $("cpTitle").textContent=`${CLASSES[c].full||cname(c)} builds`; document.title=`${cname(c)} builds · ${BASE_TITLE}`; focusTo($("cpTitle"));
- if(BL.c!==c){BL.c=c; BL.tag=""; BL.q=""; $("cpQ").value=""}
+ let hasPrev=false; try{hasPrev=!!c&&!!localStorage.getItem(restoreKey(c))}catch(e){} $("cpRestore").hidden=!hasPrev;
+ $("cpTitle").innerHTML=c?`${esc(CLASSES[c].full||cname(c))} <span class="sr-only">builds</span>`:"Builds";
+ $("cpSub").textContent=c?(CLASSES[c].blurb||""):"Every build listed on the site, from every class.";
+ $("cpListH").textContent=c?"Community builds":"All builds";
+ document.title=`${c?cname(c)+" builds":"Builds"} · ${BASE_TITLE}`; focusTo($("cpTitle")); navCur(c?"":"tbBuilds");
+ if(BL.c!==c){BL.c=c; BL.tag=""; BL.q=""; BL.fc=""; $("cpQ").value="";}
+ /* All builds only: a class menu before the tags (the page stays All builds; the list asks the server for that class) */
+ $("cpCls").hidden=!!c; if(!c)$("cpCls").innerHTML=`<option value="">All classes</option>`+Object.keys(CLASSES).map(k=>`<option value="${k}"${BL.fc===k?" selected":""}>${esc(cname(k))}</option>`).join("");
  $("cpTag").innerHTML=`<option value="">All tags</option>`+SHARE_TAGS.map(([k,nm])=>`<option value="${k}"${BL.tag===k?" selected":""}>${esc(nm)}</option>`).join("");
  $("cpSort").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.sort===BL.sort));
- setUrl("class="+c,push); loadList(false)}
-function paintContinue(c){const sv=savedFor(c), n=sv?sv.picked.length:0, ed=LS.get(EDITING,{})[c], em=ed&&myBuild(ed);
- $("cpContinue").hidden=!sv; $("cpContMeta").textContent=sv?[em?`Editing “${em.t}”`:"",`${n} talent${n===1?"":"s"}`,sv.family||""].filter(Boolean).join(" · "):"";
+ setUrl(c?"class="+c:"builds",push); loadList(false)}
+function paintContinue(c){const sv=c?savedFor(c):null, n=sv?sv.picked.length:0, ed=c&&LS.get(EDITING,{})[c], em=ed&&myBuild(ed);
+ $("cpContinue").hidden=!sv; $("cpContMeta").textContent=sv?"Yours: "+[em?`“${em.t}”`:"",`${n} talent${n===1?"":"s"}`,sv.family||""].filter(Boolean).join(", "):""; $("cpContMeta").hidden=!sv;
  $("cpNew").textContent=sv?"Start a new build":"New build";
- $("cpActNote").textContent=sv?"Your current build is kept, so you can bring it back.":""}
+ $("cpActNote").textContent=sv?"Starting a new build keeps your current one, so you can bring it back.":""; $("cpActNote").hidden=!sv}
 async function loadList(more){
  const c=BL.c, seq=++BL.seq; if(!more)BL.offset=0;
- if(!more){$("cpRows").innerHTML=`<li class="cp-skel"></li><li class="cp-skel"></li><li class="cp-skel"></li>`; $("cpEmpty").hidden=true; $("cpMore").hidden=true}
+ if(!more){$("cpRows").innerHTML=`<li class="lst-skel"></li><li class="lst-skel"></li><li class="lst-skel"></li>`; $("cpEmpty").hidden=true; $("cpMore").hidden=true}
  const m=await apiMode();
  $("cpMode").hidden=m!=="sample";
  $("cpMode").textContent=m==="sample"?"Preview copy: these are sample builds saved in this browser, and logging in uses a pretend Discord account. Nothing here reaches the real site.":"";
  if(m==="off"){$("cpRows").innerHTML=""; $("cpCount").textContent=""; $("cpEmpty").innerHTML=`<b>Community builds are coming soon.</b><span>You can still make a build and share it with a link.</span>`; $("cpEmpty").hidden=false; return}
- const q=new URLSearchParams({c,sort:BL.sort,offset:BL.offset}); if(BL.tag)q.set("tag",BL.tag); if(BL.q)q.set("q",BL.q);
+ const fc=c?"":BL.fc||"", q=new URLSearchParams({sort:BL.sort,offset:BL.offset}); if(c||fc)q.set("c",c||fc); if(BL.tag)q.set("tag",BL.tag); if(BL.q)q.set("q",BL.q);
  const r=await api("GET","/api/builds?"+q); if(seq!==BL.seq||BL.c!==c)return;
  if(!more)$("cpRows").innerHTML="";
  if(!r.ok){$("cpEmpty").innerHTML=`<b>Couldn't load builds.</b><span>${esc(r.j.error||"Try again in a moment.")}</span><button type="button" id="cpRetry">Try again</button>`; $("cpEmpty").hidden=false; $("cpRetry").onclick=()=>loadList(false); return}
  {const cur=$("cpCur").checked, shown=r.j.builds.filter(b=>!cur||!isOld(b));
-  $("cpRows").insertAdjacentHTML("beforeend",shown.map(b=>rowHtml(b)).join("")); BL.curHidden=(more?BL.curHidden||0:0)+(r.j.builds.length-shown.length)}
+  $("cpRows").insertAdjacentHTML("beforeend",shown.map(b=>rowHtml(b,c?null:{cls:true,by:true,cmp:false})).join("")); BL.curHidden=(more?BL.curHidden||0:0)+(r.j.builds.length-shown.length)}
  BL.offset+=r.j.builds.length; $("cpMore").hidden=!r.j.more;
- const curOn=$("cpCur").checked, filtered=BL.tag||BL.q||curOn, none=!$("cpRows").children.length;
+ const curOn=$("cpCur").checked, filtered=BL.tag||BL.q||curOn||fc, none=!$("cpRows").children.length;
  {const n=$("cpRows").children.length; $("cpCount").textContent=none?"No builds":`${n}${r.j.more?"+":""} build${n===1&&!r.j.more?"":"s"}${filtered?" found":""}${curOn&&BL.curHidden?` · ${BL.curHidden} older hidden`:""}`}
- if(none){$("cpEmpty").innerHTML=filtered?`<b>No builds match.</b><span>Try another tag or search${curOn?`, or untick “${$("cpCur").nextElementSibling.textContent}”`:""}.</span><button type="button" id="cpClear">Clear filters</button>`:(ME.login?`<b>No ${esc(cname(c))} builds listed yet.</b><span>Make one, then choose Share build and save it publicly to be the first.</span>`:`<b>No ${esc(cname(c))} builds listed yet.</b><span>You can make a build and share it with a link.</span>`)+`<button type="button" id="cpFirst">Start a build</button>`;
-  $("cpEmpty").hidden=false; const cl=$("cpClear"); if(cl)cl.onclick=()=>{BL.tag=""; BL.q=""; $("cpQ").value=""; $("cpTag").value=""; $("cpCur").checked=false; loadList(false)}; const f=$("cpFirst"); if(f)f.onclick=()=>$("cpNew").click()}}
+ if(none){$("cpEmpty").innerHTML=filtered?`<b>No ${fc?esc(cname(fc))+" ":""}builds match.</b><span>Try another ${fc?"class, ":""}tag or search${curOn?`, or untick “${$("cpCur").nextElementSibling.textContent}”`:""}.</span><button type="button" id="cpClear">Clear filters</button>`:(ME.login?`<b>No ${c?esc(cname(c))+" ":""}builds listed yet.</b><span>Make one, then choose Share build and save it publicly to be the first.</span>`:`<b>No ${c?esc(cname(c))+" ":""}builds listed yet.</b><span>You can make a build and share it with a link.</span>`)+`<button type="button" id="cpFirst">Start a build</button>`;
+  $("cpEmpty").hidden=false; const cl=$("cpClear"); if(cl)cl.onclick=()=>{BL.tag=""; BL.q=""; BL.fc=""; $("cpQ").value=""; $("cpTag").value=""; $("cpCls").value=""; $("cpCur").checked=false; loadList(false)}; const f=$("cpFirst"); if(f)f.onclick=()=>$("cpNew").click()}}
 const ARW=d=>`<svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="${d?"M4 7.5 10 13.5 16 7.5":"M4 12.5 10 6.5 16 12.5"}" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 function voteHtml(b){const v=LS.get(VOTES,{})[b.id]||0, t=esc(b.t), tip=`${b.up} up, ${b.down} down`;
  return `<button type="button" class="vup" data-vote="1" data-id="${b.id}" aria-pressed="${v===1}" aria-label="Upvote ${t}">${ARW(0)}</button><b class="vscore" title="${tip}" aria-label="Score ${b.up-b.down}: ${tip}">${b.up-b.down}</b><button type="button" class="vdn" data-vote="-1" data-id="${b.id}" aria-pressed="${v===-1}" aria-label="Downvote ${t}">${ARW(1)}</button>`}
-function rowHtml(b,showCls){
- return `<li class="cp-row" data-id="${b.id}"><span class="vote" role="group" aria-label="Votes">${voteHtml(b)}</span>
-  <a class="cp-main" href="?l=${b.id}" data-open="${b.id}"><span class="cp-t">${esc(b.t)}</span>${b.d?`<span class="cp-d">${esc(b.d)}</span>`:""}<span class="cp-w">${showCls?esc(cname(b.c))+(b.w?" · ":""):""}${esc(b.w||"")}</span>${b.g.length?`<span class="cp-tags">${b.g.map(k=>`<span class="tag">${esc(tagName(k))}</span>`).join("")}</span>`:""}</a>
-  <span class="cp-meta">${showCls?"":authorHtml(b.author,b.c)}<span>${patchChip(b)} ${b.updated>b.created+3600?"updated "+ago(b.updated):(recheckT(b)||isOld(b)?"saved ":"")+ago(Math.min(b.created,b.updated))} · ${b.opens} view${b.opens===1?"":"s"}</span>${showCls?"":`<button type="button" class="cp-cmp chg" data-cmp="${b.id}" data-t="${esc(b.t)}" aria-pressed="${(BL.cmp||[]).some(x=>x.id===b.id)}" aria-label="Compare ${esc(b.t)}">Compare</button>`}</span></li>`}
+/* one build in a list. o: {cls: name the class, by: name the author, cmp: offer Compare}; true = a profile page (class, no author, no Compare) */
+function rowHtml(b,o){o=o===true?{cls:true,by:false,cmp:false}:Object.assign({cls:false,by:true,cmp:true},o||{});
+ const when=b.updated>b.created+3600?"updated "+ago(b.updated):(recheckT(b)||isOld(b)?"saved ":"")+ago(Math.min(b.created,b.updated));
+ return `<li class="brow${o.cmp?"":" no-cmp"}" data-id="${b.id}"><span class="vote br-vote" role="group" aria-label="Votes">${voteHtml(b)}</span>
+  <a class="br-main" href="?l=${b.id}" data-open="${b.id}"><span class="br-top"><span class="br-t">${esc(b.t)}</span>${b.g.length?`<span class="br-tags">${b.g.map(k=>`<span class="tag">${esc(tagName(k))}</span>`).join("")}</span>`:""}</span>
+   <span class="br-sub">${o.cls?`<b class="br-cls">${esc(cname(b.c))}</b>`:""}${b.w?`<span class="br-w">${esc(b.w)}</span>`:""}${b.d?`<span class="br-d">${esc(b.d)}</span>`:""}</span></a>
+  <span class="br-meta">${o.by?authorHtml(b.author,b.c):""}<span class="br-when">${patchChip(b)} <span>${when} · ${b.opens} view${b.opens===1?"":"s"}</span></span></span>
+  ${o.cmp?`<button type="button" class="br-cmp btn sm" data-cmp="${b.id}" data-t="${esc(b.t)}" aria-pressed="${(BL.cmp||[]).some(x=>x.id===b.id)}" aria-label="Compare ${esc(b.t)}">Compare</button>`:""}</li>`}
 async function vote(id,v,box){
  const votes=LS.get(VOTES,{}), old=votes[id]||0, nv=old===v?0:v;
  const sc=box.querySelector(".vscore"), before=+sc.textContent;
@@ -295,14 +305,15 @@ document.addEventListener("click",e=>{
  const op=e.target.closest("a[data-open]"); if(op&&plain){e.preventDefault(); openListed(op.dataset.open,true)}});
 $("cpSort").onclick=e=>{const b=e.target.closest("button[data-sort]"); if(!b)return; BL.sort=b.dataset.sort; $("cpSort").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b)); loadList(false)};
 $("cpTag").onchange=()=>{BL.tag=$("cpTag").value; loadList(false)};
+$("cpCls").onchange=()=>{BL.fc=$("cpCls").value; loadList(false)};   /* a new class starts the list from its first page */
 $("cpCur").onchange=()=>loadList(false);
 /* the box hides builds saved before the last balance patch (and not re-checked since), so it says exactly that */
 try{const b=lastBal(); if(b)$("cpCur").nextElementSibling.textContent=`Hide builds not saved or re-checked since patch ${b.v}`}catch(e){}
 {let t; $("cpQ").oninput=()=>{clearTimeout(t); t=setTimeout(()=>{BL.q=$("cpQ").value.trim(); loadList(false)},250)}}
 $("cpMore").onclick=()=>loadList(true);
 $("cpBack").onclick=()=>{showFront(); setUrl("",false); window.scrollTo(0,0)};
-$("cpContinue").onclick=()=>{useClass(BL.c); window.scrollTo(0,0)};
-$("cpNew").onclick=()=>{const c=BL.c, key=CLASSES[c].key, had=backupBuild(c);
+$("cpContinue").onclick=()=>{if(!BL.c)return; useClass(BL.c); window.scrollTo(0,0)};
+$("cpNew").onclick=()=>{const c=BL.c; if(!c){$("tbNew").click(); return} const key=CLASSES[c].key, had=backupBuild(c);
  LS.del(key); try{const all=JSON.parse(localStorage.getItem(META_KEY)||"{}"); delete all[key]; localStorage.setItem(META_KEY,JSON.stringify(all))}catch(e){} const ed=LS.get(EDITING,{}); delete ed[c]; LS.set(EDITING,ed);
  useClass(c); showTab("talents"); window.scrollTo(0,0);
  if(had)undoToast(c,"New build started. Your old one is kept on the class page.")};
@@ -317,7 +328,7 @@ function showMiss(msg){const el=$("missNote"); if(!el)return; toast("");
 function hideMiss(){const el=$("missNote"); if(el)el.hidden=true}
 document.addEventListener("click",e=>{const el=$("missNote"); if(!el||el.hidden)return; if(e.target.closest("#missX")||!e.target.closest("#missNote"))hideMiss()},true);
 async function openListed(id,push){OPEN_ERR="";
- const nav=NAV, row=document.querySelector(`.cp-row[data-id="${CSS.escape(id)}"]`); if(row)row.setAttribute("aria-busy","true");
+ const nav=NAV, row=document.querySelector(`.brow[data-id="${CSS.escape(id)}"]`); if(row)row.setAttribute("aria-busy","true");
  const r=await api("GET","/api/builds/"+encodeURIComponent(id)); if(row)row.removeAttribute("aria-busy");
  if(nav!==NAV)return false;
  if(!r.ok){OPEN_ERR=r.status===404?(r.j.error||"That build isn't available any more."):(r.j.error||"Couldn't open that build."); note(OPEN_ERR); return false}
@@ -330,18 +341,42 @@ async function openListed(id,push){OPEN_ERR="";
  const B=r.j, listed=B.vis==="public"&&!B.hidden, mine=!!(ME.user&&myBuild(id));
  VIEW.listed={...B,c:u.c};
  const status=B.hidden?"hidden by a moderator":B.vis==="private"?"private, only you can see it":"";
- $("vbClass").innerHTML=[esc(CLASSES[u.c].full||cname(u.c)),authorHtml(B.author,u.c),patchChip(B,true),esc((B.updated>B.created+3600?"updated ":"saved ")+fmtDay(B.updated)+(nowS()-B.updated<30*86400?" ("+ago(B.updated)+")":"")),esc(recheckText(B)),listed?`${B.opens} view${B.opens===1?"":"s"}`:"",status?`<b class="vb-status">${esc(status)}</b>`:""].filter(Boolean).map(x=>`<span class="vk">${x}</span>`).join(" · ");
+ $("vbClass").innerHTML=[`<button type="button" class="bh-cls" title="More ${esc(cname(u.c))} builds">${esc(cname(u.c))}</button>`,authorHtml(B.author,u.c),esc((B.updated>B.created+3600?"updated ":"saved ")+fmtDay(B.updated)+(nowS()-B.updated<30*86400?" ("+ago(B.updated)+")":"")),esc(recheckText(B)),listed?`${B.opens} view${B.opens===1?"":"s"}`:"",patchChip(B,true),status?`<b class="vb-status">${esc(status)}</b>`:""].filter(Boolean).map(x=>`<span class="vk">${x}</span>`).join(" ");
  {const pn=patchNote(B); $("vbPatch").textContent=pn; $("vbPatch").hidden=!pn; $("vbPatch").classList.toggle("ok",!!pn&&!isOld(B))}
  $("vbVote").innerHTML=listed?voteHtml(B):""; $("vbVote").hidden=!listed; $("vbLink").hidden=!listed; $("vbEdit").hidden=!mine||!!B.hidden; $("vbReport").hidden=!listed||mine;
  $("viewClose").textContent=`More ${cname(u.c)} builds`; paintViewEnd();
  setUrl("l="+id,push); document.title=`${B.t} · ${cname(u.c)} build · ${BASE_TITLE}`; focusTo($("vbTitle")); return true}
 /* the same two ways on, repeated where the build ends */
 function paintViewEnd(){const el=$("viewEnd"); if(!el)return; const on=!!(VIEW&&!VIEW.preview&&!VIEW.cmp); el.hidden=!on; if(!on)return;
- $("veMore").textContent=$("viewClose").textContent; $("veTest").textContent=TESTING?"Back to the build":"Test this build"}
-$("veMore").onclick=()=>$("viewClose").click(); $("veTest").onclick=()=>{$("copyEdit").click(); if(!TESTING)window.scrollTo(0,0)}; $("veTop").onclick=()=>{window.scrollTo(0,0); focusTo($("vbTitle"))};
+ $("veMore").textContent=$("viewClose").textContent; $("veTest").textContent=TESTING?"Back to the build":"Copy & edit"; $("veTest").classList.toggle("pri",!TESTING)}
+$("veMore").onclick=()=>$("viewClose").click(); $("veTest").onclick=()=>$("copyEdit").click(); $("veTop").onclick=()=>{window.scrollTo(0,0); focusTo($("vbTitle"))};
 new MutationObserver(()=>{try{paintViewEnd()}catch(e){}}).observe(document.body,{attributes:true,attributeFilter:["class"]});
 /* Leaving a view hides the editor straight away, so nothing on the way out can save the viewed build as the visitor's own. */
 {const _lv=leaveView; leaveView=function(){const v=_lv.apply(this,arguments); if(v)$("app").hidden=true; ["vbVote","vbEdit","vbLink","vbReport"].forEach(id=>$(id).hidden=true); return v}}
+/* build header: the class name leads to that class's builds; the "more" button holds the rarely used actions */
+document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest(".bh-cls"))$("viewClose").click()});
+function moreMenu(open){const b=$("vbMore"), m=$("vbMenu"); m.hidden=!open; b.setAttribute("aria-expanded",String(open)); if(open){m.style.right="0"; m.style.left="auto"; m.style.transform="";
+  {let r=m.getBoundingClientRect(); if(r.left<8){m.style.left="0"; m.style.right="auto"; r=m.getBoundingClientRect(); if(r.right>innerWidth-8)m.style.transform=`translateX(${Math.round(innerWidth-8-r.right)}px)`}}const f=m.querySelector("button:not([hidden])"); if(f)f.focus()}}
+$("vbMore").onclick=()=>moreMenu($("vbMenu").hidden);
+$("vbMenu").addEventListener("click",e=>{if(e.target.closest("button"))moreMenu(false)});
+document.addEventListener("pointerdown",e=>{if(!$("vbMenu").hidden&&!e.target.closest(".bh-more"))moreMenu(false)},true);
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("vbMenu").hidden){moreMenu(false); $("vbMore").focus()}});
+/* Tab out of the more-actions menu closes it; a keyboard never leaves it open behind */
+$("vbMenu").addEventListener("focusout",e=>{if(!$("vbMenu").hidden&&e.relatedTarget&&!e.relatedTarget.closest(".bh-more"))moreMenu(false)});
+/* the Share box's result line sits just above its pinned buttons: bring it into view when it appears */
+{const o=$("shOut"); if(o)new MutationObserver(()=>{if(!o.hidden){const s=o.closest(".sheet"); if(s)s.scrollTop=s.scrollHeight}}).observe(o,{attributes:true,attributeFilter:["hidden"],childList:true})}
+/* keyboard focus never sits under the pinned bars: when a control takes focus behind them, the page moves it clear (WCAG 2.4.11) */
+addEventListener("focusin",e=>{const el=e.target; try{if(!el||!el.matches||!el.matches(":focus-visible")||el.closest("#tb,#topbar,#sumbar,.sheet-bg,.amenu,.bh-menu"))return;
+ let cover=0; for(const b of document.querySelectorAll("#tb,#topbar,#sumbar")){if(!b.offsetParent&&getComputedStyle(b).position!=="fixed")continue; const p=getComputedStyle(b).position; if(p!=="sticky"&&p!=="fixed")continue; const r=b.getBoundingClientRect(); if(r.height&&r.top<=cover+1&&r.bottom>cover)cover=r.bottom}
+ const r=el.getBoundingClientRect(); if(cover&&r.top<cover+8&&r.bottom>0)scrollBy(0,Math.round(r.top-cover-12))}catch(x){}});
+$("numChange").onclick=()=>{if(!VIEW||VIEW.preview||VIEW.cmp)return; if(TESTING)exitTest(); else enterTest(true)};
+/* top bar: Classes shows the picker; New build starts one for the class in view, or asks which class */
+function frontHead(t){const h=document.querySelector("#front .front-h"); if(h)h.textContent=t; return h}
+$("tbBuilds").onclick=()=>{showClassPage("",true); window.scrollTo(0,0)};
+$("tbClasses").onclick=()=>{frontHead("Choose your class"); $("homeLink").click()};
+$("tbNew").onclick=()=>{const c=document.body.dataset.cls;
+ if(CLASSES[c]&&!document.body.classList.contains("mypage")){if(document.body.classList.contains("viewing"))leaveView(); Promise.resolve(showClassPage(c,true)).then(()=>$("cpNew").click()); return}
+ $("homeLink").click(); const h=frontHead("Choose a class for your new build"); if(h){h.tabIndex=-1; try{h.focus({preventScroll:true})}catch(e){}} window.scrollTo(0,0)};
 /* leaving a build or class page for the class picker is a step Back can undo, and the address says where you are */
 {const _cc=$("changeClass").onclick; $("changeClass").onclick=e=>{const had=!!location.search; if(document.body.classList.contains("viewing"))leaveView(); _cc(e); if(had)try{history.pushState({dbp:""},"",location.pathname)}catch(x){}}}
 {const _hl=$("homeLink").onclick; $("homeLink").onclick=e=>{const had=!!location.search, url=location.href, st=history.state; _hl(e); if(had)try{history.replaceState(st,"",url); history.pushState({dbp:""},"",location.pathname)}catch(x){}}}
@@ -368,8 +403,8 @@ function paintCmpBar(){const bar=$("cpCmpBar"); if(!bar)return; const L=BL.cmp;
  bar.hidden=!L.length;
  $("cpCmpTxt").innerHTML=L.length===1?`<b>${esc(L[0].t)}</b> picked. Pick one more build to compare.`:L.length===2?`<b>${esc(L[0].t)}</b> vs <b>${esc(L[1].t)}</b>`:"";
  $("cpCmpGo").disabled=L.length<2;
- document.querySelectorAll(".cp-cmp").forEach(b=>b.setAttribute("aria-pressed",String(L.some(x=>x.id===b.dataset.cmp))))}
-document.addEventListener("click",e=>{const b=e.target.closest(".cp-cmp"); if(!b)return; e.preventDefault();
+ document.querySelectorAll(".br-cmp").forEach(b=>b.setAttribute("aria-pressed",String(L.some(x=>x.id===b.dataset.cmp))))}
+document.addEventListener("click",e=>{const b=e.target.closest(".br-cmp"); if(!b)return; e.preventDefault();
  const id=b.dataset.cmp, L=BL.cmp, i=L.findIndex(x=>x.id===id);
  if(i>=0)L.splice(i,1); else {L.push({id,t:b.dataset.t}); if(L.length>2)L.shift()}
  paintCmpBar()});
@@ -437,7 +472,7 @@ function drawCmp(){
  if(!CMP.a||!CMP.b)return;
  try{const el=$("cmpPatch"), ta=CMP.a.B||CMP.a, tb=CMP.b.B||CMP.b;
   if(ta.updated&&tb.updated){const oa=isOld(ta), ob=isOld(tb);
-   el.innerHTML=`<span><span class="cmp-ab a">A</span> ${patchChip(ta)}</span> <span><span class="cmp-ab b">B</span> ${patchChip(tb)}</span>`+(oa!==ob?` <span class="cmp-warn">One of these was saved before balance patch ${lastBal().v}. The numbers for both use current game data, but its picks may be out of date.</span>`:"");
+   el.innerHTML=`<span><span class="cx-ab a">A</span> ${patchChip(ta)}</span> <span><span class="cx-ab b">B</span> ${patchChip(tb)}</span>`+(oa!==ob?` <span class="cx-warn">One of these was saved before balance patch ${lastBal().v}. The numbers for both use current game data, but its picks may be out of date.</span>`:"");
    el.hidden=false} else el.hidden=true}catch(e){}
  const SA=cmpState(CMP.a), SB=cmpState(CMP.b);
  const A=cmpScore(SA), B=cmpScore(SB);
@@ -447,14 +482,14 @@ function drawCmp(){
  const row=(lab,a,b,fmt,lowGood,sub)=>{const ok=a!=null&&b!=null&&isFinite(a)&&isFinite(b), d=ok&&Math.abs(a-b)>1e-6, aw=d&&((a<b)===lowGood), bw=d&&!aw;
   return `<tr><th scope="row">${lab}${sub?`<small>${sub}</small>`:""}</th><td class="${aw?"win":""}">${fmt(a)}${aw?' <span class="mv-vh"> (better)</span>':""}</td><td class="${bw?"win":""}">${fmt(b)}${bw?' <span class="mv-vh"> (better)</span>':""}</td></tr>`};
  const g=(X,sl,G,k)=>X[sl]&&X[sl].g[G][k];
- const head=`<thead><tr><th><span class="sr-only">Measure</span></th><th scope="col"><span class="cmp-ab a">A</span> ${nA}</th><th scope="col"><span class="cmp-ab b">B</span> ${nB}</th></tr></thead>`;
+ const head=`<thead><tr><th><span class="sr-only">Measure</span></th><th scope="col"><span class="cx-ab a">A</span> ${nA}</th><th scope="col"><span class="cx-ab b">B</span> ${nB}</th></tr></thead>`;
  /* verdict: breakpoints won per slot */
  /* counted from the same rows as the Breakpoints table below, one row per enemy */
  const vd=sl=>{const a=A[sl],b=B[sl]; if(!a||!b)return ""; let bw=0, aw=0, n=0;
   for(const r of EN.rows){if(!grpOk(r.g))continue; const x=a.ev[r.k], y=b.ev[r.k]; if(!x||!y||!isFinite(x.n)||!isFinite(y.n))continue; n++; if(y.n<x.n)bw++; else if(x.n<y.n)aw++}
-  return `<p class="cmp-vd">${sl==="melee"?"Melee":"Ranged"}: ${bw===0&&aw===0?`A and B need the same hits on all ${n} enemies below.`:`<b>B</b> needs fewer hits on <b>${bw}</b> of the ${n} enemies below; <b>A</b> needs fewer on <b>${aw}</b>.`}</p>`};
- const sum=`<section class="cmp-sec"><h3>At a glance</h3>${vd("melee")}${vd("ranged")}
-  <div class="mv-box"><table class="cmp-tbl">${head}<tbody>
+  return `<p class="cx-vd">${sl==="melee"?"Melee":"Ranged"}: ${bw===0&&aw===0?`A and B need the same hits on all ${n} enemies below.`:`<b>B</b> needs fewer hits on <b>${bw}</b> of the ${n} enemies below; <b>A</b> needs fewer on <b>${aw}</b>.`}</p>`};
+ const sum=`<section class="cx-sec"><h3 class="sec-h">At a glance</h3>${vd("melee")}${vd("ranged")}
+  <div class="mv-box"><table class="cx-tbl">${head}<tbody>
   ${row("Specialists, melee",g(A,"melee","Specialist","n"),g(B,"melee","Specialist","n"),f1,true,"avg hits to kill")}
   ${row("Specialists, ranged",g(A,"ranged","Specialist","n"),g(B,"ranged","Specialist","n"),f1,true,"avg hits to kill")}
   ${row("Elites, melee",g(A,"melee","Elite","n"),g(B,"melee","Elite","n"),f1,true,"avg hits to kill")}
@@ -469,7 +504,7 @@ function drawCmp(){
  const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
  const lrow=(lab,a,b,html)=>`<tr><th scope="row">${lab}</th><td class="${same(a,b)?"":"diff"}">${html(a)}</td><td class="${same(a,b)?"":"diff"}">${html(b)}</td></tr>`;
  const ccell=c=>c?`${esc(c.b)}<small>${c.p.length?esc(c.p.join(" · ")):"No perks"}</small>`:"—";
- const load=`<section class="cmp-sec"><h3>Weapons and curios</h3><p class="hint" style="margin:0 0 8px">Tinted rows differ between the two builds.</p><div class="mv-box"><table class="cmp-tbl">${head}<tbody>
+ const load=`<section class="cx-sec"><h3 class="sec-h">Weapons and curios</h3><p class="cx-hint">Tinted rows differ between the two builds.</p><div class="mv-box"><table class="cx-tbl">${head}<tbody>
   ${lrow("Melee",LA.melee,LB.melee,wcell)}${lrow("Ranged",LA.ranged,LB.ranged,wcell)}
   ${[0,1,2].map(i=>lrow(`Curio ${i+1}`,LA.cur[i],LB.cur[i],ccell)).join("")}</tbody></table></div></section>`;
  /* talents */
@@ -485,19 +520,19 @@ function drawCmp(){
   const rings=TREE.nodes.filter(n=>only.has(n.k)).map(n=>`<circle class="ring" cx="${n.x}" cy="${n.y}" r="${n.t==="keystone"||n.t==="ability"?78:n.t==="stat"?48:62}"/>`).join("");
   return `<svg class="cmp-svg${cls.icons?" icons":""} ${tag}" viewBox="${$("treeSvg").getAttribute("viewBox")}" role="img" aria-label="Talent tree of build ${tag.toUpperCase()}">${defs}<g class="links">${lines}</g>${nodes}${rings}</svg>`};
  const onlyAk=new Set([...TA.all.keys()].filter(k=>!TB.all.has(k))), onlyBk=new Set([...TB.all.keys()].filter(k=>!TA.all.has(k)));
- const tal=`<section class="cmp-sec"><h3>Talents</h3>
-  <p class="hint" style="margin:0">${both} talent${both===1?"":"s"} in both builds · ${onlyA.length} only in A · ${onlyB.length} only in B.</p>
-  <div class="cmp-trees"><figure><figcaption><span class="cmp-ab a">A</span><span class="t">${nA}</span></figcaption><div class="tree-box">${treeOf(SA,onlyAk,"a")}</div></figure>
-  <figure><figcaption><span class="cmp-ab b">B</span><span class="t">${nB}</span></figcaption><div class="tree-box">${treeOf(SB,onlyBk,"b")}</div></figure></div>
-  <p class="cmp-key"><span><i></i>Only in A</span><span><i class="b"></i>Only in B</span></p></section>`;
+ const tal=`<section class="cx-sec"><h3 class="sec-h">Talents</h3>
+  <p class="cx-hint">${both} talent${both===1?"":"s"} in both builds · ${onlyA.length} only in A · ${onlyB.length} only in B.</p>
+  <div class="cx-trees"><figure><figcaption><span class="cx-ab a">A</span><span class="t">${nA}</span></figcaption><div class="tree-box">${treeOf(SA,onlyAk,"a")}</div></figure>
+  <figure><figcaption><span class="cx-ab b">B</span><span class="t">${nB}</span></figcaption><div class="tree-box">${treeOf(SB,onlyBk,"b")}</div></figure></div>
+  <p class="cx-key"><span><i></i>Only in A</span><span><i class="b"></i>Only in B</span></p></section>`;
  /* breakpoints, per enemy */
  const cell=(a,b)=>{if(!a||!b)return `<td class="n sep">—</td><td class="n">—</td>`; return `<td class="n sep">${isFinite(a.n)?a.n:"—"}</td><td class="n ${b.n<a.n?"gain":b.n>a.n?"over":""}">${isFinite(b.n)?b.n:"—"}</td>`};
  let rows=""; for(const G of GROUPS){const rs=EN.rows.filter(r=>r.g===G&&grpOk(G)); if(!rs.length)continue;
   rows+=`<tr class="grp"><td colspan="5">${G}</td></tr>`;
   for(const r of rs)rows+=`<tr><td class="en">${esc(r.n)}</td>${cell(A.melee&&A.melee.ev[r.k],B.melee&&B.melee.ev[r.k])}${cell(A.ranged&&A.ranged.ev[r.k],B.ranged&&B.ranged.ev[r.k])}</tr>`}
- const bp=`<section class="cmp-sec"><h3>Breakpoints: hits to kill</h3><p class="hint" style="margin:0 0 8px">Body hits, no crits, each build's chosen attack repeated. Green under B means B needs fewer hits than A; red means more.</p>
+ const bp=`<section class="cx-sec"><h3 class="sec-h">Breakpoints: hits to kill</h3><p class="cx-hint">Body hits, no crits, each build's chosen attack repeated. Green under B means B needs fewer hits than A; red means more.</p>
   <div class="bp-box"><table class="bp bp2"><thead><tr><th rowspan="2">Enemy</th><th colspan="2" class="bp-slot sep">Melee</th><th colspan="2" class="bp-slot sep">Ranged</th></tr><tr><th class="sep">A</th><th>B</th><th class="sep">A</th><th>B</th></tr></thead><tbody>${rows}</tbody></table></div></section>`;
- const links=`<div class="cmp-links"><a class="chg" href="?l=${CMP.a.id}" data-open="${CMP.a.id}">Open A: ${nA}</a><a class="chg" href="?l=${CMP.b.id}" data-open="${CMP.b.id}">Open B: ${nB}</a></div>`;
+ const links=`<div class="cx-links"><a class="btn" href="?l=${CMP.a.id}" data-open="${CMP.a.id}">Open A: ${nA}</a><a class="btn" href="?l=${CMP.b.id}" data-open="${CMP.b.id}">Open B: ${nB}</a></div>`;
  $("cmpOut2").innerHTML=sum+load+tal+bp+links;
  $("cmpDiff").value=CMP.diff;
 }
@@ -553,7 +588,7 @@ $("shMake").onclick=async()=>{
  try{
   let b; try{b=new URL(await makeShareLink()).searchParams.get("b")}catch(e){throw "Couldn't pack this build."}
   const c=clsId(), ed=SH.edit, upd=ed&&!$("shAsNew").checked&&myBuild(ed); let id, r;
-  let verdict; try{const vt=verdictText(window.LAST_SUM); if(vt)verdict={t:vt,p:DATA_PATCH,c:condText()}}catch(x){}
+  let verdict; try{const vt=verdictText(window.LAST_SUM); if(vt)verdict={t:vt,p:DATA_PATCH,c:condText()+hitText()}}catch(x){}
   if(upd){r=await api("PUT","/api/builds/"+ed,{b,t:m.t,g:m.g,d:m.d,vis:v,verdict}); id=ed}
   else{r=await api("POST","/api/builds",{c,b,t:m.t,g:m.g,d:m.d,vis:v,verdict}); if(r.ok)id=r.j.id}
   if(r.status===401){ME.user=null; paintAcct(); $("shSaveSet").hidden=true; $("shLoggedOut").hidden=false; throw "You've been logged out. Log in again to save."}
@@ -574,15 +609,16 @@ async function showMyPage(push){const nav=showSub("myPage","mine",push,"My build
  if(!ME.ready)await loadMe(); if(nav!==NAV)return;
  $("myOut").hidden=!!ME.user; $("myIntro").hidden=!ME.user;
  if(!ME.user){$("myOutText").textContent=ME.login?"Log in with Discord to keep builds on your account, privately or on the class pages, and get them on any device.":"Saving builds to an account isn't switched on yet. Your builds in progress are kept in this browser."; $("myLogin").hidden=!ME.login; return}
- $("myRows").innerHTML=`<li class="cp-skel"></li><li class="cp-skel"></li>`;
+ $("myRows").innerHTML=`<li class="lst-skel"></li><li class="lst-skel"></li>`;
  await loadMyBuilds(); if(nav!==NAV)return; drawMine()}
 function drawMine(){const l=ME.builds||[]; $("myEmpty").hidden=!!l.length;
  {const old=l.filter(x=>isOld(x)).length, b=lastBal(), el=$("myOld");
   el.textContent=old?`${old} of your builds ${old===1?"was":"were"} saved before balance patch ${b.v}. Open ${old===1?"it":"them"} to check the picks still suit you, then edit or use “Mark as checked”.`:""; el.hidden=!old}
  if(ME.user&&ME.user.banned)myNote("Your account can't save builds."+(ME.user.ban_reason?" Reason: "+ME.user.ban_reason:"")+" You can still open and delete the builds here.");
- $("myRows").innerHTML=l.map(x=>{const st=x.delete_at?`<b class="badge bad">A moderator deleted this. ${x.delete_at<=nowS()?"It's being removed.":"It goes on "+esc(dateOf(x.delete_at))+"."}</b>`:x.hidden?`<b class="badge bad">Hidden by a moderator</b>`:x.vis==="private"?`<span class="badge">Private</span>`:`<span class="badge pub">Public</span>`;
-  return `<li class="my-row" data-id="${x.id}"><div class="cp-main"><span class="cp-t">${esc(x.t)}</span><span class="cp-d">${st} ${esc(cname(x.c))} · ${patchChip(x)} saved ${patchInfo(x.updated).old?fmtDay(x.updated):ago(x.updated)}${recheckT(x)?` · re-checked ${ago(recheckT(x))}`:""}${x.vis==="public"&&!x.hidden?` · ${x.up-x.down} score · ${x.opens} views`:""}</span></div>
-  <div class="my-acts"><button type="button" data-my="open">Open</button>${x.hidden?"":`${isOld(x)?`<button type="button" data-my="check" title="You have looked at this build since the last balance patch and it still stands. Its saved date stays as it is.">Mark as checked</button>`:recheckT(x)?`<button type="button" data-my="uncheck" title="Take the re-checked mark off this build">Undo re-check</button>`:""}<button type="button" data-my="edit">Edit</button><button type="button" data-my="vis">${x.vis==="public"?"Make private":"Make public"}</button>`}<button type="button" class="danger" data-my="drop">Delete</button></div></li>`}).join("")}
+ $("myRows").innerHTML=l.map(x=>{const st=x.delete_at?`<b class="mr-st mr-bad">A moderator deleted this. ${x.delete_at<=nowS()?"It's being removed.":"It goes on "+esc(dateOf(x.delete_at))+"."}</b>`:x.hidden?`<b class="mr-st mr-bad">Hidden by a moderator</b>`:x.vis==="private"?`<span class="mr-st">Private</span>`:`<span class="mr-st">Public</span>`;
+  const B=(a,t,c,tip)=>`<button type="button" class="btn sm${c?" "+c:""}" data-my="${a}"${tip?` title="${tip}"`:""}>${t}</button>`;
+  return `<li class="my-row mrow" data-id="${x.id}"><div class="mr-main"><span class="mr-t">${esc(x.t)}</span><span class="mr-sub">${st}<span class="mr-i">${esc(cname(x.c))}</span>${patchChip(x)}<span class="mr-i">saved ${patchInfo(x.updated).old?fmtDay(x.updated):ago(x.updated)}</span>${recheckT(x)?`<span class="mr-i">re-checked ${ago(recheckT(x))}</span>`:""}${x.vis==="public"&&!x.hidden?`<span class="mr-i">${x.up-x.down} score</span><span class="mr-i">${x.opens} views</span>`:""}</span></div>
+  <div class="mr-act">${B("open","Open")}${x.hidden?"":`${isOld(x)?B("check","Mark as checked","","You have looked at this build since the last balance patch and it still stands. Its saved date stays as it is."):recheckT(x)?B("uncheck","Undo re-check","","Take the re-checked mark off this build"):""}${B("edit","Edit")}${B("vis",x.vis==="public"?"Make private":"Make public")}`}${B("drop","Delete","dgr")}</div></li>`}).join("")}
 function myNote(t){$("myNote").textContent=t; $("myNote").hidden=!t}
 $("myRows").onclick=async e=>{const b=e.target.closest("button[data-my]"); if(!b)return; const id=b.closest(".my-row").dataset.id, x=myBuild(id); if(!x)return;
  const a=b.dataset.my;
@@ -601,14 +637,29 @@ $("myRows").onclick=async e=>{const b=e.target.closest("button[data-my]"); if(!b
   else {b.disabled=false; myNote(r.j.error||"Couldn't delete it.")}}};
 $("myBuildsBtn").onclick=()=>showMyPage(true);
 $("myLogin").onclick=()=>logIn(location.pathname+"?mine");
-{const _ce=$("copyEdit").onclick; $("copyEdit").onclick=e=>{if(!VIEW||VIEW.preview)return _ce(e);
- if(TESTING)exitTest(); else enterTest(true); return;
- /* Customise (copy into your own editor) is parked until "Import into my builds" ships (roadmap). */
- const v=leaveView(), key=CLASSES[v.c].key, had=backupBuild(v.c);
- try{localStorage.setItem(key,JSON.stringify({...v.s,tab:"talents"})); const all=JSON.parse(localStorage.getItem(META_KEY)||"{}"); all[key]={t:v.meta.t||"",d:v.meta.d||"",g:v.meta.g||[]}; localStorage.setItem(META_KEY,JSON.stringify(all))}catch(x){}
- const ed=LS.get(EDITING,{}); delete ed[v.c]; LS.set(EDITING,ed); setUrl("",false);
- useClass(v.c); showTab("talents"); window.scrollTo(0,0);
- if(had)undoToast(v.c,"This build is now yours to edit. Your old one is kept on the class page."); else toast("This build is now yours to edit.",5000)}}
+/* ---- Copy & edit (4 Dec): the open build becomes the visitor's own unsaved build for that class. Nothing is sent to the
+   server, and state.copyOf only labels the editor (SHARE_DROP keeps it out of links and saved builds). ---- */
+const canon=v=>Array.isArray(v)?v.map(canon):v&&typeof v==="object"?Object.fromEntries(Object.keys(v).sort().map(k=>[k,canon(v[k])])):v;
+function buildSig(s){const d={...s}; for(const k of [...SHARE_DROP,"slot"])delete d[k]; d.picked=[...(d.picked||[])].sort((a,b)=>a-b); return JSON.stringify(canon(d))}
+function sameBuild(a,b){try{return buildSig(a)===buildSig(b)}catch(e){return false}}
+function copyOfLine(){const el=$("edCopyOf"); if(!el)return; const k=typeof state==="object"&&state&&state.copyOf;
+ el.hidden=!k; el.innerHTML=k?`Copy of ${k.id?`<a href="?l=${encodeURIComponent(k.id)}">${esc(k.t||"an untitled build")}</a>`:esc(k.t||"a shared build")}${k.by?" by "+esc(k.by):""}`:""}
+{const _u=useClass; useClass=function(){const r=_u.apply(this,arguments); try{copyOfLine()}catch(e){} return r}}
+function copyToEditor(){const v=leaveView(); if(!v)return; const c=v.c, key=CLASSES[c].key, had=backupBuild(c), L=v.listed, by=L&&L.author&&L.author.uid?L.author.name:"";
+ try{localStorage.setItem(key,JSON.stringify({...v.s,tab:"talents",copyOf:{t:v.meta.t||"",by:by||"",id:L&&L.id||""}}));
+  const all=JSON.parse(localStorage.getItem(META_KEY)||"{}"); all[key]={t:"",d:"",g:v.meta.g||[]}; localStorage.setItem(META_KEY,JSON.stringify(all))}catch(x){}
+ const ed=LS.get(EDITING,{}); delete ed[c]; LS.set(EDITING,ed); setUrl("",true);
+ useClass(c); showTab("talents"); window.scrollTo(0,0);
+ if(had)undoToast(c,"This copy is yours to edit. The build you had before is kept."); else toast("This copy is yours to edit. The original stays as it is.",6000)}
+function closeCopy(){$("copyDlg").hidden=true; if(VIEW)try{$("copyEdit").focus()}catch(e){}}
+function copyAsk(){if(!VIEW||VIEW.preview||VIEW.cmp)return; const c=VIEW.c, mine=savedFor(c), ed=LS.get(EDITING,{})[c], em=ed&&myBuild(ed);
+ if(!mine||!(mine.picked.length||ed)||sameBuild(mine,VIEW.s)){copyToEditor(); return}
+ const n=mine.picked.length, what=[em?`“${em.t}”`:"",`${n} talent${n===1?"":"s"}`,mine.family||""].filter(Boolean).join(", ");
+ $("copyH").textContent=`Replace your ${cname(c)} build?`;
+ $("copyWhat").textContent=`Your editor already holds ${/^[AEIOU]/.test(cname(c))?"an":"a"} ${cname(c)} build (${what}). Copying “${VIEW.meta.t||"this build"}” takes its place. Your build is kept, so you can undo straight after.`;
+ $("copyDlg").hidden=false; $("copyStay").focus()}
+$("copyStay").onclick=closeCopy; $("copyGo").onclick=()=>{closeCopy(); copyToEditor()};
+{const _ce=$("copyEdit").onclick; $("copyEdit").onclick=e=>{if(!VIEW||VIEW.preview)return _ce(e); if(TESTING){exitTest(); return} copyAsk()}}
 
 /* ---- Profile and privacy ---- */
 async function showProfile(push){const nav=showSub("profilePage","profile",push,"Profile and privacy",$("pfTitle"));
@@ -654,7 +705,7 @@ $("profileBtn").onclick=()=>showProfile(true);
 /* ---- a player's public profile ---- */
 async function showUser(uid,push){if(!ID_OK.test(uid||""))return;
  const nav=showSub("userPage","u="+uid,push,"Player",$("upName"));
- $("upName").textContent=""; $("upMeta").textContent=""; $("upAv").innerHTML=""; $("upRows").innerHTML=`<li class="cp-skel"></li>`; $("upEmpty").hidden=true; $("upReport").hidden=true;
+ $("upName").textContent=""; $("upMeta").textContent=""; $("upAv").innerHTML=""; $("upRows").innerHTML=`<li class="lst-skel"></li>`; $("upEmpty").hidden=true; $("upReport").hidden=true;
  const r=await api("GET","/api/users/"+uid); if(nav!==NAV)return;
  $("upRows").innerHTML="";
  if(!r.ok){$("upName").textContent="Player not found"; $("upEmpty").innerHTML=`<b>${esc(r.j.error||"That player isn't here.")}</b><span>They may have deleted their account or chosen to stay anonymous.</span>`; $("upEmpty").hidden=false; return}
@@ -685,7 +736,7 @@ const ACT_TEXT={"hide-build":"hid build","delete-pending-build":"set to delete i
 const REASON_TEXT={offensive:"Offensive",spam:"Spam",impersonation:"Impersonation",broken:"Broken or misleading",other:"Other"};
 async function showMod(push){const nav=showSub("modPage","mod",push,"Moderation",$("mdTitle"));
  if(!ME.ready)await loadMe(); if(nav!==NAV)return;
- const u=ME.user; if(!u||!(u.role==="mod"||u.role==="owner")||u.banned){$("mdRole").textContent=""; $("mdBody").innerHTML=`<div class="cp-empty"><b>Only moderators can see this page.</b>${!u&&ME.login?`<span>If you're a moderator, log in first.</span><button type="button" class="chg login-btn" id="mdLogin">Log in with Discord</button>`:""}</div>`; $("mdTabs").hidden=true; const l=$("mdLogin"); if(l)l.onclick=()=>logIn(location.pathname+"?mod"); return}
+ const u=ME.user; if(!u||!(u.role==="mod"||u.role==="owner")||u.banned){$("mdRole").textContent=""; $("mdBody").innerHTML=`<div class="lst-empty"><b>Only moderators can see this page.</b>${!u&&ME.login?`<span>If you're a moderator, log in first.</span><button type="button" class="btn pri login-btn" id="mdLogin">Log in with Discord</button>`:""}</div>`; $("mdTabs").hidden=true; const l=$("mdLogin"); if(l)l.onclick=()=>logIn(location.pathname+"?mod"); return}
  $("mdTabs").hidden=false; document.querySelectorAll("#mdTabs .md-owner").forEach(b=>b.hidden=u.role!=="owner");
  $("mdRole").textContent=u.role==="owner"?"You're the site owner.":"You're a moderator. Your deletions wait 7 days so the site owner can review them.";
  await mdLoad(); mdDraw()}
@@ -693,34 +744,34 @@ async function mdLoad(){const r=await api("GET","/api/mod/overview"); MD.data=r.
  $("mdNRep").textContent=MD.data?MD.data.reports.length:""; $("mdNHid").textContent=MD.data?MD.data.hidden.length:""}
 function mdNote(t){$("mdNote").textContent=t; $("mdNote").hidden=!t}
 const owner=()=>ME.user&&ME.user.role==="owner";
-function mdBtn(act,label,data,cls){return `<button type="button" data-md-act="${act}" ${Object.entries(data).map(([k,v])=>`data-${k}="${esc(String(v))}"`).join(" ")}${cls?` class="${cls}"`:""}>${label}</button>`}
+function mdBtn(act,label,data,cls){return `<button type="button" data-md-act="${act}" ${Object.entries(data).map(([k,v])=>`data-${k}="${esc(String(v))}"`).join(" ")} class="btn sm${cls==="danger"?" dgr":cls?" "+cls:""}">${label}</button>`}
 async function mdDraw(){$("mdTabs").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.md===MD.tab));
  const D=MD.data, body=$("mdBody"); if(!D){body.innerHTML=""; return}
- if(MD.tab==="reports"){body.innerHTML=D.reports.length?`<ol class="md-rows">${D.reports.map(r=>{
+ if(MD.tab==="reports"){body.innerHTML=D.reports.length?`<ol class="lst-rows mo-rows">${D.reports.map(r=>{
    const site=(x,shown)=>x&&x!==shown?` (site name ${esc(x)})`:"";
-   const what=r.kind==="build"?(r.b_title!=null?`Build <a href="?l=${r.target}" data-open="${r.target}">“${esc(r.b_title)}”</a> <span class="md-sub">${esc(cname(r.b_cls))} · by ${esc(r.b_owner_name||"?")}${site(r.b_owner_site,r.b_owner_name)}${r.b_hidden?" · already hidden":""}</span>`:`<span class="md-sub">A build that's been deleted</span>`)
-     :(r.u_name!=null?`Player <a href="?u=${r.target}" data-user="${r.target}">${esc(r.u_name)}</a>${site(r.u_site,r.u_name)}${r.u_banned?` <span class="md-sub">· banned</span>`:""}`:`<span class="md-sub">An account that's been deleted</span>`);
+   const what=r.kind==="build"?(r.b_title!=null?`Build <a href="?l=${r.target}" data-open="${r.target}">“${esc(r.b_title)}”</a> <span class="mo-sub">${esc(cname(r.b_cls))} · by ${esc(r.b_owner_name||"?")}${site(r.b_owner_site,r.b_owner_name)}${r.b_hidden?" · already hidden":""}</span>`:`<span class="mo-sub">A build that's been deleted</span>`)
+     :(r.u_name!=null?`Player <a href="?u=${r.target}" data-user="${r.target}">${esc(r.u_name)}</a>${site(r.u_site,r.u_name)}${r.u_banned?` <span class="mo-sub">· banned</span>`:""}`:`<span class="mo-sub">An account that's been deleted</span>`);
    const acts=r.kind==="build"&&r.b_title!=null?(r.b_hidden?"":mdBtn("hide-build","Hide",{id:r.target,label:r.b_title}))+mdBtn("delete-build","Delete",{id:r.target,label:r.b_title},"danger")
      :r.kind==="user"&&r.u_name!=null&&owner()?mdBtn("reset-name","Reset name",{uid:r.target,label:r.u_name})+(r.u_banned?"":mdBtn("ban","Ban",{uid:r.target,label:r.u_name},"danger")):"";
-   return `<li class="md-row"><div class="md-main"><span>${what}</span><span class="md-why"><b>${esc(REASON_TEXT[r.reason]||r.reason)}</b>${r.note?` · “${esc(r.note)}”`:""} · ${ago(r.at)}</span></div><div class="my-acts">${acts}${mdBtn("close","Nothing wrong",{rep:r.id})}</div></li>`}).join("")}</ol>`
-   :`<div class="cp-empty"><b>No open reports.</b><span>When players report a build or a name, it shows up here.</span></div>`}
- else if(MD.tab==="hidden"){body.innerHTML=D.hidden.length?`<ol class="md-rows">${D.hidden.map(b=>`<li class="md-row"><div class="md-main"><span><a href="?l=${b.id}" data-open="${b.id}">“${esc(b.t)}”</a> <span class="md-sub">${esc(cname(b.cls))} · by ${esc(b.owner_name||"?")}</span></span>
-   <span class="md-why">${b.delete_at?`<b>${b.delete_at<=nowS()?"Deleting now":"Deleting on "+esc(dateOf(b.delete_at))}</b>`:"Hidden"}</span></div><div class="my-acts">${owner()?mdBtn("restore","Restore",{id:b.id,label:b.t})+(b.delete_at?mdBtn("cancel","Cancel deletion",{id:b.id,label:b.t}):"")+mdBtn("delete-build","Delete now",{id:b.id,label:b.t},"danger"):(b.delete_at?"":mdBtn("delete-build","Delete",{id:b.id,label:b.t},"danger"))}</div></li>`).join("")}</ol>`
-   :`<div class="cp-empty"><b>No hidden builds.</b></div>`}
- else if(MD.tab==="users"){body.innerHTML=`<div class="cp-tools"><input type="search" id="mdQ" placeholder="Find a player by site or Discord name" aria-label="Find a player" maxlength="40"></div><ol class="md-rows" id="mdUsers"><li class="cp-skel"></li></ol>`;
+   return `<li class="md-row mrow"><div class="mr-main"><span class="mo-what">${what}</span><span class="mo-why"><b>${esc(REASON_TEXT[r.reason]||r.reason)}</b>${r.note?` · “${esc(r.note)}”`:""} · ${ago(r.at)}</span></div><div class="mr-act">${acts}${mdBtn("close","Nothing wrong",{rep:r.id})}</div></li>`}).join("")}</ol>`
+   :`<div class="lst-empty"><b>No open reports.</b><span>When players report a build or a name, it shows up here.</span></div>`}
+ else if(MD.tab==="hidden"){body.innerHTML=D.hidden.length?`<ol class="lst-rows mo-rows">${D.hidden.map(b=>`<li class="md-row mrow"><div class="mr-main"><span class="mo-what"><a href="?l=${b.id}" data-open="${b.id}">“${esc(b.t)}”</a> <span class="mo-sub">${esc(cname(b.cls))} · by ${esc(b.owner_name||"?")}</span></span>
+   <span class="mo-why">${b.delete_at?`<b>${b.delete_at<=nowS()?"Deleting now":"Deleting on "+esc(dateOf(b.delete_at))}</b>`:"Hidden"}</span></div><div class="mr-act">${owner()?mdBtn("restore","Restore",{id:b.id,label:b.t})+(b.delete_at?mdBtn("cancel","Cancel deletion",{id:b.id,label:b.t}):"")+mdBtn("delete-build","Delete now",{id:b.id,label:b.t},"danger"):(b.delete_at?"":mdBtn("delete-build","Delete",{id:b.id,label:b.t},"danger"))}</div></li>`).join("")}</ol>`
+   :`<div class="lst-empty"><b>No hidden builds.</b></div>`}
+ else if(MD.tab==="users"){body.innerHTML=`<div class="lst-tools mo-tools"><input class="fld" type="search" id="mdQ" placeholder="Find a player by site or Discord name" aria-label="Find a player" maxlength="40"></div><ol class="lst-rows mo-rows" id="mdUsers"><li class="lst-skel"></li></ol>`;
    let t; $("mdQ").oninput=()=>{clearTimeout(t); t=setTimeout(mdUsers,300)}; mdUsers()}
- else if(MD.tab==="log"){MD.logBefore=null; body.innerHTML=`<ol class="md-rows md-log" id="mdLog"></ol><button type="button" class="cp-more" id="mdLogMore" hidden>Show older</button>`; $("mdLogMore").onclick=mdLog; mdLog()}}
+ else if(MD.tab==="log"){MD.logBefore=null; body.innerHTML=`<ol class="lst-rows mo-rows" id="mdLog"></ol><button type="button" class="btn lst-more" id="mdLogMore" hidden>Show older</button>`; $("mdLogMore").onclick=mdLog; mdLog()}}
 async function mdUsers(){const q=$("mdQ")?$("mdQ").value.trim():""; const r=await api("GET","/api/mod/users"+(q?"?q="+encodeURIComponent(q):"")); const el=$("mdUsers"); if(!el)return;
  if(!r.ok){el.innerHTML=""; mdNote(r.j.error||"Couldn't load players."); return}
- el.innerHTML=r.j.users.length?r.j.users.map(x=>`<li class="md-row"><div class="md-main"><span>${x.name_mode==="anon"?esc(x.name):`<a href="?u=${x.uid}" data-user="${x.uid}">${esc(x.name)}</a>`} <span class="md-sub">Discord: ${esc(x.discord_name||"–")}${x.name_mode==="anon"?" · anonymous":""}</span></span>
-  <span class="md-why">${x.role!=="user"?`<span class="badge pub">${x.role==="owner"?"Site owner":"Moderator"}</span> `:""}${x.banned?`<b class="badge bad">Banned${x.ban_reason?": "+esc(x.ban_reason):""}</b> `:""}${x.name_locked&&!x.banned?`<span class="badge">Name locked</span> `:""}${x.builds} build${x.builds===1?"":"s"} (${x.public_builds} public) · joined ${esc(dateOf(x.created))}</span></div>
-  <div class="my-acts">${x.role==="owner"?"":(x.banned?mdBtn("unban","Unban",{uid:x.uid,label:x.name}):mdBtn("ban","Ban",{uid:x.uid,label:x.name},"danger"))+mdBtn("reset-name","Reset name",{uid:x.uid,label:x.name})+(x.name_locked&&!x.banned?mdBtn("unlock-name","Unlock name",{uid:x.uid,label:x.name}):"")+mdBtn("avatar-off","Avatar off",{uid:x.uid,label:x.name})
+ el.innerHTML=r.j.users.length?r.j.users.map(x=>`<li class="md-row mrow"><div class="mr-main"><span class="mo-what">${x.name_mode==="anon"?esc(x.name):`<a href="?u=${x.uid}" data-user="${x.uid}">${esc(x.name)}</a>`} <span class="mo-sub">Discord: ${esc(x.discord_name||"–")}${x.name_mode==="anon"?" · anonymous":""}</span></span>
+  <span class="mo-why">${x.role!=="user"?`<span class="mr-st">${x.role==="owner"?"Site owner":"Moderator"}</span> `:""}${x.banned?`<b class="mr-st mr-bad">Banned${x.ban_reason?": "+esc(x.ban_reason):""}</b> `:""}${x.name_locked&&!x.banned?`<span class="mr-st">Name locked</span> `:""}${x.builds} build${x.builds===1?"":"s"} (${x.public_builds} public) · joined ${esc(dateOf(x.created))}</span></div>
+  <div class="mr-act">${x.role==="owner"?"":(x.banned?mdBtn("unban","Unban",{uid:x.uid,label:x.name}):mdBtn("ban","Ban",{uid:x.uid,label:x.name},"danger"))+mdBtn("reset-name","Reset name",{uid:x.uid,label:x.name})+(x.name_locked&&!x.banned?mdBtn("unlock-name","Unlock name",{uid:x.uid,label:x.name}):"")+mdBtn("avatar-off","Avatar off",{uid:x.uid,label:x.name})
    +(x.role==="mod"?mdBtn("remove-mod","Remove moderator",{uid:x.uid,label:x.name}):x.banned?"":mdBtn("make-mod","Make moderator",{uid:x.uid,label:x.name}))+(x.public_builds?mdBtn("hide-builds","Hide their builds",{uid:x.uid,label:x.name}):"")+mdBtn("delete-user","Delete account",{uid:x.uid,label:x.name},"danger")}</div></li>`).join("")
-  :`<li class="cp-empty"><b>No players match.</b></li>`}
+  :`<li class="lst-empty"><b>No players match.</b></li>`}
 async function mdLog(){const r=await api("GET","/api/mod/log"+(MD.logBefore?"?before="+MD.logBefore:"")); const el=$("mdLog"); if(!el)return;
  if(!r.ok){mdNote(r.j.error||"Couldn't load the log."); return}
- el.insertAdjacentHTML("beforeend",r.j.entries.map(x=>`<li class="md-row"><div class="md-main"><span><b>${esc(x.actor_name)}</b> ${esc(ACT_TEXT[x.action]||x.action)} <b>${esc(x.label)}</b></span><span class="md-why">${esc(new Date(x.at*1000).toLocaleString())}${x.reason?` · Reason: ${esc(x.reason)}`:""}</span></div></li>`).join(""));
- if(!el.children.length)el.innerHTML=`<li class="cp-empty"><b>Nothing yet.</b><span>Every moderation action is recorded here.</span></li>`;
+ el.insertAdjacentHTML("beforeend",r.j.entries.map(x=>`<li class="md-row mrow"><div class="mr-main"><span class="mo-what"><b>${esc(x.actor_name)}</b> ${esc(ACT_TEXT[x.action]||x.action)} <b>${esc(x.label)}</b></span><span class="mo-why">${esc(new Date(x.at*1000).toLocaleString())}${x.reason?` · Reason: ${esc(x.reason)}`:""}</span></div></li>`).join(""));
+ if(!el.children.length)el.innerHTML=`<li class="lst-empty"><b>Nothing yet.</b><span>Every moderation action is recorded here.</span></li>`;
  MD.logBefore=r.j.entries.length?r.j.entries[r.j.entries.length-1].id:MD.logBefore; $("mdLogMore").hidden=!r.j.more}
 $("mdTabs").onclick=e=>{const b=e.target.closest("button[data-md]"); if(!b)return; MD.tab=b.dataset.md; mdNote(""); mdDraw()};
 const NEEDS_FORM={"hide-build":"Hide build","delete-build":"Delete build","ban":"Ban player","reset-name":"Reset name","hide-builds":"Hide their builds","delete-user":"Delete account"};
@@ -728,8 +779,8 @@ $("mdBody").addEventListener("click",async e=>{const b=e.target.closest("button[
  if(NEEDS_FORM[a]&&!b.dataset.go){row.querySelectorAll(".md-form").forEach(f=>f.remove());
   const del=a==="delete-build"?(owner()?"This removes the build for good.":"The build is hidden now and removed for good in 7 days, unless the site owner cancels."):a==="delete-user"?"This removes the account and every build in it for good. If they're banned, the ban stays on their Discord account.":a==="ban"?"They can still browse and use the planner, but can't save builds or change their name. The ban stays even if they delete their account.":a==="reset-name"?"Their name is locked until you unlock it.":"";
   const seen=a==="ban"?"the player sees this, and it's saved in the activity log":"optional, saved in the activity log";
-  row.insertAdjacentHTML("beforeend",`<div class="md-form"><p>${esc(NEEDS_FORM[a])}: <b>${esc(b.dataset.label||"")}</b>. ${esc(del)}</p><label>Reason <small>${seen}</small><input maxlength="200" class="md-reason"></label>${a==="ban"?`<label class="sh-chk"><input type="checkbox" class="md-hide"> Also hide their public builds</label>`:""}
-   <div class="btn-row"><button type="button" class="${/delete|ban/.test(a)?"danger arm":"primary"}" data-md-go>${esc(NEEDS_FORM[a])}</button><button type="button" data-md-cancel>Cancel</button></div></div>`);
+  row.insertAdjacentHTML("beforeend",`<div class="md-form mo-form"><p>${esc(NEEDS_FORM[a])}: <b>${esc(b.dataset.label||"")}</b>. ${esc(del)}</p><label class="mo-lab">Reason <small>${seen}</small><input maxlength="200" class="fld md-reason"></label>${a==="ban"?`<label class="ac-chk"><input type="checkbox" class="md-hide"> Also hide their public builds</label>`:""}
+   <div class="ac-act"><button type="button" class="btn sm ${/delete|ban/.test(a)?"dgr":"pri"}" data-md-go>${esc(NEEDS_FORM[a])}</button><button type="button" class="btn sm" data-md-cancel>Cancel</button></div></div>`);
   const f=row.querySelector(".md-form"); f.querySelector(".md-reason").focus();
   f.querySelector("[data-md-cancel]").onclick=()=>{f.remove(); b.focus()};
   f.querySelector("[data-md-go]").onclick=()=>mdRun(a,b.dataset,f.querySelector(".md-reason").value,!!(f.querySelector(".md-hide")||{}).checked,f.querySelector("[data-md-go]"));
@@ -747,16 +798,19 @@ async function mdRun(a,d,reason,hideBuilds,btn){btn.disabled=true; let r;
 $("modBtn").onclick=()=>showMod(true);
 
 /* ---- dialogs: focus stays inside while open, Escape or a click on the backdrop closes, focus returns to the opener ---- */
+/* the opener is the last thing focused outside any dialog: a dialog that moves focus into itself as it opens (login, report)
+   used to record its own field as the opener and so gave focus back to nothing. A choice in the build's "more" menu returns to the menu's button. */
+let LAST_OUT=null; document.addEventListener("focusin",e=>{if(!e.target.closest(".sheet-bg"))LAST_OUT=e.target},true);
 function trapDialog(bgId,close){const bg=$(bgId); let opener=null;
- new MutationObserver(()=>{if(!bg.hidden){opener=document.activeElement} else if(opener&&opener.isConnected&&document.activeElement&&(document.activeElement===document.body||bg.contains(document.activeElement))){try{opener.focus()}catch(e){}}}).observe(bg,{attributes:true,attributeFilter:["hidden"]});
+ new MutationObserver(()=>{if(!bg.hidden){opener=bg.contains(document.activeElement)?LAST_OUT:document.activeElement; if(opener&&opener.closest&&opener.closest("#vbMenu"))opener=$("vbMore")} else if(opener&&opener.isConnected&&document.activeElement&&(document.activeElement===document.body||bg.contains(document.activeElement))){try{opener.focus()}catch(e){}}}).observe(bg,{attributes:true,attributeFilter:["hidden"]});
  bg.addEventListener("keydown",e=>{if(e.key==="Escape"){e.stopPropagation(); close(); return} if(e.key!=="Tab")return;
   const f=[...bg.querySelectorAll('button,input,select,textarea,a[href],[tabindex]:not([tabindex="-1"])')].filter(x=>!x.disabled&&x.offsetParent!==null); if(!f.length)return;
   const first=f[0], last=f[f.length-1]; if(e.shiftKey&&document.activeElement===first){e.preventDefault(); last.focus()} else if(!e.shiftKey&&document.activeElement===last){e.preventDefault(); first.focus()}});
  bg.addEventListener("mousedown",e=>{if(e.target===bg)close()})}
-trapDialog("shareDlg",()=>closeShare()); trapDialog("repDlg",closeReport); trapDialog("fakeDlg",closeFake);
+trapDialog("shareDlg",()=>closeShare()); trapDialog("repDlg",closeReport); trapDialog("copyDlg",closeCopy); trapDialog("fakeDlg",closeFake);
 $("fkName").addEventListener("keydown",e=>{if(e.key==="Enter")$("fkGo").click()});
 
-/* ---- links: ?l=<id> build, ?class=<id>, ?mine, ?profile, ?u=<uid>, ?mod, ?login=<result>, ?resume=<class>&share=1 ---- */
+/* ---- links: ?l=<id> build, ?class=<id>, ?builds (every class), ?mine, ?profile, ?u=<uid>, ?mod, ?login=<result>, ?resume=<class>&share=1 ---- */
 async function route(){const q=new URLSearchParams(location.search);
  const lg=q.get("login");
  if(lg){q.delete("login"); try{history.replaceState(null,"",location.pathname+(q.toString()?"?"+q:"")+location.hash)}catch(e){}
@@ -765,6 +819,7 @@ async function route(){const q=new URLSearchParams(location.search);
  if(q.get("resume")&&CLASSES[q.get("resume")]){const c=q.get("resume"), share=q.get("share"); setUrl("",false); useClass(c); if(share){if(!ME.ready)await loadMe(); openShare()} return}
  if(q.get("cmp")){const [a,b]=(q.get("cmp")||"").split(","); if(!a||!b||!await openCompare(a,b,false)){setUrl("",false); showFront()} return}
  if(q.get("l")){const want=q.has("test"); if(!await openListed(q.get("l"),false)){setUrl("",false); showFront(); bindCards(); drawCounts(); if(OPEN_ERR)showMiss(OPEN_ERR)} else if(want)enterTest(false); return}
+ if(q.has("builds")){showClassPage("",false); return}
  if(q.get("class")&&CLASSES[q.get("class")]){showClassPage(q.get("class"),false); return}
  if(q.has("mine"))return showMyPage(false);
  if(q.has("profile"))return showProfile(false);
@@ -774,8 +829,11 @@ async function route(){const q=new URLSearchParams(location.search);
 window.addEventListener("popstate",()=>{const q=new URLSearchParams(location.search), st=history.state||{};
  hideMiss();
  /* stepping into or out of Test this build on the build that is already open */
- if(VIEW&&!VIEW.preview&&!VIEW.cmp&&(VIEW.listed?q.get("l")===VIEW.listed.id:!q.get("l")&&!q.get("class")&&!q.get("cmp")&&!q.has("mine")&&!q.has("profile")&&!q.has("mod")&&!q.get("u"))&&(TESTING||st.test||q.has("test"))){setTesting(!!(st.test||q.has("test"))); return}
- if(q.get("class")&&CLASSES[q.get("class")])showClassPage(q.get("class"),false);
+ if(VIEW&&!VIEW.preview&&!VIEW.cmp&&(VIEW.listed?q.get("l")===VIEW.listed.id:!q.get("l")&&!q.get("class")&&!q.has("builds")&&!q.get("cmp")&&!q.has("mine")&&!q.has("profile")&&!q.has("mod")&&!q.get("u"))&&(TESTING||st.test||q.has("test"))){setTesting(!!(st.test||q.has("test"))); return}
+ /* Forward (or Back) onto an editor step: the editor writes its class into the step (showTab), so it opens again, not the home page */
+ if(!location.search&&st.ed&&CLASSES[st.ed]){if(VIEW)leaveView(); useClass(st.ed); return}
+ if(q.has("builds"))showClassPage("",false);
+ else if(q.get("class")&&CLASSES[q.get("class")])showClassPage(q.get("class"),false);
  else if(q.has("mine"))showMyPage(false); else if(q.has("profile"))showProfile(false); else if(q.has("mod"))showMod(false);
  else if(q.get("u"))showUser(q.get("u"),false);
  else if(q.get("cmp")){const [a,b]=q.get("cmp").split(","); openCompare(a,b,false)}
