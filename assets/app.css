@@ -1109,6 +1109,9 @@ body[data-cls=hivescum]{--tree-art:url("tree_hivescum.webp");--tree-pos:50% 30%}
 body[data-cls=skitarii]{--tree-art:url("tree_skitarii.webp");--tree-pos:50% 30%}
 body[data-cls=ogryn]{--tree-art:url("tree_ogryn.webp");--tree-pos:50% 30%}
 body[data-cls=psyker]{--tree-art:url("tree_psyker.webp");--tree-pos:50% 30%}
+/* when the tree is wider than its box and scrolls sideways (phone zoom, touch sizing), the art spans the whole tree, not just the first screen */
+.tree-box.zoom::before{right:auto;width:180%}
+.tree-box[data-touch]::before{right:auto;width:max(100%,var(--treew,100%))}
 /* talent tree fits the screen on laptops and desktops */
 .tree-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin-bottom:8px}
 .tree-head h2{margin:0}
@@ -1849,7 +1852,6 @@ body.viewing .tree-sec{padding:0;border:0;background:none}
 body.viewing .tree-sec::before,body.viewing .tree-sec::after{content:none}
 body.viewing .tree-head{margin:0 0 12px;padding:0;border:0}
 body.viewing .tree-box{border:1px solid var(--c-line);border-radius:var(--r2);background:#0b0d11;padding:20px 0}
-body.viewing .tree-box::before,body.viewing .tree-box::after{content:none}
 .tip{position:absolute;z-index:90;width:max-content;max-width:min(320px,calc(100vw - 16px));padding:12px 14px;background:var(--c-raise);border:1px solid var(--c-line);border-radius:var(--r2);box-shadow:0 10px 28px rgba(0,0,0,.6);font-family:var(--f);pointer-events:none}
 .tip[hidden]{display:none}
 .tip p{margin:0}
@@ -2490,7 +2492,6 @@ body:not(.viewing) .tree-head h2 small.warn{color:var(--c-text)}
 body:not(.viewing) .tree-tools{display:flex;gap:8px;margin:0}
 body:not(.viewing) .tree-tools .btn[aria-pressed=true]{background:var(--c-bg);border-color:var(--c-gold);color:var(--c-text)}
 body:not(.viewing) .tree-box{border:1px solid var(--c-line)!important;border-radius:var(--r2);background:#0b0d11!important;background-image:none!important;padding:16px 0}
-body:not(.viewing) .tree-box::before,body:not(.viewing) .tree-box::after{content:none!important}
 body:not(.viewing) #treeSvg .links line{stroke:#2b333f!important;stroke-width:3!important;filter:none!important}
 body:not(.viewing) #treeSvg .links line.lon{stroke:var(--c-gold)!important;stroke-width:4!important;filter:none!important}
 body:not(.viewing) .tree-key{gap:6px 16px;margin-top:10px;font:400 var(--t1)/1.4 var(--f);color:var(--c-muted)}

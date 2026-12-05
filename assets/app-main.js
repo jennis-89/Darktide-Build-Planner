@@ -389,10 +389,27 @@ function nodeSvg(n,P){
  const it=info(n);
  return `<g class="${gcl}" data-i="${n.i}" tabindex="${n.t==="start"?-1:0}" role="button" aria-pressed="${on}" aria-label="${esc(it.n)}${on?", picked":avail?", available":", locked"}">${shape}${dmg?`<circle class="pip" cx="${x+r*0.72}" cy="${y-r*0.72}" r="9"/>`:""}<title>${esc(it.n)}</title></g>`;
 }
+/* how far from a node's centre its drawn edge is, towards direction (ux,uy) (a unit vector), so tree lines stop at the frame
+   instead of running through the node (5 Dec). Radii are the frame art's outer ring as a share of half the icon size,
+   measured from assets/frames/*.webp: circle .766, small stat circle .392, square .764 half-side, hex .874 to its left/right points. */
+function nodeEdge(n,ux,uy){
+ if(!(cls&&cls.icons)){const big=n.t==="keystone"||n.t==="ability", r=big?46:n.t==="stat"?24:n.t.endsWith("modifier")?26:n.t==="start"?36:34; return r}
+ const h=(ICON_SZ[n.t]||80)*1.22*(cls.icons.sc||1)/2, fr=n.t==="start"?"circular":(ICON_FR[n.t]||"circular");
+ const th=Math.atan2(Math.abs(uy),Math.abs(ux));
+ if(fr==="circular_small")return h*.392;
+ if(fr==="square")return h*Math.min(.764/Math.max(Math.cos(th),Math.sin(th)),.98);
+ if(fr==="hex"){const t=(th%(Math.PI/3))-Math.PI/6; return h*.874*Math.cos(Math.PI/6)/Math.cos(t)}
+ return h*.766}
+function treeLine(n,c,cl){const dx=c.x-n.x, dy=c.y-n.y, L=Math.hypot(dx,dy)||1, ux=dx/L, uy=dy/L;
+ /* end a few units inside the frame ring so picked (gold) paths still meet the node with no gap */
+ const a=Math.max(0,nodeEdge(n,ux,uy)-3), b=Math.max(0,nodeEdge(c,ux,uy)-3);
+ if(a+b>=L)return "";
+ const r=v=>Math.round(v*10)/10;
+ return `<line class="${cl}" x1="${r(n.x+ux*a)}" y1="${r(n.y+uy*a)}" x2="${r(c.x-ux*b)}" y2="${r(c.y-uy*b)}"/>`}
 function drawTree(){
  const P=pickedSet();
  let lines="";
- for(const n of TREE.nodes)for(const ch of n.ch){const c=NODE[ch];lines+=`<line class="${P.has(n.i)&&P.has(ch)?"lon":""}" x1="${n.x}" y1="${n.y}" x2="${c.x}" y2="${c.y}"/>`}
+ for(const n of TREE.nodes)for(const ch of n.ch){const c=NODE[ch];lines+=treeLine(n,c,P.has(n.i)&&P.has(ch)?"lon":"")}
  const defs=cls.icons?`<defs><clipPath id="clip-circular" clipPathUnits="objectBoundingBox"><circle cx=".5" cy=".5" r=".46"/></clipPath><clipPath id="clip-hex" clipPathUnits="objectBoundingBox"><polygon points=".5,0 .95,.25 .95,.75 .5,1 .05,.75 .05,.25"/></clipPath><clipPath id="clip-square" clipPathUnits="objectBoundingBox"><rect x="0" y="0" width="1" height="1"/></clipPath></defs>`:"";
  $("treeSvg").classList.toggle("icons",!!cls.icons); $("shapeKey").hidden=!!cls.icons;
  $("treeSvg").innerHTML=defs+`<g class="links">${lines}</g>`+TREE.nodes.map(n=>nodeSvg(n,P)).join("");
