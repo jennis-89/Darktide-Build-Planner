@@ -197,7 +197,8 @@ def part2(br, enemies, classes):
                 ok = pg.evaluate(OPEN_ROW, e["k"]); pg.wait_for_timeout(500)
                 if not check(ok, f"part2 {cls} {dev}: row for {e['n']} found"): continue
                 L = pg.evaluate(LAYOUT); n += 1
-                check(L["cards"] >= 2 and not L["over"] and not L["wide"] and not L["overlap"] and not L["bar"] and not L["fig"] and not L["clip"],
+                # one breakdown side opens since 5 Dec, and an enemy with no head shows a single card
+                check(L["cards"] >= 1 and not L["over"] and not L["wide"] and not L["overlap"] and not L["bar"] and not L["fig"] and not L["clip"],
                       f"part2 seed={SEED} {cls} {dev} {e['n']} ({s['melee']} / {s['ranged']}): layout {L}")
                 if first:
                     p = f"{OUT}/{cls}_{dev}.png"
@@ -217,7 +218,7 @@ def part2(br, enemies, classes):
             ks = pg.evaluate("[...document.querySelectorAll('#bpBody tr[data-k]')].filter(t=>t.offsetParent).map(t=>t.dataset.k)")
             for k in [ks[0], ks[len(ks) // 2], ks[-1]] if ks else []:
                 pg.evaluate(OPEN_ROW, k); pg.wait_for_timeout(500); L = pg.evaluate(LAYOUT); n += 1
-                check(L["cards"] >= 2 and not L["over"] and not L["wide"] and not L["overlap"] and not L["bar"] and not L["fig"] and not L["clip"], f"part2 {nm} {dev} {k}: layout {L}")
+                check(L["cards"] >= 1 and not L["over"] and not L["wide"] and not L["overlap"] and not L["bar"] and not L["fig"] and not L["clip"], f"part2 {nm} {dev} {k}: layout {L}")
             check(bool(ks), f"part2 {nm} {dev}: Breakpoints rows shown")
             p = f"{OUT}/{nm}_{dev}.png"
             if check(shot(pg, p), f"part2 {nm} {dev}: an open breakdown to picture"): shots.append(p)
