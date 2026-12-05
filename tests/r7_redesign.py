@@ -29,18 +29,19 @@ def frame(br):
             r = pg.evaluate("""()=>{const tb=document.getElementById('tb'), b=tb.getBoundingClientRect(), l=document.querySelector('.tb-link');
               const vis=e=>!!e&&e.offsetParent!==null; return {h:Math.round(b.height), top:Math.round(b.top+scrollY), txt:tb.innerText.replace(/\\s+/g,' '),
                font:getComputedStyle(l).fontFamily, acct:vis(document.getElementById('loginBtn'))||vis(document.getElementById('acctBtn')), over:%s, h1:document.querySelectorAll('h1').length}}""" % OVER)
-            ok = r["top"] == 0 and r["h"] <= (88 if dev == "phone" else 56) and "Classes" in r["txt"] and "New build" in r["txt"] and r["acct"] and "Barlow" in r["font"].split(",")[0] and not r["over"]
-            check(ok, f"frame: {dev} {name}: top bar {r['h']} px with Classes, New build and login ({r['txt'][:60]!r})")
+            ok = r["top"] == 0 and r["h"] <= (88 if dev == "phone" else 56) and "Classes" in r["txt"] and "New build" not in r["txt"] and r["acct"] and "Barlow" in r["font"].split(",")[0] and not r["over"]
+            check(ok, f"frame: {dev} {name}: top bar {r['h']} px with Classes and login, New build hidden (5 Dec) ({r['txt'][:60]!r})")
             check(not pg.pe, f"frame: {dev} {name}: no script errors {pg.pe[:2]}"); pg.context.close()
     # the links work
     pg = page(br); pg.goto(B + "?l=sarb0xyz"); ready(pg); pg.click("#tbClasses"); pg.wait_for_timeout(800)
     check(pg.is_visible("#front") and "l=" not in pg.url, "frame: Classes opens the class picker from a build")
     pg.go_back(); pg.wait_for_timeout(2500); check("l=sarb0xyz" in pg.url and pg.evaluate("document.body.classList.contains('viewing')"), "frame: and Back returns to the build")
-    pg.click("#tbNew"); pg.wait_for_timeout(2500)
-    check(pg.evaluate("!document.getElementById('app').hidden && !document.body.classList.contains('viewing')") and pg.evaluate("Array.isArray(state.picked)&&state.picked.length<=1"), "frame: New build from an Arbites build starts an empty Arbites build")
+    # 5 Dec: the top-bar New build button is hidden; its handler stays (the Builds list's New build calls it), so click it from script
+    pg.evaluate("document.getElementById('tbNew').click()"); pg.wait_for_timeout(2500)
+    check(pg.evaluate("!document.getElementById('app').hidden && !document.body.classList.contains('viewing')") and pg.evaluate("Array.isArray(state.picked)&&state.picked.length<=1"), "frame: the (hidden) New build handler from an Arbites build starts an empty Arbites build")
     pg.context.close()
-    pg = page(br, "phone"); pg.goto(B); ready(pg); pg.tap("#tbNew"); pg.wait_for_timeout(600)
-    check("new build" in pg.inner_text("#front .front-h").lower(), "frame: New build on the home page asks which class")
+    pg = page(br, "phone"); pg.goto(B); ready(pg); pg.evaluate("document.getElementById('tbNew').click()"); pg.wait_for_timeout(600)
+    check("new build" in pg.inner_text("#front .front-h").lower(), "frame: the (hidden) New build handler on the home page asks which class")
     pg.tap("#tbClasses"); pg.wait_for_timeout(400); check(pg.inner_text("#front .front-h") == "Choose your class", "frame: Classes puts the heading back")
     pg.context.close()
 
@@ -845,10 +846,10 @@ def fin(br):
     check(h and not any(h), f"fin: phone: no empty slider row is kept where the curios stack ({h})"); pg.context.close()
     # Jordan, 5 Dec: the Breakpoints table lists hits and time only; the breakdown shows what adds the damage (base hit, talents, weapon)
     pg = page(br); pg.goto(B + "?l=sarb0xyz"); ready(pg); pg.evaluate("document.getElementById('accBp').open=true"); pg.wait_for_timeout(800)
-    c = pg.evaluate("({was:document.querySelectorAll('#bpBody .was').length, arrow:document.getElementById('bpBody').textContent.includes('↓'), cell:[...document.querySelectorAll('#bpBody td.htk')][1].innerText.replace(/\\s+/g,' ').trim(), legend:document.querySelector('#accBp').innerText.includes('open the row to see the count without them and what adds the damage')})")
+    c = pg.evaluate("({was:document.querySelectorAll('#bpBody .was').length, arrow:document.getElementById('bpBody').textContent.includes('↓'), cell:[...document.querySelectorAll('#bpBody td.htk')][1].innerText.replace(/\\s+/g,' ').trim(), legend:document.querySelector('#accBp').innerText.includes('Green means your talents save a hit')})")
     check(c["was"] == 0 and not c["arrow"], f"fin: Breakpoints table: no arrow and no without-talents figure in the cells ({c})")
     check(re.fullmatch(r"\d+ ?[\d.]+s", c["cell"]) is not None, f"fin: a hits cell is the hits and the time only ({c['cell']!r})")
-    check(c["legend"], "fin: the note under the table says the open row shows what adds the damage")
+    check(c["legend"], "fin: the one-line note under the table (5 Dec wording) says green means your talents save a hit")
     t0 = pg.evaluate("""()=>{const r=[...document.querySelectorAll('#bpBody tr[data-k]')].find(t=>t.querySelector('td').textContent.startsWith('Crusher')); if(r.getAttribute('aria-current')==='true')r.click(); const s=performance.now(); r.click(); return performance.now()-s}""")
     pg.wait_for_timeout(600)
     d = pg.evaluate(BDCARD, "M")
