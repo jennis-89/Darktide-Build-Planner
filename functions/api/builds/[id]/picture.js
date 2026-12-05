@@ -82,7 +82,8 @@ export const onRequestDelete = safe(async ({ request, env, params }) => {
   if (!mine && !mod) return json({ error: "That isn't one of your builds." }, 403);
   if (mod && !isOwner(user) && (row.owner_role === "owner" || (env.OWNER_DISCORD_ID && String(env.OWNER_DISCORD_ID).trim() === row.owner_did))) return json({ error: "Moderators can't act on the site owner's builds." }, 403);
   if (!row.pic) return json({ ok: true });
-  const ops = [env.BUILDS.prepare("UPDATE builds SET pic = NULL WHERE id = ?").bind(row.id)];
+  // only the picture we looked at: one put up in the meantime keeps its place (and its files)
+  const ops = [env.BUILDS.prepare("UPDATE builds SET pic = NULL WHERE id = ? AND pic = ?").bind(row.id, row.pic)];
   if (mod) ops.push(env.BUILDS.prepare("UPDATE reports SET status = 'done', handled_by = ?, handled_at = ? WHERE kind = 'build' AND target = ? AND reason = 'picture' AND status = 'open'").bind(user.uid, now(), row.id));
   await env.BUILDS.batch(ops);
   await dropPics(env, [row.pic]);

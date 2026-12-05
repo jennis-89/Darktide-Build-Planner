@@ -285,7 +285,7 @@ assert.equal((await call(reports, "POST", "/api/reports", { kind: "build", targe
   assert.ok(o.t.includes('<meta name="theme-color" content="#e39a6a">'), "embed colour = class accent");
   assert.ok(o.t.includes(`<meta property="og:url" content="${host}/?l=${cid}">`));
   assert.equal(o.h.get("etag"), null, "a changed page doesn't keep the plain page's etag");
-  for (const tag of ["<title>", "og:description", "og:image\"", "theme-color", "twitter:card"]) assert.equal(o.t.split(tag).length - 1, 1, "one " + tag);
+  for (const tag of ["<title>", "og:description", "og:image\"", '<meta name="theme-color"', "twitter:card"]) assert.equal(o.t.split(tag).length - 1, 1, "one " + tag);
   const strip = h => h.replace(/<title>[^<]*<\/title>/, "").replace(/<meta (name="description"|property="og:[a-z_:]+"|name="twitter:[a-z]+"|name="theme-color") content="[^"]*">\n?/g, "");
   assert.equal(strip(o.t).length, strip(html).length, "nothing else in the page changes");
   // the words the server picks: weapons read from the saved build, older or unreadable builds fall back to the description
@@ -456,10 +456,17 @@ assert.equal((await call(reports, "POST", "/api/reports", { kind: "build", targe
     const cur = db.prepare("SELECT pic FROM builds WHERE id = ?").get(pid).pic; assert.ok([...store.keys()].every(k => k.startsWith(cur + "-")), "no files left behind by the losers");
     assert.ok(store.has(cur + "-1280.jpg") && store.has(cur + "-320.jpg"), "and the current picture's files are still there"); }
   // a mid-upload change leaves nothing behind
-  { db.prepare("DELETE FROM pic_uploads").run(); const realPut = R2.put; R2.put = async (k, v) => { db.prepare("UPDATE builds SET pic = NULL WHERE id = ?").run(pid); return realPut.call(R2, k, v); };
-    const was = db.prepare("SELECT pic FROM builds WHERE id = ?").get(pid).pic; const r9 = await upl(ART, pid, F("l.jpg").slice(), Sm.slice());
-    R2.put = realPut; if (r9.s === 409) assert.equal(db.prepare("SELECT COUNT(*) AS n FROM pic_uploads").get().n, 0, "a failed swap gives the allowance back");
-    db.prepare("UPDATE builds SET pic = ? WHERE id = ?").run(was, pid); }
+  { db.prepare("DELETE FROM pic_uploads").run(); assert.equal((await upl(ART, pid, L, Sm)).s, 200); db.prepare("DELETE FROM pic_uploads").run();
+    const was = db.prepare("SELECT pic FROM builds WHERE id = ?").get(pid).pic, files = [...store.keys()].sort().join();
+    const realPut = R2.put; let hooked = 0; R2.put = async (k, v) => { hooked++; db.prepare("UPDATE builds SET pic = NULL WHERE id = ?").run(pid); return realPut.call(R2, k, v); };
+    const r9 = await upl(ART, pid, L2, S2); R2.put = realPut;
+    assert.ok(hooked > 0, "the build really did change during the upload"); assert.equal(r9.s, 409, "a build that changed mid-upload refuses the picture");
+    assert.equal(db.prepare("SELECT COUNT(*) AS n FROM pic_uploads").get().n, 0, "and gives the allowance back");
+    assert.equal([...store.keys()].sort().join(), files, "and leaves no new files behind");
+    db.prepare("UPDATE builds SET pic = ? WHERE id = ?").run(was, pid);
+    // removing a picture clears only the one it looked at
+    const realDel = R2.delete; assert.equal((await del(ART, pid)).s, 200); assert.equal(db.prepare("SELECT pic FROM builds WHERE id = ?").get(pid).pic, null);
+    assert.equal((await upl(ART, pid, L, Sm)).s, 200, "back on for the tests that follow"); R2.delete = realDel; db.prepare("DELETE FROM pic_uploads").run(); }
   // deleting the build deletes its picture
   assert.equal(store.size, 2); r = await callP(one, "DELETE", "/api/builds/" + pid, null, { cookie: ART }, { id: pid }); assert.equal(r.s, 200); assert.equal(store.size, 0, "deleting a build deletes its picture");
   // so do a moderator's delete running out, and deleting the account

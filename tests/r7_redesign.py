@@ -659,7 +659,7 @@ def ed_ana(br):
 def ed_list(br):
     for dev in ["phone", "tablet", "laptop"]:
         pg = page(br, dev); pg.goto(B + "?builds"); ready(pg); pg.wait_for_timeout(1000)
-        look(pg, dev, "All builds with the class filter", "#clsPage", "#clsPage .pgh-in")
+        look(pg, dev, "All builds with the class filter", "#clsPage", "#clsPage .lst-head")   # Dec 2026: no banner block on ?builds; the heading line starts the page
         r = pg.evaluate("(()=>{const s=document.getElementById('cpCls'), t=document.getElementById('cpTag'); return s?{vis:s.offsetParent!==null, fld:s.classList.contains('fld'), tag:s.tagName, opts:[...s.options].map(o=>o.value), first:s.options[0].text, before:!!(s.compareDocumentPosition(t)&Node.DOCUMENT_POSITION_FOLLOWING), n:Object.keys(CLASSES).length}:null})()")
         check(r and r["vis"] and r["fld"] and r["tag"] == "SELECT" and r["first"] == "All classes" and r["opts"][0] == "" and len(r["opts"]) == r["n"] + 1 and r["before"], f"editor: {dev} All builds has an All classes menu before the tags listing every class ({r})")
         if not r: pg.context.close(); continue

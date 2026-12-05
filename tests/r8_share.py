@@ -109,6 +109,14 @@ def preview(br):
     node = subprocess.run(["node", os.path.join(ROOT, "tests", "test_phaseb.mjs")], cwd=ROOT, capture_output=True, text=True)
     out = node.stdout + node.stderr
     check(node.returncode == 0, "preview: node tests/test_phaseb.mjs passes" + ("" if node.returncode == 0 else " :: " + out[-600:]))
+    # a shared build's page arrives with its class colour as theme-color (for the embed); a real browser gets the site's own back
+    pg = page(br, "phone")
+    html = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read().replace('<meta name="theme-color" content="#11151b">', '<meta name="theme-color" content="#8fb4e0">')
+    pg.route("**/index.html?l=sarb0xyz", lambda r: r.fulfill(status=200, content_type="text/html; charset=utf-8", body=html))
+    pg.goto(B + "?l=sarb0xyz"); ready(pg)
+    tc = pg.evaluate("document.querySelector('meta[name=\"theme-color\"]').content")
+    check("#8fb4e0" in html and tc == "#11151b", f"preview: the browser's toolbar colour goes back to the site's own on a shared build ({tc})")
+    pg.context.close()
     # share: the phone's own share sheet on touch, copy link otherwise
     pg = page(br, "phone")
     pg.add_init_script("window.__shared=[]; navigator.share=d=>{window.__shared.push(d); return Promise.resolve()}; navigator.canShare=()=>true;")
